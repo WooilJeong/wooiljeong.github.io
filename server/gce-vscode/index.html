@@ -1,0 +1,735 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>VS Code로 GCP Compute Engine 원격 접속하기 - 정우일 블로그</title>
+<meta name="description" content="최근 GCP VM의 공개IP를 고정IP로 변경하여 새로 openssh 키를 설정하였는데 HOST IDENTIFICATION HAS CHANGED 오류가 발생했다. SSH 접속시 RSA 공유키 충돌 문제 해결에 소개된 방법을 적용하였더니 문제가 해결되었다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="VS Code로 GCP Compute Engine 원격 접속하기">
+<meta property="og:url" content="https://wooiljeong.github.io/server/gce-vscode/">
+
+
+  <meta property="og:description" content="최근 GCP VM의 공개IP를 고정IP로 변경하여 새로 openssh 키를 설정하였는데 HOST IDENTIFICATION HAS CHANGED 오류가 발생했다. SSH 접속시 RSA 공유키 충돌 문제 해결에 소개된 방법을 적용하였더니 문제가 해결되었다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-05-01T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/server/gce-vscode/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/server/gce-vscode/"},
+    "headline": "VS Code로 GCP Compute Engine 원격 접속하기",
+    "description": "최근 GCP VM의 공개IP를 고정IP로 변경하여 새로 openssh 키를 설정하였는데 HOST IDENTIFICATION HAS CHANGED 오류가 발생했다. SSH 접속시 RSA 공유키 충돌 문제 해결에 소개된 방법을 적용하였더니 문제가 해결되었다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-05-01T00:00:00+09:00",
+    "dateModified": "2022-05-01T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "server", "item": "https://wooiljeong.github.io/server/"},
+      {"@type": "ListItem", "position": 3, "name": "VS Code로 GCP Compute Engine 원격 접속하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/server/">server</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        VS Code로 GCP Compute Engine 원격 접속하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-05-01T00:00:00+09:00">2022년 5월 1일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="VS Code로 GCP Compute Engine 원격 접속하기">
+    <meta itemprop="description" content="VS Code로 GCE 원격 접속하기">
+    <meta itemprop="datePublished" content="May 01, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#vs-code로-gce-원격-접속하기">VS Code로 GCE 원격 접속하기</a></li>
+  <li><a href="#준비물">준비물</a></li>
+  <li><a href="#1-windows-터미널에서-ssh-접속을-위한-public-key-생성">1. Windows 터미널에서 SSH 접속을 위한 public key 생성</a></li>
+  <li><a href="#2-gcp-compute-engine-vm-콘솔에서-public-key-항목-추가">2. GCP Compute Engine VM 콘솔에서 public key 항목 추가</a></li>
+  <li><a href="#3-vs-code---원격-ssh-접속">3. VS Code - 원격 SSH 접속</a></li>
+  <li><a href="#이슈">이슈</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <h2 id="vs-code로-gce-원격-접속하기">VS Code로 GCE 원격 접속하기</h2>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/gce_vscode.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="준비물">준비물</h2>
+
+<ul>
+  <li>Windows 10 PC 및 VS Code</li>
+  <li>GCP Compute Engine - Ubuntu 18.04 LTS VM</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="1-windows-터미널에서-ssh-접속을-위한-public-key-생성">1. Windows 터미널에서 SSH 접속을 위한 public key 생성</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-t</span> rsa <span class="nt">-f</span> <span class="o">[</span>SSH KEY 파일 명] <span class="nt">-C</span> <span class="o">[</span>GCP VM LINUX 접속 계정]
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">SSH KEY 파일 명</code>: 저장할 SSH KEY 파일 이름. ex. “openssh”</li>
+  <li><code class="language-plaintext highlighter-rouge">GCP VM LINUX 접속 계정</code>: GCP Compute Engine VM 접속 계정. ex. “user”</li>
+</ul>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 예시</span>
+ssh-keygen <span class="nt">-t</span> rsa <span class="nt">-f</span> openssh <span class="nt">-C</span> user
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>아래와 같이 두 파일이 생성 됨.
+    <ul>
+      <li>./openssh</li>
+      <li>./openssh.pub</li>
+    </ul>
+  </li>
+</ul>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled1.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>.pub 으로 끝나는 파일을 메모장으로 열어 다음과 같은 문자열을 모두 복사한다.</li>
+</ul>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh-rsa</span><span class="w"> </span><span class="nx">AAAAB3NzaC1yc2EAAAADAQABAAABgQDSUB85PokmC0ZNcHMRNf1TUqfVHU94UWXkwz91uJSOQeAc0mR2WngU/QtwF9pvmx3pFmarFO/31V8ZzVq9eNwnyV</span><span class="o">+</span><span class="nx">bHMfqc3vdsF6yh4zc8/fUu5zFWtMP6SpQpGwYY/4m0dTGXpCvbqf</span><span class="o">+</span><span class="nx">yyAPswZ4Ks/pwzNhG03xz5n0qzbQYnOC27N/zxBoV0h8Z5Fc2d1fXJOsnLYhD8dy8</span><span class="o">+</span><span class="nx">BbuaR/8nx3MI6J1NfbTVpzEivSrJ0BYYF3NJyYe4fpVBeITMmQ6mvJJPuMnKFjcJQHdWjFdk55XyxfM</span><span class="o">+</span><span class="nx">CSMGpPDbwS6pe3wV5L6jf38W</span><span class="o">+</span><span class="nx">ZeAYQU73vujjwva71iFMcKq4JBtzSgSrSH5D6cEmEo3fIcJJMqHZYUjwSs4WDhYAcPTESeXpQLyFiL8GYaSZ58fnOa8FjZs7SLPNYW0/z8bbj</span><span class="o">+</span><span class="nx">hG9g2LBj4BbBFeJEPvKEScGZfMD</span><span class="o">+</span><span class="nx">3858LknawAc8BxH</span><span class="o">+</span><span class="nx">iokZjA0tYRe8NgE1YgB11bYFk0</span><span class="o">+</span><span class="nx">tThbdncK3dclLYHQ5Ms</span><span class="o">=</span><span class="w"> </span><span class="n">user</span><span class="w">
+</span></code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="2-gcp-compute-engine-vm-콘솔에서-public-key-항목-추가">2. GCP Compute Engine VM 콘솔에서 public key 항목 추가</h2>
+
+<ul>
+  <li><strong>GCP → Compute Engine → VM 선택 → 세부정보 → 수정 → SSH 키</strong> 부분으로 이동한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">+ 항목 추가</code> 버튼 클릭하여 SSH 키를 입력할 수 있는 공란을 하나 추가한다.</li>
+  <li>추가한 항목 란에 위에서 복사해둔 문자열을 붙여넣고 <code class="language-plaintext highlighter-rouge">저장</code> 버튼을 누른다.</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="3-vs-code---원격-ssh-접속">3. VS Code - 원격 SSH 접속</h2>
+
+<ul>
+  <li>VS Code를 열어 <code class="language-plaintext highlighter-rouge">Remote SSH</code> 플러그인을 설치한다.</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled2.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>좌측 메뉴의 가장 아래에 새로 생긴 <strong>‘Remote SSH 탭’</strong>으로 이동 후 <strong>‘+’</strong> 를 클릭한다.</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled3.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">SSH Connection Command</code> 에 다음을 입력한다.</li>
+</ul>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-i</span> <span class="o">[</span>OPEN SSH KEY 파일 경로] <span class="o">[</span>VM Linux 계정 명]@[VM 공개 IP]
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">OPEN SSH KEY 파일 경로</code>: 위에서 생성한 OPEN SSH KEY 파일의 경로</li>
+  <li><code class="language-plaintext highlighter-rouge">VM Linux 계정 명</code>: VM Linux에서 사용하는 계정 이름</li>
+  <li><code class="language-plaintext highlighter-rouge">VM 공개 IP</code>: VM의 Public IP 주소</li>
+</ul>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-i</span> D:<span class="se">\\</span>openssh user@34.XX.XX.XX
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled4.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">C:\users\my\.ssh\config</code> 를 선택한다.</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled5.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>SSH TARGETS 목록에 항목이 추가되면 항목명 우측에 있는 아이콘을 클릭한다.</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled6.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>아래와 같이 새 VS Code 창이 뜨는데, Linux 항목을 누르면 원격 접속이 완료된다.</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2022-05-01-gce-vscode/Untitled7.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="이슈">이슈</h2>
+
+<p>최근 GCP VM의 공개IP를 고정IP로 변경하여 새로 openssh 키를 설정하였는데 HOST IDENTIFICATION HAS CHANGED 오류가 발생했다. <a href="https://cpuu.postype.com/post/30065">SSH 접속시 RSA 공유키 충돌 문제 해결</a>에 소개된 방법을 적용하였더니 문제가 해결되었다. 결과적으로 openssh 키 생성 전 다음을 한 번 실행해주니 해결되었다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-R</span> <span class="o">[</span> IP or DomainName]
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://faun.pub/connect-gcps-vm-with-vs-code-on-windows-10-b4fc7e73afea">https://faun.pub/connect-gcps-vm-with-vs-code-on-windows-10-b4fc7e73afea</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#ssh" class="page__taxonomy-item" rel="tag">ssh</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#server" class="page__taxonomy-item" rel="tag">server</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-05-01T00:00:00+09:00">2022년 5월 1일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=VS+Code%EB%A1%9C+GCP+Compute+Engine+%EC%9B%90%EA%B2%A9+%EC%A0%91%EC%86%8D%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fserver%2Fgce-vscode%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fserver%2Fgce-vscode%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fserver%2Fgce-vscode%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/ulsan-apartment-3d/" class="pagination--pager" title="울산광역시 - 아파트 최신 실거래가 3D 시각화
+">이전</a>
+    
+    
+      <a href="/etc/seoul-apartment-3d-eng/" class="pagination--pager" title="3D Map of Real Transaction Prices for All Apartments in Seoul, the Capital of Korea
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/server/csv-to-mysql/">CSV파일을 MySQL에 적재하는 세 가지 방법 비교</a><time datetime="2021-09-05T00:00:00+09:00">2021.09</time></li>
+        
+          <li><a href="/server/docker-airflow/">도커(Docker)에서 Apache Airflow 실행하기</a><time datetime="2021-09-03T00:00:00+09:00">2021.09</time></li>
+        
+          <li><a href="/server/docker-jupyter/">Dockerfile로 주피터 서버 구축하기</a><time datetime="2020-11-11T00:00:00+09:00">2020.11</time></li>
+        
+          <li><a href="/server/docker-mysql/">도커(Docker)로 MySQL 서버 구축하기</a><time datetime="2020-11-10T00:00:00+09:00">2020.11</time></li>
+        
+          <li><a href="/server/docker-mongo/">도커(Docker)로 MongoDB 서버 구축하기</a><time datetime="2020-11-10T00:00:00+09:00">2020.11</time></li>
+        
+          <li><a href="/server/docker_mac/">macOS에 딥러닝을 위한 도커 환경 구축하기</a><time datetime="2019-12-27T00:00:00+09:00">2019.12</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/server/gce-vscode/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/server/gce-vscode"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

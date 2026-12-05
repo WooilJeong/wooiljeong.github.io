@@ -1,0 +1,1002 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산 - 정우일 블로그</title>
+<meta name="description" content="CAGR(연평균 성장률)은 (끝 값 / 시작 값)^(1 / 년수) - 1로 구한다. CAGR 뜻과 공식, 손 계산 예, 엑셀 수식과 RRI 함수, 파이썬 코드, 날짜로 년수 구하는 법, 단순 평균 수익률과 다른 이유를 실제 계산 결과로 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산">
+<meta property="og:url" content="https://wooiljeong.github.io/quant/cagr-calc/">
+
+
+  <meta property="og:description" content="CAGR(연평균 성장률)은 (끝 값 / 시작 값)^(1 / 년수) - 1로 구한다. CAGR 뜻과 공식, 손 계산 예, 엑셀 수식과 RRI 함수, 파이썬 코드, 날짜로 년수 구하는 법, 단순 평균 수익률과 다른 이유를 실제 계산 결과로 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-06T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/quant/cagr-calc/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/quant/cagr-calc/"},
+    "headline": "CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산",
+    "description": "CAGR(연평균 성장률)은 (끝 값 / 시작 값)^(1 / 년수) - 1로 구한다. CAGR 뜻과 공식, 손 계산 예, 엑셀 수식과 RRI 함수, 파이썬 코드, 날짜로 년수 구하는 법, 단순 평균 수익률과 다른 이유를 실제 계산 결과로 정리했다.",
+    
+    "datePublished": "2026-11-06T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "CAGR 뜻이 뭔가?", "acceptedAnswer": {"@type": "Answer", "text": "CAGR(Compound Annual Growth Rate)은 연평균 성장률, 또는 연복리 수익률이다. 처음 값이 끝 값이 되기까지 매년 같은 비율로 자랐다고 가정했을 때의 한 해 성장률이다."}},
+      {"@type": "Question", "name": "CAGR 계산 공식은?", "acceptedAnswer": {"@type": "Answer", "text": "CAGR = (끝 값 / 시작 값)^(1 / 년수) - 1이다. 1,000만 원이 5년 뒤 2,000만 원이 됐다면 2^(1/5) - 1 = 약 14.87%다."}},
+      {"@type": "Question", "name": "엑셀에서 CAGR은 어떻게 계산하나?", "acceptedAnswer": {"@type": "Answer", "text": "=(끝/시작)^(1/년수)-1로 직접 쓰거나 =RRI(년수, 시작, 끝) 함수를 쓴다. 두 결과는 같다. 셀 서식을 백분율로 바꾸면 14.87%처럼 보인다."}},
+      {"@type": "Question", "name": "CAGR과 평균 수익률은 왜 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "평균 수익률은 해마다의 수익률을 더해 나눈 산술 평균이고, CAGR은 복리를 반영한 기하 평균이다. +50% 다음 해 -50%면 산술 평균은 0%지만 실제로는 100이 75가 되어 CAGR은 약 -13.4%다."}},
+      {"@type": "Question", "name": "기간이 1년이 안 되면 CAGR을 써도 되나?", "acceptedAnswer": {"@type": "Answer", "text": "계산은 되지만 권하지 않는다. 석 달에 10% 오른 것을 연환산하면 46%가 넘게 나와 성과가 부풀려 보인다. 보통 1년 이상의 기간에만 CAGR을 쓴다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "quant", "item": "https://wooiljeong.github.io/quant/"},
+      {"@type": "ListItem", "position": 3, "name": "CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산">
+    <meta itemprop="description" content="CAGR(Compound Annual Growth Rate)은 연평균 성장률, 투자에서는 연복리 수익률이라고 부른다. 공식은 CAGR = (끝 값 / 시작 값)^(1 / 년수) - 1이다. 1,000만 원이 5년 뒤 2,000만 원이 됐다면 CAGR은 약 14.87%로, “매년 14.87%씩 복리로 불어난 것과 같다”는 뜻이다. CAGR과 MDD에서 개념을 짧게 다뤘고, 이 글에서는 손 계산, 엑셀, 파이썬으로 계산하는 방법을 차례로 정리한다.">
+    <meta itemprop="datePublished" content="November 06, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#cagr-계산법---손으로-따라가기">CAGR 계산법 - 손으로 따라가기</a></li>
+  <li><a href="#파이썬으로-cagr-계산하기">파이썬으로 CAGR 계산하기</a></li>
+  <li><a href="#cagr과-단순-평균-수익률이-다른-이유">CAGR과 단순 평균 수익률이 다른 이유</a></li>
+  <li><a href="#엑셀에서-cagr-계산하기-수식-rri-함수">엑셀에서 CAGR 계산하기 (수식, RRI 함수)</a>
+    <ul>
+      <li><a href="#_xlfn-없이-rri를-넣으면">_xlfn. 없이 RRI를 넣으면</a></li>
+    </ul>
+  </li>
+  <li><a href="#날짜로-년수-계산하기">날짜로 년수 계산하기</a></li>
+  <li><a href="#실제-지수로-cagr-구하기-코스피">실제 지수로 CAGR 구하기 (코스피)</a></li>
+  <li><a href="#cagr을-쓸-때-주의할-점">CAGR을 쓸 때 주의할 점</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>CAGR(Compound Annual Growth Rate)은 연평균 성장률, 투자에서는 연복리 수익률이라고 부른다. 공식은 <code class="language-plaintext highlighter-rouge">CAGR = (끝 값 / 시작 값)^(1 / 년수) - 1</code>이다. 1,000만 원이 5년 뒤 2,000만 원이 됐다면 CAGR은 약 14.87%로, “매년 14.87%씩 복리로 불어난 것과 같다”는 뜻이다. <a href="/quant/cagr-mdd/">CAGR과 MDD</a>에서 개념을 짧게 다뤘고, 이 글에서는 손 계산, 엑셀, 파이썬으로 계산하는 방법을 차례로 정리한다.</p>
+
+<p>이 글의 코드는 pandas 3.1.2, numpy 2.5.5, openpyxl 3.1.5, LibreOffice, FinanceDataReader 0.9.202에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+\[{CAGR} = \left( \frac{끝\ 값}{시작\ 값} \right)^{\frac{1}{년수}} - 1\]
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>계산식</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>손 계산</td>
+      <td>(끝 / 시작)^(1 / 년수) - 1</td>
+    </tr>
+    <tr>
+      <td>엑셀 수식</td>
+      <td><code class="language-plaintext highlighter-rouge">=(B2/B1)^(1/B3)-1</code></td>
+    </tr>
+    <tr>
+      <td>엑셀 함수</td>
+      <td><code class="language-plaintext highlighter-rouge">=RRI(B3, B1, B2)</code> (년수, 시작, 끝 순서)</td>
+    </tr>
+    <tr>
+      <td>파이썬</td>
+      <td><code class="language-plaintext highlighter-rouge">(end / start) ** (1 / years) - 1</code></td>
+    </tr>
+    <tr>
+      <td>날짜로 년수</td>
+      <td><code class="language-plaintext highlighter-rouge">(끝 날짜 - 시작 날짜).days / 365.25</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="cagr-계산법---손으로-따라가기">CAGR 계산법 - 손으로 따라가기</h2>
+
+<p>1,000만 원을 투자해 3년 뒤 1,500만 원이 됐다고 하자.</p>
+
+<ol>
+  <li>끝 값을 시작 값으로 나눈다: 1,500 / 1,000 = 1.5</li>
+  <li>1 / 년수만큼 거듭제곱한다: 1.5^(1/3) = 1.1447</li>
+  <li>1을 뺀다: 0.1447, 곧 연 14.47%</li>
+</ol>
+
+<p>맞게 구했는지는 거꾸로 확인하면 된다. 1,000만 원에 해마다 1.1447을 곱해 3년이 지나면 1,500만 원이 나와야 한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>연차</th>
+      <th>계산</th>
+      <th>금액(만 원)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>시작</td>
+      <td>1,000.0</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>1,000.0 × 1.1447</td>
+      <td>1,144.7</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>1,144.7 × 1.1447</td>
+      <td>1,310.4</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>1,310.4 × 1.1447</td>
+      <td>1,500.0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>실제로는 해마다 수익률이 들쭉날쭉했겠지만, 처음과 끝만 보면 매년 14.47%씩 꾸준히 자란 것과 결과가 같다. 이것이 CAGR의 뜻이다.</p>
+
+<h2 id="파이썬으로-cagr-계산하기">파이썬으로 CAGR 계산하기</h2>
+
+<p>공식을 그대로 함수로 옮긴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">cagr</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">years</span><span class="p">):</span>
+    <span class="s">"""시작 값, 끝 값, 기간(년)을 받아 연평균 성장률을 돌려준다."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">end</span> <span class="o">/</span> <span class="n">start</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+<span class="n">r</span> <span class="o">=</span> <span class="n">cagr</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1500</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"CAGR: </span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+
+<span class="c1"># 거꾸로 검산
+</span><span class="n">value</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="k">for</span> <span class="n">year</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="n">value</span> <span class="o">*=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">r</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CAGR: 14.47%
+1 1144.7
+2 1310.4
+3 1500.0
+</code></pre></div></div>
+
+<p>1,000만 원이 5년 뒤 2,000만 원이 된 경우, 10년 뒤 1억 원이 된 경우도 계산해 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"5년에 2배:  </span><span class="si">{</span><span class="n">cagr</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"10년에 10배: </span><span class="si">{</span><span class="n">cagr</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">10000</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>5년에 2배:  14.87%
+10년에 10배: 25.89%
+</code></pre></div></div>
+
+<h2 id="cagr과-단순-평균-수익률이-다른-이유">CAGR과 단순 평균 수익률이 다른 이유</h2>
+
+<p>첫해에 +50%, 둘째 해에 -50%였다고 하자. 두 수익률을 더해 2로 나누면 평균은 0%다. 본전처럼 보이지만 실제 금액은 그렇지 않다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">returns</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">]</span>
+
+<span class="n">value</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="k">for</span> <span class="n">r_</span> <span class="ow">in</span> <span class="n">returns</span><span class="p">:</span>
+    <span class="n">value</span> <span class="o">*=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">r_</span>
+
+<span class="n">simple_avg</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"2년 뒤 금액:"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"단순 평균 수익률: </span><span class="si">{</span><span class="n">simple_avg</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"CAGR:            </span><span class="si">{</span><span class="n">cagr</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="p">))</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2년 뒤 금액: 75.0
+단순 평균 수익률: 0.00%
+CAGR:            -13.40%
+</code></pre></div></div>
+
+<p>100이 150이 됐다가 그 절반인 75가 됐다. 25%를 잃었는데 단순 평균은 0%라고 말한다. CAGR은 -13.40%로, 실제 결과를 그대로 반영한다. 수익률이 복리로 쌓이기 때문에 생기는 차이이며, 해마다의 출렁임이 클수록 단순 평균이 CAGR보다 크게 부풀려진다. 그래서 투자 성과를 말할 때는 CAGR을 쓴다.</p>
+
+<p>해마다의 수익률 목록만 있을 때는 <code class="language-plaintext highlighter-rouge">(1 + 수익률)</code>을 모두 곱한 뒤 년수로 거듭제곱근을 구하면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">yearly</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.12</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.03</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.15</span><span class="p">])</span>
+<span class="n">growth</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">prod</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">yearly</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"누적 배수: </span><span class="si">{</span><span class="n">growth</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"CAGR: </span><span class="si">{</span><span class="n">growth</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">yearly</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"단순 평균: </span><span class="si">{</span><span class="n">yearly</span><span class="p">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>누적 배수: 1.1276
+CAGR: 2.43%
+단순 평균: 3.40%
+</code></pre></div></div>
+
+<h2 id="엑셀에서-cagr-계산하기-수식-rri-함수">엑셀에서 CAGR 계산하기 (수식, RRI 함수)</h2>
+
+<p>엑셀에서는 두 가지 방법이 있다.</p>
+
+<ul>
+  <li>수식으로 직접: <code class="language-plaintext highlighter-rouge">=(끝/시작)^(1/년수)-1</code></li>
+  <li>RRI 함수: <code class="language-plaintext highlighter-rouge">=RRI(년수, 시작, 끝)</code>. RRI는 엑셀 2013부터 들어간 함수로, 이름은 “동등한 이자율(Rate of Return on Investment)”에서 왔다. 인수 순서가 년수, 시작 값, 끝 값인 점에 주의한다.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">RATE</code> 함수로도 같은 값을 얻을 수 있다. <code class="language-plaintext highlighter-rouge">=RATE(년수, 0, -시작, 끝)</code>처럼 시작 값에 마이너스를 붙인다. 날짜 두 개만 있을 때는 <code class="language-plaintext highlighter-rouge">YEARFRAC(시작일, 끝일)</code>로 년수를 구한다.</p>
+
+<p>아래 코드는 openpyxl로 이 수식들을 넣은 엑셀 파일을 만들고, LibreOffice로 다시 계산시켜 결과를 읽는다. 엑셀에서 직접 입력해도 같은 결과가 나온다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">datetime</span> <span class="kn">import</span> <span class="n">date</span>
+<span class="kn">from</span> <span class="nn">openpyxl</span> <span class="kn">import</span> <span class="n">Workbook</span>
+
+<span class="n">wb</span> <span class="o">=</span> <span class="n">Workbook</span><span class="p">()</span>
+<span class="n">ws</span> <span class="o">=</span> <span class="n">wb</span><span class="p">.</span><span class="n">active</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"CAGR"</span>
+
+<span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="s">"항목"</span><span class="p">,</span> <span class="s">"값"</span><span class="p">,</span> <span class="s">"수식"</span><span class="p">])</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="s">"시작 금액"</span><span class="p">,</span> <span class="mi">10000000</span><span class="p">])</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="s">"끝 금액"</span><span class="p">,</span> <span class="mi">20000000</span><span class="p">])</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="s">"년수"</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="s">"시작일"</span><span class="p">,</span> <span class="n">date</span><span class="p">(</span><span class="mi">2019</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="s">"끝일"</span><span class="p">,</span> <span class="n">date</span><span class="p">(</span><span class="mi">2025</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">30</span><span class="p">)])</span>
+
+<span class="n">formulas</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s">"거듭제곱 수식"</span><span class="p">,</span> <span class="s">"=(B3/B2)^(1/B4)-1"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"RRI 함수"</span><span class="p">,</span> <span class="s">"=_xlfn.RRI(B4,B2,B3)"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"RATE 함수"</span><span class="p">,</span> <span class="s">"=RATE(B4,0,-B2,B3)"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"날짜로 년수"</span><span class="p">,</span> <span class="s">"=YEARFRAC(B5,B6,1)"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">formulas</span><span class="p">:</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">f</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">"_xlfn."</span><span class="p">,</span> <span class="s">""</span><span class="p">)])</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">ws</span><span class="p">.</span><span class="n">max_row</span><span class="p">,</span> <span class="mi">3</span><span class="p">).</span><span class="n">data_type</span> <span class="o">=</span> <span class="s">"s"</span>   <span class="c1"># C열에는 수식을 글자로 보여 준다
+</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="mi">2</span><span class="p">).</span><span class="n">number_format</span> <span class="o">=</span> <span class="s">"0.00%"</span>
+<span class="n">ws</span><span class="p">[</span><span class="s">"B10"</span><span class="p">].</span><span class="n">number_format</span> <span class="o">=</span> <span class="s">"0.0000"</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="mi">2</span><span class="p">).</span><span class="n">number_format</span> <span class="o">=</span> <span class="s">"#,##0"</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="mi">2</span><span class="p">).</span><span class="n">number_format</span> <span class="o">=</span> <span class="s">"yyyy-mm-dd"</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">column_dimensions</span><span class="p">[</span><span class="s">"A"</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">column_dimensions</span><span class="p">[</span><span class="s">"B"</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="mi">14</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">column_dimensions</span><span class="p">[</span><span class="s">"C"</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="mi">24</span>
+
+<span class="n">wb</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"cagr.xlsx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>openpyxl에서 RRI를 쓸 때는 <code class="language-plaintext highlighter-rouge">=_xlfn.RRI(...)</code>처럼 앞에 <code class="language-plaintext highlighter-rouge">_xlfn.</code>을 붙여야 한다. 엑셀 2010 이후에 생긴 함수는 파일 안에 이 접두어와 함께 저장되기 때문이다. 엑셀 화면에서 직접 입력할 때는 <code class="language-plaintext highlighter-rouge">=RRI(...)</code>라고만 쓰면 된다.</p>
+
+<p>이제 LibreOffice로 파일을 열어 다시 저장하면 수식이 계산된 값이 함께 저장된다. 그 값을 <code class="language-plaintext highlighter-rouge">data_only=True</code>로 읽는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">subprocess</span>
+<span class="kn">from</span> <span class="nn">openpyxl</span> <span class="kn">import</span> <span class="n">load_workbook</span>
+
+<span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">([</span><span class="s">"soffice"</span><span class="p">,</span> <span class="s">"--headless"</span><span class="p">,</span> <span class="s">"--convert-to"</span><span class="p">,</span> <span class="s">"xlsx"</span><span class="p">,</span> <span class="s">"--outdir"</span><span class="p">,</span> <span class="s">"calc"</span><span class="p">,</span> <span class="s">"cagr.xlsx"</span><span class="p">],</span>
+               <span class="n">check</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">calc</span> <span class="o">=</span> <span class="n">load_workbook</span><span class="p">(</span><span class="s">"calc/cagr.xlsx"</span><span class="p">,</span> <span class="n">data_only</span><span class="o">=</span><span class="bp">True</span><span class="p">)[</span><span class="s">"CAGR"</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">calc</span><span class="p">.</span><span class="n">iter_rows</span><span class="p">(</span><span class="n">min_row</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">values_only</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="o">&lt;</span><span class="mi">10</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">:</span><span class="o">&lt;</span><span class="mi">22</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">6</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>거듭제곱 수식    =(B3/B2)^(1/B4)-1      0.148698
+RRI 함수     =RRI(B4,B2,B3)         0.148698
+RATE 함수    =RATE(B4,0,-B2,B3)     0.148698
+날짜로 년수     =YEARFRAC(B5,B6,1)     6.991787
+</code></pre></div></div>
+
+<p>세 방법 모두 0.148698, 곧 14.87%로 같다. LibreOffice에서 연 파일은 다음과 같이 보인다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-06-cagr-calc/cagr_excel.png" alt="엑셀 CAGR 수식과 RRI 함수 계산 결과" class="align-center" /></p>
+
+<h3 id="_xlfn-없이-rri를-넣으면"><code class="language-plaintext highlighter-rouge">_xlfn.</code> 없이 RRI를 넣으면</h3>
+
+<p>접두어를 빼고 <code class="language-plaintext highlighter-rouge">=RRI(...)</code>로 저장하면 어떻게 되는지 확인해 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">wb2</span> <span class="o">=</span> <span class="n">Workbook</span><span class="p">()</span>
+<span class="n">ws2</span> <span class="o">=</span> <span class="n">wb2</span><span class="p">.</span><span class="n">active</span>
+<span class="n">ws2</span><span class="p">[</span><span class="s">"A1"</span><span class="p">],</span> <span class="n">ws2</span><span class="p">[</span><span class="s">"A2"</span><span class="p">],</span> <span class="n">ws2</span><span class="p">[</span><span class="s">"A3"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">10000000</span><span class="p">,</span> <span class="mi">20000000</span><span class="p">,</span> <span class="mi">5</span>
+<span class="n">ws2</span><span class="p">[</span><span class="s">"B1"</span><span class="p">]</span> <span class="o">=</span> <span class="s">"=RRI(A3,A1,A2)"</span>
+<span class="n">ws2</span><span class="p">[</span><span class="s">"B2"</span><span class="p">]</span> <span class="o">=</span> <span class="s">"=_xlfn.RRI(A3,A1,A2)"</span>
+<span class="n">wb2</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"rri_test.xlsx"</span><span class="p">)</span>
+
+<span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">([</span><span class="s">"soffice"</span><span class="p">,</span> <span class="s">"--headless"</span><span class="p">,</span> <span class="s">"--convert-to"</span><span class="p">,</span> <span class="s">"xlsx"</span><span class="p">,</span> <span class="s">"--outdir"</span><span class="p">,</span> <span class="s">"calc"</span><span class="p">,</span> <span class="s">"rri_test.xlsx"</span><span class="p">],</span>
+               <span class="n">check</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">load_workbook</span><span class="p">(</span><span class="s">"calc/rri_test.xlsx"</span><span class="p">,</span> <span class="n">data_only</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="n">active</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"접두어 없음:"</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s">"B1"</span><span class="p">].</span><span class="n">value</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"접두어 있음:"</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s">"B2"</span><span class="p">].</span><span class="n">value</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>접두어 없음: #NAME?
+접두어 있음: 0.148698354997035
+</code></pre></div></div>
+
+<p>접두어가 없으면 프로그램이 함수 이름을 알아보지 못해 <code class="language-plaintext highlighter-rouge">#NAME?</code> 오류가 난다. 파이썬으로 엑셀 파일에 수식을 넣는 방법은 <a href="/python/openpyxl-formula/">openpyxl 수식 넣기</a>에 더 자세히 정리했다.</p>
+
+<h2 id="날짜로-년수-계산하기">날짜로 년수 계산하기</h2>
+
+<p>기간이 딱 떨어지는 해가 아니라면 날짜 차이로 년수를 구한다. 윤년을 감안해 365.25로 나누는 방법이 흔하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">start_date</span><span class="p">,</span> <span class="n">end_date</span> <span class="o">=</span> <span class="n">date</span><span class="p">(</span><span class="mi">2019</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">date</span><span class="p">(</span><span class="mi">2025</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+<span class="n">days</span> <span class="o">=</span> <span class="p">(</span><span class="n">end_date</span> <span class="o">-</span> <span class="n">start_date</span><span class="p">).</span><span class="n">days</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"일수:"</span><span class="p">,</span> <span class="n">days</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"365로 나눔:   "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">days</span> <span class="o">/</span> <span class="mi">365</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"365.25로 나눔:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">days</span> <span class="o">/</span> <span class="mf">365.25</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>일수: 2554
+365로 나눔:    6.9973
+365.25로 나눔: 6.9925
+</code></pre></div></div>
+
+<p>엑셀의 <code class="language-plaintext highlighter-rouge">YEARFRAC(시작, 끝, 1)</code>은 실제 날짜 수를 그 해의 일수로 나누므로 위 값과 조금 다를 수 있다. 몇 년 이상의 기간이면 어느 방법을 써도 CAGR 차이는 소수점 아래에 그친다.</p>
+
+<h2 id="실제-지수로-cagr-구하기-코스피">실제 지수로 CAGR 구하기 (코스피)</h2>
+
+<p><a href="https://github.com/FinanceData/FinanceDataReader">FinanceDataReader</a>로 코스피 지수의 2019년부터 2025년까지 종가를 받아 CAGR을 구한다. 가격 시리즈의 첫 값과 마지막 값, 첫 날짜와 마지막 날짜만 있으면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">FinanceDataReader</span> <span class="k">as</span> <span class="n">fdr</span>
+
+<span class="n">kospi</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"KS11"</span><span class="p">,</span> <span class="s">"2019-01-01"</span><span class="p">,</span> <span class="s">"2025-12-31"</span><span class="p">)[</span><span class="s">"Close"</span><span class="p">]</span>
+
+<span class="k">def</span> <span class="nf">cagr_series</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
+    <span class="n">years</span> <span class="o">=</span> <span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">prices</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]).</span><span class="n">days</span> <span class="o">/</span> <span class="mf">365.25</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">prices</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">kospi</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="n">kospi</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s">"-&gt;"</span><span class="p">,</span> <span class="n">kospi</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="n">kospi</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"코스피 CAGR: </span><span class="si">{</span><span class="n">cagr_series</span><span class="p">(</span><span class="n">kospi</span><span class="p">)</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2019-01-02 2010.0 -&gt; 2025-12-30 4214.17
+코스피 CAGR: 11.17%
+</code></pre></div></div>
+
+<p>거래일 수로 년수를 정하고 싶다면 <code class="language-plaintext highlighter-rouge">len(prices) / 252</code>를 쓰기도 한다. 1년의 거래일을 약 252일로 보는 방법이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">years_by_days</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">kospi</span><span class="p">)</span> <span class="o">/</span> <span class="mi">252</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"거래일 기준 년수:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">years_by_days</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"거래일 기준 CAGR: </span><span class="si">{</span><span class="p">(</span><span class="n">kospi</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">kospi</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">years_by_days</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>거래일 기준 년수: 6.821
+거래일 기준 CAGR: 11.46%
+</code></pre></div></div>
+
+<p>한국 시장은 1년 거래일이 대개 250일 안팎이라 거래일 기준 년수가 조금 짧게 잡히고, 그만큼 CAGR이 약간 높게 나온다. 어느 방법이든 비교하는 대상끼리 같은 방법을 쓰면 된다.</p>
+
+<h2 id="cagr을-쓸-때-주의할-점">CAGR을 쓸 때 주의할 점</h2>
+
+<ul>
+  <li><strong>기간이 너무 짧을 때</strong>: 석 달에 10% 오른 것을 연환산하면 아래처럼 크게 부풀려진다. 1년 미만 기간에는 그냥 기간 수익률을 쓰는 편이 낫다.</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"3개월 10% 상승의 CAGR: </span><span class="si">{</span><span class="n">cagr</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3개월 10% 상승의 CAGR: 46.41%
+</code></pre></div></div>
+
+<ul>
+  <li><strong>중간에 돈을 넣거나 뺐을 때</strong>: CAGR은 처음과 끝 값만 본다. 적립식처럼 중간에 입출금이 있으면 엑셀의 <code class="language-plaintext highlighter-rouge">XIRR</code> 같은 내부수익률로 계산해야 한다.</li>
+  <li><strong>시작 값이 0이거나 음수일 때</strong>: 나눗셈이나 거듭제곱근이 성립하지 않아 계산할 수 없다.</li>
+  <li><strong>위험은 보여 주지 않는다</strong>: CAGR이 같아도 중간에 반 토막이 났던 전략과 꾸준히 오른 전략은 전혀 다르다. MDD를 함께 봐야 한다.</li>
+</ul>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>계산</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>시작, 끝, 년수를 알 때</td>
+      <td><code class="language-plaintext highlighter-rouge">(끝 / 시작) ** (1 / 년수) - 1</code></td>
+    </tr>
+    <tr>
+      <td>해마다의 수익률 목록</td>
+      <td><code class="language-plaintext highlighter-rouge">np.prod(1 + r) ** (1 / len(r)) - 1</code></td>
+    </tr>
+    <tr>
+      <td>엑셀</td>
+      <td><code class="language-plaintext highlighter-rouge">=(끝/시작)^(1/년수)-1</code> 또는 <code class="language-plaintext highlighter-rouge">=RRI(년수, 시작, 끝)</code></td>
+    </tr>
+    <tr>
+      <td>날짜만 있을 때</td>
+      <td><code class="language-plaintext highlighter-rouge">(끝 날짜 - 시작 날짜).days / 365.25</code>로 년수</td>
+    </tr>
+    <tr>
+      <td>중간 입출금이 있을 때</td>
+      <td>CAGR 대신 <code class="language-plaintext highlighter-rouge">XIRR</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>CAGR로 얼마나 벌었는지 봤다면 얼마나 잃을 수 있었는지도 봐야 한다. 최대 낙폭 계산은 <a href="/quant/mdd-calc/">MDD 뜻과 계산법</a>에, 위험 대비 수익을 한 숫자로 보는 방법은 <a href="/quant/sharpe-ratio/">변동성과 샤프 지수</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>CAGR 뜻이 뭔가?</h3>
+<p>CAGR(Compound Annual Growth Rate)은 연평균 성장률, 또는 연복리 수익률이다. 처음 값이 끝 값이 되기까지 매년 같은 비율로 자랐다고 가정했을 때의 한 해 성장률이다.</p>
+
+
+<h3>CAGR 계산 공식은?</h3>
+<p>CAGR = (끝 값 / 시작 값)^(1 / 년수) - 1이다. 1,000만 원이 5년 뒤 2,000만 원이 됐다면 2^(1/5) - 1 = 약 14.87%다.</p>
+
+
+<h3>엑셀에서 CAGR은 어떻게 계산하나?</h3>
+<p><code class="language-plaintext highlighter-rouge">=(끝/시작)^(1/년수)-1</code>로 직접 쓰거나 <code class="language-plaintext highlighter-rouge">=RRI(년수, 시작, 끝)</code> 함수를 쓴다. 두 결과는 같다. 셀 서식을 백분율로 바꾸면 14.87%처럼 보인다.</p>
+
+
+<h3>CAGR과 평균 수익률은 왜 다른가?</h3>
+<p>평균 수익률은 해마다의 수익률을 더해 나눈 산술 평균이고, CAGR은 복리를 반영한 기하 평균이다. +50% 다음 해 -50%면 산술 평균은 0%지만 실제로는 100이 75가 되어 CAGR은 약 -13.4%다.</p>
+
+
+<h3>기간이 1년이 안 되면 CAGR을 써도 되나?</h3>
+<p>계산은 되지만 권하지 않는다. 석 달에 10% 오른 것을 연환산하면 46%가 넘게 나와 성과가 부풀려 보인다. 보통 1년 이상의 기간에만 CAGR을 쓴다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://support.microsoft.com/en-us/office/rri-function-6f5822d8-7ef1-4233-944c-79e8172930f4">https://support.microsoft.com/en-us/office/rri-function-6f5822d8-7ef1-4233-944c-79e8172930f4</a></li>
+<li><a href="https://help.libreoffice.org/latest/en-US/text/scalc/01/func_rri.html">https://help.libreoffice.org/latest/en-US/text/scalc/01/func_rri.html</a></li>
+<li><a href="https://www.investopedia.com/terms/c/cagr.asp">https://www.investopedia.com/terms/c/cagr.asp</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=CAGR+%EB%9C%BB%EA%B3%BC+%EA%B3%84%EC%82%B0%EB%B2%95+-+%EC%97%B0%ED%8F%89%EA%B7%A0+%EC%84%B1%EC%9E%A5%EB%A5%A0+%EA%B3%B5%EC%8B%9D%2C+%EC%97%91%EC%85%80+RRI+%ED%95%A8%EC%88%98%2C+%ED%8C%8C%EC%9D%B4%EC%8D%AC+%EA%B3%84%EC%82%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fcagr-calc%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fcagr-calc%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fcagr-calc%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/ml/ollama-python/" class="pagination--pager" title="Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기
+">이전</a>
+    
+    
+      <a href="/etc/mcp-meaning/" class="pagination--pager" title="MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/quant/dual-momentum-backtest/">듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교</a><time datetime="2026-12-04T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/volatility-managed-portfolio/">변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira & Muir 2017, 파이썬)</a><time datetime="2026-12-02T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/rebalancing-backtest/">리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</a><time datetime="2026-11-30T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/halloween-effect/">핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&P500으로 확인 (논문과 파이썬 t검정)</a><time datetime="2026-11-28T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/time-series-momentum/">시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)</a><time datetime="2026-11-24T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/correlation-diversification/">상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</a><time datetime="2026-11-23T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/quant/cagr-calc/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/quant/cagr-calc"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

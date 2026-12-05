@@ -1,0 +1,816 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python으로 PDF를 이미지로 변환하기(pdf to image) - 정우일 블로그</title>
+<meta name="description" content="파이썬으로 PDF의 각 쪽을 PNG, JPG 이미지로 바꾸는 방법입니다. 설치가 간단한 PyMuPDF와 poppler가 필요한 pdf2image 두 가지를 해상도 설정과 함께 정리했습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python으로 PDF를 이미지로 변환하기(pdf to image)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdf-to-image/">
+
+
+  <meta property="og:description" content="파이썬으로 PDF의 각 쪽을 PNG, JPG 이미지로 바꾸는 방법입니다. 설치가 간단한 PyMuPDF와 poppler가 필요한 pdf2image 두 가지를 해상도 설정과 함께 정리했습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2023-03-04T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdf-to-image/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdf-to-image/"},
+    "headline": "Python으로 PDF를 이미지로 변환하기(pdf to image)",
+    "description": "파이썬으로 PDF의 각 쪽을 PNG, JPG 이미지로 바꾸는 방법입니다. 설치가 간단한 PyMuPDF와 poppler가 필요한 pdf2image 두 가지를 해상도 설정과 함께 정리했습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2023-03-04T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "파이썬으로 PDF를 이미지로 바꾸는 가장 간단한 방법은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "pip install PyMuPDF로 설치한 뒤 pymupdf.open()으로 PDF를 열고 쪽마다 page.get_pixmap().save(\"0.png\")를 호출하면 됩니다. 다른 프로그램을 따로 설치할 필요가 없습니다."}},
+      {"@type": "Question", "name": "변환한 이미지가 흐릿한데 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "page.get_pixmap(dpi=200)처럼 dpi 값을 올립니다. 값을 주지 않으면 72dpi로 변환되어 글자가 뭉개져 보일 수 있습니다."}},
+      {"@type": "Question", "name": "import fitz와 import pymupdf는 무엇이 다른가요?", "acceptedAnswer": {"@type": "Answer", "text": "같은 라이브러리입니다. 예전 이름이 fitz였고 지금은 pymupdf를 씁니다. 최신 버전에서 fitz를 쓰면 곧 없어진다는 경고가 나오므로 새 코드는 import pymupdf로 씁니다."}},
+      {"@type": "Question", "name": "pdf2image에서 poppler를 찾을 수 없다는 오류가 납니다.", "acceptedAnswer": {"@type": "Answer", "text": "pdf2image는 poppler라는 프로그램을 불러서 변환합니다. 윈도우는 poppler를 내려받아 bin 폴더를 PATH에 추가하고, 맥은 brew install poppler, 리눅스는 poppler-utils를 설치합니다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python으로 PDF를 이미지로 변환하기(pdf to image)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Python으로 PDF를 이미지로 변환하기(pdf to image)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">파이썬으로 PDF파일을 이미지 파일(JPG, PNG)로 변환하는 방법
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2023-03-04T00:00:00+09:00">2023년 3월 4일</time> 작성<span class="page-head__updated">, <time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time> 수정</span>
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python으로 PDF를 이미지로 변환하기(pdf to image)">
+    <meta itemprop="description" content="파이썬으로 PDF파일을 이미지 파일(JPG, PNG)로 변환하는 방법">
+    <meta itemprop="datePublished" content="March 04, 2023">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#예제-pdf-파일-준비하기">예제 PDF 파일 준비하기</a></li>
+  <li><a href="#pymupdf-설치하기">PyMuPDF 설치하기</a></li>
+  <li><a href="#pymupdf로-pdf를-png로-변환하기">PyMuPDF로 PDF를 PNG로 변환하기</a>
+    <ul>
+      <li><a href="#해상도-높이기-jpg로-저장하기">해상도 높이기, JPG로 저장하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#pdf2image-설치하기">pdf2image 설치하기</a>
+    <ul>
+      <li><a href="#windows">Windows</a></li>
+      <li><a href="#mac">Mac</a></li>
+      <li><a href="#linux">Linux</a></li>
+    </ul>
+  </li>
+  <li><a href="#pdf2image로-pdf를-jpg로-변환하기">pdf2image로 PDF를 JPG로 변환하기</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>파이썬으로 PDF 파일을 JPG이나 PNG와 같은 이미지 파일로 변환하는 방법에 대해 알아보겠습니다. PyMuPDF, pdf2image와 같은 라이브러리를 사용하면 PDF 파일을 쉽게 이미지 파일로 변환할 수 있습니다. 따로 설치할 프로그램이 없는 PyMuPDF가 가장 간단하고, pdf2image는 poppler를 먼저 설치해야 합니다.</p>
+
+<p>PyMuPDF 코드는 2026년 12월에 PyMuPDF 2.2에서 다시 실행해 확인했습니다.</p>
+
+<p><br /></p>
+
+<h2 id="예제-pdf-파일-준비하기">예제 PDF 파일 준비하기</h2>
+
+<p>이미지 파일로 변환할 <strong>예제 PDF 파일</strong>(sample.pdf)를 준비합니다. 다운로드한 파일이 위치한 경로를 ‘PDF_FILE_PATH’ 변수에 할당합니다.</p>
+
+<ul>
+  <li>예제 PDF 파일 출처: <a href="https://www.molit.go.kr/USR/NEWS/m_72/dtl.jsp?lcmspage=1&amp;id=95088010">국토교통부, [참고] 제주 제2공항 기본계획(안) 공개, 제주도와 협의 착수</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 예제 PDF 파일 경로
+</span><span class="n">PDF_FILE_PATH</span> <span class="o">=</span> <span class="s">"./data/sample.pdf"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="pymupdf-설치하기">PyMuPDF 설치하기</h2>
+
+<ul>
+  <li>관련 사이트
+    <ul>
+      <li><a href="https://github.com/pymupdf/PyMuPDF">GitHub - PyMuPDF</a></li>
+      <li><a href="https://pypi.org/project/PyMuPDF/">PyPI - PyMuPDF</a></li>
+      <li><a href="https://pymupdf.readthedocs.io/en/latest/">Docs - PyMuPDF</a></li>
+    </ul>
+  </li>
+  <li>설치
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>PyMuPDF
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="pymupdf로-pdf를-png로-변환하기">PyMuPDF로 PDF를 PNG로 변환하기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pymupdf</span>
+
+<span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">PDF_FILE_PATH</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">doc</span><span class="p">):</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_pixmap</span><span class="p">()</span>
+    <span class="n">img</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="sa">f</span><span class="s">"./data/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s">.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>예전에는 <code class="language-plaintext highlighter-rouge">import fitz</code>로 불러왔지만, 지금은 <code class="language-plaintext highlighter-rouge">import pymupdf</code>를 씁니다. <code class="language-plaintext highlighter-rouge">fitz</code>라는 이름은 곧 없어질 예정이라 최신 버전에서는 경고가 나옵니다.</p>
+
+<h3 id="해상도-높이기-jpg로-저장하기">해상도 높이기, JPG로 저장하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">get_pixmap()</code>을 그대로 쓰면 72dpi로 변환되어 A4 한 쪽이 595x842픽셀밖에 되지 않습니다. 글자가 흐릿하면 <code class="language-plaintext highlighter-rouge">dpi</code> 값을 올립니다. 200dpi로 하면 A4 한 쪽이 1653x2339픽셀이 됩니다. 저장할 파일 이름의 확장자를 <code class="language-plaintext highlighter-rouge">.jpg</code>로 바꾸면 JPG로 저장됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pymupdf</span>
+
+<span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">PDF_FILE_PATH</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">doc</span><span class="p">):</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_pixmap</span><span class="p">(</span><span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+    <span class="n">img</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="sa">f</span><span class="s">"./data/</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s">.jpg"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2023-03-04-pdf-to-image/6.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="pdf2image-설치하기">pdf2image 설치하기</h2>
+
+<ul>
+  <li>관련 사이트
+    <ul>
+      <li><a href="https://github.com/Belval/pdf2image">GitHub-pdf2image</a></li>
+      <li><a href="https://pypi.org/project/pdf2image/1.16.3/">PyPI-pdf2image</a></li>
+      <li><a href="https://pdf2image.readthedocs.io/en/latest/index.html">Docs-pdf2image</a></li>
+    </ul>
+  </li>
+</ul>
+
+<p><br /></p>
+
+<h3 id="windows">Windows</h3>
+
+<p>윈도우 환경에서는 윈도우용 poppler를 빌드하거나 다운로드해야 합니다. 가장 최신 버전을 사용하는 것을 권장합니다. <a href="https://github.com/oschwartz10612/poppler-windows/releases/">@oschwartz10612 version</a>에 접속 후 가장 위에 있는 최신 버전의 zip 파일을 다운로드합니다. 아래 설명은 글을 처음 쓸 때의 버전(‘Release-23.01.0-0.zip’)을 기준으로 하므로, 폴더 이름의 버전 숫자는 받은 파일에 맞춰 바꿔서 읽으면 됩니다.</p>
+
+<p><img src="/assets/img/post_img/2023-03-04-pdf-to-image/1.png" alt="PNG" class="align-center" /></p>
+
+<p>다운로드한 파일(‘Release-23.01.0-0.zip’)을 C드라이브 하위에 압축해제(‘C:/poppler-23.01.0’)합니다.</p>
+
+<p>그 다음 윈도우 키를 누르고 ‘시스템 환경 변수 편집’을 검색 후 실행합니다. ‘시스템 속성’ 창이 열리면 ‘고급’ 탭에서 ‘환경 변수’ 버튼을 클릭합니다.</p>
+
+<p><img src="/assets/img/post_img/2023-03-04-pdf-to-image/2.png" alt="PNG" class="align-center" /></p>
+
+<p>사용자 변수에서 ‘Path’ 항목을 찾아 클릭 후 ‘편집’ 버튼을 클릭합니다.</p>
+
+<p><img src="/assets/img/post_img/2023-03-04-pdf-to-image/3.png" alt="PNG" class="align-center" /></p>
+
+<p>‘새로 만들기’ 버튼을 클릭 후 ‘C:/poppler-23.01.0/Library/bin’를 입력후 ‘확인’ 버튼을 클릭합니다.</p>
+
+<p><img src="/assets/img/post_img/2023-03-04-pdf-to-image/4.png" alt="PNG" class="align-center" /></p>
+
+<p>poppler 설치와 설정이 끝났다면 명령 프롬프트(CMD)를 열어 다음 명령어를 입력해 pdf2image를 설치합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pdf2image
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="mac">Mac</h3>
+
+<p>맥 환경에서는 brew로 poppler를 먼저 설치해야합니다. 터미널을 열어 아래 명령어를 순서대로 입력해 poppler와 pdf2image를 설치합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brew <span class="nb">install </span>poppler
+pip <span class="nb">install </span>pdf2image
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="linux">Linux</h3>
+
+<p>대부분의 리눅스 배포판은 pdftoppm와 pdftocairo와 함께 제공됩니다. 설치되지 않은 경우 패키지 관리자를 참조해 poppler-utils를 설치해야 합니다. poppler-utils 설치 후 다음 명령어를 입력해 pdf2image를 설치합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pdf2image
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="pdf2image로-pdf를-jpg로-변환하기">pdf2image로 PDF를 JPG로 변환하기</h2>
+
+<p>다음은 pdf2image 라이브러리를 사용해 PDF 파일의 각 페이지를 이미지로 변환하는 코드입니다.</p>
+
+<p>먼저 pdf2image 라이브러리에서 convert_from_path 함수를 불러옵니다. PDF 파일 경로를 인자로 넣어 convert_from_path() 함수를 호출해 PDF 파일의 모든 페이지를 이미지 형식으로 변환합니다. 이때 변환된 이미지들은 pages라는 변수에 리스트 형태로 저장됩니다.</p>
+
+<p>그 다음 반복문을 이용해 pages 리스트에 있는 이미지들을 하나씩 꺼내 해당 이미지를 JPEG 형식으로 저장합니다. 이때 파일명은 페이지 번호로 지정됩니다. 예를 들어 첫 번째 페이지는 ‘./data/0.jpg’의 파일명으로 저장됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pdf2image</span> <span class="kn">import</span> <span class="n">convert_from_path</span>
+<span class="n">pages</span> <span class="o">=</span> <span class="n">convert_from_path</span><span class="p">(</span><span class="n">PDF_FILE_PATH</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pages</span><span class="p">):</span>
+    <span class="n">page</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="sa">f</span><span class="s">"./data/</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">.jpg"</span><span class="p">,</span> <span class="s">"JPEG"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2023-03-04-pdf-to-image/5.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li>예제 PDF 파일 출처: <a href="https://www.molit.go.kr/USR/NEWS/m_72/dtl.jsp?lcmspage=1&amp;id=95088010">국토교통부, [참고] 제주 제2공항 기본계획(안) 공개, 제주도와 협의 착수</a></li>
+</ul>
+
+<p><br /></p>
+
+<p><strong>이어서 읽기</strong> <a href="/python/pdf-merge-split/">Python으로 PDF 합치기, 나누기, 회전하기</a>, <a href="/python/images-to-pdf/">이미지 여러 장을 PDF 하나로 합치기</a>, <a href="/python/pdf-extract-images/">PDF 이미지 추출</a></p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>파이썬으로 PDF를 이미지로 바꾸는 가장 간단한 방법은 무엇인가요?</h3>
+<p><code class="language-plaintext highlighter-rouge">pip install PyMuPDF</code>로 설치한 뒤 <code class="language-plaintext highlighter-rouge">pymupdf.open()</code>으로 PDF를 열고 쪽마다 <code class="language-plaintext highlighter-rouge">page.get_pixmap().save("0.png")</code>를 호출하면 됩니다. 다른 프로그램을 따로 설치할 필요가 없습니다.</p>
+
+
+<h3>변환한 이미지가 흐릿한데 어떻게 하나요?</h3>
+<p><code class="language-plaintext highlighter-rouge">page.get_pixmap(dpi=200)</code>처럼 dpi 값을 올립니다. 값을 주지 않으면 72dpi로 변환되어 글자가 뭉개져 보일 수 있습니다.</p>
+
+
+<h3>import fitz와 import pymupdf는 무엇이 다른가요?</h3>
+<p>같은 라이브러리입니다. 예전 이름이 fitz였고 지금은 pymupdf를 씁니다. 최신 버전에서 fitz를 쓰면 곧 없어진다는 경고가 나오므로 새 코드는 <code class="language-plaintext highlighter-rouge">import pymupdf</code>로 씁니다.</p>
+
+
+<h3>pdf2image에서 poppler를 찾을 수 없다는 오류가 납니다.</h3>
+<p>pdf2image는 poppler라는 프로그램을 불러서 변환합니다. 윈도우는 poppler를 내려받아 bin 폴더를 PATH에 추가하고, 맥은 <code class="language-plaintext highlighter-rouge">brew install poppler</code>, 리눅스는 poppler-utils를 설치합니다.</p>
+
+
+
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pdf2image" class="page__taxonomy-item" rel="tag">pdf2image</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#pdf" class="page__taxonomy-item" rel="tag">pdf</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#pymupdf" class="page__taxonomy-item" rel="tag">pymupdf</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python%EC%9C%BC%EB%A1%9C+PDF%EB%A5%BC+%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C+%EB%B3%80%ED%99%98%ED%95%98%EA%B8%B0%28pdf+to+image%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-to-image%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-to-image%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-to-image%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/chatgpt-api/" class="pagination--pager" title="ChatGPT API Python 사용법 (feat.DALL-E, Karlo)
+">이전</a>
+    
+    
+      <a href="/python/pdf-to-text/" class="pagination--pager" title="Python으로 PDF에서 텍스트 추출하기(pdf to text)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdf-to-image/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdf-to-image"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

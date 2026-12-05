@@ -1,0 +1,975 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교 - 정우일 블로그</title>
+<meta name="description" content="위도 경도 두 지점의 거리를 파이썬으로 계산하는 방법을 하버사인 공식 직접 구현, pyproj Geod, geopy로 비교하고, 판다스로 여러 지점을 한 번에 계산해 가장 가까운 지점을 찾는 코드까지 실제 결과로 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교">
+<meta property="og:url" content="https://wooiljeong.github.io/python/distance-latlon/">
+
+
+  <meta property="og:description" content="위도 경도 두 지점의 거리를 파이썬으로 계산하는 방법을 하버사인 공식 직접 구현, pyproj Geod, geopy로 비교하고, 판다스로 여러 지점을 한 번에 계산해 가장 가까운 지점을 찾는 코드까지 실제 결과로 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-20T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/distance-latlon/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/distance-latlon/"},
+    "headline": "위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교",
+    "description": "위도 경도 두 지점의 거리를 파이썬으로 계산하는 방법을 하버사인 공식 직접 구현, pyproj Geod, geopy로 비교하고, 판다스로 여러 지점을 한 번에 계산해 가장 가까운 지점을 찾는 코드까지 실제 결과로 정리했다.",
+    
+    "datePublished": "2026-11-20T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "위도 경도로 두 지점 사이 거리를 구하는 공식은?", "acceptedAnswer": {"@type": "Answer", "text": "지구를 구로 보는 하버사인(haversine) 공식이 가장 흔하다. 두 점의 위도와 경도를 라디안으로 바꾸고 2 * R * asin(sqrt(a))로 계산하며, R은 평균 반지름 6371km를 쓴다."}},
+      {"@type": "Question", "name": "하버사인 공식은 얼마나 정확한가?", "acceptedAnswer": {"@type": "Answer", "text": "지구가 완전한 구가 아니라서 타원체로 계산한 값과 조금 다르다. 이 글의 실행 결과에서 서울-부산(약 325km)은 약 0.2km(0.06%), 서울-제주(약 453km)는 약 1km(0.22%) 차이가 났다."}},
+      {"@type": "Question", "name": "가장 정확한 거리는 어떻게 구하나?", "acceptedAnswer": {"@type": "Answer", "text": "WGS84 타원체 위의 최단 거리(측지선)를 계산하는 pyproj.Geod(ellps=\"WGS84\").inv()나 geopy.distance.geodesic()을 쓴다. 두 결과는 같은 알고리즘이라 거의 같다."}},
+      {"@type": "Question", "name": "판다스로 수만 개 지점의 거리를 빠르게 구하려면?", "acceptedAnswer": {"@type": "Answer", "text": "행마다 함수를 부르지 말고 넘파이로 하버사인을 벡터화하거나, Geod.inv()에 배열을 통째로 넣는다. 반복문보다 수십 배 이상 빠르다."}},
+      {"@type": "Question", "name": "geopy의 distance()는 어떤 방법을 쓰나?", "acceptedAnswer": {"@type": "Answer", "text": "geopy.distance.distance는 geodesic과 같고 WGS84 타원체를 쓴다. 구 모델이 필요하면 great_circle을 쓴다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교">
+    <meta itemprop="description" content="위도 경도로 두 지점 사이 거리를 구할 때는 하버사인(haversine) 공식을 직접 쓰거나, pyproj의 Geod, geopy의 geodesic을 쓴다. 대략적인 거리면 하버사인으로 충분하고, 정확한 거리가 필요하면 지구를 타원체로 계산하는 Geod나 geodesic을 쓴다. 입력은 모두 WGS84 위도와 경도(EPSG:4326)여야 하는데, 좌표계가 무엇인지 헷갈리면 WGS84 좌표계와 EPSG 코드 정리를 먼저 보면 된다.">
+    <meta itemprop="datePublished" content="November 20, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#결론부터">결론부터</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-지점">예제 지점</a></li>
+  <li><a href="#하버사인-공식으로-거리-계산하기">하버사인 공식으로 거리 계산하기</a></li>
+  <li><a href="#pyproj-geod로-정확한-거리-계산하기">pyproj Geod로 정확한 거리 계산하기</a></li>
+  <li><a href="#geopy로-거리-계산하기">geopy로 거리 계산하기</a></li>
+  <li><a href="#세-방법-결과-비교">세 방법 결과 비교</a></li>
+  <li><a href="#판다스로-여러-지점-거리-한-번에-계산하기-벡터화">판다스로 여러 지점 거리 한 번에 계산하기 (벡터화)</a></li>
+  <li><a href="#가장-가까운-지점-찾기">가장 가까운 지점 찾기</a></li>
+  <li><a href="#자주-하는-실수">자주 하는 실수</a>
+    <ul>
+      <li><a href="#위도와-경도-순서를-바꿔-넣음">위도와 경도 순서를 바꿔 넣음</a></li>
+      <li><a href="#도-단위를-라디안으로-안-바꿈">도 단위를 라디안으로 안 바꿈</a></li>
+      <li><a href="#tm-좌표에-하버사인을-씀">TM 좌표에 하버사인을 씀</a></li>
+      <li><a href="#직선-거리와-도로-거리">직선 거리와 도로 거리</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>위도 경도로 두 지점 사이 거리를 구할 때는 하버사인(haversine) 공식을 직접 쓰거나, pyproj의 <code class="language-plaintext highlighter-rouge">Geod</code>, geopy의 <code class="language-plaintext highlighter-rouge">geodesic</code>을 쓴다. 대략적인 거리면 하버사인으로 충분하고, 정확한 거리가 필요하면 지구를 타원체로 계산하는 <code class="language-plaintext highlighter-rouge">Geod</code>나 <code class="language-plaintext highlighter-rouge">geodesic</code>을 쓴다. 입력은 모두 WGS84 위도와 경도(EPSG:4326)여야 하는데, 좌표계가 무엇인지 헷갈리면 <a href="/python/wgs84-epsg/">WGS84 좌표계와 EPSG 코드 정리</a>를 먼저 보면 된다.</p>
+
+<p>이 글의 코드는 Python 3.12, pyproj 3.8.0, geopy 2.5.0, numpy 2.5, pandas 3.1에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="결론부터">결론부터</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방법</th>
+      <th>지구 모델</th>
+      <th>정확도</th>
+      <th>속도</th>
+      <th>설치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>하버사인 직접 구현</td>
+      <td>구 (반지름 6371km)</td>
+      <td>0.5% 이내 오차</td>
+      <td>넘파이로 벡터화하면 빠름</td>
+      <td>필요 없음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pyproj.Geod.inv()</code></td>
+      <td>WGS84 타원체</td>
+      <td>mm 수준</td>
+      <td>배열을 넣으면 빠름</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install pyproj</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">geopy.distance.geodesic()</code></td>
+      <td>WGS84 타원체</td>
+      <td>mm 수준</td>
+      <td>한 쌍씩이라 느림</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install geopy</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">geopy.distance.great_circle()</code></td>
+      <td>구</td>
+      <td>하버사인과 같음</td>
+      <td>한 쌍씩</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install geopy</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>여러 지점을 판다스로 다룬다면 <code class="language-plaintext highlighter-rouge">Geod.inv()</code>에 열을 통째로 넣는 방법을 권한다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pyproj geopy pandas
+</code></pre></div></div>
+
+<h2 id="예제-지점">예제 지점</h2>
+
+<p>서울시청과 몇몇 광역시청의 위도와 경도를 쓴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">points</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"서울시청"</span><span class="p">:</span> <span class="p">(</span><span class="mf">37.5665</span><span class="p">,</span> <span class="mf">126.9780</span><span class="p">),</span>
+    <span class="s">"광화문"</span><span class="p">:</span> <span class="p">(</span><span class="mf">37.5759</span><span class="p">,</span> <span class="mf">126.9768</span><span class="p">),</span>
+    <span class="s">"대전시청"</span><span class="p">:</span> <span class="p">(</span><span class="mf">36.3504</span><span class="p">,</span> <span class="mf">127.3845</span><span class="p">),</span>
+    <span class="s">"부산시청"</span><span class="p">:</span> <span class="p">(</span><span class="mf">35.1796</span><span class="p">,</span> <span class="mf">129.0756</span><span class="p">),</span>
+    <span class="s">"제주시청"</span><span class="p">:</span> <span class="p">(</span><span class="mf">33.4996</span><span class="p">,</span> <span class="mf">126.5312</span><span class="p">),</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>값은 (위도, 경도) 순서다. 라이브러리마다 위도와 경도 중 무엇을 먼저 받는지 다르므로 아래에서 넣는 순서를 잘 봐야 한다.</p>
+
+<h2 id="하버사인-공식으로-거리-계산하기">하버사인 공식으로 거리 계산하기</h2>
+
+<p>하버사인 공식은 지구를 반지름 R인 구로 보고, 두 점을 잇는 대원(구 위의 최단 경로)의 길이를 구한다. 위도를 φ, 경도를 λ라 하면 다음과 같다.</p>
+
+<ul>
+  <li>a = sin²(Δφ/2) + cos φ₁ × cos φ₂ × sin²(Δλ/2)</li>
+  <li>거리 = 2R × asin(√a)</li>
+</ul>
+
+<p>파이썬 표준 라이브러리 <code class="language-plaintext highlighter-rouge">math</code>만으로 만들 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">math</span>
+
+<span class="k">def</span> <span class="nf">haversine</span><span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="mf">6371.0088</span><span class="p">):</span>
+    <span class="n">p1</span><span class="p">,</span> <span class="n">p2</span> <span class="o">=</span> <span class="n">math</span><span class="p">.</span><span class="n">radians</span><span class="p">(</span><span class="n">lat1</span><span class="p">),</span> <span class="n">math</span><span class="p">.</span><span class="n">radians</span><span class="p">(</span><span class="n">lat2</span><span class="p">)</span>
+    <span class="n">dp</span> <span class="o">=</span> <span class="n">p2</span> <span class="o">-</span> <span class="n">p1</span>
+    <span class="n">dl</span> <span class="o">=</span> <span class="n">math</span><span class="p">.</span><span class="n">radians</span><span class="p">(</span><span class="n">lon2</span> <span class="o">-</span> <span class="n">lon1</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="n">dp</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">math</span><span class="p">.</span><span class="n">cos</span><span class="p">(</span><span class="n">p1</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="p">.</span><span class="n">cos</span><span class="p">(</span><span class="n">p2</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="n">dl</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">R</span> <span class="o">*</span> <span class="n">math</span><span class="p">.</span><span class="n">asin</span><span class="p">(</span><span class="n">math</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">haversine</span><span class="p">(</span><span class="o">*</span><span class="n">points</span><span class="p">[</span><span class="s">"서울시청"</span><span class="p">],</span> <span class="o">*</span><span class="n">points</span><span class="p">[</span><span class="s">"부산시청"</span><span class="p">]),</span> <span class="mi">3</span><span class="p">),</span> <span class="s">"km"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>325.112 km
+</code></pre></div></div>
+
+<p>R에는 지구 평균 반지름 6371.0088km를 썼다. 6371을 넣어도 차이는 미미하다.</p>
+
+<h2 id="pyproj-geod로-정확한-거리-계산하기">pyproj Geod로 정확한 거리 계산하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">pyproj.Geod</code>는 WGS84 같은 타원체 위에서 최단 거리(측지선, geodesic)를 계산한다. <code class="language-plaintext highlighter-rouge">inv()</code>는 경도, 위도 순서로 받고 (출발 방위각, 도착 방위각, 거리 m)를 돌려준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pyproj</span> <span class="kn">import</span> <span class="n">Geod</span>
+
+<span class="n">geod</span> <span class="o">=</span> <span class="n">Geod</span><span class="p">(</span><span class="n">ellps</span><span class="o">=</span><span class="s">"WGS84"</span><span class="p">)</span>
+
+<span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="s">"서울시청"</span><span class="p">]</span>
+<span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="s">"부산시청"</span><span class="p">]</span>
+<span class="n">az12</span><span class="p">,</span> <span class="n">az21</span><span class="p">,</span> <span class="n">dist_m</span> <span class="o">=</span> <span class="n">geod</span><span class="p">.</span><span class="n">inv</span><span class="p">(</span><span class="n">lon1</span><span class="p">,</span> <span class="n">lat1</span><span class="p">,</span> <span class="n">lon2</span><span class="p">,</span> <span class="n">lat2</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"거리 </span><span class="si">{</span><span class="n">dist_m</span> <span class="o">/</span> <span class="mi">1000</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">f</span><span class="si">}</span><span class="s"> km, 출발 방위각 </span><span class="si">{</span><span class="n">az12</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="n">f</span><span class="si">}</span><span class="s">도"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>거리 324.915 km, 출발 방위각 144.0도
+</code></pre></div></div>
+
+<p>방위각은 북쪽을 0도로 시계 방향으로 잰 각도다. 서울에서 부산은 남동쪽이라 140도 안팎이 나온다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">inv()</code>에 위도를 먼저 넣으면 어떻게 될까.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">wrong</span> <span class="o">=</span> <span class="n">geod</span><span class="p">.</span><span class="n">inv</span><span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"순서를 바꿔 넣은 결과 </span><span class="si">{</span><span class="n">wrong</span> <span class="o">/</span> <span class="mi">1000</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">f</span><span class="si">}</span><span class="s"> km"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>순서를 바꿔 넣은 결과 nan km
+</code></pre></div></div>
+
+<p>예외 없이 <code class="language-plaintext highlighter-rouge">nan</code>이 나온다. 경도 126.978을 위도 자리에 넣으면 위도가 90도를 넘어 계산할 수 없기 때문이다. 다른 좌표에서는 <code class="language-plaintext highlighter-rouge">nan</code> 대신 틀린 숫자가 나올 수도 있으니, 경도가 먼저라는 점을 꼭 기억한다.</p>
+
+<h2 id="geopy로-거리-계산하기">geopy로 거리 계산하기</h2>
+
+<p>geopy는 (위도, 경도) 튜플을 받는다. <code class="language-plaintext highlighter-rouge">geodesic</code>은 타원체, <code class="language-plaintext highlighter-rouge">great_circle</code>은 구 모델이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">geopy.distance</span> <span class="kn">import</span> <span class="n">geodesic</span><span class="p">,</span> <span class="n">great_circle</span><span class="p">,</span> <span class="n">distance</span>
+
+<span class="n">seoul</span><span class="p">,</span> <span class="n">busan</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="s">"서울시청"</span><span class="p">],</span> <span class="n">points</span><span class="p">[</span><span class="s">"부산시청"</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"geodesic    "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">geodesic</span><span class="p">(</span><span class="n">seoul</span><span class="p">,</span> <span class="n">busan</span><span class="p">).</span><span class="n">km</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"great_circle"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">great_circle</span><span class="p">(</span><span class="n">seoul</span><span class="p">,</span> <span class="n">busan</span><span class="p">).</span><span class="n">km</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"distance    "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">distance</span><span class="p">(</span><span class="n">seoul</span><span class="p">,</span> <span class="n">busan</span><span class="p">).</span><span class="n">km</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>geodesic     324.915
+great_circle 325.112
+distance     324.915
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">distance</code>는 <code class="language-plaintext highlighter-rouge">geodesic</code>의 다른 이름이라 같은 값이 나온다.</p>
+
+<h2 id="세-방법-결과-비교">세 방법 결과 비교</h2>
+
+<p>서울시청에서 각 지점까지의 거리를 세 방법으로 구해 표로 비교한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="ow">in</span> <span class="n">points</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s">"서울시청"</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">haversine</span><span class="p">(</span><span class="o">*</span><span class="n">seoul</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">geod</span><span class="p">.</span><span class="n">inv</span><span class="p">(</span><span class="n">seoul</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">1000</span>
+    <span class="n">gp</span> <span class="o">=</span> <span class="n">geodesic</span><span class="p">(</span><span class="n">seoul</span><span class="p">,</span> <span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)).</span><span class="n">km</span>
+    <span class="n">rows</span><span class="p">.</span><span class="n">append</span><span class="p">({</span><span class="s">"도착"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s">"하버사인"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s">"pyproj Geod"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="s">"geopy geodesic"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">gp</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s">"차이(m)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">((</span><span class="n">h</span> <span class="o">-</span> <span class="n">g</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+                 <span class="s">"차이(%)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">((</span><span class="n">h</span> <span class="o">-</span> <span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="n">g</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">3</span><span class="p">)})</span>
+
+<span class="n">compare</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">compare</span><span class="p">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  도착    하버사인  pyproj Geod  geopy geodesic  차이(m)  차이(%)
+ 광화문   1.051        1.049           1.049    1.9  0.182
+대전시청 139.964      139.730         139.730  234.6  0.168
+부산시청 325.112      324.915         324.915  196.4  0.060
+제주시청 454.021      453.039         453.039  982.5  0.217
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">pyproj Geod</code>와 <code class="language-plaintext highlighter-rouge">geopy geodesic</code>은 같은 알고리즘(Karney)을 써서 값이 같다. 하버사인은 지구를 구로 보기 때문에 값이 조금 다르다. 이 표에서는 모두 하버사인이 조금 길게 나왔고, 남북 방향으로 먼 제주가 약 1km(0.22%)로 차이가 가장 컸다. 0.5% 이내라서 “가까운 순서 정렬”, “반경 몇 km 안 찾기” 같은 용도에는 하버사인으로 충분하다.</p>
+
+<h2 id="판다스로-여러-지점-거리-한-번에-계산하기-벡터화">판다스로 여러 지점 거리 한 번에 계산하기 (벡터화)</h2>
+
+<p>행이 많을 때 <code class="language-plaintext highlighter-rouge">df.apply()</code>로 한 행씩 함수를 부르면 느리다. 넘파이 함수로 하버사인을 다시 쓰면 열 전체를 한 번에 계산한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="k">def</span> <span class="nf">haversine_np</span><span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="mf">6371.0088</span><span class="p">):</span>
+    <span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">radians</span><span class="p">,</span> <span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">))</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">((</span><span class="n">lat2</span> <span class="o">-</span> <span class="n">lat1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">cos</span><span class="p">(</span><span class="n">lat1</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">cos</span><span class="p">(</span><span class="n">lat2</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">((</span><span class="n">lon2</span> <span class="o">-</span> <span class="n">lon1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">R</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">arcsin</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">100_000</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"lat"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">33.2</span><span class="p">,</span> <span class="mf">38.5</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span>
+    <span class="s">"lon"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">126.0</span><span class="p">,</span> <span class="mf">129.5</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span>
+<span class="p">})</span>
+
+<span class="n">df</span><span class="p">[</span><span class="s">"km_haversine"</span><span class="p">]</span> <span class="o">=</span> <span class="n">haversine_np</span><span class="p">(</span><span class="n">seoul</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">"lat"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">"lon"</span><span class="p">])</span>
+<span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="n">geod</span><span class="p">.</span><span class="n">inv</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">np</span><span class="p">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">df</span><span class="p">[</span><span class="s">"lon"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">df</span><span class="p">[</span><span class="s">"lat"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"km_geod"</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span> <span class="o">/</span> <span class="mi">1000</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">().</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">to_string</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"최대 차이(km):"</span><span class="p">,</span> <span class="nb">round</span><span class="p">((</span><span class="n">df</span><span class="p">[</span><span class="s">"km_haversine"</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s">"km_geod"</span><span class="p">]).</span><span class="nb">abs</span><span class="p">().</span><span class="nb">max</span><span class="p">(),</span> <span class="mi">3</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>      lat      lon  km_haversine  km_geod
+0  36.576  128.124       149.929  149.933
+1  34.630  126.744       327.215  326.532
+2  33.417  127.947       469.641  468.678
+3  33.288  128.651       499.341  498.440
+4  37.510  128.881       167.882  168.278
+최대 차이(km): 1.079
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Geod.inv()</code>도 넘파이 배열을 받는다. 출발점 하나와 여러 도착점을 계산할 때는 위처럼 출발점을 같은 길이의 배열로 맞춰 넣는다.</p>
+
+<p>세 방법의 속도를 재 보면 차이가 크다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">time</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10_000</span><span class="p">)</span>
+
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">sample</span><span class="p">.</span><span class="nb">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">haversine</span><span class="p">(</span><span class="n">seoul</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s">"lat"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s">"lon"</span><span class="p">]),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">haversine_np</span><span class="p">(</span><span class="n">seoul</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sample</span><span class="p">[</span><span class="s">"lat"</span><span class="p">],</span> <span class="n">sample</span><span class="p">[</span><span class="s">"lon"</span><span class="p">])</span>
+<span class="n">t2</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">geod</span><span class="p">.</span><span class="n">inv</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">),</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">np</span><span class="p">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">),</span> <span class="n">seoul</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+         <span class="n">sample</span><span class="p">[</span><span class="s">"lon"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">sample</span><span class="p">[</span><span class="s">"lat"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="n">t3</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"apply + math   : </span><span class="si">{</span><span class="p">(</span><span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="si">:</span><span class="mf">8.1</span><span class="n">f</span><span class="si">}</span><span class="s"> ms"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"넘파이 벡터화  : </span><span class="si">{</span><span class="p">(</span><span class="n">t2</span> <span class="o">-</span> <span class="n">t1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="si">:</span><span class="mf">8.1</span><span class="n">f</span><span class="si">}</span><span class="s"> ms"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"Geod.inv 배열  : </span><span class="si">{</span><span class="p">(</span><span class="n">t3</span> <span class="o">-</span> <span class="n">t2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="si">:</span><span class="mf">8.1</span><span class="n">f</span><span class="si">}</span><span class="s"> ms"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apply + math   :     74.8 ms
+넘파이 벡터화  :      1.4 ms
+Geod.inv 배열  :      8.6 ms
+</code></pre></div></div>
+
+<p>시간은 실행하는 컴퓨터에 따라 다르다. 이 실행에서는 넘파이 하버사인이 <code class="language-plaintext highlighter-rouge">apply</code>보다 약 50배 빨랐고, 타원체 계산을 하는 <code class="language-plaintext highlighter-rouge">Geod.inv</code>는 그보다 몇 배 느리지만 여전히 <code class="language-plaintext highlighter-rouge">apply</code>보다 훨씬 빨랐다.</p>
+
+<h2 id="가장-가까운-지점-찾기">가장 가까운 지점 찾기</h2>
+
+<p>매물 위치에서 가장 가까운 지하철역을 찾는 식의 문제다. 출발점 하나라면 모든 후보까지 거리를 구하고 가장 작은 값을 고르면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">stations</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"역"</span><span class="p">:</span> <span class="p">[</span><span class="s">"시청역"</span><span class="p">,</span> <span class="s">"광화문역"</span><span class="p">,</span> <span class="s">"종각역"</span><span class="p">,</span> <span class="s">"을지로입구역"</span><span class="p">,</span> <span class="s">"서울역"</span><span class="p">],</span>
+    <span class="s">"lat"</span><span class="p">:</span> <span class="p">[</span><span class="mf">37.5657</span><span class="p">,</span> <span class="mf">37.5710</span><span class="p">,</span> <span class="mf">37.5702</span><span class="p">,</span> <span class="mf">37.5660</span><span class="p">,</span> <span class="mf">37.5547</span><span class="p">],</span>
+    <span class="s">"lon"</span><span class="p">:</span> <span class="p">[</span><span class="mf">126.9772</span><span class="p">,</span> <span class="mf">126.9768</span><span class="p">,</span> <span class="mf">126.9831</span><span class="p">,</span> <span class="mf">126.9826</span><span class="p">,</span> <span class="mf">126.9707</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="n">here</span> <span class="o">=</span> <span class="p">(</span><span class="mf">37.5689</span><span class="p">,</span> <span class="mf">126.9800</span><span class="p">)</span>
+<span class="n">stations</span><span class="p">[</span><span class="s">"m"</span><span class="p">]</span> <span class="o">=</span> <span class="n">haversine_np</span><span class="p">(</span><span class="n">here</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">here</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">stations</span><span class="p">[</span><span class="s">"lat"</span><span class="p">],</span> <span class="n">stations</span><span class="p">[</span><span class="s">"lon"</span><span class="p">])</span> <span class="o">*</span> <span class="mi">1000</span>
+<span class="k">print</span><span class="p">(</span><span class="n">stations</span><span class="p">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s">"m"</span><span class="p">).</span><span class="nb">round</span><span class="p">({</span><span class="s">"m"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}).</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>     역     lat      lon      m
+   종각역 37.5702 126.9831  309.0
+  광화문역 37.5710 126.9768  366.0
+을지로입구역 37.5660 126.9826  396.0
+   시청역 37.5657 126.9772  433.0
+   서울역 37.5547 126.9707 1779.0
+</code></pre></div></div>
+
+<p>역 좌표는 예시를 위한 대략의 값이다.</p>
+
+<p>출발점도 여러 개라면 넘파이 브로드캐스팅으로 (출발점 수 × 후보 수) 거리 행렬을 만든 뒤 행마다 최솟값을 고른다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">homes</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"매물"</span><span class="p">:</span> <span class="p">[</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">,</span> <span class="s">"C"</span><span class="p">],</span>
+    <span class="s">"lat"</span><span class="p">:</span> <span class="p">[</span><span class="mf">37.5689</span><span class="p">,</span> <span class="mf">37.5560</span><span class="p">,</span> <span class="mf">37.5725</span><span class="p">],</span>
+    <span class="s">"lon"</span><span class="p">:</span> <span class="p">[</span><span class="mf">126.9800</span><span class="p">,</span> <span class="mf">126.9740</span><span class="p">,</span> <span class="mf">126.9850</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="n">D</span> <span class="o">=</span> <span class="n">haversine_np</span><span class="p">(</span><span class="n">homes</span><span class="p">[</span><span class="s">"lat"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">()[:,</span> <span class="bp">None</span><span class="p">],</span> <span class="n">homes</span><span class="p">[</span><span class="s">"lon"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">()[:,</span> <span class="bp">None</span><span class="p">],</span>
+                 <span class="n">stations</span><span class="p">[</span><span class="s">"lat"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">()[</span><span class="bp">None</span><span class="p">,</span> <span class="p">:],</span> <span class="n">stations</span><span class="p">[</span><span class="s">"lon"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">()[</span><span class="bp">None</span><span class="p">,</span> <span class="p">:])</span>
+<span class="n">homes</span><span class="p">[</span><span class="s">"가까운 역"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stations</span><span class="p">[</span><span class="s">"역"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">D</span><span class="p">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+<span class="n">homes</span><span class="p">[</span><span class="s">"거리(m)"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">D</span><span class="p">.</span><span class="nb">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">homes</span><span class="p">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>매물     lat     lon 가까운 역  거리(m)
+ A 37.5689 126.980   종각역  309.0
+ B 37.5560 126.974   서울역  325.0
+ C 37.5725 126.985   종각역  306.0
+</code></pre></div></div>
+
+<p>거리 행렬은 출발점 수 × 후보 수 크기라 둘 다 수만 개를 넘으면 메모리가 부족해진다. 그때는 <code class="language-plaintext highlighter-rouge">scikit-learn</code>의 <code class="language-plaintext highlighter-rouge">BallTree(metric="haversine")</code>처럼 공간 색인을 쓰는 편이 낫다.</p>
+
+<h2 id="자주-하는-실수">자주 하는 실수</h2>
+
+<h3 id="위도와-경도-순서를-바꿔-넣음">위도와 경도 순서를 바꿔 넣음</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>함수</th>
+      <th>넣는 순서</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>직접 만든 <code class="language-plaintext highlighter-rouge">haversine()</code></td>
+      <td>내가 정한 순서 (이 글은 위도, 경도)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pyproj.Geod.inv()</code></td>
+      <td>경도, 위도</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">geopy.distance.geodesic()</code></td>
+      <td>(위도, 경도) 튜플</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>순서를 바꿔도 대부분 오류가 나지 않고 틀린 값만 나온다. 서울-부산처럼 답을 아는 쌍으로 먼저 확인한다.</p>
+
+<h3 id="도-단위를-라디안으로-안-바꿈">도 단위를 라디안으로 안 바꿈</h3>
+
+<p><code class="language-plaintext highlighter-rouge">math.sin()</code>, <code class="language-plaintext highlighter-rouge">np.sin()</code>은 라디안을 받는다. 하버사인을 직접 만들 때 <code class="language-plaintext highlighter-rouge">radians()</code> 변환을 빼먹으면 터무니없는 값이 나온다.</p>
+
+<h3 id="tm-좌표에-하버사인을-씀">TM 좌표에 하버사인을 씀</h3>
+
+<p>EPSG:5186, 5179처럼 미터 단위 평면 좌표라면 하버사인이 아니라 피타고라스 공식 <code class="language-plaintext highlighter-rouge">sqrt(dx**2 + dy**2)</code>로 거리를 구한다. 위도와 경도로 바꾸는 방법은 <a href="/python/transform_coord/">Python으로 좌표계 변환하기</a>에 있다.</p>
+
+<h3 id="직선-거리와-도로-거리">직선 거리와 도로 거리</h3>
+
+<p>이 글의 거리는 모두 지표면 위의 직선(최단) 거리다. 실제로 걷거나 운전하는 거리는 지도 서비스의 길찾기 API로 구해야 한다.</p>
+
+<p>주소를 위도와 경도로 바꾸는 방법은 <a href="/python/geocoding/">지오코딩</a>에, 좌표계 코드의 뜻은 <a href="/python/wgs84-epsg/">WGS84 좌표계와 EPSG 코드 정리</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>위도 경도로 두 지점 사이 거리를 구하는 공식은?</h3>
+<p>지구를 구로 보는 하버사인(haversine) 공식이 가장 흔하다. 두 점의 위도와 경도를 라디안으로 바꾸고 <code class="language-plaintext highlighter-rouge">2 * R * asin(sqrt(a))</code>로 계산하며, R은 평균 반지름 6371km를 쓴다.</p>
+
+
+<h3>하버사인 공식은 얼마나 정확한가?</h3>
+<p>지구가 완전한 구가 아니라서 타원체로 계산한 값과 조금 다르다. 이 글의 실행 결과에서 서울-부산(약 325km)은 약 0.2km(0.06%), 서울-제주(약 453km)는 약 1km(0.22%) 차이가 났다.</p>
+
+
+<h3>가장 정확한 거리는 어떻게 구하나?</h3>
+<p>WGS84 타원체 위의 최단 거리(측지선)를 계산하는 <code class="language-plaintext highlighter-rouge">pyproj.Geod(ellps="WGS84").inv()</code>나 <code class="language-plaintext highlighter-rouge">geopy.distance.geodesic()</code>을 쓴다. 두 결과는 같은 알고리즘이라 거의 같다.</p>
+
+
+<h3>판다스로 수만 개 지점의 거리를 빠르게 구하려면?</h3>
+<p>행마다 함수를 부르지 말고 넘파이로 하버사인을 벡터화하거나, <code class="language-plaintext highlighter-rouge">Geod.inv()</code>에 배열을 통째로 넣는다. 반복문보다 수십 배 이상 빠르다.</p>
+
+
+<h3>geopy의 distance()는 어떤 방법을 쓰나?</h3>
+<p><code class="language-plaintext highlighter-rouge">geopy.distance.distance</code>는 <code class="language-plaintext highlighter-rouge">geodesic</code>과 같고 WGS84 타원체를 쓴다. 구 모델이 필요하면 <code class="language-plaintext highlighter-rouge">great_circle</code>을 쓴다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pyproj4.github.io/pyproj/stable/api/geod.html">https://pyproj4.github.io/pyproj/stable/api/geod.html</a></li>
+<li><a href="https://geopy.readthedocs.io/en/stable/#module-geopy.distance">https://geopy.readthedocs.io/en/stable/#module-geopy.distance</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Haversine_formula">https://en.wikipedia.org/wiki/Haversine_formula</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pyproj" class="page__taxonomy-item" rel="tag">pyproj</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%EC%9C%84%EB%8F%84+%EA%B2%BD%EB%8F%84%EB%A1%9C+%EA%B1%B0%EB%A6%AC+%EA%B3%84%EC%82%B0%ED%95%98%EA%B8%B0+-+%ED%8C%8C%EC%9D%B4%EC%8D%AC+%ED%95%98%EB%B2%84%EC%82%AC%EC%9D%B8+%EA%B3%B5%EC%8B%9D%2C+pyproj+Geod%2C+geopy+%EB%B9%84%EA%B5%90%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fdistance-latlon%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fdistance-latlon%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fdistance-latlon%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/momentum-jegadeesh-titman/" class="pagination--pager" title="모멘텀 전략 논문 쉽게 이해하기 - 오른 주식이 계속 오를까 (Jegadeesh &amp; Titman 1993, 파이썬)
+">이전</a>
+    
+    
+      <a href="/python/pptx-template-replace/" class="pagination--pager" title="PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/distance-latlon/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/distance-latlon"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

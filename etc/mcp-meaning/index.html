@@ -1,0 +1,946 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트 - 정우일 블로그</title>
+<meta name="description" content="MCP(Model Context Protocol)는 AI 프로그램을 외부 데이터와 도구에 연결하는 공개 표준이다. 호스트, 클라이언트, 서버의 역할과 도구, 리소스, 프롬프트, 전송 방식(stdio, Streamable HTTP), 보안 주의점을 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/mcp-meaning/">
+
+
+  <meta property="og:description" content="MCP(Model Context Protocol)는 AI 프로그램을 외부 데이터와 도구에 연결하는 공개 표준이다. 호스트, 클라이언트, 서버의 역할과 도구, 리소스, 프롬프트, 전송 방식(stdio, Streamable HTTP), 보안 주의점을 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-08T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/mcp-meaning/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/mcp-meaning/"},
+    "headline": "MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트",
+    "description": "MCP(Model Context Protocol)는 AI 프로그램을 외부 데이터와 도구에 연결하는 공개 표준이다. 호스트, 클라이언트, 서버의 역할과 도구, 리소스, 프롬프트, 전송 방식(stdio, Streamable HTTP), 보안 주의점을 정리했다.",
+    
+    "datePublished": "2026-11-08T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "MCP는 무엇의 약자이고 무슨 뜻인가?", "acceptedAnswer": {"@type": "Answer", "text": "Model Context Protocol의 약자다. AI 프로그램이 파일, 데이터베이스, 외부 서비스 같은 데이터와 도구에 연결하는 방법을 정한 공개 표준 규약이다. 공식 문서는 AI 프로그램용 USB-C 포트에 빗댄다."}},
+      {"@type": "Question", "name": "MCP 서버와 MCP 클라이언트는 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "MCP 서버는 도구와 데이터를 내주는 프로그램이고, MCP 클라이언트는 AI 프로그램(호스트) 안에서 서버 하나와 연결을 맺는 부분이다. 호스트는 연결할 서버마다 클라이언트를 하나씩 만든다."}},
+      {"@type": "Question", "name": "MCP 서버는 무엇을 제공하나?", "acceptedAnswer": {"@type": "Answer", "text": "도구(tools), 리소스(resources), 프롬프트(prompts) 세 가지다. 도구는 AI가 실행하는 함수, 리소스는 읽어 갈 데이터, 프롬프트는 미리 만든 지시문 틀이다."}},
+      {"@type": "Question", "name": "MCP는 어디에서 쓸 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code, Claude 데스크톱 앱을 비롯해 공식 문서에 따르면 ChatGPT, Visual Studio Code, Cursor 같은 프로그램도 MCP를 지원한다. 한 번 만든 서버를 여러 프로그램에서 쓸 수 있다."}},
+      {"@type": "Question", "name": "아무 MCP 서버나 연결해도 안전한가?", "acceptedAnswer": {"@type": "Answer", "text": "아니다. 로컬 서버는 내 계정 권한으로 실행되고, 외부 내용을 가져오는 서버는 프롬프트 인젝션 위험이 있다. 출처를 믿을 수 있는 서버만, 필요한 권한만 주어 연결한다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트">
+    <meta itemprop="description" content="MCP(Model Context Protocol)는 AI 프로그램을 파일, 데이터베이스, 외부 서비스 같은 데이터와 도구에 연결하는 방법을 정한 공개 표준 규약이다. 공식 문서는 MCP를 “AI 프로그램용 USB-C 포트”에 빗댄다. 기기마다 다른 충전 단자 대신 USB-C 하나로 연결하듯, AI 프로그램마다 따로 연동 코드를 짜지 않고 MCP 규격에 맞춘 서버 하나를 여러 프로그램에 꽂아 쓴다. MCP를 쓰는 대표적인 프로그램이 Claude Code다.">
+    <meta itemprop="datePublished" content="November 08, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#mcp가-왜-필요한가">MCP가 왜 필요한가</a></li>
+  <li><a href="#호스트-클라이언트-서버">호스트, 클라이언트, 서버</a></li>
+  <li><a href="#서버가-제공하는-세-가지-도구-리소스-프롬프트">서버가 제공하는 세 가지: 도구, 리소스, 프롬프트</a>
+    <ul>
+      <li><a href="#파이썬으로-세-가지-직접-보기">파이썬으로 세 가지 직접 보기</a></li>
+      <li><a href="#클라이언트-쪽-기능">클라이언트 쪽 기능</a></li>
+    </ul>
+  </li>
+  <li><a href="#전송-방식-stdio와-streamable-http">전송 방식: stdio와 Streamable HTTP</a></li>
+  <li><a href="#api-직접-호출-앱-전용-플러그인과-무엇이-다른가">API 직접 호출, 앱 전용 플러그인과 무엇이 다른가</a></li>
+  <li><a href="#mcp는-어디서-쓰나">MCP는 어디서 쓰나</a></li>
+  <li><a href="#보안-믿을-수-있는-서버만-연결한다">보안: 믿을 수 있는 서버만 연결한다</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>MCP(Model Context Protocol)는 AI 프로그램을 파일, 데이터베이스, 외부 서비스 같은 데이터와 도구에 연결하는 방법을 정한 공개 표준 규약이다. 공식 문서는 MCP를 “AI 프로그램용 USB-C 포트”에 빗댄다. 기기마다 다른 충전 단자 대신 USB-C 하나로 연결하듯, AI 프로그램마다 따로 연동 코드를 짜지 않고 MCP 규격에 맞춘 서버 하나를 여러 프로그램에 꽂아 쓴다. MCP를 쓰는 대표적인 프로그램이 <a href="/etc/claude-code-start/">Claude Code</a>다.</p>
+
+<p>이 글의 예제 코드는 Python 3.12, mcp 2.3.0(공식 파이썬 SDK)에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>뜻</th>
+      <th>예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>호스트(host)</td>
+      <td>사용자가 쓰는 AI 프로그램</td>
+      <td>Claude Code, Claude 데스크톱 앱</td>
+    </tr>
+    <tr>
+      <td>클라이언트(client)</td>
+      <td>호스트 안에서 서버 하나와 연결을 맺는 부분</td>
+      <td>서버 3개를 연결하면 클라이언트도 3개</td>
+    </tr>
+    <tr>
+      <td>서버(server)</td>
+      <td>도구와 데이터를 내주는 프로그램</td>
+      <td>엑셀 요약 서버, 파일 시스템 서버</td>
+    </tr>
+    <tr>
+      <td>도구(tools)</td>
+      <td>AI가 실행하는 함수</td>
+      <td><code class="language-plaintext highlighter-rouge">summarize_table(path)</code></td>
+    </tr>
+    <tr>
+      <td>리소스(resources)</td>
+      <td>AI가 읽어 가는 데이터</td>
+      <td>파일 내용, DB 스키마</td>
+    </tr>
+    <tr>
+      <td>프롬프트(prompts)</td>
+      <td>미리 만든 지시문 틀</td>
+      <td>“이 자료를 검토해 줘” 템플릿</td>
+    </tr>
+    <tr>
+      <td>전송 방식</td>
+      <td>메시지를 실어 나르는 길</td>
+      <td>stdio(같은 컴퓨터), Streamable HTTP(원격)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="mcp가-왜-필요한가">MCP가 왜 필요한가</h2>
+
+<p>AI 모델은 혼자서는 내 컴퓨터의 엑셀 파일을 열거나 회사 DB를 조회하지 못한다. 그래서 AI 프로그램마다 “파일 읽기”, “DB 조회” 같은 기능을 붙여 왔는데, 프로그램이 다르면 같은 기능을 매번 새로 만들어야 했다.</p>
+
+<p>MCP는 이 연결 방식을 표준으로 정했다. 엑셀을 읽는 MCP 서버를 한 번 만들면, MCP를 지원하는 어떤 AI 프로그램에서도 같은 서버를 연결해 쓸 수 있다.</p>
+
+<h2 id="호스트-클라이언트-서버">호스트, 클라이언트, 서버</h2>
+
+<p>MCP는 클라이언트-서버 구조다. 세 가지 역할이 있다.</p>
+
+<ul>
+  <li><strong>MCP 호스트</strong>: 사용자가 직접 쓰는 AI 프로그램이다. Claude Code나 Claude 데스크톱 앱이 여기에 해당한다.</li>
+  <li><strong>MCP 클라이언트</strong>: 호스트 안에서 MCP 서버 하나와 연결을 유지하는 부분이다. 호스트는 연결할 서버마다 클라이언트를 하나씩 만든다.</li>
+  <li><strong>MCP 서버</strong>: 도구와 데이터를 내주는 프로그램이다. 내 컴퓨터에서 돌 수도 있고(로컬 서버), 인터넷 너머에서 돌 수도 있다(원격 서버).</li>
+</ul>
+
+<p>예를 들어 Claude Code에 엑셀 서버와 DB 서버를 연결하면, Claude Code(호스트) 안에 클라이언트가 둘 생기고 각각 자기 서버와 따로 연결된다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Claude Code (호스트)
+ ├─ 클라이언트 1 ── 엑셀 요약 서버 (내 컴퓨터, stdio)
+ └─ 클라이언트 2 ── DB 서버 (원격, Streamable HTTP)
+</code></pre></div></div>
+
+<p>“서버”라는 이름 때문에 큰 서버 컴퓨터를 떠올리기 쉽지만, MCP 서버는 그저 규격에 맞춰 도구를 내주는 프로그램이다. 파이썬 파일 하나로도 만들 수 있다.</p>
+
+<h2 id="서버가-제공하는-세-가지-도구-리소스-프롬프트">서버가 제공하는 세 가지: 도구, 리소스, 프롬프트</h2>
+
+<p>MCP 서버가 내줄 수 있는 것은 세 종류다. 공식 문서는 이를 원시 기능(primitives)이라 부른다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>종류</th>
+      <th>누가 쓰나</th>
+      <th>하는 일</th>
+      <th>관련 메서드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>도구(tools)</td>
+      <td>AI가 필요할 때 실행</td>
+      <td>계산, 파일 처리, API 호출 같은 동작</td>
+      <td><code class="language-plaintext highlighter-rouge">tools/list</code>, <code class="language-plaintext highlighter-rouge">tools/call</code></td>
+    </tr>
+    <tr>
+      <td>리소스(resources)</td>
+      <td>호스트가 읽어 AI에게 맥락으로 제공</td>
+      <td>파일 내용, DB 레코드 같은 데이터</td>
+      <td><code class="language-plaintext highlighter-rouge">resources/list</code>, <code class="language-plaintext highlighter-rouge">resources/read</code></td>
+    </tr>
+    <tr>
+      <td>프롬프트(prompts)</td>
+      <td>사용자가 골라 씀</td>
+      <td>자주 쓰는 지시문 틀</td>
+      <td><code class="language-plaintext highlighter-rouge">prompts/list</code>, <code class="language-plaintext highlighter-rouge">prompts/get</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>클라이언트는 먼저 <code class="language-plaintext highlighter-rouge">*/list</code>로 서버에 무엇이 있는지 묻고, 그다음 <code class="language-plaintext highlighter-rouge">tools/call</code>로 도구를 실행하거나 <code class="language-plaintext highlighter-rouge">resources/read</code>, <code class="language-plaintext highlighter-rouge">prompts/get</code>으로 내용을 가져온다. 메시지 형식은 JSON-RPC 2.0(JSON으로 “이 함수를 이 인자로 불러 달라”고 요청하고 답을 받는 규칙)을 쓴다.</p>
+
+<h3 id="파이썬으로-세-가지-직접-보기">파이썬으로 세 가지 직접 보기</h3>
+
+<p>공식 파이썬 SDK로 도구, 리소스, 프롬프트를 하나씩 가진 작은 서버를 만들고, 같은 SDK의 클라이언트로 목록을 물어본다. 여기서는 서버 객체를 클라이언트에 바로 넘겨 한 프로세스 안에서 연결했다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">asyncio</span>
+<span class="kn">from</span> <span class="nn">mcp</span> <span class="kn">import</span> <span class="n">Client</span>
+<span class="kn">from</span> <span class="nn">mcp.server</span> <span class="kn">import</span> <span class="n">MCPServer</span>
+
+<span class="n">demo</span> <span class="o">=</span> <span class="n">MCPServer</span><span class="p">(</span><span class="s">"demo"</span><span class="p">)</span>
+
+<span class="o">@</span><span class="n">demo</span><span class="p">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="s">"""두 정수를 더한다."""</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+
+<span class="o">@</span><span class="n">demo</span><span class="p">.</span><span class="n">resource</span><span class="p">(</span><span class="s">"memo://today"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">today_memo</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="s">"""오늘의 업무 메모"""</span>
+    <span class="k">return</span> <span class="s">"월간 매출 보고서 17시 마감"</span>
+
+<span class="o">@</span><span class="n">demo</span><span class="p">.</span><span class="n">prompt</span><span class="p">()</span>
+<span class="k">def</span> <span class="nf">review</span><span class="p">(</span><span class="n">topic</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="s">"""자료 검토를 요청하는 프롬프트"""</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">topic</span><span class="si">}</span><span class="s"> 자료에서 숫자가 맞는지 검토해 줘"</span>
+
+<span class="k">async</span> <span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">Client</span><span class="p">(</span><span class="n">demo</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">list_tools</span><span class="p">()</span>
+        <span class="n">resources</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">list_resources</span><span class="p">()</span>
+        <span class="n">prompts</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">list_prompts</span><span class="p">()</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"도구:"</span><span class="p">,</span> <span class="p">[</span><span class="n">t</span><span class="p">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tools</span><span class="p">.</span><span class="n">tools</span><span class="p">])</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"리소스:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">uri</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resources</span><span class="p">.</span><span class="n">resources</span><span class="p">])</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"프롬프트:"</span><span class="p">,</span> <span class="p">[</span><span class="n">p</span><span class="p">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prompts</span><span class="p">.</span><span class="n">prompts</span><span class="p">])</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">call_tool</span><span class="p">(</span><span class="s">"add"</span><span class="p">,</span> <span class="p">{</span><span class="s">"a"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s">"b"</span><span class="p">:</span> <span class="mi">3</span><span class="p">})</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"tools/call -&gt;"</span><span class="p">,</span> <span class="n">result</span><span class="p">.</span><span class="n">content</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">)</span>
+        <span class="n">memo</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">read_resource</span><span class="p">(</span><span class="s">"memo://today"</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"resources/read -&gt;"</span><span class="p">,</span> <span class="n">memo</span><span class="p">.</span><span class="n">contents</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">)</span>
+        <span class="n">prompt</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">get_prompt</span><span class="p">(</span><span class="s">"review"</span><span class="p">,</span> <span class="p">{</span><span class="s">"topic"</span><span class="p">:</span> <span class="s">"1분기 매출"</span><span class="p">})</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"prompts/get -&gt;"</span><span class="p">,</span> <span class="n">prompt</span><span class="p">.</span><span class="n">messages</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">content</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+
+<span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>도구: ['add']
+리소스: ['memo://today']
+프롬프트: ['review']
+tools/call -&gt; 5
+resources/read -&gt; 월간 매출 보고서 17시 마감
+prompts/get -&gt; 1분기 매출 자료에서 숫자가 맞는지 검토해 줘
+</code></pre></div></div>
+
+<p>실제 AI 프로그램에서는 이 과정을 호스트가 대신한다. 호스트가 <code class="language-plaintext highlighter-rouge">tools/list</code>로 받은 도구 목록을 모델에게 보여 주고, 모델이 “add를 2, 3으로 불러야겠다”고 정하면 호스트가 <code class="language-plaintext highlighter-rouge">tools/call</code>을 보내 결과를 다시 모델에게 넘긴다. 엑셀 파일을 요약하는 실전 서버는 <a href="/python/mcp-server-python/">파이썬으로 MCP 서버 만들기</a>에서 만든다.</p>
+
+<h3 id="클라이언트-쪽-기능">클라이언트 쪽 기능</h3>
+
+<p>반대 방향도 있다. 서버가 작업 도중 사용자에게 추가 정보를 물을 수 있는 elicitation(사용자 입력 요청) 기능이다. 예전 자료에 나오는 sampling(서버가 클라이언트에게 모델 응답을 요청), roots(작업 폴더 알림)는 최신 개정판에서 폐지 예정(deprecated)으로 바뀌었다. 새로 만드는 서버라면 폴더는 도구의 인자나 서버 설정으로 받고, 모델 호출이 필요하면 모델 API를 직접 쓰라고 안내한다.</p>
+
+<h2 id="전송-방식-stdio와-streamable-http">전송 방식: stdio와 Streamable HTTP</h2>
+
+<p>MCP는 두 층으로 나뉜다. 안쪽은 메시지의 내용과 의미를 정한 데이터 층(JSON-RPC 2.0)이고, 바깥쪽은 그 메시지를 실어 나르는 전송 층이다. 전송 방식은 두 가지다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>stdio</th>
+      <th>Streamable HTTP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>어디서</td>
+      <td>같은 컴퓨터</td>
+      <td>네트워크 너머(원격)</td>
+    </tr>
+    <tr>
+      <td>방식</td>
+      <td>호스트가 서버를 자식 프로세스로 띄우고 표준 입력, 출력으로 주고받음</td>
+      <td>HTTP POST로 요청, 필요하면 SSE로 스트리밍</td>
+    </tr>
+    <tr>
+      <td>인증</td>
+      <td>필요 없음(내 계정으로 실행)</td>
+      <td>토큰, API 키, OAuth 등</td>
+    </tr>
+    <tr>
+      <td>대표 예</td>
+      <td>내 파이썬 서버, 파일 시스템 서버</td>
+      <td>회사나 서비스가 운영하는 원격 서버</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>예전 자료에 나오는 “SSE 전송”은 2025-03-26 개정판에서 Streamable HTTP로 대체됐다. 파이썬 SDK는 옛 클라이언트를 위해 아직 지원하지만, Claude Code 문서도 SSE는 사용 중단 예정이니 HTTP를 쓰라고 안내한다.</p>
+
+<p>stdio 서버에서 조심할 점이 하나 있다. 표준 출력이 메시지가 오가는 통로라서, 서버 코드에서 <code class="language-plaintext highlighter-rouge">print()</code>로 찍은 내용이 메시지를 깨뜨릴 수 있다. 기록은 표준 오류(stderr)로 남긴다.</p>
+
+<h2 id="api-직접-호출-앱-전용-플러그인과-무엇이-다른가">API 직접 호출, 앱 전용 플러그인과 무엇이 다른가</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>외부 API 직접 호출</th>
+      <th>특정 앱 전용 플러그인, 확장</th>
+      <th>MCP 서버</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>누가 부르나</td>
+      <td>내가 짠 코드</td>
+      <td>그 앱</td>
+      <td>AI 프로그램(호스트)이 모델 판단에 따라</td>
+    </tr>
+    <tr>
+      <td>다른 AI 프로그램에서</td>
+      <td>다시 짜야 함</td>
+      <td>보통 그 앱에서만</td>
+      <td>MCP를 지원하면 그대로 연결</td>
+    </tr>
+    <tr>
+      <td>도구 설명</td>
+      <td>사람이 읽는 문서</td>
+      <td>앱마다 다름</td>
+      <td>이름, 설명, 입력 스키마를 표준 형식으로 제공</td>
+    </tr>
+    <tr>
+      <td>맞는 경우</td>
+      <td>정해진 순서로 돌리는 자동화 스크립트</td>
+      <td>그 앱 하나만 쓸 때</td>
+      <td>대화하며 AI가 골라 쓰게 할 때</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>MCP가 API를 대신하는 것은 아니다. MCP 서버 안에서도 결국 API를 부르거나 파일을 읽는다. 차이는 “AI가 스스로 찾아 쓸 수 있게 표준 형식으로 포장했느냐”에 있다. 매일 같은 순서로 도는 엑셀 정리 작업은 지금처럼 파이썬 스크립트가 낫고, “이 파일 좀 요약해 줘”처럼 그때그때 다른 요청을 AI에게 맡길 때 MCP가 쓸모 있다.</p>
+
+<h2 id="mcp는-어디서-쓰나">MCP는 어디서 쓰나</h2>
+
+<ul>
+  <li><strong>Claude Code</strong>: 터미널에서 <code class="language-plaintext highlighter-rouge">claude mcp add</code> 명령으로 서버를 추가한다. 자세한 방법은 <a href="/etc/claude-code-mcp/">Claude Code에 MCP 서버 연결하기</a>에 정리했다.</li>
+  <li><strong>Claude 데스크톱 앱</strong>: 설정의 Developer 탭에서 Edit Config를 누르면 <code class="language-plaintext highlighter-rouge">claude_desktop_config.json</code> 파일이 열리고, 여기에 <code class="language-plaintext highlighter-rouge">mcpServers</code> 항목으로 로컬 서버를 적는다. 저장한 뒤 앱을 완전히 껐다 켜야 적용된다.</li>
+  <li><strong>그 밖의 프로그램</strong>: 공식 문서는 ChatGPT, Visual Studio Code, Cursor 같은 프로그램도 MCP를 지원한다고 소개한다. 설정 방법은 프로그램마다 다르니 각 문서를 본다.</li>
+</ul>
+
+<p>Claude 데스크톱 앱의 설정 파일 위치는 다음과 같다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>운영체제</th>
+      <th>경로</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>macOS</td>
+      <td><code class="language-plaintext highlighter-rouge">~/Library/Application Support/Claude/claude_desktop_config.json</code></td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td><code class="language-plaintext highlighter-rouge">%APPDATA%\Claude\claude_desktop_config.json</code></td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.config/Claude/claude_desktop_config.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="보안-믿을-수-있는-서버만-연결한다">보안: 믿을 수 있는 서버만 연결한다</h2>
+
+<p>MCP 서버는 편리한 만큼 위험도 있다.</p>
+
+<ul>
+  <li><strong>로컬 서버는 내 권한으로 돈다.</strong> 파일 시스템 서버에 폴더를 열어 주면, 그 폴더에서 내가 할 수 있는 일은 서버도 할 수 있다. 꼭 필요한 폴더만 연다.</li>
+  <li><strong>외부 내용을 가져오는 서버는 프롬프트 인젝션 위험이 있다.</strong> 웹 페이지나 이메일 안에 숨겨 둔 지시문을 AI가 명령으로 착각할 수 있다. Claude Code 문서도 연결 전에 서버를 믿을 수 있는지 확인하라고 경고한다.</li>
+  <li><strong>버전을 고정한다.</strong> 공식 문서의 예제는 <code class="language-plaintext highlighter-rouge">@modelcontextprotocol/server-filesystem@2.4.1</code>처럼 정확한 버전을 적고, 보안 수정이 나오면 올리라고 권한다.</li>
+  <li><strong>도구 실행 승인을 살핀다.</strong> Claude 데스크톱은 도구를 실행하기 전에 승인을 묻고, Claude Code도 권한 모드에 따라 승인을 묻는다. 무엇을 하려는지 읽고 승인한다.</li>
+  <li><strong>비밀 값은 설정 파일에 그대로 적지 않는다.</strong> API 키는 환경 변수로 넘기고, 팀과 공유하는 설정 파일에는 넣지 않는다.</li>
+</ul>
+
+<h2 id="정리">정리</h2>
+
+<p>MCP는 AI 프로그램(호스트)이 서버마다 클라이언트를 하나씩 두고, 서버가 내주는 도구, 리소스, 프롬프트를 표준 형식으로 주고받는 규약이다. 같은 컴퓨터에서는 stdio로, 원격에서는 Streamable HTTP로 연결한다.</p>
+
+<p>직접 만들어 보려면 <a href="/python/mcp-server-python/">파이썬으로 MCP 서버 만들기</a>를, Claude Code를 아직 설치하지 않았다면 <a href="/etc/claude-code-start/">Claude Code 설치와 시작하기</a>를 먼저 보면 된다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>MCP는 무엇의 약자이고 무슨 뜻인가?</h3>
+<p>Model Context Protocol의 약자다. AI 프로그램이 파일, 데이터베이스, 외부 서비스 같은 데이터와 도구에 연결하는 방법을 정한 공개 표준 규약이다. 공식 문서는 AI 프로그램용 USB-C 포트에 빗댄다.</p>
+
+
+<h3>MCP 서버와 MCP 클라이언트는 무엇이 다른가?</h3>
+<p>MCP 서버는 도구와 데이터를 내주는 프로그램이고, MCP 클라이언트는 AI 프로그램(호스트) 안에서 서버 하나와 연결을 맺는 부분이다. 호스트는 연결할 서버마다 클라이언트를 하나씩 만든다.</p>
+
+
+<h3>MCP 서버는 무엇을 제공하나?</h3>
+<p>도구(tools), 리소스(resources), 프롬프트(prompts) 세 가지다. 도구는 AI가 실행하는 함수, 리소스는 읽어 갈 데이터, 프롬프트는 미리 만든 지시문 틀이다.</p>
+
+
+<h3>MCP는 어디에서 쓸 수 있나?</h3>
+<p>Claude Code, Claude 데스크톱 앱을 비롯해 공식 문서에 따르면 ChatGPT, Visual Studio Code, Cursor 같은 프로그램도 MCP를 지원한다. 한 번 만든 서버를 여러 프로그램에서 쓸 수 있다.</p>
+
+
+<h3>아무 MCP 서버나 연결해도 안전한가?</h3>
+<p>아니다. 로컬 서버는 내 계정 권한으로 실행되고, 외부 내용을 가져오는 서버는 프롬프트 인젝션 위험이 있다. 출처를 믿을 수 있는 서버만, 필요한 권한만 주어 연결한다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">https://modelcontextprotocol.io/docs/getting-started/intro</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">https://modelcontextprotocol.io/docs/learn/architecture</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">https://modelcontextprotocol.io/docs/develop/connect-local-servers</a></li>
+<li><a href="https://py.sdk.modelcontextprotocol.io/v2/run/">https://py.sdk.modelcontextprotocol.io/v2/run/</a></li>
+<li><a href="https://code.claude.com/docs/en/mcp">https://code.claude.com/docs/en/mcp</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#mcp" class="page__taxonomy-item" rel="tag">mcp</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=MCP+%EB%9C%BB%EA%B3%BC+%EA%B5%AC%EC%A1%B0+-+Model+Context+Protocol%EC%9D%98+%ED%98%B8%EC%8A%A4%ED%8A%B8%2C+%ED%81%B4%EB%9D%BC%EC%9D%B4%EC%96%B8%ED%8A%B8%2C+%EC%84%9C%EB%B2%84%EC%99%80+%EB%8F%84%EA%B5%AC%2C+%EB%A6%AC%EC%86%8C%EC%8A%A4%2C+%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fmcp-meaning%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fmcp-meaning%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fmcp-meaning%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/cagr-calc/" class="pagination--pager" title="CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산
+">이전</a>
+    
+    
+      <a href="/python/pdf-korean-text/" class="pagination--pager" title="PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/claude-code-mcp/">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</a><time datetime="2026-11-26T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호</a><time datetime="2026-10-24T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/claude-code-start/">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리</a><time datetime="2026-10-22T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/jupyter-kernel-venv-uv/">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)</a><time datetime="2026-10-08T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/adsense-kakao-bank/">애드센스 카카오뱅크 결제수단 등록방법 (SWIFT코드변경)</a><time datetime="2023-04-06T00:00:00+09:00">2023.04</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/mcp-meaning/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/mcp-meaning"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

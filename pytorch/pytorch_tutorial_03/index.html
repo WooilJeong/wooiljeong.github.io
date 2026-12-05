@@ -1,0 +1,910 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PyTorch 튜토리얼 - 03 신경망(Neural Networks) - 정우일 블로그</title>
+<meta name="description" content="PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PyTorch 튜토리얼 - 03 신경망(Neural Networks)">
+<meta property="og:url" content="https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/">
+
+
+  <meta property="og:description" content="PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-02-02T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/"},
+    "headline": "PyTorch 튜토리얼 - 03 신경망(Neural Networks)",
+    "description": "PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2021-02-02T00:00:00+09:00",
+    "dateModified": "2021-02-02T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "pytorch", "item": "https://wooiljeong.github.io/pytorch/"},
+      {"@type": "ListItem", "position": 3, "name": "PyTorch 튜토리얼 - 03 신경망(Neural Networks)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/pytorch/">pytorch</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PyTorch 튜토리얼 - 03 신경망(Neural Networks)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-02-02T00:00:00+09:00">2021년 2월 2일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PyTorch 튜토리얼 - 03 신경망(Neural Networks)">
+    <meta itemprop="description" content="  PyTorch 튜토리얼 - 03 신경망(Neural Networks)">
+    <meta itemprop="datePublished" content="February 02, 2021">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#pytorch-튜토리얼---03-신경망neural-networks">PyTorch 튜토리얼 - 03 신경망(Neural Networks)</a>
+    <ul>
+      <li><a href="#파이토치-60분-블리츠">파이토치 60분 블리츠</a></li>
+      <li><a href="#pytorch">PyTorch</a></li>
+      <li><a href="#튜토리얼-목표">튜토리얼 목표</a></li>
+      <li><a href="#신경망neural-networks">신경망(Neural Networks)</a>
+        <ul>
+          <li><a href="#네트워크-정의">네트워크 정의</a></li>
+          <li><a href="#손실-함수loss-function">손실 함수(Loss Function)</a></li>
+          <li><a href="#역전파backprop">역전파(Backprop)</a></li>
+          <li><a href="#가중치-업데이트">가중치 업데이트</a></li>
+        </ul>
+      </li>
+      <li><a href="#파이토치-60분-블리츠-1">파이토치 60분 블리츠</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h1 id="pytorch-튜토리얼---03-신경망neural-networks">PyTorch 튜토리얼 - 03 신경망(Neural Networks)</h1>
+</blockquote>
+
+<h2 id="파이토치-60분-블리츠">파이토치 60분 블리츠</h2>
+
+<p><a href="https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html">원문 링크</a></p>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_01/">PyTorch 튜토리얼 - 01 텐서(Tensors)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/">PyTorch 튜토리얼 - 02 자동미분(autograd)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/">PyTorch 튜토리얼 - 03 신경망(Neural Networks)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_04/">PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="pytorch">PyTorch</h2>
+
+<p>PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.</p>
+
+<ol>
+  <li>NumPy를 대신하여 연산 시 GPU 성능을 사용</li>
+  <li>신경망 구현에 유용한 자동 미분 연산</li>
+</ol>
+
+<p><br /></p>
+
+<h2 id="튜토리얼-목표">튜토리얼 목표</h2>
+
+<ul>
+  <li>PyTorch의 Tensor 라이브러리 및 신경망에 대한 이해</li>
+  <li>이미지 분류를 위한 신경망 모델 학습</li>
+</ul>
+
+<p><strong><code class="language-plaintext highlighter-rouge">Note</code></strong> torch, torchvision 설치 필요</p>
+
+<p><br /></p>
+
+<h2 id="신경망neural-networks">신경망(Neural Networks)</h2>
+
+<p><code class="language-plaintext highlighter-rouge">torch.nn</code> 패키지를 이용하여 신경망을 구축할 수 있다.</p>
+
+<p>이전에 <code class="language-plaintext highlighter-rouge">autograd</code>에 대해 살펴 보았었는데, <code class="language-plaintext highlighter-rouge">nn</code>은 <code class="language-plaintext highlighter-rouge">autograd</code>에 의존하여 모델을 정의하고, 미분을 수행한다. <code class="language-plaintext highlighter-rouge">nn.Module</code>은 레이어와 출력을 반환하는 <code class="language-plaintext highlighter-rouge">forward(input)</code>메서드를 포함하고 있다.</p>
+
+<p>숫자 이미지를 분류하는 다음 네트워크 예시를 살펴보자.</p>
+
+<p><strong>Convolutional Neural Network</strong><br />
+<img src="https://pytorch.org/tutorials/_images/mnist.png" alt="image.png" class="align-center" /></p>
+
+<p>위 예시는 간단한 피드 포워드 네트워크이다. 입력을 받아 여러 레이어를 차례로 통과시킨 다음 마지막으로 출력을 반환한다.</p>
+
+<p>신경망의 일반적인 학습 절차는 다음과 같다.</p>
+
+<ul>
+  <li>학습 가능한 파라미터(또는 가중치)가 있는 신경망 정의</li>
+  <li>입력 데이터 세트에 대해 반복</li>
+  <li>네트워크를 통한 프로세스 입력</li>
+  <li>손실 계산(정답과의 차이)</li>
+  <li>기울기를 네트워크의 파라미터로 다시 전파</li>
+  <li>일반적으로 간단한 업데이트 규칙을 사용하여 네트워크의 가중치를 업데이트
+    <ul>
+      <li>weight := weight - learning_rate * gradient</li>
+    </ul>
+  </li>
+</ul>
+
+<p><br /></p>
+
+<h3 id="네트워크-정의">네트워크 정의</h3>
+
+<p>네트워크를 정의해보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">torch</span>
+<span class="kn">import</span> <span class="nn">torch.nn</span> <span class="k">as</span> <span class="n">nn</span>
+<span class="kn">import</span> <span class="nn">torch.nn.functional</span> <span class="k">as</span> <span class="n">F</span>
+
+
+<span class="k">class</span> <span class="nc">Net</span><span class="p">(</span><span class="n">nn</span><span class="p">.</span><span class="n">Module</span><span class="p">):</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">Net</span><span class="p">,</span> <span class="bp">self</span><span class="p">).</span><span class="n">__init__</span><span class="p">()</span>
+        <span class="c1"># 1 input image channel, 6 output channels, 3x3 square convolution
+</span>        <span class="c1"># kernel
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">conv1</span> <span class="o">=</span> <span class="n">nn</span><span class="p">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">conv2</span> <span class="o">=</span> <span class="n">nn</span><span class="p">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="c1"># an affine operation: y = Wx + b
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">fc1</span> <span class="o">=</span> <span class="n">nn</span><span class="p">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">16</span> <span class="o">*</span> <span class="mi">6</span> <span class="o">*</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>  <span class="c1"># 6*6 from image dimension
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">fc2</span> <span class="o">=</span> <span class="n">nn</span><span class="p">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="mi">84</span><span class="p">)</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">fc3</span> <span class="o">=</span> <span class="n">nn</span><span class="p">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">84</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="c1"># Max pooling over a (2, 2) window
+</span>        <span class="n">x</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="n">max_pool2d</span><span class="p">(</span><span class="n">F</span><span class="p">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">conv1</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+        <span class="c1"># If the size is a square you can only specify a single number
+</span>        <span class="n">x</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="n">max_pool2d</span><span class="p">(</span><span class="n">F</span><span class="p">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">conv2</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">num_flat_features</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">fc1</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">F</span><span class="p">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">fc2</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">fc3</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">x</span>
+
+    <span class="k">def</span> <span class="nf">num_flat_features</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="n">size</span><span class="p">()[</span><span class="mi">1</span><span class="p">:]</span>  <span class="c1"># all dimensions except the batch dimension
+</span>        <span class="n">num_features</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">size</span><span class="p">:</span>
+            <span class="n">num_features</span> <span class="o">*=</span> <span class="n">s</span>
+        <span class="k">return</span> <span class="n">num_features</span>
+
+
+<span class="n">net</span> <span class="o">=</span> <span class="n">Net</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">net</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Net(
+  (conv1): Conv2d(1, 6, kernel_size=(3, 3), stride=(1, 1))
+  (conv2): Conv2d(6, 16, kernel_size=(3, 3), stride=(1, 1))
+  (fc1): Linear(in_features=576, out_features=120, bias=True)
+  (fc2): Linear(in_features=120, out_features=84, bias=True)
+  (fc3): Linear(in_features=84, out_features=10, bias=True)
+)
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">forward</code>함수를 정의하기만 하면 <code class="language-plaintext highlighter-rouge">autograd</code>를 사용하여 기울기가 계산되는 <code class="language-plaintext highlighter-rouge">backward</code>함수가 자동으로 정의된다. <code class="language-plaintext highlighter-rouge">forward</code>함수에서 텐서 연산을 사용할 수 있다.</p>
+
+<p>모델의 학습 가능한 파라미터는 <code class="language-plaintext highlighter-rouge">net.parameters()</code>에 의해 반환된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">net</span><span class="p">.</span><span class="n">parameters</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">params</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">size</span><span class="p">())</span>  <span class="c1"># conv1's .weight
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10
+torch.Size([6, 1, 3, 3])
+</code></pre></div></div>
+
+<p>랜덤한 32x32 입력을 시도해보자. 참고로 LeNet의 예상 입력 크기는 32x32이다. MNIST 데이터 세트에서 이 네트워크를 사용하려면 데이터 세트의 이미지 크기를 32x32로 조정해야한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">input</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">net</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tensor([[-0.0604, -0.0616, -0.1291, -0.0600, -0.1000,  0.0464, -0.0559,  0.0095,
+         -0.0208,  0.0836]], grad_fn=&lt;AddmmBackward&gt;)
+</code></pre></div></div>
+
+<p>랜덤 기울기들로 모든 파라미터 및 역전파의 기울기 버퍼를 0으로 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">net</span><span class="p">.</span><span class="n">zero_grad</span><span class="p">()</span>
+<span class="n">out</span><span class="p">.</span><span class="n">backward</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><strong>요약</strong></p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">torch.Tensor</code> - <code class="language-plaintext highlighter-rouge">backward()</code>와 같은 자동 미분 연산을 지원하는 다차원 배열. 또한, 각 텐서에 대한 기울기를 가지고 있음.</li>
+  <li><code class="language-plaintext highlighter-rouge">nn.Module</code> - 신경망 모듈. 파라미터를 GPU로 이동, 추출, 로드하는 것 등을 돕는 파라미터를 캡슐화하는 편리한 방법.</li>
+  <li><code class="language-plaintext highlighter-rouge">nn.Parameter</code> - 모듈에 속성으로 할당될 때 파라미터로 자동 등록되는 일종의 텐서</li>
+  <li><code class="language-plaintext highlighter-rouge">autograd.Function</code> - autograd 작업의 순방향 및 역방향 정의를 구현. 모든 텐서 연산은 텐서를 만든 함수에 연결하고 기록을 인코딩하는 하나 이상의 Function 노드를 만듦.</li>
+</ul>
+
+<p><strong>지금까지 다룬 것</strong></p>
+
+<ul>
+  <li>신경망 정의</li>
+  <li>입력 처리 및 역전파 호출</li>
+</ul>
+
+<p><strong>남은 것</strong></p>
+
+<ul>
+  <li>손실 계산</li>
+  <li>네트워크의 가중치 업데이트</li>
+</ul>
+
+<p><br /></p>
+
+<h3 id="손실-함수loss-function">손실 함수(Loss Function)</h3>
+
+<p>손실 함수는 (모델 출력값, 타겟 값) 입력 쌍을 가져와 모델 출력값이 타겟 값에서 얼마나 멀리 떨어져 있는지를 추정하는 값을 계산한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">nn</code>패키지에는 몇 가지 다른 <a href="https://pytorch.org/docs/stable/nn.html">손실 함수</a>들이 있다. 간단한 손실 함수로는 입력과 목표 사이의 평균 제곱 오차를 계산하는 <code class="language-plaintext highlighter-rouge">nn.MSELoss</code>가 있다.</p>
+
+<p>예시를 살펴보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">output</span> <span class="o">=</span> <span class="n">net</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># a dummy target, for example
+</span><span class="n">target</span> <span class="o">=</span> <span class="n">target</span><span class="p">.</span><span class="n">view</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># make it the same shape as output
+</span><span class="n">criterion</span> <span class="o">=</span> <span class="n">nn</span><span class="p">.</span><span class="n">MSELoss</span><span class="p">()</span>
+
+<span class="n">loss</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tensor(1.0305, grad_fn=&lt;MseLossBackward&gt;)
+</code></pre></div></div>
+
+<p>이제 <code class="language-plaintext highlighter-rouge">.grad_fn</code> 속성을 사용하여 역방향 손실을 추적하면 다음과 같은 계산 그래프가 표시된다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>input -&gt; conv2d -&gt; relu -&gt; maxpool2d -&gt; conv2d -&gt; relu -&gt; maxpool2d
+      -&gt; view -&gt; linear -&gt; relu -&gt; linear -&gt; relu -&gt; linear
+      -&gt; MSELoss
+      -&gt; loss
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">loss.backward()</code>를 호출하면, 전체 그래프는 각 손실에 대해 미분된다. <code class="language-plaintext highlighter-rouge">requires_grad=True</code>인 옵션을 갖는 그래프의 모든 텐서들은 기울기가 축적된 <code class="language-plaintext highlighter-rouge">.grad</code>  텐서를 갖게 된다.</p>
+
+<p>예를 들어, 몇 단계를 거슬러 가보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">loss</span><span class="p">.</span><span class="n">grad_fn</span><span class="p">)</span>  <span class="c1"># MSELoss
+</span><span class="k">print</span><span class="p">(</span><span class="n">loss</span><span class="p">.</span><span class="n">grad_fn</span><span class="p">.</span><span class="n">next_functions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># Linear
+</span><span class="k">print</span><span class="p">(</span><span class="n">loss</span><span class="p">.</span><span class="n">grad_fn</span><span class="p">.</span><span class="n">next_functions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">].</span><span class="n">next_functions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># ReLU
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;MseLossBackward object at 0x000001B5871A2A90&gt;
+&lt;AddmmBackward object at 0x000001B5871A2B38&gt;
+&lt;AccumulateGrad object at 0x000001B5871A2A90&gt;
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="역전파backprop">역전파(Backprop)</h3>
+
+<p>오류를 역전파하기 위해 우리가 해야할 것은 단지 <code class="language-plaintext highlighter-rouge">loss.backward()</code>를 호출하는 것이다. 그럼에도 기존 기울기를 지워야한다. 그렇지 않으면 기울기가 기존 기울기에 누적된다.</p>
+
+<p>이제 <code class="language-plaintext highlighter-rouge">loss.backward()</code>를 호출하고, 역전파 전후의 conv1의 편향과 기울기를 살펴 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">net</span><span class="p">.</span><span class="n">zero_grad</span><span class="p">()</span>     <span class="c1"># zeroes the gradient buffers of all parameters
+</span>
+<span class="k">print</span><span class="p">(</span><span class="s">'conv1.bias.grad before backward'</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">net</span><span class="p">.</span><span class="n">conv1</span><span class="p">.</span><span class="n">bias</span><span class="p">.</span><span class="n">grad</span><span class="p">)</span>
+
+<span class="n">loss</span><span class="p">.</span><span class="n">backward</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">'conv1.bias.grad after backward'</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">net</span><span class="p">.</span><span class="n">conv1</span><span class="p">.</span><span class="n">bias</span><span class="p">.</span><span class="n">grad</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conv1.bias.grad before backward
+tensor([0., 0., 0., 0., 0., 0.])
+conv1.bias.grad after backward
+tensor([ 0.0022,  0.0045, -0.0037, -0.0004,  0.0041,  0.0095])
+</code></pre></div></div>
+
+<p>이제 손실 함수를 사용하는 방법을 살펴 보았다.</p>
+
+<p><strong>참고 자료</strong><br />
+신경망 패키지에는 심층 신경망의 구성 요소를 형성하는 다양한 모듈과 손실 함수가 포함되어 있다. 전체 목록은 <a href="https://pytorch.org/docs/stable/nn.html">여기</a>에 있다.</p>
+
+<p><strong>유일하게 남은 것</strong></p>
+<ul>
+  <li>네트워크의 가중치 업데이트</li>
+</ul>
+
+<p><br /></p>
+
+<h3 id="가중치-업데이트">가중치 업데이트</h3>
+
+<p>실제로 사용되는 가장 간단한 업데이트 규칙은 SGD(Stochastic Gradient Descent)이다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>weight = weight - learning_rate * gradient
+</code></pre></div></div>
+
+<p>간단한 파이썬 코드를 이용해 이를 구현할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">net</span><span class="p">.</span><span class="n">parameters</span><span class="p">():</span>
+    <span class="n">f</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">sub_</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">grad</span><span class="p">.</span><span class="n">data</span> <span class="o">*</span> <span class="n">learning_rate</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>그러나 신경망을 사용할 때 SGD, Nesterov-SGD, Adam, RMSProp 등과 같은 다양한 업데이트 규칙을 사용하고 싶을 수도 있다. 이러한 모든 메서드가 구현된 <code class="language-plaintext highlighter-rouge">torch.optim</code> 이라는 패키지를 사용하면 된다. 사용법은 매우 간단하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">torch.optim</span> <span class="k">as</span> <span class="n">optim</span>
+
+<span class="c1"># create your optimizer
+</span><span class="n">optimizer</span> <span class="o">=</span> <span class="n">optim</span><span class="p">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">net</span><span class="p">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+
+<span class="c1"># in your training loop:
+</span><span class="n">optimizer</span><span class="p">.</span><span class="n">zero_grad</span><span class="p">()</span>   <span class="c1"># zero the gradient buffers
+</span><span class="n">output</span> <span class="o">=</span> <span class="n">net</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+<span class="n">loss</span><span class="p">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="n">optimizer</span><span class="p">.</span><span class="n">step</span><span class="p">()</span>    <span class="c1"># Does the update
+</span></code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="파이토치-60분-블리츠-1">파이토치 60분 블리츠</h2>
+
+<p><a href="https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html">원문 링크</a></p>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_01/">PyTorch 튜토리얼 - 01 텐서(Tensors)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/">PyTorch 튜토리얼 - 02 자동미분(autograd)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/">PyTorch 튜토리얼 - 03 신경망(Neural Networks)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_04/">PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)</a></li>
+</ul>
+
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#pytorch" class="page__taxonomy-item" rel="tag">pytorch</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2021-02-02T00:00:00+09:00">2021년 2월 2일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PyTorch+%ED%8A%9C%ED%86%A0%EB%A6%AC%EC%96%BC+-+03+%EC%8B%A0%EA%B2%BD%EB%A7%9D%28Neural+Networks%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpytorch%2Fpytorch_tutorial_03%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpytorch%2Fpytorch_tutorial_03%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpytorch%2Fpytorch_tutorial_03%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/pytorch/pytorch_tutorial_02/" class="pagination--pager" title="PyTorch 튜토리얼 - 02 자동미분(autograd)
+">이전</a>
+    
+    
+      <a href="/pytorch/pytorch_tutorial_04/" class="pagination--pager" title="PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/pytorch/pytorch_tutorial_04/">PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)</a><time datetime="2021-02-02T00:00:00+09:00">2021.02</time></li>
+        
+          <li><a href="/pytorch/pytorch_tutorial_02/">PyTorch 튜토리얼 - 02 자동미분(autograd)</a><time datetime="2021-02-02T00:00:00+09:00">2021.02</time></li>
+        
+          <li><a href="/pytorch/pytorch_tutorial_01/">PyTorch 튜토리얼 - 01 텐서(Tensors)</a><time datetime="2021-02-02T00:00:00+09:00">2021.02</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/pytorch/pytorch_tutorial_03"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

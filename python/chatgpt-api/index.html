@@ -1,0 +1,1157 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>ChatGPT API Python 사용법 (feat.DALL-E, Karlo) - 정우일 블로그</title>
+<meta name="description" content="파이썬으로 쉽게 챗GPT API(ChatCompletions)를 사용할 수 있습니다. 먼저, 챗GPT API의 사용법을 간단히 알아보고, 이미지 생성을 위해 필요한 프롬프트를 자동으로 작성하는 방법을 설명합니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="ChatGPT API Python 사용법 (feat.DALL-E, Karlo)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/chatgpt-api/">
+
+
+  <meta property="og:description" content="파이썬으로 쉽게 챗GPT API(ChatCompletions)를 사용할 수 있습니다. 먼저, 챗GPT API의 사용법을 간단히 알아보고, 이미지 생성을 위해 필요한 프롬프트를 자동으로 작성하는 방법을 설명합니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2023-03-04T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/chatgpt-api/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/chatgpt-api/"},
+    "headline": "ChatGPT API Python 사용법 (feat.DALL-E, Karlo)",
+    "description": "파이썬으로 쉽게 챗GPT API(ChatCompletions)를 사용할 수 있습니다. 먼저, 챗GPT API의 사용법을 간단히 알아보고, 이미지 생성을 위해 필요한 프롬프트를 자동으로 작성하는 방법을 설명합니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2023-03-04T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "ChatGPT API Python 사용법 (feat.DALL-E, Karlo)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        ChatGPT API Python 사용법 (feat.DALL-E, Karlo)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2023-03-04T00:00:00+09:00">2023년 3월 4일</time> 작성<span class="page-head__updated">, <time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time> 수정</span>
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="ChatGPT API Python 사용법 (feat.DALL-E, Karlo)">
+    <meta itemprop="description" content="ChatGPT API Python 사용법 (feat.DALL-E, Karlo)">
+    <meta itemprop="datePublished" content="March 04, 2023">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#화성에-살게-된다면-거주지는-어떤-모습일까">화성에 살게 된다면 거주지는 어떤 모습일까?</a>
+    <ul>
+      <li><a href="#인간이-화성에-정착한다면-건축물의-모습은-어떤-모습일지-자유롭게-상상해서-외형을-묘사해주세요">“인간이 화성에 정착한다면 건축물의 모습은 어떤 모습일지 자유롭게 상상해서 외형을 묘사해주세요.”</a></li>
+      <li><a href="#chatgpt의-나름-이유있는-상상">ChatGPT의 나름 이유있는(?) 상상</a></li>
+      <li><a href="#karlo가-그린-그림">Karlo가 그린 그림</a></li>
+      <li><a href="#dall-e가-그린-그림">DALL-E가 그린 그림</a></li>
+    </ul>
+  </li>
+  <li><a href="#chatgpt-api란">ChatGPT API란?</a></li>
+  <li><a href="#필요한-라이브러리-설치하기">필요한 라이브러리 설치하기</a></li>
+  <li><a href="#api-키-발급받기">API 키 발급받기</a>
+    <ul>
+      <li><a href="#오픈ai-api-키-발급받기">오픈AI API 키 발급받기</a></li>
+      <li><a href="#카카오-api-키-발급받기">카카오 API 키 발급받기</a></li>
+    </ul>
+  </li>
+  <li><a href="#chatgpt-api-사용-방법">ChatGPT API 사용 방법</a>
+    <ul>
+      <li><a href="#openai-불러오기">openai 불러오기</a></li>
+      <li><a href="#chatgpt-api-사용하기">ChatGPT API 사용하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#karlo-api-사용-방법">Karlo API 사용 방법</a>
+    <ul>
+      <li><a href="#pykakao에서-karlo-불러오기">PyKakao에서 Karlo 불러오기</a></li>
+      <li><a href="#karlo로-이미지-생성하기">Karlo로 이미지 생성하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#chatgpt-x-karlo-x-dall-e-이미지-생성하기">ChatGPT X Karlo X DALL-E 이미지 생성하기</a>
+    <ul>
+      <li><a href="#라이브러리-불러오기">라이브러리 불러오기</a></li>
+      <li><a href="#챗gpt에게-상상해달라고-요청하기">챗GPT에게 상상해달라고 요청하기</a></li>
+      <li><a href="#더-구체적인-묘사를-요청하기">더 구체적인 묘사를 요청하기</a></li>
+      <li><a href="#영어-번역-요청하기">영어 번역 요청하기</a></li>
+      <li><a href="#이미지-생성을-위한-프롬프트-작성-요청하기">이미지 생성을 위한 프롬프트 작성 요청하기</a></li>
+      <li><a href="#프롬프트-완성하기">프롬프트 완성하기</a></li>
+      <li><a href="#karlo에게-이미지-생성-요청하기">Karlo에게 이미지 생성 요청하기</a></li>
+      <li><a href="#dall-e에게-이미지-생성-요청하기">DALL-E에게 이미지 생성 요청하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p class="notice--warning"><strong>2026년 12월 수정</strong> openai 라이브러리 1.0부터 호출 방식이 바뀌어서(<code class="language-plaintext highlighter-rouge">openai.ChatCompletion</code> → <code class="language-plaintext highlighter-rouge">client.chat.completions</code>, <code class="language-plaintext highlighter-rouge">openai.Audio</code> → <code class="language-plaintext highlighter-rouge">client.audio</code>) 코드를 지금 문법으로 고쳤습니다. 글에 나오는 모델 이름과 요금은 2023년 3월 기준이니 최신 값은 <a href="https://platform.openai.com/docs/models">공식 문서</a>에서 확인하세요.</p>
+
+<p>파이썬으로 쉽게 챗GPT API(ChatCompletions)를 사용할 수 있습니다. 먼저, 챗GPT API의 사용법을 간단히 알아보고, 이미지 생성을 위해 필요한 프롬프트를 자동으로 작성하는 방법을 설명합니다. 이렇게 작성한 프롬프트를 활용하여 DALL-E와 Karlo API를 사용하여 이미지를 생성하는 방법도 다뤄보겠습니다.</p>
+
+<p><br /></p>
+
+<h2 id="화성에-살게-된다면-거주지는-어떤-모습일까">화성에 살게 된다면 거주지는 어떤 모습일까?</h2>
+
+<p>인간이 화성에 정착해 살게 된다면 어떤 집에 살게 될지 궁금하다면, 이제 아래와 같이 AI에게 간단한 요청만 하면 되는 시대가 되었습니다. 상상을 확장하고 구체화하는 것이 너무나 쉬운 일이 되었습니다. 간단한 요청만으로 AI의 상상을 시각화한 결과를 살펴보겠습니다. (기획: 정우일, 글: ChatGPT, 그림: Karlo, DALL-E)</p>
+
+<p><br /></p>
+
+<blockquote>
+  <h3 id="인간이-화성에-정착한다면-건축물의-모습은-어떤-모습일지-자유롭게-상상해서-외형을-묘사해주세요">“인간이 화성에 정착한다면 건축물의 모습은 어떤 모습일지 자유롭게 상상해서 외형을 묘사해주세요.”</h3>
+</blockquote>
+
+<p><br /></p>
+
+<h3 id="chatgpt의-나름-이유있는-상상">ChatGPT의 나름 이유있는(?) 상상</h3>
+
+<p>화성에 정착한다면 건축물은 지구와는 달리 매우 다른 환경에 적응해야 합니다. 그러므로 건축물의 외형도 많이 달라질 것으로 예상됩니다.</p>
+
+<p>첫째로 먼지와 폭풍우 등의 기상 조건을 고려해야 합니다. 건축물은 외부 영향과 교감하지 않고 방어할 수 있어야 합니다. 그렇기 때문에 건물의 외벽은 얇아서는 안 됩니다. <strong>원통형</strong>이나 <strong>구형</strong> 등을 생각할 수 있으며, 일반적인 적출이 아닌 설정을 고려할 수 있습니다.</p>
+
+<p>둘째로, 화성에서의 에너지 문제를 해결해야 합니다. 한강의 수력 발전소처럼 대규모인 경우는 건축적 인프라로 신경 써야 합니다. 또한, 화성은 자외선이 강하므로 건축물은 <strong>자외선 차단 렌즈</strong>가 필요할 것입니다. 따라서 건축물은 자외선 차단재를 사용하여 철저하게 보호할 필요가 있습니다.</p>
+
+<p>마지막으로, 필요한 다른 물질을 도입하기 위해 건축물에는 방사선 방어 대책이 필요합니다. 이를 위해 건축물 내부에 <strong>목재나 금속 등의 장치</strong>를 사용하여 방사능을 차단할 수 있습니다.</p>
+
+<p>이러한 고려 사항을 고려하여, 화성에는 고대 시대의 전통적인 건축양식이 아닌 전처기 건축이 출현할 것으로 예상됩니다. 그러므로 건축물은 간결하면서도 기능적으로 구성될 것으로 보입니다.</p>
+
+<p><br /></p>
+
+<h3 id="karlo가-그린-그림">Karlo가 그린 그림</h3>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/img2.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="dall-e가-그린-그림">DALL-E가 그린 그림</h3>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/img3.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="chatgpt-api란">ChatGPT API란?</h2>
+
+<p><a href="https://platform.openai.com/docs/guides/chat">챗GPT(ChatGPT) API</a>는 2023년 3월에 출시된 오픈AI의 새로운 서비스입니다. 이 API를 사용하면 챗GPT를 앱이나 제품에 쉽게 통합할 수 있습니다. 물론 여전히 <a href="https://chat.openai.com/chat">챗GPT 애플리케이션</a>에 직접 접속해서도 사용할 수 있습니다. 다만, API 사용은 유료이며, 대화에 사용된 토큰(Tokens)의 크기(1,000토큰 당 $0.002(약 3원))에 따라 과금됩니다.</p>
+
+<ul>
+  <li><a href="https://openai.com/pricing">API 사용요금</a>
+    <ul>
+      <li>Model: gpt-3.5-turbo</li>
+      <li>Usage: $0.002 / 1K tokens</li>
+    </ul>
+  </li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="필요한-라이브러리-설치하기">필요한 라이브러리 설치하기</h2>
+
+<ul>
+  <li>openai</li>
+</ul>
+
+<p>‘openai’는 오픈AI에서 제공하는 ChatGPT API (ChatCompletions API)를 파이썬으로 사용할 수 있도록 해주는 라이브러리입니다. ChatGPT API 외에도 DALL-E와 같은 이미지 생성 API도 이용할 수 있습니다.</p>
+
+<ul>
+  <li>PyKakao</li>
+</ul>
+
+<p>‘PyKakao’는 카카오 디벨로퍼스에서 제공하는 다양한 API를 파이썬으로 사용할 수 있도록 해주는 라이브러리입니다. 입력한 문장을 이미지로 만드는 기능을 제공하는 인공지능 Karlo API를 사용할 것입니다.</p>
+
+<ul>
+  <li>설치 방법</li>
+</ul>
+
+<p>명령 프롬프트(CMD)나 터미널에서 다음 명령어를 입력해 ‘openai’와 ‘PyKakao’를 설치합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>openai
+pip <span class="nb">install </span>PyKakao
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="api-키-발급받기">API 키 발급받기</h2>
+
+<p><br /></p>
+
+<h3 id="오픈ai-api-키-발급받기">오픈AI API 키 발급받기</h3>
+
+<p><a href="https://platform.openai.com/">오픈AI 플랫폼</a>에 접속해 회원가입 후 로그인합니다. 화면 우측 상단의 ‘프로필’ -‘View API Keys’를 클릭합니다.</p>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/ex1.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p>‘Create new secret key’ 버튼을 클릭합니다.</p>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/ex2.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p>초록색 ‘복사’ 버튼을 클릭해 인증키를 복사하고 ‘OK’ 버튼을 클릭합니다.</p>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/ex3.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="카카오-api-키-발급받기">카카오 API 키 발급받기</h3>
+
+<p>PyKakao 라이브러리로 카카오 API를 사용하기 위해서는 Kakao Developers에 가입해야 합니다. 가입 후 로그인한 상태에서 상단 메뉴의 내 애플리케이션을 선택합니다. ‘애플리케이션 추가하기’를 눌러 팝업창이 뜨면 ‘앱 이름’, ‘사업자명’을 입력하고, 운영정책에 동의 후 ‘저장’을 선택합니다. 추가한 애플리케이션을 선택하면 ‘앱 키’ 아래에 ‘REST API 키‘가 생성된 것을 확인할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="chatgpt-api-사용-방법">ChatGPT API 사용 방법</h2>
+
+<p>openai 라이브러리를 불러와 ChatGPT API를 사용하는 방법을 알아보겠습니다. ChatGPT API를 이용해 파이썬으로 ChatGPT에게 질문하고 응답을 받을 수 있습니다.</p>
+
+<p><br /></p>
+
+<h3 id="openai-불러오기">openai 불러오기</h3>
+
+<p>오픈AI에서 제공하는 ChatGPT API를 파이썬으로 이용하기 위해 앞에서 설치한 ‘openai’ 라이브러리를 불러옵니다. 오픈AI에서 발급받은 API 키 값을 ‘OPENAI_API_KEY’ 변수에 할당합니다. 그리고 이 값으로 <code class="language-plaintext highlighter-rouge">OpenAI</code> 클라이언트를 만듭니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openai</span> <span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="c1"># 발급받은 API 키 설정
+</span><span class="n">OPENAI_API_KEY</span> <span class="o">=</span> <span class="s">"오픈AI에서 발급받은 인증키"</span>
+
+<span class="c1"># OpenAI 클라이언트 만들기
+</span><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">OPENAI_API_KEY</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="chatgpt-api-사용하기">ChatGPT API 사용하기</h3>
+
+<p>오픈AI의 ChatGPT API를 사용해 자연어로 작성된 질문에 대한 대답을 생성해보겠습니다.</p>
+
+<ul>
+  <li>
+    <p><strong>model</strong>: ‘gpt-3.5-turbo’ 모델을 설정합니다. 이 모델은 ChatGPT 애플리케이션에서 사용되는 것과 같은 언어 모델로 1000 토큰당 0.002달러로 기존 GPT-3.5 모델보다 10배 저렴하다고 합니다.</p>
+  </li>
+  <li>
+    <p><strong>query</strong>: 질문을 입력합니다. 예를 들어, 텍스트로 이미지를 생성하는 방법 등을 물어볼 수 있습니다.</p>
+  </li>
+  <li>
+    <p><strong>messages</strong>: 생성하려는 대화의 히스토리를 정의하는데 사용됩니다. 대화에 참여하는 여러 <strong>역할</strong>(‘system(시스템)’, ‘assistant(도우미)’, ‘user(사용자)’)과 <strong>메시지 내용</strong>을 설정할 수 있습니다. 보통 대화는 먼저 시스템 메시지로 형식을 정의합니다. 그 다음 사용자와 도우미의 메시지를 번갈아가며 정의합니다.</p>
+    <ul>
+      <li><strong>시스템 메시지</strong>: ‘You are a helpful assistant.’와 같은 메시지로 도우미에게 지시할 수 있습니다. 시스템이 챗봇에게 일종의 역할을 부여한다고 볼 수 있습니다.</li>
+      <li><strong>사용자 메시지</strong>: 도우미에게 직접 전달하는 내용입니다.</li>
+      <li><strong>도우미 메시지</strong>: 이전에 응답했던 결과를 저장해 대화의 흐름을 유지할 수 있도록 설정할 수 있습니다.</li>
+    </ul>
+  </li>
+</ul>
+
+<p>client.chat.completions.create()에 위에서 정의한 파라미터를 입력하고 ‘response’에 값을 할당합니다. <code class="language-plaintext highlighter-rouge">response.choices[0].message.content</code>를 호출하면 응답 메시지를 확인할 수 있습니다. 응답결과를 ‘answer’에 할당 후 출력합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 모델 - GPT 3.5 Turbo 선택
+</span><span class="n">model</span> <span class="o">=</span> <span class="s">"gpt-3.5-turbo"</span>
+
+<span class="c1"># 질문 작성하기
+</span><span class="n">query</span> <span class="o">=</span> <span class="s">"텍스트를 입력받아 이미지를 생성하는 방법을 알려주세요."</span>
+
+<span class="c1"># 메시지 설정하기
+</span><span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"system"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"You are a helpful assistant."</span><span class="p">},</span>
+        <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="n">query</span><span class="p">}</span>
+<span class="p">]</span>
+
+<span class="c1"># ChatGPT API 호출하기
+</span><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="p">.</span><span class="n">chat</span><span class="p">.</span><span class="n">completions</span><span class="p">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="n">messages</span>
+<span class="p">)</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">message</span><span class="p">.</span><span class="n">content</span>
+<span class="n">answer</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'텍스트를 입력받아 이미지를 생성하는 방법에는 여러 가지가 있습니다. 일반적으로는 다음과 같은 방법을 사용합니다.\n\n1. 소프트웨어를 사용하여 이미지 생성하기 - 예를 들어, Adobe Photoshop, GIMP, CorelDRAW 등의 소프트웨어를 사용하여 텍스트를 입력하고 다양한 폰트, 색상 및 배경을 선택하여 이미지를 만들 수 있습니다.\n\n2. 온라인 이미지 생성기 사용하기 - 여러 가지 온라인 이미지 생성기가 있습니다. 예를 들어, Canva, PicMonkey, Stencil 등의 이미지 생성기를 사용하여 텍스트를 입력하고 다양한 효과 및 배경을 선택하여 이미지를 만들 수 있습니다.\n\n3. Python 프로그래밍 언어를 사용하여 이미지 생성하기 - Python의 PIL 라이브러리를 사용하여 텍스트를 입력하고 이미지 스타일을 지정하여 이미지를 생성할 수 있습니다. 이를 위해서는 Python을 설치하고, PIL 라이브러리를 다운로드하고 설치해야 합니다.\n\n각각의 방법은 서로 다른 장단점이 있으므로, 텍스트 이미지 생성에 필요한 기능과 유용성을 고려하여 적절한 방법을 선택하시면 됩니다.'
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="karlo-api-사용-방법">Karlo API 사용 방법</h2>
+
+<p>PyKakao 라이브러리를 불러와 Karlo API를 사용하는 방법을 알아보겠습니다. Karlo API를 이용해 텍스트를 이미지로 변환하는 기능을 구현할 수 있습니다. Karlo API에 대해 더 자세한 내용을 확인하려면 아래를 참고하면 됩니다.</p>
+
+<p><strong>Karlo API와 관련된 더 많은 정보</strong></p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PyKakao">GitHub 저장소 - PyKakao</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-karlo/">PyKakao - Python으로 카카오 Karlo API 사용하기</a></li>
+  <li><a href="https://developers.kakao.com/docs/latest/ko/karlo/common">공식문서 - Kakao Developers - Karlo</a></li>
+</ul>
+
+<p><br /></p>
+
+<h3 id="pykakao에서-karlo-불러오기">PyKakao에서 Karlo 불러오기</h3>
+
+<p>카카오에서 제공하는 Karlo API를 파이썬으로 이용하기 위해 앞에서 설치한 ‘PyKakao’ 라이브러리를 불러옵니다. 카카오 디벨로퍼스에서 발급받은 REST API 키 값을 ‘KAKAO_API_KEY’ 변수에 할당합니다. 이 값을 ‘Karlo’에 입력해 Karlo API 인스턴스 ‘karlo’를 생성합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PyKakao</span> <span class="kn">import</span> <span class="n">Karlo</span>
+
+<span class="c1"># 발급받은 API 키 설정
+</span><span class="n">KAKAO_API_KEY</span> <span class="o">=</span> <span class="s">"카카오 디벨로퍼스에서 발급받은 인증키"</span>
+
+<span class="c1"># Karlo API 인스턴스 생성
+</span><span class="n">karlo</span> <span class="o">=</span> <span class="n">Karlo</span><span class="p">(</span><span class="n">service_key</span> <span class="o">=</span> <span class="n">KAKAO_API_KEY</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="karlo로-이미지-생성하기">Karlo로 이미지 생성하기</h3>
+
+<p>텍스트 프롬프트를 기반으로 이미지를 생성하는 하는 방법에 대해 알아보겠습니다. “Cute magical flyng cat, soft golden fur, fantasy art drawn by Pixar concept artist, Toy Story main character, clear and bright eyes, sharp nose”와 같이 생성하고 싶은 이미지를 묘사하는 영문 텍스트를 ‘text’에 할당합니다. 그리고 ‘api.text_to_image(text, 1)’ 함수를 호출합니다. 여기서 두번째 인자 ‘1’은 생성할 이미지의 갯수를 의미합니다.</p>
+
+<p>함수 호출 결과는 생성된 이미지 정보가 들어 있는 딕셔너리 객체로 ‘img_dict’ 변수에 저장됩니다. 이미지 데이터는 ‘images’ 키의 리스트 첫번째 인덱스에 base64 인코딩된 문자열로 저장됩니다. 이 데이터는 ‘img_str’ 변수에 저장됩니다.</p>
+
+<p>‘api.string_to_image’ 함수를 사용해 base64 인코딩된 문자열을 이미지 객체로 변환합니다. base64_string 인자는 ‘img_str’ 변수로 설정하고 ‘mode’ 인자는 ‘RGBA’로 설정합니다. 이렇게 변환된 이미지 객체는 ‘img’ 변수에 저장됩니다. 이 코드를 실행하면, 프롬프트에 제시된 텍스트를 기반으로 이미지가 생성되고, 이 이미지를 ‘img’ 변수에 저장합니다. ‘img.save()’ 함수로 이미지를 파일로 저장할 수도 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 프롬프트에 사용할 제시어
+</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Cute magical flyng cat, soft golden fur, fantasy art drawn by Pixar concept artist, Toy Story main character, clear and bright eyes, sharp nose"</span>
+
+<span class="c1"># 이미지 생성하기 REST API 호출
+</span><span class="n">img_dict</span> <span class="o">=</span> <span class="n">karlo</span><span class="p">.</span><span class="n">text_to_image</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 생성된 이미지 정보
+</span><span class="n">img_str</span> <span class="o">=</span> <span class="n">img_dict</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"images"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get</span><span class="p">(</span><span class="s">'image'</span><span class="p">)</span>
+
+<span class="c1"># base64 string을 이미지로 변환
+</span><span class="n">img</span> <span class="o">=</span> <span class="n">karlo</span><span class="p">.</span><span class="n">string_to_image</span><span class="p">(</span><span class="n">base64_string</span> <span class="o">=</span> <span class="n">img_str</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="s">'RGBA'</span><span class="p">)</span>
+<span class="n">img</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/img1.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="chatgpt-x-karlo-x-dall-e-이미지-생성하기">ChatGPT X Karlo X DALL-E 이미지 생성하기</h2>
+
+<p>앞에서 API를 다루는 방법에 대해 알아보았습니다. 그럼 ChatGPT, Karlo, DALL-E를 모두 활용해서 AI의 상상을 시각화하는 방법에 대해 알아보겠습니다. 이 과정에서 사람은 그저 궁금한 걸 묘사해달라고 하기만 하면 됩니다.</p>
+
+<p><br /></p>
+
+<h3 id="라이브러리-불러오기">라이브러리 불러오기</h3>
+
+<p>필요한 라이브러리를 불러오고 인증키를 설정합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openai</span> <span class="kn">import</span> <span class="n">OpenAI</span>
+<span class="kn">from</span> <span class="nn">PyKakao</span> <span class="kn">import</span> <span class="n">Karlo</span>
+
+<span class="c1"># 발급받은 API 키 설정
+</span><span class="n">OPENAI_API_KEY</span> <span class="o">=</span> <span class="s">"오픈AI에서 발급받은 인증키"</span>
+<span class="n">KAKAO_API_KEY</span> <span class="o">=</span> <span class="s">"카카오에서 발급받은 인증키"</span>
+
+<span class="c1"># OpenAI 클라이언트 만들기
+</span><span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">OPENAI_API_KEY</span><span class="p">)</span>
+
+<span class="c1"># Karlo API 인스턴스 생성
+</span><span class="n">karlo</span> <span class="o">=</span> <span class="n">Karlo</span><span class="p">(</span><span class="n">service_key</span> <span class="o">=</span> <span class="n">KAKAO_API_KEY</span><span class="p">)</span>
+
+<span class="c1"># 모델 - GPT 3.5 Turbo 선택
+</span><span class="n">model</span> <span class="o">=</span> <span class="s">"gpt-3.5-turbo"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="챗gpt에게-상상해달라고-요청하기">챗GPT에게 상상해달라고 요청하기</h3>
+
+<p>‘query’에 궁금한 점을 묘사해달라는 요청을 작성해 할당합니다. ChatGPT API의 시스템 메시지를 작성해 어시스턴트가 묘사를 잘하는 역할이라고 설정합니다. API를 호출한 결과를 다음 과정에서 사용할 것이므로 결과를 ‘answer’에 할당합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 질문 작성하기
+</span><span class="n">query</span> <span class="o">=</span> <span class="s">"인간이 화성에 정착한다면 건축물의 모습은 어떤 모습일지 자유롭게 상상해서 외형을 묘사해주세요."</span>
+
+<span class="c1"># 메시지 설정하기
+</span><span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"system"</span><span class="p">,</span>
+        <span class="s">"content"</span><span class="p">:</span> <span class="s">"You are a helpful assistant who is good at detailing."</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span>
+        <span class="s">"content"</span><span class="p">:</span> <span class="n">query</span>
+    <span class="p">}</span>
+<span class="p">]</span>
+
+<span class="c1"># ChatGPT API 호출하기
+</span><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="p">.</span><span class="n">chat</span><span class="p">.</span><span class="n">completions</span><span class="p">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="n">messages</span>
+<span class="p">)</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">message</span><span class="p">.</span><span class="n">content</span>
+<span class="k">print</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>화성에 정착한다면 건축물은 지구와는 달리 매우 다른 환경에 적응해야 합니다. 그러므로 건축물의 외형도 많이 달라질 것으로 예상됩니다.
+
+첫째로 먼지와 폭풍우 등의 기상 조건을 고려해야 합니다. 건축물은 외부 영향과 교감하지 않고 방어할 수 있어야 합니다. 그렇기 때문에 건물의 외벽은 얇아서는 안 됩니다. 원통형이나 구형 등을 생각할 수 있으며, 일반적인 적출이 아닌 설정을 고려할 수 있습니다.
+
+둘째로, 화성에서의 에너지 문제를 해결해야 합니다. 한강의 수력 발전소처럼 대규모인 경우는 건축적 인프라로 신경 써야 합니다. 또한, 화성은 자외선이 강하므로 건축물은 자외선 차단 렌즈가 필요할 것입니다. 따라서 건축물은 자외선 차단재를 사용하여 철저하게 보호할 필요가 있습니다.
+
+마지막으로, 필요한 다른 물질을 도입하기 위해 건축물에는 방사선 방어 대책이 필요합니다. 이를 위해 건축물 내부에 목재나 금속 등의 장치를 사용하여 방사능을 차단할 수 있습니다.
+
+이러한 고려 사항을 고려하여, 화성에는 고대 시대의 전통적인 건축양식이 아닌 전처기 건축이 출현할 것으로 예상됩니다. 그러므로 건축물은 간결하면서도 기능적으로 구성될 것으로 보입니다.
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="더-구체적인-묘사를-요청하기">더 구체적인 묘사를 요청하기</h3>
+
+<p>앞에서 ChatGPT가 응답한 결과 ‘answer’를 어시스턴트 메시지로 추가합니다. 이렇게 하면 API 요청 시 ChatGPT가 이전에 자신이 응답한 결과를 알 수 있어 대화의 흐름을 유지할 수 있습니다. 이번에는 사용자 메시지로 외형 묘사를 더 자세히 해달라고 작성합니다. 이번에도 마찬가지로 결과를 ‘answer2’에 할당합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 이전 어시스턴트 응답 메시지 추가
+</span><span class="n">messages</span><span class="p">.</span><span class="n">append</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"assistant"</span><span class="p">,</span>
+        <span class="s">"content"</span><span class="p">:</span> <span class="n">answer</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># 사용자 메시지 추가
+</span><span class="n">messages</span><span class="p">.</span><span class="n">append</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> 
+        <span class="s">"content"</span><span class="p">:</span> <span class="s">"위 내용을 바탕으로 외형적인 모습을 더 자세히 상상해서 묘사해주세요."</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+
+<span class="c1"># ChatGPT API 호출하기
+</span><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="p">.</span><span class="n">chat</span><span class="p">.</span><span class="n">completions</span><span class="p">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="n">messages</span>
+<span class="p">)</span>
+<span class="n">answer2</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">message</span><span class="p">.</span><span class="n">content</span>
+<span class="k">print</span><span class="p">(</span><span class="n">answer2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>화성에 정착한다면 건축물은 지구와는 달리 매우 다른 환경에 적응해야 합니다. 그러므로 건축물의 외형도 많이 달라질 것으로 예상됩니다.
+
+화성에서의 기상 조건은 지구와는 크게 다릅니다. 먼지와 폭풍우 등의 자연 현상이 매우 많고 강하기 때문에 건축물은 외부 영향과 교감하지 않고 방어할 수 있어야 합니다. 따라서 건물의 외벽은 매우 튼튼하면서도 엄청난 내구성과 경량을 가진 철재로 만들어질 것입니다. 건물의 형태는 원통형이나 구형 등으로 균형을 유지할 수 있도록 설계될 것입니다.
+
+화성에서의 에너지 문제를 해결하기 위해서 건축물은 대규모인 경우 천공 태양광 패널로 구성될 수 있습니다. 이를 통해 건물 내부 전기를 공급할 수 있고 자외선 차단을 위한 창문은 자외선 차단재를 사용하여 철저하게 보호될 것입니다.
+
+또한, 건물 내부는 방사능을 차단하는 장치로 보호될 것입니다. 이를 위해서 건축물 내부에는 목재나 금속 등으로 된 장치와 방사능 차단재가 사용될 것입니다. 따라서 건물 외부 벽면도 완전한 방사능 차단 재질로 만들어질 것입니다.
+
+화성 건축물은 화성의 환경적 특성 상 간결하면서도 기능적인 구조의 건물이 될 것입니다. 굴착 방식으로 만들어질 수도 있고, 외부와 내부를 잘 분리해 단단한 기반 위에 건축할 수도 있을 것입니다. 이 같은 구조들은 화성 정착에 필수적인 역할을 할 것입니다.
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="영어-번역-요청하기">영어 번역 요청하기</h3>
+
+<p>이번에는 앞의 응답결과를 영어로 번역해달라고 요청합니다. 메시지를 새로 구성해 시스템 메시지로 어시스턴트의 역할을 번역을 잘하는 역할로 설정합니다. 출력 결과는 ‘answer3’에 할당합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 새 메시지 구성
+</span><span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"system"</span><span class="p">,</span>
+        <span class="s">"content"</span><span class="p">:</span> <span class="s">"You are a helpful assistant who is good at translating."</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"assistant"</span><span class="p">,</span>
+        <span class="s">"content"</span><span class="p">:</span> <span class="n">answer2</span>
+    <span class="p">}</span>
+<span class="p">]</span>
+
+<span class="c1"># 사용자 메시지 추가
+</span><span class="n">messages</span><span class="p">.</span><span class="n">append</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> 
+        <span class="s">"content"</span><span class="p">:</span> <span class="s">"영어로 번역해주세요."</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+
+<span class="c1"># ChatGPT API 호출하기
+</span><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="p">.</span><span class="n">chat</span><span class="p">.</span><span class="n">completions</span><span class="p">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="n">messages</span>
+<span class="p">)</span>
+<span class="n">answer3</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">message</span><span class="p">.</span><span class="n">content</span>
+<span class="k">print</span><span class="p">(</span><span class="n">answer3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>If settling on Mars, buildings will need to adapt to a very different environment compared to Earth. Therefore, the appearance of buildings is expected to be quite different.
+
+The weather conditions on Mars are vastly different from those on Earth. Natural phenomena such as dust storms and gusts are very frequent and strong, so buildings need to be able to withstand external influences and defend against them. Therefore, the exterior walls of buildings will be made of very sturdy and lightweight steel with great durability. The shape of the building will be designed to maintain balance, such as cylindrical or spherical.
+
+To address the energy problem on Mars, buildings may be composed of large-scale perforated solar panels. Thus, interior electricity can be supplied, and windows for ultraviolet ray protection will be thoroughly protected by using ultraviolet-blocking agents.
+
+In addition, the building's interior will be protected by a device that blocks radiation. To accomplish this, devices made of materials such as wood or metal and radiation-blocking agents will be used inside the building. Therefore, the exterior walls of the building will also be made of completely radiation-blocking materials.
+
+Mars buildings will be functional structures designed to be concise and functional given Martian environmental characteristics. They can be made by excavation or built on a sturdy foundation, well-separating the exterior and interior. Such structures will play a crucial role in the settlement of Mars.
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="이미지-생성을-위한-프롬프트-작성-요청하기">이미지 생성을 위한 프롬프트 작성 요청하기</h3>
+
+<p>영어로 번역된 결과를 바탕으로 이미지 생성 AI 사용 시 필요한 프롬프트 문장을 작성합니다. 새 메시지를 구성하고, 시스템 메시지로 이미지 생성을 위해 프롬프트를 생성하는 걸 잘하는 역할을 어시스턴트에게 부여합니다. 그리고 사용자 메시지로 프롬프트를 작성해달라는 내용을 작성합니다. 이 결과를 ‘answer4’에 할당합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 새 메시지 구성
+</span><span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"system"</span><span class="p">,</span>
+        <span class="s">"content"</span><span class="p">:</span> <span class="s">"You are an assistant who is good at creating prompts for image creation."</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"assistant"</span><span class="p">,</span>
+        <span class="s">"content"</span><span class="p">:</span> <span class="n">answer3</span>
+    <span class="p">}</span>
+<span class="p">]</span>
+
+<span class="c1"># 사용자 메시지 추가
+</span><span class="n">messages</span><span class="p">.</span><span class="n">append</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> 
+        <span class="s">"content"</span><span class="p">:</span> <span class="s">"Condense up to 4 outward description to focus on nouns and adjectives separated by ,"</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+
+<span class="c1"># ChatGPT API 호출하기
+</span><span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="p">.</span><span class="n">chat</span><span class="p">.</span><span class="n">completions</span><span class="p">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="n">messages</span>
+<span class="p">)</span>
+<span class="n">answer4</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">message</span><span class="p">.</span><span class="n">content</span>
+<span class="k">print</span><span class="p">(</span><span class="n">answer4</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Sturdy, lightweight, steel walls. Cylindrical or spherical shape. Large-scale perforated solar panels. Radiation-blocking interior devices.
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="프롬프트-완성하기">프롬프트 완성하기</h3>
+
+<p>프롬프트에 스타일을 추가하면 더 고품질의 이미지를 얻을 수 있습니다. 앞에서 추출한 키워드들과 이미지를 꾸며주는 파라미터를 적절히 섞어 ‘prompt’에 할당합니다. 뒤에서 이 값을 Karlo와 DALL-E API의 인자로 입력합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 이미지 생성을 위한 프롬프트
+</span><span class="n">params</span> <span class="o">=</span> <span class="s">", concept art, realistic lighting, ultra-detailed, 8K, photorealism, digital art"</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"Futuristic mars villages, </span><span class="si">{</span><span class="n">answer4</span><span class="si">}{</span><span class="n">params</span><span class="si">}</span><span class="s">"</span>
+<span class="k">print</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Futuristic mars villages, Sturdy, lightweight, steel walls. Cylindrical or spherical shape. Large-scale perforated solar panels. Radiation-blocking interior devices., concept art, realistic lighting, ultra-detailed, 8K, photorealism, digital art
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="karlo에게-이미지-생성-요청하기">Karlo에게 이미지 생성 요청하기</h3>
+
+<p>앞에서 생성한 이미지 생성을 위한 프롬프트 결과인 ‘prompt’ 값을 karlo api에 전달해 이미지 생성을 요청합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 이미지 생성하기 REST API 호출
+</span><span class="n">img_dict</span> <span class="o">=</span> <span class="n">karlo</span><span class="p">.</span><span class="n">text_to_image</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 생성된 이미지 정보
+</span><span class="n">img_str</span> <span class="o">=</span> <span class="n">img_dict</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"images"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get</span><span class="p">(</span><span class="s">'image'</span><span class="p">)</span>
+
+<span class="c1"># base64 string을 이미지로 변환
+</span><span class="n">img</span> <span class="o">=</span> <span class="n">karlo</span><span class="p">.</span><span class="n">string_to_image</span><span class="p">(</span><span class="n">base64_string</span> <span class="o">=</span> <span class="n">img_str</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="s">'RGBA'</span><span class="p">)</span>
+<span class="n">img</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/img2.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="dall-e에게-이미지-생성-요청하기">DALL-E에게 이미지 생성 요청하기</h3>
+
+<p>‘openai’ 라이브러리를 이용하면 ChatGPT API 외에도 DALL-E API도 사용할 수 있습니다. <code class="language-plaintext highlighter-rouge">client.images.generate()</code>에 이미지 생성을 위해 필요한 프롬프트를 입력하고, 출력할 이미지의 갯수와 크기를 설정하기만 하면 됩니다. 생성된 이미지는 URL 형태로 제공되므로 requests 라이브러리로 해당 URL의 이미지를 별도로 불러와야 합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">requests</span>
+<span class="kn">from</span> <span class="nn">PIL</span> <span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span> <span class="nn">io</span> <span class="kn">import</span> <span class="n">BytesIO</span>
+
+<span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="p">.</span><span class="n">images</span><span class="p">.</span><span class="n">generate</span><span class="p">(</span>
+  <span class="n">prompt</span><span class="o">=</span><span class="n">prompt</span><span class="p">,</span>
+  <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+  <span class="n">size</span><span class="o">=</span><span class="s">"1024x1024"</span>
+<span class="p">)</span>
+<span class="n">image_url</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">url</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">image_url</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">content</span><span class="p">))</span>
+<span class="n">img</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2023-03-04-chatgpt-api/img3.png" alt="PNG" width="90%" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://platform.openai.com/docs/guides/chat">공식문서 - Chat completions</a></li>
+  <li><a href="https://github.com/WooilJeong/PyKakao">GitHub 저장소 - PyKakao</a></li>
+  <li><a href="https://github.com/kairess/Chat2Image-Creator">GitHub 저장소 - Chat2Image Creator</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-karlo/">PyKakao - Python으로 카카오 Karlo API 사용하기</a></li>
+  <li><a href="https://www.youtube.com/watch?v=sLgYJIpqUJg">빵형의 개발도상국 - 자신의 상상을 그림으로 그리는 인공지능 - ChatGPT API 사용법</a></li>
+  <li><a href="https://mpost.io/top-50-text-to-image-prompts-for-ai-art-generators-midjourney-and-dall-e/">Top 50 Text-to-Image Prompts for AI Art Generators Midjourney and DALL-E
+AI Wiki</a></li>
+  <li><a href="https://decentralizedcreator.com/best-dall-e-2-architecture-prompts/">50 Best DALL.E 2 Architecture Prompts</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#chatgpt" class="page__taxonomy-item" rel="tag">ChatGPT</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#dalle" class="page__taxonomy-item" rel="tag">DALLE</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#openai" class="page__taxonomy-item" rel="tag">OpenAI</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#pykakao" class="page__taxonomy-item" rel="tag">PyKakao</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=ChatGPT+API+Python+%EC%82%AC%EC%9A%A9%EB%B2%95+%28feat.DALL-E%2C+Karlo%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fchatgpt-api%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fchatgpt-api%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fchatgpt-api%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pdr-land-ownership/" class="pagination--pager" title="PublicDataReader - 토지소유정보 조회하기
+">이전</a>
+    
+    
+      <a href="/python/pdf-to-image/" class="pagination--pager" title="Python으로 PDF를 이미지로 변환하기(pdf to image)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/chatgpt-api/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/chatgpt-api"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

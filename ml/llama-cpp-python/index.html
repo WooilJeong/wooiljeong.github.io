@@ -1,0 +1,1081 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버 - 정우일 블로그</title>
+<meta name="description" content="llama-cpp-python으로 GGUF 모델을 파이썬에서 실행하는 법. 설치와 빌드 시간, from_pretrained로 모델 받기, 채팅, 스트리밍, n_ctx와 n_threads, OpenAI 호환 서버, Ollama 비교를 실행 결과로 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버">
+<meta property="og:url" content="https://wooiljeong.github.io/ml/llama-cpp-python/">
+
+
+  <meta property="og:description" content="llama-cpp-python으로 GGUF 모델을 파이썬에서 실행하는 법. 설치와 빌드 시간, from_pretrained로 모델 받기, 채팅, 스트리밍, n_ctx와 n_threads, OpenAI 호환 서버, Ollama 비교를 실행 결과로 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-15T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/ml/llama-cpp-python/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/ml/llama-cpp-python/"},
+    "headline": "llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버",
+    "description": "llama-cpp-python으로 GGUF 모델을 파이썬에서 실행하는 법. 설치와 빌드 시간, from_pretrained로 모델 받기, 채팅, 스트리밍, n_ctx와 n_threads, OpenAI 호환 서버, Ollama 비교를 실행 결과로 정리했다.",
+    
+    "datePublished": "2026-11-15T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "llama-cpp-python 설치가 너무 오래 걸린다. 정상인가?", "acceptedAnswer": {"@type": "Answer", "text": "정상이다. pip가 llama.cpp C++ 코드를 내 PC에서 직접 컴파일하기 때문에 몇 분이 걸린다. CPU 전용이라면 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu를 붙여 미리 빌드된 파일을 받으면 빨라진다."}},
+      {"@type": "Question", "name": "llama-cpp-python에서 GPU를 쓰려면?", "acceptedAnswer": {"@type": "Answer", "text": "NVIDIA는 CMAKE_ARGS=\"-DGGML_CUDA=on\" pip install llama-cpp-python으로 다시 설치하고, Llama(..., n_gpu_layers=-1)로 모든 층을 GPU에 올린다. 맥(Apple Silicon)은 -DGGML_METAL=on을 쓴다."}},
+      {"@type": "Question", "name": "GGUF 파일은 어떻게 불러오나?", "acceptedAnswer": {"@type": "Answer", "text": "파일이 있으면 Llama(model_path=\"파일.gguf\"), Hugging Face에서 바로 받으려면 Llama.from_pretrained(repo_id=..., filename=...)를 쓴다. 후자는 huggingface_hub가 있어야 한다."}},
+      {"@type": "Question", "name": "Requested tokens exceed context window 오류는 왜 나나?", "acceptedAnswer": {"@type": "Answer", "text": "입력과 답을 합친 토큰 수가 n_ctx보다 많아서다. Llama(..., n_ctx=8192)처럼 문맥 길이를 늘리거나 입력을 줄인다. n_ctx를 늘리면 메모리도 더 쓴다."}},
+      {"@type": "Question", "name": "llama-cpp-python과 Ollama 중 무엇을 써야 하나?", "acceptedAnswer": {"@type": "Answer", "text": "파이썬 프로그램 안에 모델을 넣어 세밀하게 다루려면 llama-cpp-python, 모델 관리와 서버 실행을 간편하게 하려면 Ollama가 낫다. 둘 다 같은 GGUF 파일과 llama.cpp 엔진을 쓴다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "ml", "item": "https://wooiljeong.github.io/ml/"},
+      {"@type": "ListItem", "position": 3, "name": "llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버">
+    <meta itemprop="description" content="llama-cpp-python은 llama.cpp를 파이썬에서 쓸 수 있게 감싼 라이브러리다. pip install llama-cpp-python으로 설치하고, Llama(model_path=&quot;모델.gguf&quot;)로 GGUF 파일을 불러 create_chat_completion()으로 대화하면 된다. Ollama 같은 별도 프로그램 없이 파이썬 프로세스 안에서 모델이 돈다. GGUF 파일 이름의 Q4_K_M 같은 글자를 읽는 법과 내 PC에 맞는 파일 고르는 법은 GGUF 뜻과 양자화 이름 읽는 법에 정리했다.">
+    <meta itemprop="datePublished" content="November 15, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#llama-cpp-python-설치">llama-cpp-python 설치</a>
+    <ul>
+      <li><a href="#cpu-설치와-빌드-시간">CPU 설치와 빌드 시간</a></li>
+      <li><a href="#gpu-설치-cuda-metal">GPU 설치 (CUDA, Metal)</a></li>
+    </ul>
+  </li>
+  <li><a href="#gguf-모델-받아서-불러오기">GGUF 모델 받아서 불러오기</a>
+    <ul>
+      <li><a href="#llamafrom_pretrained로-받기">Llama.from_pretrained로 받기</a></li>
+      <li><a href="#이미-받은-gguf-파일-불러오기">이미 받은 GGUF 파일 불러오기</a></li>
+    </ul>
+  </li>
+  <li><a href="#create_chat_completion으로-대화하기">create_chat_completion으로 대화하기</a>
+    <ul>
+      <li><a href="#이전-대화-이어-가기">이전 대화 이어 가기</a></li>
+    </ul>
+  </li>
+  <li><a href="#스트리밍으로-한-글자씩-받기">스트리밍으로 한 글자씩 받기</a></li>
+  <li><a href="#n_ctx와-n_threads-설정">n_ctx와 n_threads 설정</a>
+    <ul>
+      <li><a href="#속도-확인하기">속도 확인하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#openai-호환-서버-실행하기">OpenAI 호환 서버 실행하기</a></li>
+  <li><a href="#자주-겪는-오류">자주 겪는 오류</a></li>
+  <li><a href="#llama-cpp-python과-ollama-비교">llama-cpp-python과 Ollama 비교</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>llama-cpp-python은 llama.cpp를 파이썬에서 쓸 수 있게 감싼 라이브러리다. <code class="language-plaintext highlighter-rouge">pip install llama-cpp-python</code>으로 설치하고, <code class="language-plaintext highlighter-rouge">Llama(model_path="모델.gguf")</code>로 GGUF 파일을 불러 <code class="language-plaintext highlighter-rouge">create_chat_completion()</code>으로 대화하면 된다. Ollama 같은 별도 프로그램 없이 파이썬 프로세스 안에서 모델이 돈다. GGUF 파일 이름의 <code class="language-plaintext highlighter-rouge">Q4_K_M</code> 같은 글자를 읽는 법과 내 PC에 맞는 파일 고르는 법은 <a href="/ml/gguf-quantization/">GGUF 뜻과 양자화 이름 읽는 법</a>에 정리했다.</p>
+
+<p>이 글의 코드는 llama-cpp-python 0.3.38, huggingface_hub 2.6.0, openai 3.65.0에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 실행 환경은 GPU 없는 4코어 ARM 리눅스 서버이고, 모델은 작은 <code class="language-plaintext highlighter-rouge">Qwen2.5-0.5B-Instruct</code>의 Q4_K_M 파일(약 470MB)을 썼다. 모델의 답은 실행할 때마다 달라질 수 있다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>설치(CPU)</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install llama-cpp-python</code></td>
+    </tr>
+    <tr>
+      <td>파일로 불러오기</td>
+      <td><code class="language-plaintext highlighter-rouge">Llama(model_path="x.gguf", n_ctx=4096)</code></td>
+    </tr>
+    <tr>
+      <td>Hugging Face에서 받아 불러오기</td>
+      <td><code class="language-plaintext highlighter-rouge">Llama.from_pretrained(repo_id, filename)</code></td>
+    </tr>
+    <tr>
+      <td>대화</td>
+      <td><code class="language-plaintext highlighter-rouge">llm.create_chat_completion(messages=[...])</code></td>
+    </tr>
+    <tr>
+      <td>스트리밍</td>
+      <td><code class="language-plaintext highlighter-rouge">create_chat_completion(..., stream=True)</code></td>
+    </tr>
+    <tr>
+      <td>GPU 사용</td>
+      <td>설치 시 <code class="language-plaintext highlighter-rouge">CMAKE_ARGS</code>, 실행 시 <code class="language-plaintext highlighter-rouge">n_gpu_layers=-1</code></td>
+    </tr>
+    <tr>
+      <td>OpenAI 호환 서버</td>
+      <td><code class="language-plaintext highlighter-rouge">python -m llama_cpp.server --model x.gguf</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="llama-cpp-python-설치">llama-cpp-python 설치</h2>
+
+<h3 id="cpu-설치와-빌드-시간">CPU 설치와 빌드 시간</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>llama-cpp-python
+</code></pre></div></div>
+
+<p>이 명령은 미리 만든 파일을 받는 것이 아니라 llama.cpp C++ 코드를 내 PC에서 컴파일한다. 그래서 C 컴파일러와 CMake가 필요하고(윈도우는 Visual Studio의 “C++를 사용한 데스크톱 개발”, 우분투는 <code class="language-plaintext highlighter-rouge">build-essential</code>), 시간도 걸린다. 이 글을 쓴 4코어 서버에서는 빌드에만 약 4분 10초가 걸렸다. 화면에 <code class="language-plaintext highlighter-rouge">Building wheel for llama-cpp-python ... still running...</code>이 한참 떠 있어도 멈춘 것이 아니다.</p>
+
+<p>CPU로만 쓸 거라면 미리 빌드된 파일을 받아 시간을 줄일 수 있다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>llama-cpp-python <span class="nt">--extra-index-url</span> https://abetlen.github.io/llama-cpp-python/whl/cpu
+</code></pre></div></div>
+
+<h3 id="gpu-설치-cuda-metal">GPU 설치 (CUDA, Metal)</h3>
+
+<p>GPU를 쓰려면 빌드 옵션을 주고 다시 설치한다. 이미 CPU 버전이 깔려 있다면 <code class="language-plaintext highlighter-rouge">--force-reinstall --no-cache-dir</code>을 붙여야 새로 빌드된다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># NVIDIA GPU (CUDA 툴킷 필요)</span>
+<span class="nv">CMAKE_ARGS</span><span class="o">=</span><span class="s2">"-DGGML_CUDA=on"</span> pip <span class="nb">install </span>llama-cpp-python <span class="nt">--force-reinstall</span> <span class="nt">--no-cache-dir</span>
+
+<span class="c"># 맥 Apple Silicon (Metal)</span>
+<span class="nv">CMAKE_ARGS</span><span class="o">=</span><span class="s2">"-DGGML_METAL=on"</span> pip <span class="nb">install </span>llama-cpp-python
+</code></pre></div></div>
+
+<p>윈도우 PowerShell에서는 <code class="language-plaintext highlighter-rouge">$env:CMAKE_ARGS="-DGGML_CUDA=on"</code>을 먼저 실행한 뒤 <code class="language-plaintext highlighter-rouge">pip install</code>을 한다. 설치 후 실행할 때 <code class="language-plaintext highlighter-rouge">n_gpu_layers=-1</code>을 줘야 실제로 GPU에 모델이 올라간다. 이 글의 실행 환경에는 GPU가 없어 위 명령은 실행하지 않았다.</p>
+
+<p>Hugging Face에서 모델을 바로 받으려면 <code class="language-plaintext highlighter-rouge">huggingface_hub</code>도 설치한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>huggingface_hub
+</code></pre></div></div>
+
+<h2 id="gguf-모델-받아서-불러오기">GGUF 모델 받아서 불러오기</h2>
+
+<h3 id="llamafrom_pretrained로-받기">Llama.from_pretrained로 받기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">Llama.from_pretrained()</code>는 Hugging Face 저장소에서 GGUF 파일을 받고(이미 받았으면 캐시를 쓰고) 바로 불러온다. <code class="language-plaintext highlighter-rouge">filename</code>에는 <code class="language-plaintext highlighter-rouge">"*q4_k_m.gguf"</code>처럼 <code class="language-plaintext highlighter-rouge">*</code>를 써도 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">import</span> <span class="nn">llama_cpp</span>
+<span class="kn">from</span> <span class="nn">llama_cpp</span> <span class="kn">import</span> <span class="n">Llama</span>
+
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">time</span><span class="p">()</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">Llama</span><span class="p">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+    <span class="n">repo_id</span><span class="o">=</span><span class="s">"Qwen/Qwen2.5-0.5B-Instruct-GGUF"</span><span class="p">,</span>
+    <span class="n">filename</span><span class="o">=</span><span class="s">"*q4_k_m.gguf"</span><span class="p">,</span>
+    <span class="n">n_ctx</span><span class="o">=</span><span class="mi">2048</span><span class="p">,</span>      <span class="c1"># 한 번에 다룰 수 있는 토큰 수(문맥 길이)
+</span>    <span class="n">n_threads</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>     <span class="c1"># 계산에 쓸 CPU 스레드 수
+</span>    <span class="n">verbose</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>   <span class="c1"># llama.cpp 로그 끄기
+</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"버전:"</span><span class="p">,</span> <span class="n">llama_cpp</span><span class="p">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"불러오는 데 걸린 시간:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">time</span><span class="p">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s">"초"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"모델:"</span><span class="p">,</span> <span class="n">llm</span><span class="p">.</span><span class="n">metadata</span><span class="p">[</span><span class="s">"general.name"</span><span class="p">],</span> <span class="s">"/ n_ctx:"</span><span class="p">,</span> <span class="n">llm</span><span class="p">.</span><span class="n">n_ctx</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+버전: 0.3.38
+불러오는 데 걸린 시간: 1.5 초
+모델: qwen2.5-0.5b-instruct / n_ctx: 2048
+</code></pre></div></div>
+
+<p>첫 줄의 <code class="language-plaintext highlighter-rouge">local_dir_use_symlinks</code> 경고는 최신 huggingface_hub에서 없어진 인수를 llama-cpp-python이 아직 넘겨서 나오는 것으로, 동작에는 문제가 없다. <code class="language-plaintext highlighter-rouge">verbose=False</code>를 주지 않으면 모델 구조, 메모리 할당 같은 llama.cpp 로그가 수십 줄 찍힌다. 문제가 생겼을 때는 <code class="language-plaintext highlighter-rouge">True</code>로 바꿔 로그를 보면 원인을 찾기 쉽다.</p>
+
+<h3 id="이미-받은-gguf-파일-불러오기">이미 받은 GGUF 파일 불러오기</h3>
+
+<p>파일이 이미 있다면 경로만 주면 된다. 아래는 <code class="language-plaintext highlighter-rouge">hf_hub_download</code>로 경로를 얻어 <code class="language-plaintext highlighter-rouge">Llama</code>에 넘기는 방법으로, LM Studio 등으로 받아 둔 파일도 같은 방식으로 쓴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">huggingface_hub</span> <span class="kn">import</span> <span class="n">hf_hub_download</span>
+
+<span class="n">path</span> <span class="o">=</span> <span class="n">hf_hub_download</span><span class="p">(</span><span class="s">"Qwen/Qwen2.5-0.5B-Instruct-GGUF"</span><span class="p">,</span> <span class="s">"qwen2.5-0.5b-instruct-q4_k_m.gguf"</span><span class="p">)</span>
+<span class="n">llm2</span> <span class="o">=</span> <span class="n">Llama</span><span class="p">(</span><span class="n">model_path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="n">n_ctx</span><span class="o">=</span><span class="mi">2048</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">path</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">llm2</span><span class="p">.</span><span class="n">n_ctx</span><span class="p">())</span>
+<span class="k">del</span> <span class="n">llm2</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>qwen2.5-0.5b-instruct-q4_k_m.gguf 2048
+</code></pre></div></div>
+
+<h2 id="create_chat_completion으로-대화하기">create_chat_completion으로 대화하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">messages</code>에 역할(<code class="language-plaintext highlighter-rouge">system</code>, <code class="language-plaintext highlighter-rouge">user</code>, <code class="language-plaintext highlighter-rouge">assistant</code>)과 내용을 넣는다. OpenAI API와 같은 형식이라 그쪽 코드를 써 본 적이 있다면 익숙하다. 채팅 템플릿은 GGUF 파일 안에 들어 있는 것을 자동으로 쓴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">out</span> <span class="o">=</span> <span class="n">llm</span><span class="p">.</span><span class="n">create_chat_completion</span><span class="p">(</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"system"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"너는 파이썬 선생님이다. 짧고 정확하게 답한다."</span><span class="p">},</span>
+        <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"리스트를 거꾸로 뒤집는 코드를 한 줄로 알려줘."</span><span class="p">},</span>
+    <span class="p">],</span>
+    <span class="n">max_tokens</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span>
+    <span class="n">temperature</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s">"choices"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">"message"</span><span class="p">][</span><span class="s">"content"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s">"choices"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">"finish_reason"</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s">"usage"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>list.reverse()
+stop {'prompt_tokens': 53, 'completion_tokens': 3, 'total_tokens': 56}
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">list.reverse()</code>는 리스트를 제자리에서 뒤집는 메서드라 틀린 답은 아니다. 새 리스트로 받고 싶다면 <code class="language-plaintext highlighter-rouge">lst[::-1]</code>을 쓴다. 돌려받는 값은 OpenAI 응답과 같은 모양의 딕셔너리다. 답은 <code class="language-plaintext highlighter-rouge">out["choices"][0]["message"]["content"]</code>에, 쓴 토큰 수는 <code class="language-plaintext highlighter-rouge">out["usage"]</code>에 있다. <code class="language-plaintext highlighter-rouge">finish_reason</code>이 <code class="language-plaintext highlighter-rouge">"length"</code>면 <code class="language-plaintext highlighter-rouge">max_tokens</code>에 걸려 답이 잘린 것이다.</p>
+
+<h3 id="이전-대화-이어-가기">이전 대화 이어 가기</h3>
+
+<p>모델은 앞의 대화를 기억하지 않는다. 이어서 물으려면 앞의 질문과 답을 <code class="language-plaintext highlighter-rouge">messages</code>에 함께 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">history</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"1부터 5까지 더하면?"</span><span class="p">},</span>
+    <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"assistant"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"15입니다."</span><span class="p">},</span>
+    <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"거기에 10을 곱하면?"</span><span class="p">},</span>
+<span class="p">]</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">llm</span><span class="p">.</span><span class="n">create_chat_completion</span><span class="p">(</span><span class="n">messages</span><span class="o">=</span><span class="n">history</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s">"choices"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">"message"</span><span class="p">][</span><span class="s">"content"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>200입니다.
+</code></pre></div></div>
+
+<p>15에 10을 곱하면 150인데 200이라고 답했다. 앞의 대화를 넘기는 방법 자체는 맞지만, 0.5B 모델은 매우 작아서 이렇게 계산이나 사실 관계를 틀리는 일이 잦다. 이 글은 사용법을 보여 주려고 작은 모델을 썼고, 실제로 쓸 때는 메모리가 허락하는 한 3B~8B 이상의 모델을 권한다.</p>
+
+<h2 id="스트리밍으로-한-글자씩-받기">스트리밍으로 한 글자씩 받기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">stream=True</code>를 주면 답이 만들어지는 대로 조각(chunk)을 하나씩 돌려준다. 채팅 화면처럼 글자가 흘러나오게 할 때 쓴다. 조각마다 <code class="language-plaintext highlighter-rouge">delta</code>에 새로 생긴 글자가 들어 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">chunks</span> <span class="o">=</span> <span class="n">llm</span><span class="p">.</span><span class="n">create_chat_completion</span><span class="p">(</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"파이썬의 장점을 세 가지만 짧게 알려줘."</span><span class="p">}],</span>
+    <span class="n">max_tokens</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
+    <span class="n">stream</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">pieces</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">chunk</span><span class="p">[</span><span class="s">"choices"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">"delta"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="s">"content"</span> <span class="ow">in</span> <span class="n">delta</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">delta</span><span class="p">[</span><span class="s">"content"</span><span class="p">],</span> <span class="n">end</span><span class="o">=</span><span class="s">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+        <span class="n">pieces</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">delta</span><span class="p">[</span><span class="s">"content"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"받은 조각 수:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pieces</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. 파이썬은 빠르고 간단한 언어로 대화형 프로그래밍을 할 수 있습니다.
+2. 파이썬은 다양한 언어와 통합이 가능하며, 다양한 프레임워크와 통합이 가능합니다.
+3. 파이썬은 다양한 도구와 라이브러리가 제공되며, 다양한 프로젝트에 사용할 수 있습니다.
+받은 조각 수: 87
+</code></pre></div></div>
+
+<p>첫 조각에는 <code class="language-plaintext highlighter-rouge">{"role": "assistant"}</code>만, 마지막 조각에는 빈 <code class="language-plaintext highlighter-rouge">delta</code>와 <code class="language-plaintext highlighter-rouge">finish_reason</code>이 들어 있어서 <code class="language-plaintext highlighter-rouge">"content"</code>가 있는지 확인하고 꺼낸다.</p>
+
+<h2 id="n_ctx와-n_threads-설정">n_ctx와 n_threads 설정</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>인수</th>
+      <th>뜻</th>
+      <th>기본값</th>
+      <th>정하는 법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">n_ctx</code></td>
+      <td>입력과 답을 합쳐 다룰 수 있는 최대 토큰 수</td>
+      <td>512</td>
+      <td>긴 글을 넣으려면 4096, 8192 등으로 늘린다. 늘릴수록 메모리를 더 쓴다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">n_threads</code></td>
+      <td>계산에 쓸 CPU 스레드 수</td>
+      <td>논리 코어 수의 절반</td>
+      <td>물리 코어 수 정도가 알맞다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">n_gpu_layers</code></td>
+      <td>GPU에 올릴 층 수</td>
+      <td>0</td>
+      <td><code class="language-plaintext highlighter-rouge">-1</code>이면 전부. GPU 메모리가 모자라면 숫자를 줄인다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">seed</code></td>
+      <td>난수 씨앗</td>
+      <td>무작위</td>
+      <td>답을 고정하고 싶을 때 <code class="language-plaintext highlighter-rouge">temperature=0</code>과 함께</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">chat_format</code></td>
+      <td>채팅 템플릿</td>
+      <td>파일에서 자동</td>
+      <td>템플릿이 없는 옛 GGUF일 때만 <code class="language-plaintext highlighter-rouge">"chatml"</code> 등 지정</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">n_ctx</code> 기본값이 512로 작다는 점에 주의한다. 긴 입력을 넣으면 바로 오류가 난다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">long_text</span> <span class="o">=</span> <span class="s">"가나다라마바사 "</span> <span class="o">*</span> <span class="mi">400</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">llm</span><span class="p">.</span><span class="n">create_chat_completion</span><span class="p">(</span><span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="n">long_text</span> <span class="o">+</span> <span class="s">"요약해줘."</span><span class="p">}])</span>
+<span class="k">except</span> <span class="nb">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"ValueError:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ValueError: Requested tokens (2834) exceed context window of 2048
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">n_ctx=2048</code>로 만든 모델에 그보다 긴 입력을 넣었더니 <code class="language-plaintext highlighter-rouge">exceed context window</code> 오류가 났다. 이때는 <code class="language-plaintext highlighter-rouge">Llama(..., n_ctx=8192)</code>처럼 다시 불러오거나 입력을 나눠서 넣는다. 모델이 지원하는 최대 길이는 GGUF 메타데이터의 <code class="language-plaintext highlighter-rouge">context_length</code>로 확인할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="s">"모델 최대 문맥 길이:"</span><span class="p">,</span> <span class="n">llm</span><span class="p">.</span><span class="n">metadata</span><span class="p">[</span><span class="s">"qwen2.context_length"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>모델 최대 문맥 길이: 32768
+</code></pre></div></div>
+
+<h3 id="속도-확인하기">속도 확인하기</h3>
+
+<p>답을 만드는 속도는 보통 초당 토큰 수로 잰다. 같은 질문을 스레드 수만 바꿔 비교해 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">tokens_per_sec</span><span class="p">(</span><span class="n">n_threads</span><span class="p">):</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">Llama</span><span class="p">(</span><span class="n">model_path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="n">n_ctx</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span> <span class="n">n_threads</span><span class="o">=</span><span class="n">n_threads</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">create_chat_completion</span><span class="p">(</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"봄에 대한 짧은 시를 써줘."</span><span class="p">}],</span>
+        <span class="n">max_tokens</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s">"usage"</span><span class="p">][</span><span class="s">"completion_tokens"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">n</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">n</span> <span class="o">/</span> <span class="p">(</span><span class="n">time</span><span class="p">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"n_threads=</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s">: (생성 토큰, 초당 토큰) ="</span><span class="p">,</span> <span class="n">tokens_per_sec</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>n_threads=1: (생성 토큰, 초당 토큰) = (65, 7.4)
+n_threads=2: (생성 토큰, 초당 토큰) = (65, 15.5)
+n_threads=4: (생성 토큰, 초당 토큰) = (65, 3.6)
+</code></pre></div></div>
+
+<p>1개에서 2개로 늘리자 약 두 배 빨라졌는데, 코어 4개를 모두 쓰자 오히려 가장 느렸다. 이 서버에서 다른 작업이 함께 CPU를 쓰고 있어서 스레드끼리 코어를 두고 다퉜기 때문으로 보인다. 그래서 llama-cpp-python의 기본값도 코어를 모두 쓰지 않고 절반을 쓴다. 숫자는 PC와 그때의 부하에 따라 크게 달라지므로 내 환경에서 직접 재 보고 정한다.</p>
+
+<h2 id="openai-호환-서버-실행하기">OpenAI 호환 서버 실행하기</h2>
+
+<p>llama-cpp-python에는 OpenAI API와 같은 주소 체계(<code class="language-plaintext highlighter-rouge">/v1/chat/completions</code> 등)로 답하는 서버가 들어 있다. 서버용 의존 패키지를 함께 설치한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install</span> <span class="s2">"llama-cpp-python[server]"</span>
+python <span class="nt">-m</span> llama_cpp.server <span class="nt">--model</span> qwen2.5-0.5b-instruct-q4_k_m.gguf <span class="nt">--n_ctx</span> 2048 <span class="nt">--port</span> 8000
+</code></pre></div></div>
+
+<p>기본 포트는 8000이고, 브라우저에서 <code class="language-plaintext highlighter-rouge">http://localhost:8000/docs</code>를 열면 API 문서가 나온다. 다른 PC에서 접속하게 하려면 <code class="language-plaintext highlighter-rouge">--host 0.0.0.0</code>, GPU를 쓰려면 <code class="language-plaintext highlighter-rouge">--n_gpu_layers -1</code>을 더한다. 아래는 같은 명령을 파이썬에서 백그라운드로 띄우고 요청을 보내 본 것이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">subprocess</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">requests</span>
+
+<span class="n">server</span> <span class="o">=</span> <span class="n">subprocess</span><span class="p">.</span><span class="n">Popen</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">sys</span><span class="p">.</span><span class="n">executable</span><span class="p">,</span> <span class="s">"-m"</span><span class="p">,</span> <span class="s">"llama_cpp.server"</span><span class="p">,</span> <span class="s">"--model"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s">"--n_ctx"</span><span class="p">,</span> <span class="s">"2048"</span><span class="p">,</span> <span class="s">"--port"</span><span class="p">,</span> <span class="s">"8000"</span><span class="p">],</span>
+    <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="p">.</span><span class="n">DEVNULL</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="p">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">60</span><span class="p">):</span>  <span class="c1"># 서버가 뜰 때까지 기다린다
+</span>    <span class="k">try</span><span class="p">:</span>
+        <span class="n">models</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"http://localhost:8000/v1/models"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">1</span><span class="p">).</span><span class="n">json</span><span class="p">()</span>
+        <span class="k">break</span>
+    <span class="k">except</span> <span class="n">requests</span><span class="p">.</span><span class="n">exceptions</span><span class="p">.</span><span class="nb">ConnectionError</span><span class="p">:</span>
+        <span class="n">time</span><span class="p">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">([</span><span class="n">m</span><span class="p">[</span><span class="s">"id"</span><span class="p">].</span><span class="n">split</span><span class="p">(</span><span class="s">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="p">[</span><span class="s">"data"</span><span class="p">]])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['qwen2.5-0.5b-instruct-q4_k_m.gguf']
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">requests</code>로 채팅 요청을 보낸다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"http://localhost:8000/v1/chat/completions"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span>
+    <span class="s">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"안녕? 한 문장으로 자기소개 해줘."</span><span class="p">}],</span>
+    <span class="s">"max_tokens"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">status_code</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">json</span><span class="p">()[</span><span class="s">"choices"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">"message"</span><span class="p">][</span><span class="s">"content"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>200
+안녕하세요! 저는 Qwen, AI 대학원생입니다. 저는 기술 분야에 대한 질문이나 정보를 제공하는 데 주요한 도움을 줄 수 있도록 최선을 다하겠습니다. 다른 문장이나 내용을 요구하신다면 알려주시면 감
+</code></pre></div></div>
+
+<p>답이 중간에 끊긴 것은 <code class="language-plaintext highlighter-rouge">max_tokens</code>를 60으로 작게 줬기 때문이다. OpenAI 공식 파이썬 라이브러리(<code class="language-plaintext highlighter-rouge">pip install openai</code>)도 <code class="language-plaintext highlighter-rouge">base_url</code>만 바꾸면 그대로 쓸 수 있다. API 키는 확인하지 않으므로 아무 문자열이나 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openai</span> <span class="kn">import</span> <span class="n">OpenAI</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s">"http://localhost:8000/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s">"local"</span><span class="p">)</span>
+<span class="n">resp</span> <span class="o">=</span> <span class="n">client</span><span class="p">.</span><span class="n">chat</span><span class="p">.</span><span class="n">completions</span><span class="p">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s">"local-model"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"1+1은?"</span><span class="p">}],</span>
+    <span class="n">max_tokens</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">resp</span><span class="p">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+
+<span class="n">server</span><span class="p">.</span><span class="n">terminate</span><span class="p">()</span>
+<span class="n">server</span><span class="p">.</span><span class="n">wait</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"서버 종료"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1+1은 2입니다.
+서버 종료
+</code></pre></div></div>
+
+<p>OpenAI API를 쓰던 코드나 LangChain 같은 도구를 로컬 모델로 바꿔 끼울 때 편하다. 서버는 모델 하나를 메모리에 올려 두고 요청을 차례로 처리한다.</p>
+
+<h2 id="자주-겪는-오류">자주 겪는 오류</h2>
+
+<ul>
+  <li><strong>설치 중 <code class="language-plaintext highlighter-rouge">CMake must be installed</code> 또는 컴파일러 오류</strong>: 빌드 도구가 없어서다. 우분투는 <code class="language-plaintext highlighter-rouge">sudo apt install build-essential cmake</code>, 윈도우는 Visual Studio Build Tools를 설치하거나 위의 미리 빌드된 CPU 파일을 받는다.</li>
+  <li><strong>GPU 옵션으로 설치했는데 느리다</strong>: <code class="language-plaintext highlighter-rouge">n_gpu_layers</code>를 주지 않으면 GPU를 쓰지 않는다. <code class="language-plaintext highlighter-rouge">verbose=True</code>로 불러와 로그에 <code class="language-plaintext highlighter-rouge">offloaded N/N layers to GPU</code>가 나오는지 확인한다.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">Requested tokens exceed context window</code></strong>: <code class="language-plaintext highlighter-rouge">n_ctx</code>를 늘린다(기본값 512).</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">from_pretrained</code>에서 <code class="language-plaintext highlighter-rouge">huggingface-hub</code> 오류</strong>: <code class="language-plaintext highlighter-rouge">pip install huggingface_hub</code>를 한다.</li>
+  <li><strong>답이 이상하거나 같은 말을 반복</strong>: 모델이 너무 작거나 양자화가 너무 낮다(Q2, Q3). 더 큰 모델이나 Q4_K_M 이상을 쓴다.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">python -m llama_cpp.server</code>에서 모듈 오류</strong>: <code class="language-plaintext highlighter-rouge">pip install "llama-cpp-python[server]"</code>로 서버용 패키지를 설치한다.</li>
+</ul>
+
+<h2 id="llama-cpp-python과-ollama-비교">llama-cpp-python과 Ollama 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>llama-cpp-python</th>
+      <th>Ollama</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>형태</td>
+      <td>파이썬 라이브러리</td>
+      <td>별도 프로그램(서버) + 파이썬 라이브러리</td>
+    </tr>
+    <tr>
+      <td>설치</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install</code> (컴파일, 몇 분)</td>
+      <td>설치 파일 실행</td>
+    </tr>
+    <tr>
+      <td>모델 준비</td>
+      <td>GGUF 파일 경로 또는 Hugging Face에서 직접</td>
+      <td><code class="language-plaintext highlighter-rouge">ollama pull 이름</code>, GGUF는 Modelfile로 등록</td>
+    </tr>
+    <tr>
+      <td>모델이 도는 곳</td>
+      <td>내 파이썬 프로세스 안</td>
+      <td>Ollama 서버 프로세스</td>
+    </tr>
+    <tr>
+      <td>GPU</td>
+      <td>설치 시 빌드 옵션 지정</td>
+      <td>자동 감지</td>
+    </tr>
+    <tr>
+      <td>서버</td>
+      <td><code class="language-plaintext highlighter-rouge">python -m llama_cpp.server</code> (OpenAI 호환)</td>
+      <td>항상 켜져 있음(11434 포트, OpenAI 호환 주소도 제공)</td>
+    </tr>
+    <tr>
+      <td>세부 설정</td>
+      <td><code class="language-plaintext highlighter-rouge">n_ctx</code>, 샘플링, 토큰 확률 등 직접 제어</td>
+      <td>Modelfile, <code class="language-plaintext highlighter-rouge">options</code>로 주요 설정</td>
+    </tr>
+    <tr>
+      <td>어울리는 경우</td>
+      <td>파이썬 프로그램에 모델을 넣어 세밀하게 다룰 때</td>
+      <td>여러 모델을 편하게 바꿔 가며 쓸 때</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>두 도구 모두 안에서는 같은 llama.cpp 엔진과 GGUF 파일을 쓴다. 그래서 같은 파일이라면 답의 품질은 비슷하고, 차이는 설치와 관리의 편의에 있다.</p>
+
+<h2 id="정리">정리</h2>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">pip install llama-cpp-python</code>은 컴파일을 하므로 몇 분 걸린다. CPU 전용이면 미리 빌드된 파일을 받는다.</li>
+  <li><code class="language-plaintext highlighter-rouge">Llama.from_pretrained()</code> 또는 <code class="language-plaintext highlighter-rouge">Llama(model_path=...)</code>로 GGUF를 불러온다. <code class="language-plaintext highlighter-rouge">n_ctx</code> 기본값 512는 작으니 늘려 둔다.</li>
+  <li>대화는 <code class="language-plaintext highlighter-rouge">create_chat_completion()</code>, 글자가 흘러나오게 하려면 <code class="language-plaintext highlighter-rouge">stream=True</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">python -m llama_cpp.server</code>로 OpenAI 호환 서버를 띄우면 openai 라이브러리를 그대로 쓸 수 있다.</li>
+</ul>
+
+<p>Ollama로 같은 일을 하는 방법은 <a href="/ml/ollama-python/">Ollama를 파이썬에서 쓰기</a>에, Ollama에 GGUF 파일을 등록하는 방법은 <a href="/ml/gguf-llm/">GGUF 파일로 로컬에서 LLM 실행하기</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>llama-cpp-python 설치가 너무 오래 걸린다. 정상인가?</h3>
+<p>정상이다. pip가 llama.cpp C++ 코드를 내 PC에서 직접 컴파일하기 때문에 몇 분이 걸린다. CPU 전용이라면 <code class="language-plaintext highlighter-rouge">--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu</code>를 붙여 미리 빌드된 파일을 받으면 빨라진다.</p>
+
+
+<h3>llama-cpp-python에서 GPU를 쓰려면?</h3>
+<p>NVIDIA는 <code class="language-plaintext highlighter-rouge">CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python</code>으로 다시 설치하고, <code class="language-plaintext highlighter-rouge">Llama(..., n_gpu_layers=-1)</code>로 모든 층을 GPU에 올린다. 맥(Apple Silicon)은 <code class="language-plaintext highlighter-rouge">-DGGML_METAL=on</code>을 쓴다.</p>
+
+
+<h3>GGUF 파일은 어떻게 불러오나?</h3>
+<p>파일이 있으면 <code class="language-plaintext highlighter-rouge">Llama(model_path="파일.gguf")</code>, Hugging Face에서 바로 받으려면 <code class="language-plaintext highlighter-rouge">Llama.from_pretrained(repo_id=..., filename=...)</code>를 쓴다. 후자는 huggingface_hub가 있어야 한다.</p>
+
+
+<h3>Requested tokens exceed context window 오류는 왜 나나?</h3>
+<p>입력과 답을 합친 토큰 수가 <code class="language-plaintext highlighter-rouge">n_ctx</code>보다 많아서다. <code class="language-plaintext highlighter-rouge">Llama(..., n_ctx=8192)</code>처럼 문맥 길이를 늘리거나 입력을 줄인다. n_ctx를 늘리면 메모리도 더 쓴다.</p>
+
+
+<h3>llama-cpp-python과 Ollama 중 무엇을 써야 하나?</h3>
+<p>파이썬 프로그램 안에 모델을 넣어 세밀하게 다루려면 llama-cpp-python, 모델 관리와 서버 실행을 간편하게 하려면 Ollama가 낫다. 둘 다 같은 GGUF 파일과 llama.cpp 엔진을 쓴다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://github.com/abetlen/llama-cpp-python">https://github.com/abetlen/llama-cpp-python</a></li>
+<li><a href="https://llama-cpp-python.readthedocs.io/en/latest/">https://llama-cpp-python.readthedocs.io/en/latest/</a></li>
+<li><a href="https://llama-cpp-python.readthedocs.io/en/latest/server/">https://llama-cpp-python.readthedocs.io/en/latest/server/</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#llm" class="page__taxonomy-item" rel="tag">llm</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#ml" class="page__taxonomy-item" rel="tag">ml</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=llama-cpp-python+%EC%82%AC%EC%9A%A9%EB%B2%95+-+%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%97%90%EC%84%9C+GGUF+%EB%AA%A8%EB%8D%B8+%EC%8B%A4%ED%96%89%2C+%EC%8A%A4%ED%8A%B8%EB%A6%AC%EB%B0%8D%2C+OpenAI+%ED%98%B8%ED%99%98+%EC%84%9C%EB%B2%84%20https%3A%2F%2Fwooiljeong.github.io%2Fml%2Fllama-cpp-python%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Fllama-cpp-python%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Fllama-cpp-python%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/plotly-express/" class="pagination--pager" title="Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기
+">이전</a>
+    
+    
+      <a href="/quant/moving-average-backtest/" class="pagination--pager" title="이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/ml/ollama-python/">Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기</a><time datetime="2026-11-04T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/ml/gguf-quantization/">GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기</a><time datetime="2026-10-12T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/ml/gguf-llm-en/">Running LLM locally with GGUF files</a><time datetime="2024-05-01T00:00:00+09:00">2024.05</time></li>
+        
+          <li><a href="/ml/gguf-llm/">GGUF 파일로 로컬에서 LLM 실행하기</a><time datetime="2024-04-28T00:00:00+09:00">2024.04</time></li>
+        
+          <li><a href="/ml/ggml-gguf/">LLM 모델 저장 형식 GGML, GGUF</a><time datetime="2023-12-21T00:00:00+09:00">2023.12</time></li>
+        
+          <li><a href="/ml/lazypredict-regression/">Lazypredict를 이용해 ML모델 선택하기(Regression)</a><time datetime="2022-10-16T00:00:00+09:00">2022.10</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/ml/llama-cpp-python/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/ml/llama-cpp-python"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

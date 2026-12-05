@@ -1,0 +1,1037 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호 - 정우일 블로그</title>
+<meta name="description" content="Gradio 기본 포트는 7860이고 사용 중이면 7861부터 빈 포트를 찾는다. server_port로 포트 변경, 0.0.0.0 외부 접속, 환경 변수, share=True 링크, auth 비밀번호, 도커 포트 매핑과 포트 충돌 해결법을 실행 결과로 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/gradio-port-share/">
+
+
+  <meta property="og:description" content="Gradio 기본 포트는 7860이고 사용 중이면 7861부터 빈 포트를 찾는다. server_port로 포트 변경, 0.0.0.0 외부 접속, 환경 변수, share=True 링크, auth 비밀번호, 도커 포트 매핑과 포트 충돌 해결법을 실행 결과로 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-24T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/gradio-port-share/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/gradio-port-share/"},
+    "headline": "Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호",
+    "description": "Gradio 기본 포트는 7860이고 사용 중이면 7861부터 빈 포트를 찾는다. server_port로 포트 변경, 0.0.0.0 외부 접속, 환경 변수, share=True 링크, auth 비밀번호, 도커 포트 매핑과 포트 충돌 해결법을 실행 결과로 정리했다.",
+    
+    "datePublished": "2026-10-24T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Gradio 기본 포트는 몇 번인가?", "acceptedAnswer": {"@type": "Answer", "text": "7860이다. launch()에 포트를 지정하지 않으면 7860부터 시작해 사용 중이면 7861, 7862처럼 1씩 올려 가며 최대 100개 포트에서 빈 곳을 찾는다."}},
+      {"@type": "Question", "name": "Gradio 포트는 어떻게 바꾸나?", "acceptedAnswer": {"@type": "Answer", "text": "demo.launch(server_port=8080)처럼 지정한다. 코드를 고치지 않고 바꾸려면 실행 전에 환경 변수 GRADIO_SERVER_PORT=8080을 설정한다."}},
+      {"@type": "Question", "name": "다른 PC에서 Gradio 앱에 접속이 안 된다. 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "기본값은 127.0.0.1이라 내 PC에서만 열린다. demo.launch(server_name=\"0.0.0.0\")으로 실행하고, 방화벽에서 해당 포트를 열면 같은 네트워크의 다른 PC에서 http://내IP:7860으로 접속할 수 있다."}},
+      {"@type": "Question", "name": "share=True 링크는 얼마나 유지되나?", "acceptedAnswer": {"@type": "Answer", "text": "공식 문서 기준 1주일 뒤에 만료된다. 실행한 파이썬 프로세스가 끝나면 그 즉시 링크도 끊긴다. 계속 띄워 두려면 Hugging Face Spaces나 자체 서버에 배포한다."}},
+      {"@type": "Question", "name": "Cannot find empty port in range 오류는 왜 나나?", "acceptedAnswer": {"@type": "Answer", "text": "server_port로 지정한 포트를 이미 다른 프로그램(대개 앞서 띄운 Gradio 앱)이 쓰고 있어서다. 기존 앱을 demo.close()나 gr.close_all()로 닫거나 다른 포트를 지정한다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호">
+    <meta itemprop="description" content="Gradio 앱의 기본 포트는 7860이다. 7860이 이미 쓰이고 있으면 7861, 7862처럼 하나씩 올려 가며 빈 포트를 찾는다. 포트를 바꾸려면 demo.launch(server_port=8080), 다른 PC에서 접속하게 하려면 server_name=&quot;0.0.0.0&quot;, 인터넷 어디서나 열리는 임시 주소가 필요하면 share=True를 쓴다. Gradio를 처음 쓴다면 Gradio 소개를 먼저 보면 좋다.">
+    <meta itemprop="datePublished" content="October 24, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#gradio-default-port---7860과-빈-포트-찾기">Gradio default port - 7860과 빈 포트 찾기</a></li>
+  <li><a href="#gradio-launch-port-바꾸기---server_port">Gradio launch port 바꾸기 - server_port</a>
+    <ul>
+      <li><a href="#지정한-포트가-사용-중일-때-address-already-in-use">지정한 포트가 사용 중일 때 (Address already in use)</a></li>
+    </ul>
+  </li>
+  <li><a href="#환경-변수로-포트와-주소-바꾸기">환경 변수로 포트와 주소 바꾸기</a></li>
+  <li><a href="#외부-접속-허용하기---server_name0000">외부 접속 허용하기 - server_name=”0.0.0.0”</a></li>
+  <li><a href="#비밀번호-걸기---auth">비밀번호 걸기 - auth</a></li>
+  <li><a href="#sharetrue로-공개-링크-만들기">share=True로 공개 링크 만들기</a></li>
+  <li><a href="#api로-앱-호출해-보기">API로 앱 호출해 보기</a></li>
+  <li><a href="#도커에서-gradio-실행하기-포트-매핑">도커에서 Gradio 실행하기 (포트 매핑)</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>Gradio 앱의 기본 포트는 7860이다. 7860이 이미 쓰이고 있으면 7861, 7862처럼 하나씩 올려 가며 빈 포트를 찾는다. 포트를 바꾸려면 <code class="language-plaintext highlighter-rouge">demo.launch(server_port=8080)</code>, 다른 PC에서 접속하게 하려면 <code class="language-plaintext highlighter-rouge">server_name="0.0.0.0"</code>, 인터넷 어디서나 열리는 임시 주소가 필요하면 <code class="language-plaintext highlighter-rouge">share=True</code>를 쓴다. Gradio를 처음 쓴다면 <a href="/etc/intro-gradio/">Gradio 소개</a>를 먼저 보면 좋다.</p>
+
+<p>이 글의 코드는 gradio 6.33.0, requests 2.32.3에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 실행은 리눅스 도커 컨테이너 안에서 했다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>방법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>포트 바꾸기</td>
+      <td><code class="language-plaintext highlighter-rouge">demo.launch(server_port=8080)</code></td>
+    </tr>
+    <tr>
+      <td>코드 수정 없이 포트 바꾸기</td>
+      <td>환경 변수 <code class="language-plaintext highlighter-rouge">GRADIO_SERVER_PORT=8080</code></td>
+    </tr>
+    <tr>
+      <td>같은 네트워크의 다른 PC에서 접속</td>
+      <td><code class="language-plaintext highlighter-rouge">demo.launch(server_name="0.0.0.0")</code> + 방화벽 열기</td>
+    </tr>
+    <tr>
+      <td>인터넷 어디서나 접속(임시)</td>
+      <td><code class="language-plaintext highlighter-rouge">demo.launch(share=True)</code> (1주일 뒤 만료)</td>
+    </tr>
+    <tr>
+      <td>비밀번호 걸기</td>
+      <td><code class="language-plaintext highlighter-rouge">demo.launch(auth=("admin", "비밀번호"))</code></td>
+    </tr>
+    <tr>
+      <td>도커에서 실행</td>
+      <td><code class="language-plaintext highlighter-rouge">server_name="0.0.0.0"</code> + <code class="language-plaintext highlighter-rouge">docker run -p 7860:7860</code></td>
+    </tr>
+    <tr>
+      <td>띄운 앱 닫기</td>
+      <td><code class="language-plaintext highlighter-rouge">demo.close()</code> 또는 <code class="language-plaintext highlighter-rouge">gr.close_all()</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>gradio
+</code></pre></div></div>
+
+<h2 id="gradio-default-port---7860과-빈-포트-찾기">Gradio default port - 7860과 빈 포트 찾기</h2>
+
+<p>먼저 이름을 받아 인사말을 돌려주는 작은 앱을 만든다. 보통은 <code class="language-plaintext highlighter-rouge">demo.launch()</code>가 프로그램을 멈춘 채 계속 서버를 돌리지만, 여기서는 확인을 위해 <code class="language-plaintext highlighter-rouge">prevent_thread_lock=True</code>를 줘서 서버를 띄운 뒤 다음 줄로 넘어가게 했다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+<span class="kn">import</span> <span class="nn">requests</span>
+
+<span class="k">def</span> <span class="nf">hello</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s">"안녕하세요, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">님"</span>
+
+<span class="n">demo</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">hello</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">demo</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">prevent_thread_lock</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">demo</span><span class="p">.</span><span class="n">server_name</span><span class="p">,</span> <span class="n">demo</span><span class="p">.</span><span class="n">server_port</span><span class="p">,</span> <span class="n">demo</span><span class="p">.</span><span class="n">local_url</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">demo</span><span class="p">.</span><span class="n">local_url</span><span class="p">).</span><span class="n">status_code</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* Running on local URL:  http://127.0.0.1:7860
+* To create a public link, set `share=True` in `launch()`.
+127.0.0.1 7860 http://127.0.0.1:7860/
+200
+</code></pre></div></div>
+
+<p>포트를 지정하지 않으면 <code class="language-plaintext highlighter-rouge">127.0.0.1:7860</code>에서 열린다. <code class="language-plaintext highlighter-rouge">127.0.0.1</code>은 “이 컴퓨터 자신”이라는 뜻이라, 같은 PC의 브라우저에서만 열 수 있다.</p>
+
+<p>7860이 열려 있는 상태에서 앱을 하나 더 띄우면 어떻게 될까?</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">demo2</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">hello</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">demo2</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">prevent_thread_lock</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">demo2</span><span class="p">.</span><span class="n">server_port</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* Running on local URL:  http://127.0.0.1:7861
+* To create a public link, set `share=True` in `launch()`.
+7861
+</code></pre></div></div>
+
+<p>오류 없이 7861에서 열린다. Gradio는 포트를 지정하지 않으면 7860부터 차례로 빈 포트를 찾는다. 찾는 범위는 기본 100개(7860~7959)이고, 환경 변수 <code class="language-plaintext highlighter-rouge">GRADIO_NUM_PORTS</code>로 바꿀 수 있다. 주피터 노트북에서 같은 셀을 여러 번 실행하면 7861, 7862로 계속 늘어나는 이유가 이것이다.</p>
+
+<h2 id="gradio-launch-port-바꾸기---server_port">Gradio launch port 바꾸기 - server_port</h2>
+
+<p>원하는 포트를 쓰려면 <code class="language-plaintext highlighter-rouge">server_port</code>에 번호를 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">demo3</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">hello</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">demo3</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">server_port</span><span class="o">=</span><span class="mi">8080</span><span class="p">,</span> <span class="n">prevent_thread_lock</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">demo3</span><span class="p">.</span><span class="n">local_url</span><span class="p">,</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">demo3</span><span class="p">.</span><span class="n">local_url</span><span class="p">).</span><span class="n">status_code</span><span class="p">)</span>
+<span class="n">demo3</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* Running on local URL:  http://127.0.0.1:8080
+* To create a public link, set `share=True` in `launch()`.
+http://127.0.0.1:8080/ 200
+Closing server running on port: 8080
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">demo.close()</code>는 그 앱의 서버를 닫고 포트를 돌려준다.</p>
+
+<h3 id="지정한-포트가-사용-중일-때-address-already-in-use">지정한 포트가 사용 중일 때 (Address already in use)</h3>
+
+<p><code class="language-plaintext highlighter-rouge">server_port</code>로 포트를 직접 지정하면 다른 포트를 찾지 않는다. 그 포트가 이미 쓰이고 있으면 바로 오류가 난다. 지금 7860은 첫 번째 앱이 쓰고 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">demo4</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">hello</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">demo4</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">server_port</span><span class="o">=</span><span class="mi">7860</span><span class="p">,</span> <span class="n">prevent_thread_lock</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">except</span> <span class="nb">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"OSError:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>OSError: Cannot find empty port in range: 7860-7860. You can specify a different port by setting the GRADIO_SERVER_PORT environment variable or passing the `server_port` parameter to `launch()`.
+</code></pre></div></div>
+
+<p>일반 웹 서버에서 흔히 보는 <code class="language-plaintext highlighter-rouge">Address already in use</code>와 같은 상황이다. 해결 방법은 셋이다.</p>
+
+<ol>
+  <li>앞서 띄운 앱을 닫는다. 같은 파이썬 프로세스라면 <code class="language-plaintext highlighter-rouge">demo.close()</code>, 모두 닫으려면 <code class="language-plaintext highlighter-rouge">gr.close_all()</code>.</li>
+  <li>다른 포트를 지정한다.</li>
+  <li>다른 프로그램이 그 포트를 쓰고 있다면 찾아서 끈다.</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 맥, 리눅스: 7860을 쓰는 프로세스 찾기</span>
+lsof <span class="nt">-i</span> :7860
+
+<span class="c"># 윈도우</span>
+netstat <span class="nt">-ano</span> | findstr :7860
+</code></pre></div></div>
+
+<p>주피터에서 실행한 앱은 커널을 다시 시작해도 닫힌다. 파이썬 코드로 포트가 비어 있는지 미리 확인할 수도 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">socket</span>
+
+<span class="k">def</span> <span class="nf">is_port_free</span><span class="p">(</span><span class="n">port</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="s">"127.0.0.1"</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">socket</span><span class="p">.</span><span class="n">socket</span><span class="p">()</span> <span class="k">as</span> <span class="n">s</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">s</span><span class="p">.</span><span class="n">bind</span><span class="p">((</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">))</span>
+            <span class="k">return</span> <span class="bp">True</span>
+        <span class="k">except</span> <span class="nb">OSError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">False</span>
+
+<span class="k">print</span><span class="p">(</span><span class="mi">7860</span><span class="p">,</span> <span class="n">is_port_free</span><span class="p">(</span><span class="mi">7860</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="mi">7870</span><span class="p">,</span> <span class="n">is_port_free</span><span class="p">(</span><span class="mi">7870</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>7860 False
+7870 True
+</code></pre></div></div>
+
+<h2 id="환경-변수로-포트와-주소-바꾸기">환경 변수로 포트와 주소 바꾸기</h2>
+
+<p>코드를 고치지 않고 포트를 바꾸고 싶을 때는 환경 변수를 쓴다. 서버에 올려 둔 스크립트나 도커 이미지에서 편하다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>환경 변수</th>
+      <th>뜻</th>
+      <th>기본값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GRADIO_SERVER_PORT</code></td>
+      <td>시작 포트</td>
+      <td>7860</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GRADIO_SERVER_NAME</code></td>
+      <td>접속을 받을 주소</td>
+      <td>127.0.0.1</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GRADIO_NUM_PORTS</code></td>
+      <td>빈 포트를 찾을 개수</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GRADIO_SHARE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code>면 share 링크 생성</td>
+      <td>꺼짐</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">GRADIO_SERVER_PORT</span><span class="o">=</span>9000 <span class="nv">GRADIO_SERVER_NAME</span><span class="o">=</span>0.0.0.0 python app.py
+</code></pre></div></div>
+
+<p>윈도우 명령 프롬프트에서는 <code class="language-plaintext highlighter-rouge">set GRADIO_SERVER_PORT=9000</code>을 먼저 실행한다. 환경 변수는 파이썬이 <code class="language-plaintext highlighter-rouge">gradio</code>를 가져올 때 읽으므로, 코드 안에서 바꾸려면 <code class="language-plaintext highlighter-rouge">import gradio</code>보다 앞에 둬야 한다. 아래는 위 명령을 별도 프로세스로 실행해 본 결과다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span><span class="p">,</span> <span class="n">subprocess</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">textwrap</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">textwrap</span><span class="p">.</span><span class="n">dedent</span><span class="p">(</span><span class="s">"""
+    import gradio as gr
+    demo = gr.Interface(fn=lambda x: x, inputs="text", outputs="text")
+    demo.launch(prevent_thread_lock=True, quiet=True)
+    print(demo.server_name, demo.server_port, demo.local_url)
+    demo.close()
+"""</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="n">environ</span><span class="p">,</span> <span class="n">GRADIO_SERVER_PORT</span><span class="o">=</span><span class="s">"9000"</span><span class="p">,</span> <span class="n">GRADIO_SERVER_NAME</span><span class="o">=</span><span class="s">"0.0.0.0"</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="p">.</span><span class="n">executable</span><span class="p">,</span> <span class="s">"-c"</span><span class="p">,</span> <span class="n">app</span><span class="p">],</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">out</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="n">strip</span><span class="p">().</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0.0.0.0 9000 http://localhost:9000/
+</code></pre></div></div>
+
+<h2 id="외부-접속-허용하기---server_name0000">외부 접속 허용하기 - server_name=”0.0.0.0”</h2>
+
+<p>기본 주소 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>로 띄우면 다른 PC는 물론, 도커 컨테이너 밖에서도 접속할 수 없다. <code class="language-plaintext highlighter-rouge">server_name="0.0.0.0"</code>으로 띄워야 이 컴퓨터의 모든 네트워크 주소로 들어오는 접속을 받는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">demo5</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">hello</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">demo5</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">server_name</span><span class="o">=</span><span class="s">"0.0.0.0"</span><span class="p">,</span> <span class="n">server_port</span><span class="o">=</span><span class="mi">8081</span><span class="p">,</span> <span class="n">prevent_thread_lock</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">ip</span> <span class="o">=</span> <span class="n">socket</span><span class="p">.</span><span class="n">gethostbyname</span><span class="p">(</span><span class="n">socket</span><span class="p">.</span><span class="n">gethostname</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"내 IP:"</span><span class="p">,</span> <span class="n">ip</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s">"http://</span><span class="si">{</span><span class="n">ip</span><span class="si">}</span><span class="s">:8081"</span><span class="p">).</span><span class="n">status_code</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* Running on local URL:  http://0.0.0.0:8081
+* To create a public link, set `share=True` in `launch()`.
+내 IP: 172.17.0.2
+200
+</code></pre></div></div>
+
+<p>이 PC의 IP 주소(여기서는 도커 컨테이너의 주소)로 접속해도 응답이 온다. 같은 네트워크의 다른 PC라면 브라우저에 <code class="language-plaintext highlighter-rouge">http://이PC의IP:8081</code>을 입력하면 된다. 실행 안내에 찍히는 <code class="language-plaintext highlighter-rouge">http://0.0.0.0:8081</code>은 “모든 주소에서 받는다”는 뜻일 뿐, 브라우저 주소창에는 <code class="language-plaintext highlighter-rouge">localhost</code>나 실제 IP를 넣는다.</p>
+
+<p>그래도 접속이 안 되면 방화벽을 확인한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 우분투(ufw)</span>
+<span class="nb">sudo </span>ufw allow 7860/tcp
+
+<span class="c"># 클라우드 서버(AWS, 오라클 클라우드 등)는 보안 그룹/보안 목록에서도 포트를 열어야 한다</span>
+</code></pre></div></div>
+
+<p>윈도우는 처음 실행할 때 뜨는 “Windows 보안 경고” 창에서 “액세스 허용”을 누르거나, Windows Defender 방화벽의 인바운드 규칙에 포트를 추가한다.</p>
+
+<h2 id="비밀번호-걸기---auth">비밀번호 걸기 - auth</h2>
+
+<p>외부에 열 때는 비밀번호를 거는 편이 안전하다. <code class="language-plaintext highlighter-rouge">auth</code>에 (아이디, 비밀번호) 튜플을 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">demo6</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">hello</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">demo6</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">server_port</span><span class="o">=</span><span class="mi">8082</span><span class="p">,</span> <span class="n">auth</span><span class="o">=</span><span class="p">(</span><span class="s">"admin"</span><span class="p">,</span> <span class="s">"pass1234"</span><span class="p">),</span> <span class="n">prevent_thread_lock</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">base</span> <span class="o">=</span> <span class="s">"http://127.0.0.1:8082"</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"로그인 전:"</span><span class="p">,</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s">/config"</span><span class="p">).</span><span class="n">status_code</span><span class="p">)</span>
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">Session</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"로그인:"</span><span class="p">,</span> <span class="n">s</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s">/login"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s">"username"</span><span class="p">:</span> <span class="s">"admin"</span><span class="p">,</span> <span class="s">"password"</span><span class="p">:</span> <span class="s">"pass1234"</span><span class="p">}).</span><span class="n">text</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"로그인 후:"</span><span class="p">,</span> <span class="n">s</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s">/config"</span><span class="p">).</span><span class="n">status_code</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* Running on local URL:  http://127.0.0.1:8082
+* To create a public link, set `share=True` in `launch()`.
+로그인 전: 401
+로그인: {"success":true}
+로그인 후: 200
+</code></pre></div></div>
+
+<p>로그인하지 않으면 앱 설정을 받아 오는 요청부터 401(인증 필요)로 막힌다. 브라우저로 열면 아이디와 비밀번호를 묻는 화면이 먼저 나온다. 여러 계정을 쓰려면 <code class="language-plaintext highlighter-rouge">auth=[("kim", "1111"), ("lee", "2222")]</code>처럼 리스트로, 직접 확인하려면 <code class="language-plaintext highlighter-rouge">True</code>/<code class="language-plaintext highlighter-rouge">False</code>를 돌려주는 함수를 넣는다. 비밀번호는 코드에 적지 말고 환경 변수에서 읽어 오는 것이 좋다.</p>
+
+<h2 id="sharetrue로-공개-링크-만들기">share=True로 공개 링크 만들기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">share=True</code>를 주면 Gradio 서버를 거쳐 <code class="language-plaintext highlighter-rouge">https://xxxx.gradio.live</code> 형태의 공개 주소가 만들어진다. 방화벽이나 공유기 설정 없이 바로 다른 사람에게 보여 줄 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">demo</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>  <span class="c1"># 7860에 떠 있던 첫 번째 앱을 닫고 다시 띄운다
+</span>
+<span class="n">demo</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">hello</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">demo</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">share</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">prevent_thread_lock</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"share_url:"</span><span class="p">,</span> <span class="n">demo</span><span class="p">.</span><span class="n">share_url</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">demo</span><span class="p">.</span><span class="n">share_url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">).</span><span class="n">status_code</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Closing server running on port: 7860
+* Running on local URL:  http://127.0.0.1:7860
+* Running on public URL: https://7812ade13d70760491.gradio.live
+
+This share link is temporary and will last for up to 1 week (best effort). For free permanent hosting and GPU upgrades, run `gradio deploy` from the terminal in the working directory to deploy to Hugging Face Spaces (https://huggingface.co/spaces)
+share_url: https://7812ade13d70760491.gradio.live
+200
+</code></pre></div></div>
+
+<p>실행할 때 나오는 안내 문구에 “up to 1 week”라고 적혀 있다. 흔히 72시간으로 알려져 있지만, 지금 <a href="https://www.gradio.app/guides/sharing-your-app">공식 문서</a>는 “Share links expire after 1 week”라고 한다. 알아 둘 점은 다음과 같다.</p>
+
+<ul>
+  <li>링크는 내 PC에서 돌고 있는 앱으로 연결된다. 파이썬 프로세스를 끄거나 <code class="language-plaintext highlighter-rouge">demo.close()</code>를 하면 링크도 바로 끊긴다.</li>
+  <li>주소를 아는 사람은 누구나 접속할 수 있다. <code class="language-plaintext highlighter-rouge">auth</code>를 함께 쓰는 것이 좋다.</li>
+  <li>회사망처럼 외부 연결이 막혀 있거나 백신이 터널 프로그램(frpc)을 막으면 “Could not create share link” 오류가 난다.</li>
+  <li>계속 띄워 둘 서비스라면 Hugging Face Spaces나 자체 서버에 배포한다.</li>
+</ul>
+
+<h2 id="api로-앱-호출해-보기">API로 앱 호출해 보기</h2>
+
+<p>앱이 잘 떠 있는지는 브라우저 대신 HTTP 요청으로도 확인할 수 있다. <code class="language-plaintext highlighter-rouge">Interface</code>의 API 이름은 함수 이름(<code class="language-plaintext highlighter-rouge">hello</code>)을 따른다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"http://127.0.0.1:7860/gradio_api/call/hello"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s">"data"</span><span class="p">:</span> <span class="p">[</span><span class="s">"우일"</span><span class="p">]})</span>
+<span class="n">event_id</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">json</span><span class="p">()[</span><span class="s">"event_id"</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s">"http://127.0.0.1:7860/gradio_api/call/hello/</span><span class="si">{</span><span class="n">event_id</span><span class="si">}</span><span class="s">"</span><span class="p">).</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>event: complete
+data: ["\uc548\ub155\ud558\uc138\uc694, \uc6b0\uc77c\ub2d8"]
+</code></pre></div></div>
+
+<p>결과가 <code class="language-plaintext highlighter-rouge">안...</code>처럼 보이는 것은 한글이 유니코드 이스케이프로 인코딩됐기 때문이고, JSON으로 읽으면 “안녕하세요, 우일님”이다.</p>
+
+<h2 id="도커에서-gradio-실행하기-포트-매핑">도커에서 Gradio 실행하기 (포트 매핑)</h2>
+
+<p>도커 컨테이너 안에서 Gradio를 띄울 때는 두 가지를 모두 해야 한다.</p>
+
+<ol>
+  <li>앱은 <code class="language-plaintext highlighter-rouge">server_name="0.0.0.0"</code>으로 띄운다. <code class="language-plaintext highlighter-rouge">127.0.0.1</code>로 띄우면 컨테이너 안에서만 열린다.</li>
+  <li><code class="language-plaintext highlighter-rouge">docker run -p 호스트포트:컨테이너포트</code>로 포트를 연결한다.</li>
+</ol>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># app.py
+</span><span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+
+<span class="n">demo</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">demo</span><span class="p">.</span><span class="n">launch</span><span class="p">(</span><span class="n">server_name</span><span class="o">=</span><span class="s">"0.0.0.0"</span><span class="p">,</span> <span class="n">server_port</span><span class="o">=</span><span class="mi">7860</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-p</span> 7860:7860 my-gradio-app
+<span class="c"># 호스트의 8000번으로 열고 싶다면</span>
+docker run <span class="nt">-p</span> 8000:7860 my-gradio-app
+</code></pre></div></div>
+
+<p>Dockerfile에서는 <code class="language-plaintext highlighter-rouge">ENV GRADIO_SERVER_NAME=0.0.0.0</code>을 넣어 두면 코드를 고치지 않아도 된다. 둘 중 하나를 빠뜨리면 컨테이너는 정상으로 돌아가는데 브라우저에서 “연결할 수 없음”이 뜬다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gr</span><span class="p">.</span><span class="n">close_all</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"모든 앱을 닫았다"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Closing server running on port: 8082
+Closing server running on port: 7861
+Closing server running on port: 8081
+Closing server running on port: 7860
+모든 앱을 닫았다
+</code></pre></div></div>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>원인</th>
+      <th>해결</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>7861, 7862로 열린다</td>
+      <td>7860이 사용 중</td>
+      <td>앞서 띄운 앱을 <code class="language-plaintext highlighter-rouge">close()</code>하거나 포트 지정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Cannot find empty port in range</code></td>
+      <td>지정한 포트가 사용 중</td>
+      <td>기존 앱 종료 또는 다른 포트</td>
+    </tr>
+    <tr>
+      <td>다른 PC에서 접속 안 됨</td>
+      <td><code class="language-plaintext highlighter-rouge">127.0.0.1</code>로 띄움, 방화벽</td>
+      <td><code class="language-plaintext highlighter-rouge">server_name="0.0.0.0"</code>, 포트 열기</td>
+    </tr>
+    <tr>
+      <td>도커 밖에서 접속 안 됨</td>
+      <td>주소 또는 <code class="language-plaintext highlighter-rouge">-p</code> 누락</td>
+      <td><code class="language-plaintext highlighter-rouge">0.0.0.0</code> + <code class="language-plaintext highlighter-rouge">-p 7860:7860</code></td>
+    </tr>
+    <tr>
+      <td>share 링크가 끊김</td>
+      <td>프로세스 종료, 1주일 만료</td>
+      <td>계속 쓰려면 배포</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Could not create share link</code></td>
+      <td>외부 연결, 백신 차단</td>
+      <td>네트워크 확인, 0.0.0.0 방식 사용</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>포트와 접속 설정을 마쳤다면 이제 앱 내용을 채울 차례다. 대화형 앱은 <a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기</a>에, 기본 컴포넌트 사용법은 <a href="/etc/intro-gradio/">Gradio 소개</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>Gradio 기본 포트는 몇 번인가?</h3>
+<p>7860이다. <code class="language-plaintext highlighter-rouge">launch()</code>에 포트를 지정하지 않으면 7860부터 시작해 사용 중이면 7861, 7862처럼 1씩 올려 가며 최대 100개 포트에서 빈 곳을 찾는다.</p>
+
+
+<h3>Gradio 포트는 어떻게 바꾸나?</h3>
+<p><code class="language-plaintext highlighter-rouge">demo.launch(server_port=8080)</code>처럼 지정한다. 코드를 고치지 않고 바꾸려면 실행 전에 환경 변수 <code class="language-plaintext highlighter-rouge">GRADIO_SERVER_PORT=8080</code>을 설정한다.</p>
+
+
+<h3>다른 PC에서 Gradio 앱에 접속이 안 된다. 어떻게 하나?</h3>
+<p>기본값은 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>이라 내 PC에서만 열린다. <code class="language-plaintext highlighter-rouge">demo.launch(server_name="0.0.0.0")</code>으로 실행하고, 방화벽에서 해당 포트를 열면 같은 네트워크의 다른 PC에서 <code class="language-plaintext highlighter-rouge">http://내IP:7860</code>으로 접속할 수 있다.</p>
+
+
+<h3>share=True 링크는 얼마나 유지되나?</h3>
+<p>공식 문서 기준 1주일 뒤에 만료된다. 실행한 파이썬 프로세스가 끝나면 그 즉시 링크도 끊긴다. 계속 띄워 두려면 Hugging Face Spaces나 자체 서버에 배포한다.</p>
+
+
+<h3>Cannot find empty port in range 오류는 왜 나나?</h3>
+<p><code class="language-plaintext highlighter-rouge">server_port</code>로 지정한 포트를 이미 다른 프로그램(대개 앞서 띄운 Gradio 앱)이 쓰고 있어서다. 기존 앱을 <code class="language-plaintext highlighter-rouge">demo.close()</code>나 <code class="language-plaintext highlighter-rouge">gr.close_all()</code>로 닫거나 다른 포트를 지정한다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://www.gradio.app/docs/gradio/blocks#blocks-launch">https://www.gradio.app/docs/gradio/blocks#blocks-launch</a></li>
+<li><a href="https://www.gradio.app/guides/sharing-your-app">https://www.gradio.app/guides/sharing-your-app</a></li>
+<li><a href="https://www.gradio.app/guides/environment-variables">https://www.gradio.app/guides/environment-variables</a></li>
+<li><a href="https://docs.docker.com/engine/network/port-publishing/">https://docs.docker.com/engine/network/port-publishing/</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#gradio" class="page__taxonomy-item" rel="tag">Gradio</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Gradio+%ED%8F%AC%ED%8A%B8+%EB%B3%80%EA%B2%BD%EA%B3%BC+%EC%99%B8%EB%B6%80+%EC%A0%91%EC%86%8D+-+default+port+7860%2C+server_name%2C+share+%EB%A7%81%ED%81%AC%2C+%EB%B9%84%EB%B0%80%EB%B2%88%ED%98%B8%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fgradio-port-share%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fgradio-port-share%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fgradio-port-share%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/claude-code-start/" class="pagination--pager" title="Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리
+">이전</a>
+    
+    
+      <a href="/python/openpyxl-chart/" class="pagination--pager" title="Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/claude-code-mcp/">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</a><time datetime="2026-11-26T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/mcp-meaning/">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</a><time datetime="2026-11-08T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/claude-code-start/">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리</a><time datetime="2026-10-22T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/jupyter-kernel-venv-uv/">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)</a><time datetime="2026-10-08T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/adsense-kakao-bank/">애드센스 카카오뱅크 결제수단 등록방법 (SWIFT코드변경)</a><time datetime="2023-04-06T00:00:00+09:00">2023.04</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/gradio-port-share/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/gradio-port-share"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

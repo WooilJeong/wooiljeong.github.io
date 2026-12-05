@@ -1,0 +1,957 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로 - 정우일 블로그</title>
+<meta name="description" content="파이썬에서 LibreOffice headless로 pptx를 PDF로 변환하고, PyMuPDF로 슬라이드마다 PNG 이미지로 저장하는 방법을 정리했다. 윈도우 PowerPoint로 변환하는 코드와 리눅스 서버에서 한글이 사라지는 문제의 해결법(글꼴 설치)도 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pptx-to-pdf-image/">
+
+
+  <meta property="og:description" content="파이썬에서 LibreOffice headless로 pptx를 PDF로 변환하고, PyMuPDF로 슬라이드마다 PNG 이미지로 저장하는 방법을 정리했다. 윈도우 PowerPoint로 변환하는 코드와 리눅스 서버에서 한글이 사라지는 문제의 해결법(글꼴 설치)도 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-12-03T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pptx-to-pdf-image/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pptx-to-pdf-image/"},
+    "headline": "PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로",
+    "description": "파이썬에서 LibreOffice headless로 pptx를 PDF로 변환하고, PyMuPDF로 슬라이드마다 PNG 이미지로 저장하는 방법을 정리했다. 윈도우 PowerPoint로 변환하는 코드와 리눅스 서버에서 한글이 사라지는 문제의 해결법(글꼴 설치)도 담았다.",
+    
+    "datePublished": "2026-12-03T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "파이썬으로 pptx를 PDF로 바꾸려면?", "acceptedAnswer": {"@type": "Answer", "text": "LibreOffice를 설치하고 subprocess.run([\"soffice\", \"--headless\", \"--convert-to\", \"pdf\", \"--outdir\", \"출력폴더\", \"파일.pptx\"])를 실행한다. python-pptx에는 PDF로 저장하는 기능이 없다."}},
+      {"@type": "Question", "name": "pptx 슬라이드를 한 장씩 PNG 이미지로 저장하려면?", "acceptedAnswer": {"@type": "Answer", "text": "먼저 PDF로 바꾼 뒤 PyMuPDF로 쪽마다 page.get_pixmap(dpi=150).save(\"slide_1.png\")를 부른다. soffice --convert-to png는 첫 슬라이드 한 장만 저장한다."}},
+      {"@type": "Question", "name": "리눅스 서버에서 변환하면 한글이 사라진다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "서버에 한글 글꼴이 없기 때문이다. 우분투라면 sudo apt install fonts-nanum 후 fc-cache -f로 글꼴을 설치하면 된다. 문서에 쓴 글꼴(예: 맑은 고딕)이 없으면 다른 한글 글꼴로 바뀌어 줄바꿈 위치가 달라질 수 있다."}},
+      {"@type": "Question", "name": "윈도우에서 PowerPoint로 바로 변환할 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "PowerPoint가 설치돼 있으면 comtypes나 pywin32로 PowerPoint를 불러 SaveAs(경로, 32)로 PDF를 만들 수 있다. 결과가 PowerPoint 화면과 가장 비슷하지만 윈도우와 PowerPoint가 있어야 한다."}},
+      {"@type": "Question", "name": "PDF 변환이 아무 출력 없이 끝나거나 멈춘다.", "acceptedAnswer": {"@type": "Answer", "text": "LibreOffice 창이 열려 있거나 여러 변환을 동시에 돌리면 사용자 프로필이 겹쳐 결과 파일 없이 끝날 수 있다. 다른 사용자 프로필을 쓰게 -env:UserInstallation=file:///tmp/lo_profile을 붙이고, subprocess.run()에 timeout을 준다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로">
+    <meta itemprop="description" content="PPT(pptx)를 PDF로 바꾸는 가장 쉬운 방법은 LibreOffice를 설치하고 파이썬에서 soffice --headless --convert-to pdf 명령을 실행하는 것이다. 슬라이드를 PNG 이미지로 만들려면 그 PDF를 PyMuPDF로 쪽마다 그림으로 저장한다. python-pptx는 파일을 만들고 고치는 라이브러리라 PDF나 그림으로 저장하는 기능이 없다. PDF를 그림으로 바꾸는 방법은 Python으로 PDF를 이미지로 변환하기에서 더 자세히 다뤘다.">
+    <meta itemprop="datePublished" content="December 03, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-ppt-만들기">예제 PPT 만들기</a></li>
+  <li><a href="#ppt를-pdf로-변환하기-soffice-convert-to-pdf">PPT를 PDF로 변환하기 (soffice –convert-to pdf)</a>
+    <ul>
+      <li><a href="#여러-파일을-한-번에-변환하기">여러 파일을 한 번에 변환하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#pdf를-슬라이드별-png-이미지로-저장하기">PDF를 슬라이드별 PNG 이미지로 저장하기</a>
+    <ul>
+      <li><a href="#pptx를-바로-png로-바꾸면-첫-장만-나온다">pptx를 바로 PNG로 바꾸면 첫 장만 나온다</a></li>
+    </ul>
+  </li>
+  <li><a href="#윈도우에서-powerpoint로-변환하기-comtypes-pywin32">윈도우에서 PowerPoint로 변환하기 (comtypes, pywin32)</a></li>
+  <li><a href="#한글이-사라지거나-깨질-때-글꼴-설치">한글이 사라지거나 깨질 때: 글꼴 설치</a>
+    <ul>
+      <li><a href="#맑은-고딕으로-만든-ppt의-줄바꿈이-달라진다">맑은 고딕으로 만든 PPT의 줄바꿈이 달라진다</a></li>
+    </ul>
+  </li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a>
+    <ul>
+      <li><a href="#변환이-조용히-실패하거나-멈춘다">변환이 조용히 실패하거나 멈춘다</a></li>
+      <li><a href="#soffice를-찾을-수-없다는-오류">soffice를 찾을 수 없다는 오류</a></li>
+      <li><a href="#애니메이션-동영상">애니메이션, 동영상</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>PPT(pptx)를 PDF로 바꾸는 가장 쉬운 방법은 LibreOffice를 설치하고 파이썬에서 <code class="language-plaintext highlighter-rouge">soffice --headless --convert-to pdf</code> 명령을 실행하는 것이다. 슬라이드를 PNG 이미지로 만들려면 그 PDF를 PyMuPDF로 쪽마다 그림으로 저장한다. python-pptx는 파일을 만들고 고치는 라이브러리라 PDF나 그림으로 저장하는 기능이 없다. PDF를 그림으로 바꾸는 방법은 <a href="/python/pdf-to-image/">Python으로 PDF를 이미지로 변환하기</a>에서 더 자세히 다뤘다.</p>
+
+<p>이 글의 코드는 LibreOffice 26.8, PyMuPDF 2.2, python-pptx 1.0.2(리눅스)에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 윈도우 PowerPoint 방식은 실행 환경이 없어 코드만 싣고 실행하지 않았다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방법</th>
+      <th>필요한 것</th>
+      <th>결과</th>
+      <th>쓰는 곳</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LibreOffice headless</td>
+      <td>LibreOffice</td>
+      <td>PDF</td>
+      <td>리눅스 서버, 맥, 윈도우 모두</td>
+    </tr>
+    <tr>
+      <td>PDF → PNG (PyMuPDF)</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install pymupdf</code></td>
+      <td>슬라이드마다 PNG</td>
+      <td>썸네일, 영상, 웹 게시</td>
+    </tr>
+    <tr>
+      <td>PowerPoint COM</td>
+      <td>윈도우 + PowerPoint</td>
+      <td>PDF, PNG</td>
+      <td>원본과 똑같은 모양이 필요할 때</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<p>LibreOffice는 운영체제마다 설치 방법이 다르다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 우분투</span>
+<span class="nb">sudo </span>apt <span class="nb">install </span>libreoffice-impress fonts-nanum
+
+<span class="c"># 맥(Homebrew)</span>
+brew <span class="nb">install</span> <span class="nt">--cask</span> libreoffice
+
+<span class="c"># 파이썬 라이브러리</span>
+pip <span class="nb">install </span>pymupdf python-pptx
+</code></pre></div></div>
+
+<p>윈도우는 libreoffice.org에서 설치 파일을 받는다. 명령 이름은 <code class="language-plaintext highlighter-rouge">soffice</code>인데, 운영체제마다 위치가 다르다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>운영체제</th>
+      <th>soffice 경로</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>리눅스</td>
+      <td><code class="language-plaintext highlighter-rouge">soffice</code> (PATH에 등록됨)</td>
+    </tr>
+    <tr>
+      <td>맥</td>
+      <td><code class="language-plaintext highlighter-rouge">/Applications/LibreOffice.app/Contents/MacOS/soffice</code></td>
+    </tr>
+    <tr>
+      <td>윈도우</td>
+      <td><code class="language-plaintext highlighter-rouge">C:\Program Files\LibreOffice\program\soffice.exe</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="예제-ppt-만들기">예제 PPT 만들기</h2>
+
+<p>변환할 pptx가 있다면 건너뛴다. 여기서는 python-pptx로 한글 슬라이드 세 장을 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([(</span><span class="s">"3분기 실적 보고"</span><span class="p">,</span> <span class="s">"매출 12% 증가"</span><span class="p">),</span>
+                                   <span class="p">(</span><span class="s">"지역별 거래량"</span><span class="p">,</span> <span class="s">"서울, 경기 순으로 많음"</span><span class="p">),</span>
+                                   <span class="p">(</span><span class="s">"다음 분기 계획"</span><span class="p">,</span> <span class="s">"신규 지점 2곳 개설"</span><span class="p">)],</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s">. </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s">"</span>
+    <span class="n">slide</span><span class="p">.</span><span class="n">placeholders</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">text</span> <span class="o">=</span> <span class="n">body</span>
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"report.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3
+</code></pre></div></div>
+
+<h2 id="ppt를-pdf로-변환하기-soffice-convert-to-pdf">PPT를 PDF로 변환하기 (soffice –convert-to pdf)</h2>
+
+<p><code class="language-plaintext highlighter-rouge">subprocess.run()</code>으로 LibreOffice를 화면 없이(headless) 실행한다. <code class="language-plaintext highlighter-rouge">--outdir</code>은 결과를 둘 폴더다. 결과 파일 이름은 원본 이름에 확장자만 <code class="language-plaintext highlighter-rouge">.pdf</code>로 바뀐다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">subprocess</span>
+<span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">def</span> <span class="nf">pptx_to_pdf</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">outdir</span><span class="o">=</span><span class="s">"pdf"</span><span class="p">,</span> <span class="n">soffice</span><span class="o">=</span><span class="s">"soffice"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">):</span>
+    <span class="n">outdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">outdir</span><span class="p">)</span>
+    <span class="n">outdir</span><span class="p">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">soffice</span><span class="p">,</span> <span class="s">"--headless"</span><span class="p">,</span> <span class="s">"--convert-to"</span><span class="p">,</span> <span class="s">"pdf"</span><span class="p">,</span> <span class="s">"--outdir"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">outdir</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">src</span><span class="p">)],</span>
+        <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">pdf</span> <span class="o">=</span> <span class="n">outdir</span> <span class="o">/</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">).</span><span class="n">stem</span> <span class="o">+</span> <span class="s">".pdf"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">pdf</span><span class="p">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="nb">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s">"변환 실패: </span><span class="si">{</span><span class="n">result</span><span class="p">.</span><span class="n">stdout</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">result</span><span class="p">.</span><span class="n">stderr</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pdf</span>
+
+<span class="n">pdf</span> <span class="o">=</span> <span class="n">pptx_to_pdf</span><span class="p">(</span><span class="s">"report.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">pdf</span><span class="p">,</span> <span class="n">pdf</span><span class="p">.</span><span class="n">stat</span><span class="p">().</span><span class="n">st_size</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pdf/report.pdf True
+</code></pre></div></div>
+
+<p>성공 여부는 결과 파일이 생겼는지로 확인했다. 파일을 읽지 못하면 아래처럼 LibreOffice가 남긴 메시지가 오류에 담긴다. 맥이나 윈도우에서는 <code class="language-plaintext highlighter-rouge">soffice=</code> 인자에 위 표의 경로를 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">pptx_to_pdf</span><span class="p">(</span><span class="s">"없는파일.pptx"</span><span class="p">)</span>
+<span class="k">except</span> <span class="nb">RuntimeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>변환 실패:  Error: source file could not be loaded
+</code></pre></div></div>
+
+<h3 id="여러-파일을-한-번에-변환하기">여러 파일을 한 번에 변환하기</h3>
+
+<p>파일 이름을 여러 개 주면 LibreOffice를 한 번만 띄워 차례로 변환한다. 파일마다 따로 실행하는 것보다 빠르다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">shutil</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"a.pptx"</span><span class="p">,</span> <span class="s">"b.pptx"</span><span class="p">]:</span>
+    <span class="n">shutil</span><span class="p">.</span><span class="n">copy</span><span class="p">(</span><span class="s">"report.pptx"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">([</span><span class="s">"soffice"</span><span class="p">,</span> <span class="s">"--headless"</span><span class="p">,</span> <span class="s">"--convert-to"</span><span class="p">,</span> <span class="s">"pdf"</span><span class="p">,</span> <span class="s">"--outdir"</span><span class="p">,</span> <span class="s">"pdf"</span><span class="p">,</span> <span class="s">"a.pptx"</span><span class="p">,</span> <span class="s">"b.pptx"</span><span class="p">],</span>
+                        <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="n">strip</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>convert /w/work/2026-12-03-pptx-to-pdf-image/a.pptx as a Impress document -&gt; /w/work/2026-12-03-pptx-to-pdf-image/pdf/a.pdf using filter : impress_pdf_Export
+convert /w/work/2026-12-03-pptx-to-pdf-image/b.pptx as a Impress document -&gt; /w/work/2026-12-03-pptx-to-pdf-image/pdf/b.pdf using filter : impress_pdf_Export
+</code></pre></div></div>
+
+<h2 id="pdf를-슬라이드별-png-이미지로-저장하기">PDF를 슬라이드별 PNG 이미지로 저장하기</h2>
+
+<p>PDF 한 쪽이 슬라이드 한 장이다. PyMuPDF로 쪽마다 <code class="language-plaintext highlighter-rouge">get_pixmap()</code>을 불러 PNG로 저장한다. <code class="language-plaintext highlighter-rouge">dpi</code>가 해상도다. 기본 4:3 슬라이드(10인치 폭)는 <code class="language-plaintext highlighter-rouge">dpi=96</code>이면 960픽셀, 16:9 슬라이드(13.33인치 폭)는 <code class="language-plaintext highlighter-rouge">dpi=144</code>면 1920픽셀이 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pymupdf</span>
+
+<span class="k">def</span> <span class="nf">pdf_to_pngs</span><span class="p">(</span><span class="n">pdf</span><span class="p">,</span> <span class="n">outdir</span><span class="o">=</span><span class="s">"slides"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">):</span>
+    <span class="n">outdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">outdir</span><span class="p">)</span>
+    <span class="n">outdir</span><span class="p">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">pdf</span><span class="p">):</span>
+        <span class="n">pix</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_pixmap</span><span class="p">(</span><span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">outdir</span> <span class="o">/</span> <span class="sa">f</span><span class="s">"slide_</span><span class="si">{</span><span class="n">page</span><span class="p">.</span><span class="n">number</span> <span class="o">+</span> <span class="mi">1</span><span class="si">}</span><span class="s">.png"</span>
+        <span class="n">pix</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="n">paths</span><span class="p">.</span><span class="n">append</span><span class="p">((</span><span class="n">path</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="n">pix</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">pix</span><span class="p">.</span><span class="n">height</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">paths</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">pdf_to_pngs</span><span class="p">(</span><span class="s">"pdf/report.pdf"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">96</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[('slide_1.png', 960, 720), ('slide_2.png', 960, 720), ('slide_3.png', 960, 720)]
+</code></pre></div></div>
+
+<p>JPG가 필요하면 <code class="language-plaintext highlighter-rouge">pix.save("slide_1.jpg", jpg_quality=85)</code>처럼 확장자만 바꾸면 된다.</p>
+
+<p><img src="/assets/img/post_img/2026-12-03-pptx-to-pdf-image/slide_1.png" alt="변환한 첫 슬라이드" class="align-center" /></p>
+
+<h3 id="pptx를-바로-png로-바꾸면-첫-장만-나온다">pptx를 바로 PNG로 바꾸면 첫 장만 나온다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">--convert-to png</code>도 있지만 결과는 첫 슬라이드 한 장뿐이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">([</span><span class="s">"soffice"</span><span class="p">,</span> <span class="s">"--headless"</span><span class="p">,</span> <span class="s">"--convert-to"</span><span class="p">,</span> <span class="s">"png"</span><span class="p">,</span> <span class="s">"--outdir"</span><span class="p">,</span> <span class="s">"direct"</span><span class="p">,</span> <span class="s">"report.pptx"</span><span class="p">],</span>
+               <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="s">"direct"</span><span class="p">).</span><span class="n">iterdir</span><span class="p">()))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['report.png']
+</code></pre></div></div>
+
+<p>슬라이드 전체가 필요하면 PDF를 거치는 위 방법을 쓴다. 두 함수를 묶으면 이렇다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">pptx_to_pngs</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">):</span>
+    <span class="n">pdf</span> <span class="o">=</span> <span class="n">pptx_to_pdf</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">outdir</span><span class="o">=</span><span class="s">"pdf"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pdf_to_pngs</span><span class="p">(</span><span class="n">pdf</span><span class="p">,</span> <span class="n">outdir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s">"slides"</span><span class="p">)</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">).</span><span class="n">stem</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pptx_to_pngs</span><span class="p">(</span><span class="s">"report.pptx"</span><span class="p">)))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3
+</code></pre></div></div>
+
+<h2 id="윈도우에서-powerpoint로-변환하기-comtypes-pywin32">윈도우에서 PowerPoint로 변환하기 (comtypes, pywin32)</h2>
+
+<p>윈도우에 PowerPoint가 설치돼 있으면 파이썬에서 PowerPoint를 직접 움직여 변환할 수 있다. 결과가 PowerPoint 화면과 똑같다는 것이 장점이다. 이 글의 실행 환경(리눅스)에서는 돌릴 수 없어 아래 코드는 실행하지 않았다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># pip install comtypes  (윈도우 + PowerPoint 필요, 실행하지 않은 코드)
+</span><span class="kn">import</span> <span class="nn">comtypes.client</span>
+<span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">src</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"report.pptx"</span><span class="p">).</span><span class="n">resolve</span><span class="p">()</span>          <span class="c1"># PowerPoint에는 절대 경로를 줘야 한다
+</span><span class="n">powerpoint</span> <span class="o">=</span> <span class="n">comtypes</span><span class="p">.</span><span class="n">client</span><span class="p">.</span><span class="n">CreateObject</span><span class="p">(</span><span class="s">"PowerPoint.Application"</span><span class="p">)</span>
+<span class="n">deck</span> <span class="o">=</span> <span class="n">powerpoint</span><span class="p">.</span><span class="n">Presentations</span><span class="p">.</span><span class="n">Open</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">WithWindow</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">deck</span><span class="p">.</span><span class="n">SaveAs</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">src</span><span class="p">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s">".pdf"</span><span class="p">)),</span> <span class="mi">32</span><span class="p">)</span>          <span class="c1"># 32 = ppSaveAsPDF
+</span><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">slide</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">deck</span><span class="p">.</span><span class="n">Slides</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">slide</span><span class="p">.</span><span class="n">Export</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">src</span><span class="p">.</span><span class="n">parent</span> <span class="o">/</span> <span class="sa">f</span><span class="s">"slide_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s">.png"</span><span class="p">),</span> <span class="s">"PNG"</span><span class="p">,</span> <span class="mi">1920</span><span class="p">,</span> <span class="mi">1080</span><span class="p">)</span>
+<span class="n">deck</span><span class="p">.</span><span class="n">Close</span><span class="p">()</span>
+<span class="n">powerpoint</span><span class="p">.</span><span class="n">Quit</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>pywin32를 쓴다면 <code class="language-plaintext highlighter-rouge">import win32com.client</code> 후 <code class="language-plaintext highlighter-rouge">win32com.client.Dispatch("PowerPoint.Application")</code>로 바꾸면 나머지는 같다. 사용자가 로그인하지 않은 서버나 예약 작업에서는 PowerPoint가 잘 안 뜨므로, 서버에서 돌릴 일이라면 LibreOffice 방식이 낫다.</p>
+
+<h2 id="한글이-사라지거나-깨질-때-글꼴-설치">한글이 사라지거나 깨질 때: 글꼴 설치</h2>
+
+<p>리눅스 서버나 도커에서 변환하면 한글이 통째로 빠진 PDF가 나오는 일이 흔하다. 서버에 한글 글꼴이 없기 때문이다. 글꼴이 없는 서버를 흉내 내려고, 글꼴 설정(fontconfig) 파일로 LibreOffice가 영문 글꼴(DejaVu)만 보게 하고 변환해 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="s">"""&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE fontconfig SYSTEM "fonts.dtd"&gt;
+&lt;fontconfig&gt;
+  &lt;dir&gt;/usr/share/fonts/truetype/dejavu&lt;/dir&gt;
+  &lt;cachedir&gt;/tmp/fc-cache-nofont&lt;/cachedir&gt;
+&lt;/fontconfig&gt;"""</span>
+<span class="n">Path</span><span class="p">(</span><span class="s">"no_korean.conf"</span><span class="p">).</span><span class="n">write_text</span><span class="p">(</span><span class="n">conf</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="n">environ</span><span class="p">,</span> <span class="n">FONTCONFIG_FILE</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s">"no_korean.conf"</span><span class="p">).</span><span class="n">resolve</span><span class="p">()))</span>
+
+<span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">([</span><span class="s">"soffice"</span><span class="p">,</span> <span class="s">"--headless"</span><span class="p">,</span> <span class="s">"--convert-to"</span><span class="p">,</span> <span class="s">"pdf"</span><span class="p">,</span> <span class="s">"--outdir"</span><span class="p">,</span> <span class="s">"no_font"</span><span class="p">,</span> <span class="s">"report.pptx"</span><span class="p">],</span>
+               <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">)</span>
+<span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"no_font/report.pdf"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_pixmap</span><span class="p">(</span><span class="n">dpi</span><span class="o">=</span><span class="mi">60</span><span class="p">).</span><span class="n">save</span><span class="p">(</span><span class="s">"no_font.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-12-03-pptx-to-pdf-image/font.png" alt="한글 글꼴이 없을 때(왼쪽)와 있을 때(오른쪽)" class="align-center" /></p>
+
+<p>숫자와 점만 남고 한글은 보이지 않는다. 그런데 텍스트로 뽑아 보면 한글이 들어 있다. 글자는 있는데 그릴 글꼴이 없어서 빈칸이 된 것이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"no_font/report.pdf"</span><span class="p">,</span> <span class="s">"pdf/report.pdf"</span><span class="p">]:</span>
+    <span class="n">page</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">name</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">fonts</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">f</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">split</span><span class="p">(</span><span class="s">"+"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">page</span><span class="p">.</span><span class="n">get_fonts</span><span class="p">()})</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">fonts</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">()[:</span><span class="mi">12</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>no_font/report.pdf ['DejaVuSans'] '1. 3 분기 실적 보'
+pdf/report.pdf ['DejaVuSans', 'NanumGothic'] '1. 3\n \n \n분기실'
+</code></pre></div></div>
+
+<p>글꼴 목록을 보면 원인이 바로 보인다. 정상 PDF에는 <code class="language-plaintext highlighter-rouge">NanumGothic</code>이 있고, 깨진 PDF에는 영문 글꼴 <code class="language-plaintext highlighter-rouge">DejaVuSans</code>뿐이다. 변환 결과가 이상하면 이렇게 PDF에 들어간 글꼴부터 확인한다.</p>
+
+<p>해결은 서버에 한글 글꼴을 설치하는 것이다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 우분투, 데비안</span>
+<span class="nb">sudo </span>apt <span class="nb">install </span>fonts-nanum fonts-noto-cjk
+fc-cache <span class="nt">-f</span>
+fc-list :lang<span class="o">=</span>ko family     <span class="c"># 설치된 한글 글꼴 확인</span>
+</code></pre></div></div>
+
+<p>도커 이미지라면 Dockerfile에 <code class="language-plaintext highlighter-rouge">RUN apt-get update &amp;&amp; apt-get install -y fonts-nanum</code>을 넣는다.</p>
+
+<h3 id="맑은-고딕으로-만든-ppt의-줄바꿈이-달라진다">맑은 고딕으로 만든 PPT의 줄바꿈이 달라진다</h3>
+
+<p>윈도우에서 맑은 고딕으로 만든 PPT를 리눅스에서 변환하면, LibreOffice가 맑은 고딕 대신 설치된 다른 한글 글꼴(나눔고딕 등)로 그린다. 글자 폭이 달라서 줄바꿈 위치나 글상자 넘침이 원본과 달라질 수 있다. 같은 모양이 꼭 필요하면 원본에 쓴 글꼴 파일을 서버의 <code class="language-plaintext highlighter-rouge">~/.fonts</code>나 <code class="language-plaintext highlighter-rouge">/usr/share/fonts</code>에 넣고 <code class="language-plaintext highlighter-rouge">fc-cache -f</code>를 실행한다. 글꼴 파일을 서버에 복사해도 되는지는 글꼴 사용 허락 조건을 확인한다. 처음부터 나눔고딕이나 Noto Sans KR처럼 무료 글꼴로 템플릿을 만들어 두면 이 문제가 없다.</p>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<h3 id="변환이-조용히-실패하거나-멈춘다">변환이 조용히 실패하거나 멈춘다</h3>
+
+<p>LibreOffice는 사용자 프로필 폴더를 한 번에 하나의 프로세스만 쓰게 한다. 그래서 LibreOffice 창을 띄워 둔 채로 변환하거나 여러 변환을 동시에 돌리면, 결과 파일 없이 끝나는 일이 생길 수 있다. 변환마다 프로필 폴더(<code class="language-plaintext highlighter-rouge">-env:UserInstallation</code>)를 따로 주면 서로 부딪치지 않는다. 아래는 두 파일을 동시에 변환한 예다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">concurrent.futures</span> <span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+
+<span class="k">def</span> <span class="nf">convert_isolated</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">profile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s">"/tmp/lo_profile_</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s">"</span><span class="p">).</span><span class="n">resolve</span><span class="p">().</span><span class="n">as_uri</span><span class="p">()</span>
+    <span class="n">subprocess</span><span class="p">.</span><span class="n">run</span><span class="p">([</span><span class="s">"soffice"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"-env:UserInstallation=</span><span class="si">{</span><span class="n">profile</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="s">"--headless"</span><span class="p">,</span>
+                    <span class="s">"--convert-to"</span><span class="p">,</span> <span class="s">"pdf"</span><span class="p">,</span> <span class="s">"--outdir"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"pdf_</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="n">src</span><span class="p">],</span>
+                   <span class="n">capture_output</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">180</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s">"pdf_</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">).</span><span class="n">stem</span> <span class="o">+</span> <span class="s">".pdf"</span><span class="p">).</span><span class="n">exists</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="p">.</span><span class="nb">map</span><span class="p">(</span><span class="n">convert_isolated</span><span class="p">,</span> <span class="p">[</span><span class="s">"a.pptx"</span><span class="p">,</span> <span class="s">"b.pptx"</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[True, True]
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">timeout</code>을 꼭 준다. 손상된 파일에서 LibreOffice가 멈추면 파이썬도 함께 멈춘다.</p>
+
+<h3 id="soffice를-찾을-수-없다는-오류">soffice를 찾을 수 없다는 오류</h3>
+
+<p><code class="language-plaintext highlighter-rouge">FileNotFoundError: 'soffice'</code>는 PATH에 없다는 뜻이다. 맥과 윈도우는 위 표의 전체 경로를 <code class="language-plaintext highlighter-rouge">soffice=</code> 인자로 준다.</p>
+
+<h3 id="애니메이션-동영상">애니메이션, 동영상</h3>
+
+<p>PDF와 PNG에는 슬라이드의 마지막 모습만 들어간다. 애니메이션 단계나 슬라이드 속 동영상은 담기지 않는다.</p>
+
+<p>PPT 파일을 코드로 만드는 방법은 <a href="/python/python-pptx-table/">python-pptx 표 넣기</a>와 <a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기</a>에, 만들어진 PDF를 합치거나 나누는 방법은 <a href="/python/pdf-merge-split/">Python으로 PDF 합치기, 나누기, 회전하기</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>파이썬으로 pptx를 PDF로 바꾸려면?</h3>
+<p>LibreOffice를 설치하고 <code class="language-plaintext highlighter-rouge">subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", "출력폴더", "파일.pptx"])</code>를 실행한다. python-pptx에는 PDF로 저장하는 기능이 없다.</p>
+
+
+<h3>pptx 슬라이드를 한 장씩 PNG 이미지로 저장하려면?</h3>
+<p>먼저 PDF로 바꾼 뒤 PyMuPDF로 쪽마다 <code class="language-plaintext highlighter-rouge">page.get_pixmap(dpi=150).save("slide_1.png")</code>를 부른다. <code class="language-plaintext highlighter-rouge">soffice --convert-to png</code>는 첫 슬라이드 한 장만 저장한다.</p>
+
+
+<h3>리눅스 서버에서 변환하면 한글이 사라진다. 왜 그런가?</h3>
+<p>서버에 한글 글꼴이 없기 때문이다. 우분투라면 <code class="language-plaintext highlighter-rouge">sudo apt install fonts-nanum</code> 후 <code class="language-plaintext highlighter-rouge">fc-cache -f</code>로 글꼴을 설치하면 된다. 문서에 쓴 글꼴(예: 맑은 고딕)이 없으면 다른 한글 글꼴로 바뀌어 줄바꿈 위치가 달라질 수 있다.</p>
+
+
+<h3>윈도우에서 PowerPoint로 바로 변환할 수 있나?</h3>
+<p>PowerPoint가 설치돼 있으면 comtypes나 pywin32로 PowerPoint를 불러 <code class="language-plaintext highlighter-rouge">SaveAs(경로, 32)</code>로 PDF를 만들 수 있다. 결과가 PowerPoint 화면과 가장 비슷하지만 윈도우와 PowerPoint가 있어야 한다.</p>
+
+
+<h3>PDF 변환이 아무 출력 없이 끝나거나 멈춘다.</h3>
+<p>LibreOffice 창이 열려 있거나 여러 변환을 동시에 돌리면 사용자 프로필이 겹쳐 결과 파일 없이 끝날 수 있다. 다른 사용자 프로필을 쓰게 <code class="language-plaintext highlighter-rouge">-env:UserInstallation=file:///tmp/lo_profile</code>을 붙이고, <code class="language-plaintext highlighter-rouge">subprocess.run()</code>에 <code class="language-plaintext highlighter-rouge">timeout</code>을 준다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html">https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html</a></li>
+<li><a href="https://pymupdf.readthedocs.io/en/latest/page.html#Page.get_pixmap">https://pymupdf.readthedocs.io/en/latest/page.html#Page.get_pixmap</a></li>
+<li><a href="https://learn.microsoft.com/en-us/office/vba/api/powerpoint.presentation.saveas">https://learn.microsoft.com/en-us/office/vba/api/powerpoint.presentation.saveas</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pptx" class="page__taxonomy-item" rel="tag">pptx</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PPT%EB%A5%BC+PDF%EC%99%80+%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C+%EB%B3%80%ED%99%98%ED%95%98%EA%B8%B0+-+%ED%8C%8C%EC%9D%B4%EC%8D%AC%EA%B3%BC+LibreOffice%EB%A1%9C+pptx+%EC%8A%AC%EB%9D%BC%EC%9D%B4%EB%93%9C%EB%A5%BC+PNG%EB%A1%9C%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpptx-to-pdf-image%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpptx-to-pdf-image%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpptx-to-pdf-image%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/volatility-managed-portfolio/" class="pagination--pager" title="변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira &amp; Muir 2017, 파이썬)
+">이전</a>
+    
+    
+      <a href="/quant/dual-momentum-backtest/" class="pagination--pager" title="듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/distance-latlon/">위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교</a><time datetime="2026-11-20T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pptx-to-pdf-image/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pptx-to-pdf-image"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

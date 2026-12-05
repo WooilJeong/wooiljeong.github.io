@@ -1,0 +1,921 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter) - 정우일 블로그</title>
+<meta name="description" content="pandas read_excel로 엑셀의 시트 하나, 여러 개, 전체를 읽어 하나로 합치는 방법과 ExcelWriter로 데이터프레임 여러 개를 시트별로 저장하고 기존 파일에 시트를 추가하는 방법을 실행 결과와 함께 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pandas-excel-sheets/">
+
+
+  <meta property="og:description" content="pandas read_excel로 엑셀의 시트 하나, 여러 개, 전체를 읽어 하나로 합치는 방법과 ExcelWriter로 데이터프레임 여러 개를 시트별로 저장하고 기존 파일에 시트를 추가하는 방법을 실행 결과와 함께 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-15T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pandas-excel-sheets/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pandas-excel-sheets/"},
+    "headline": "pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter)",
+    "description": "pandas read_excel로 엑셀의 시트 하나, 여러 개, 전체를 읽어 하나로 합치는 방법과 ExcelWriter로 데이터프레임 여러 개를 시트별로 저장하고 기존 파일에 시트를 추가하는 방법을 실행 결과와 함께 정리했다.",
+    
+    "datePublished": "2026-10-15T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "엑셀 파일의 모든 시트를 한 번에 읽으려면?", "acceptedAnswer": {"@type": "Answer", "text": "pd.read_excel(파일, sheet_name=None)을 쓴다. 시트 이름을 키로, 데이터프레임을 값으로 하는 딕셔너리가 돌아온다."}},
+      {"@type": "Question", "name": "여러 시트를 하나의 데이터프레임으로 합치려면?", "acceptedAnswer": {"@type": "Answer", "text": "sheet_name=None으로 읽은 딕셔너리를 pd.concat(sheets, names=[\"시트\", None])에 넘긴 뒤 reset_index(level=0)을 하면 시트 이름이 열로 붙은 하나의 표가 된다."}},
+      {"@type": "Question", "name": "데이터프레임 여러 개를 한 엑셀 파일의 시트별로 저장하려면?", "acceptedAnswer": {"@type": "Answer", "text": "with pd.ExcelWriter(\"파일.xlsx\") as writer: 안에서 df.to_excel(writer, sheet_name=\"이름\")을 데이터프레임마다 부른다."}},
+      {"@type": "Question", "name": "기존 엑셀 파일을 지우지 않고 시트만 추가하려면?", "acceptedAnswer": {"@type": "Answer", "text": "pd.ExcelWriter(파일, mode=\"a\", engine=\"openpyxl\", if_sheet_exists=\"replace\")로 연다. mode=\"a\"가 없으면 파일을 새로 만들어 기존 시트가 사라진다."}},
+      {"@type": "Question", "name": "00123 같은 코드의 앞자리 0이 사라진다. 어떻게 막나?", "acceptedAnswer": {"@type": "Answer", "text": "읽을 때 dtype={\"코드\": str}로 그 열을 문자열로 읽는다. 숫자로 읽히는 순간 앞의 0이 사라진다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter)">
+    <meta itemprop="description" content="openpyxl 설치 및 사용법과 DataFrame을 엑셀에 삽입하기에 이어, 이번에는 판다스만으로 엑셀 파일의 여러 시트를 읽고 쓰는 방법을 정리한다. 지점별로 시트가 나뉜 파일을 한 표로 합치거나, 반대로 표 하나를 지점별 시트로 나눠 저장하는 일은 실무에서 자주 생긴다.">
+    <meta itemprop="datePublished" content="October 15, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter)
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-파일-만들기-데이터프레임-여러-개를-시트별로-저장">예제 파일 만들기: 데이터프레임 여러 개를 시트별로 저장</a></li>
+  <li><a href="#시트-하나-읽기">시트 하나 읽기</a></li>
+  <li><a href="#앞자리-0-지키기">앞자리 0 지키기</a></li>
+  <li><a href="#여러-시트를-한-번에-읽기">여러 시트를 한 번에 읽기</a></li>
+  <li><a href="#여러-시트를-하나의-표로-합치기">여러 시트를 하나의 표로 합치기</a></li>
+  <li><a href="#하나의-표를-시트별로-나눠-저장하기">하나의 표를 시트별로 나눠 저장하기</a></li>
+  <li><a href="#기존-파일에-시트-추가하기">기존 파일에 시트 추가하기</a></li>
+  <li><a href="#필요한-부분만-읽기">필요한 부분만 읽기</a></li>
+  <li><a href="#저장하면서-서식-넣기">저장하면서 서식 넣기</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><a href="/python/openpyxl-tutorial/">openpyxl 설치 및 사용법</a>과 <a href="/python/openpyxl-pandas/">DataFrame을 엑셀에 삽입하기</a>에 이어, 이번에는 판다스만으로 엑셀 파일의 여러 시트를 읽고 쓰는 방법을 정리한다. 지점별로 시트가 나뉜 파일을 한 표로 합치거나, 반대로 표 하나를 지점별 시트로 나눠 저장하는 일은 실무에서 자주 생긴다.</p>
+
+<p>이 글의 코드는 pandas 3.1.2와 openpyxl 3.1.5에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="설치">설치</h2>
+
+<p>판다스는 xlsx 파일을 읽고 쓸 때 openpyxl을 쓰므로 함께 설치한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pandas openpyxl
+</code></pre></div></div>
+
+<p>openpyxl이 없으면 <code class="language-plaintext highlighter-rouge">read_excel</code>이 <code class="language-plaintext highlighter-rouge">ImportError: Missing optional dependency 'openpyxl'</code>와 함께 멈춘다.</p>
+
+<h2 id="예제-파일-만들기-데이터프레임-여러-개를-시트별로-저장">예제 파일 만들기: 데이터프레임 여러 개를 시트별로 저장</h2>
+
+<p>지점 세 곳의 월별 매출을 각각 데이터프레임으로 만들어, 한 파일의 시트 세 개로 저장한다. <code class="language-plaintext highlighter-rouge">ExcelWriter</code>를 <code class="language-plaintext highlighter-rouge">with</code> 문으로 열고 그 안에서 <code class="language-plaintext highlighter-rouge">to_excel</code>을 여러 번 부르면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">branches</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"강남"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1250000</span><span class="p">,</span> <span class="mi">1380000</span><span class="p">,</span> <span class="mi">990000</span><span class="p">],</span>
+    <span class="s">"홍대"</span><span class="p">:</span> <span class="p">[</span><span class="mi">870000</span><span class="p">,</span> <span class="mi">910000</span><span class="p">,</span> <span class="mi">1120000</span><span class="p">],</span>
+    <span class="s">"잠실"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1430000</span><span class="p">,</span> <span class="mi">1205000</span><span class="p">,</span> <span class="mi">1510000</span><span class="p">],</span>
+<span class="p">}</span>
+
+<span class="k">with</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelWriter</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">branch</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">branches</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"월"</span><span class="p">:</span> <span class="p">[</span><span class="s">"1월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">,</span> <span class="s">"3월"</span><span class="p">],</span> <span class="s">"매출"</span><span class="p">:</span> <span class="n">values</span><span class="p">,</span> <span class="s">"코드"</span><span class="p">:</span> <span class="p">[</span><span class="s">"00123"</span><span class="p">,</span> <span class="s">"00456"</span><span class="p">,</span> <span class="s">"00789"</span><span class="p">]})</span>
+        <span class="n">df</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="n">branch</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">index=False</code>를 빼면 데이터프레임의 인덱스(0, 1, 2)가 맨 앞 열로 함께 저장된다. 대부분은 필요 없으므로 빼 두는 편이 좋다.</p>
+
+<h2 id="시트-하나-읽기">시트 하나 읽기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">sheet_name</code>을 주지 않으면 첫 번째 시트를 읽는다. 시트 이름이나 순서(0부터)로 고를 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"홍대"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    월       매출   코드
+0  1월   870000  123
+1  2월   910000  456
+2  3월  1120000  789
+</code></pre></div></div>
+
+<p>시트 이름을 모를 때는 <code class="language-plaintext highlighter-rouge">pd.ExcelFile</code>로 먼저 목록을 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pd</span><span class="p">.</span><span class="n">ExcelFile</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">).</span><span class="n">sheet_names</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['강남', '홍대', '잠실']
+</code></pre></div></div>
+
+<h2 id="앞자리-0-지키기">앞자리 0 지키기</h2>
+
+<p>위 결과에서 <code class="language-plaintext highlighter-rouge">코드</code> 열이 <code class="language-plaintext highlighter-rouge">123</code>처럼 앞의 0이 빠진 숫자로 읽혔다. 상품 코드, 우편번호, 법정동 코드처럼 숫자처럼 생긴 문자열은 <code class="language-plaintext highlighter-rouge">dtype</code>으로 문자열로 읽어야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"홍대"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="p">{</span><span class="s">"코드"</span><span class="p">:</span> <span class="nb">str</span><span class="p">})</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    월       매출     코드
+0  1월   870000  00123
+1  2월   910000  00456
+2  3월  1120000  00789
+</code></pre></div></div>
+
+<h2 id="여러-시트를-한-번에-읽기">여러 시트를 한 번에 읽기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">sheet_name</code>에 목록을 주면 그 시트들을, <code class="language-plaintext highlighter-rouge">None</code>을 주면 모든 시트를 읽는다. 돌려받는 것은 시트 이름을 키로 하는 딕셔너리다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">sheets</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="p">{</span><span class="s">"코드"</span><span class="p">:</span> <span class="nb">str</span><span class="p">})</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">sheets</span><span class="p">).</span><span class="n">__name__</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">sheets</span><span class="p">))</span>
+<span class="n">sheets</span><span class="p">[</span><span class="s">"잠실"</span><span class="p">]</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dict ['강남', '홍대', '잠실']
+    월       매출     코드
+0  1월  1430000  00123
+1  2월  1205000  00456
+2  3월  1510000  00789
+</code></pre></div></div>
+
+<h2 id="여러-시트를-하나의-표로-합치기">여러 시트를 하나의 표로 합치기</h2>
+
+<p>시트마다 열 구성이 같다면 <code class="language-plaintext highlighter-rouge">pd.concat</code>으로 이어 붙인다. 딕셔너리를 그대로 넘기면 키(시트 이름)가 인덱스의 바깥 단계로 붙는데, <code class="language-plaintext highlighter-rouge">reset_index</code>로 그것을 열로 꺼내면 어느 지점의 행인지 알 수 있는 표가 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">merged</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">sheets</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s">"지점"</span><span class="p">,</span> <span class="bp">None</span><span class="p">])</span>
+    <span class="p">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="p">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">merged</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   지점   월       매출     코드
+0  강남  1월  1250000  00123
+1  강남  2월  1380000  00456
+2  강남  3월   990000  00789
+3  홍대  1월   870000  00123
+4  홍대  2월   910000  00456
+5  홍대  3월  1120000  00789
+6  잠실  1월  1430000  00123
+7  잠실  2월  1205000  00456
+8  잠실  3월  1510000  00789
+</code></pre></div></div>
+
+<p>합친 표로는 지점별 합계도 바로 낼 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">merged</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"지점"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">False</span><span class="p">)[</span><span class="s">"매출"</span><span class="p">].</span><span class="nb">sum</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>지점
+강남    3620000
+홍대    2900000
+잠실    4145000
+Name: 매출, dtype: int64
+</code></pre></div></div>
+
+<h2 id="하나의-표를-시트별로-나눠-저장하기">하나의 표를 시트별로 나눠 저장하기</h2>
+
+<p>반대로 하나의 표를 어떤 열의 값에 따라 시트로 나누려면 <code class="language-plaintext highlighter-rouge">groupby</code>로 묶어 돌면서 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">with</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelWriter</span><span class="p">(</span><span class="s">"by_month.xlsx"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">month</span><span class="p">,</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">merged</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"월"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+        <span class="n">part</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="n">month</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">ExcelFile</span><span class="p">(</span><span class="s">"by_month.xlsx"</span><span class="p">).</span><span class="n">sheet_names</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['1월', '2월', '3월']
+</code></pre></div></div>
+
+<p>시트 이름은 31자를 넘을 수 없고 <code class="language-plaintext highlighter-rouge">/ \ ? * [ ]</code> 같은 글자를 쓸 수 없다. 값을 그대로 시트 이름으로 쓴다면 이 글자들을 미리 바꿔 두자.</p>
+
+<h2 id="기존-파일에-시트-추가하기">기존 파일에 시트 추가하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ExcelWriter</code>는 기본적으로 파일을 새로 만든다. 이미 있는 파일에 시트를 더하려면 <code class="language-plaintext highlighter-rouge">mode="a"</code>(append)로 연다. 같은 이름의 시트가 이미 있을 때 어떻게 할지는 <code class="language-plaintext highlighter-rouge">if_sheet_exists</code>로 정한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th><code class="language-plaintext highlighter-rouge">if_sheet_exists</code></th>
+      <th>같은 이름의 시트가 있을 때</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">"error"</code> (기본값)</td>
+      <td>오류를 낸다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">"new"</code></td>
+      <td>이름 뒤에 숫자를 붙여 새 시트를 만든다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">"replace"</code></td>
+      <td>지우고 새로 쓴다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">"overlay"</code></td>
+      <td>지우지 않고 그 위에 덮어쓴다</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">summary</span> <span class="o">=</span> <span class="n">merged</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"지점"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">False</span><span class="p">)[</span><span class="s">"매출"</span><span class="p">].</span><span class="nb">sum</span><span class="p">().</span><span class="n">reset_index</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelWriter</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s">"a"</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s">"openpyxl"</span><span class="p">,</span> <span class="n">if_sheet_exists</span><span class="o">=</span><span class="s">"replace"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">summary</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"요약"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">ExcelFile</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">).</span><span class="n">sheet_names</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['강남', '홍대', '잠실', '요약']
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">mode="a"</code>는 openpyxl 엔진에서만 된다. 엔진을 적지 않아도 xlsx면 openpyxl을 쓰지만, 다른 엔진이 설치된 환경에서 헷갈리지 않도록 적어 두는 편이 안전하다.</p>
+
+<h2 id="필요한-부분만-읽기">필요한 부분만 읽기</h2>
+
+<p>큰 파일에서 일부만 필요할 때 쓰는 인자들이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span>
+    <span class="s">"sales.xlsx"</span><span class="p">,</span>
+    <span class="n">sheet_name</span><span class="o">=</span><span class="s">"강남"</span><span class="p">,</span>
+    <span class="n">usecols</span><span class="o">=</span><span class="p">[</span><span class="s">"월"</span><span class="p">,</span> <span class="s">"매출"</span><span class="p">],</span>   <span class="c1"># 필요한 열만
+</span>    <span class="n">nrows</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>                 <span class="c1"># 위에서 2행만
+</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    월       매출
+0  1월  1250000
+1  2월  1380000
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>인자</th>
+      <th>쓰임</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">usecols</code></td>
+      <td>읽을 열. <code class="language-plaintext highlighter-rouge">["월", "매출"]</code>처럼 이름이나 <code class="language-plaintext highlighter-rouge">"A:B"</code>처럼 엑셀 열 문자로 준다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">skiprows</code></td>
+      <td>위에서 건너뛸 행 수. 표 위에 제목 줄이 있을 때 쓴다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">header</code></td>
+      <td>머리글이 몇 번째 행인지. 머리글이 없으면 <code class="language-plaintext highlighter-rouge">None</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nrows</code></td>
+      <td>읽을 행 수</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dtype</code></td>
+      <td>열별 자료형</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="저장하면서-서식-넣기">저장하면서 서식 넣기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ExcelWriter</code>로 저장한 시트는 <code class="language-plaintext highlighter-rouge">writer.sheets[시트이름]</code>으로 openpyxl 워크시트를 꺼낼 수 있다. 저장하는 김에 열 너비와 숫자 형식을 넣어 두면 받는 사람이 보기 편하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">with</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelWriter</span><span class="p">(</span><span class="s">"sales_report.xlsx"</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s">"openpyxl"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">merged</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"전체"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+    <span class="n">ws</span> <span class="o">=</span> <span class="n">writer</span><span class="p">.</span><span class="n">sheets</span><span class="p">[</span><span class="s">"전체"</span><span class="p">]</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">column_dimensions</span><span class="p">[</span><span class="s">"C"</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="mi">14</span>
+    <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">[</span><span class="s">"C"</span><span class="p">][</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">cell</span><span class="p">.</span><span class="n">number_format</span> <span class="o">=</span> <span class="s">"#,##0"</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">freeze_panes</span> <span class="o">=</span> <span class="s">"A2"</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"sales_report.xlsx"</span><span class="p">).</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(9, 4)
+</code></pre></div></div>
+
+<p>글꼴, 색, 테두리, 조건부 서식까지 넣는 방법은 <a href="/python/openpyxl-style/">openpyxl 셀 서식 지정하기</a>에 정리했다.</p>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>시트 하나 읽기</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.read_excel(파일, sheet_name="이름")</code></td>
+    </tr>
+    <tr>
+      <td>시트 목록 보기</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.ExcelFile(파일).sheet_names</code></td>
+    </tr>
+    <tr>
+      <td>모든 시트 읽기</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.read_excel(파일, sheet_name=None)</code></td>
+    </tr>
+    <tr>
+      <td>시트들을 한 표로</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.concat(sheets, names=["시트", None]).reset_index(level=0)</code></td>
+    </tr>
+    <tr>
+      <td>여러 표를 시트별로 저장</td>
+      <td><code class="language-plaintext highlighter-rouge">with pd.ExcelWriter(파일) as w:</code> 안에서 <code class="language-plaintext highlighter-rouge">df.to_excel(w, sheet_name=...)</code></td>
+    </tr>
+    <tr>
+      <td>기존 파일에 시트 추가</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.ExcelWriter(파일, mode="a", engine="openpyxl", if_sheet_exists="replace")</code></td>
+    </tr>
+  </tbody>
+</table>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>엑셀 파일의 모든 시트를 한 번에 읽으려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">pd.read_excel(파일, sheet_name=None)</code>을 쓴다. 시트 이름을 키로, 데이터프레임을 값으로 하는 딕셔너리가 돌아온다.</p>
+
+
+<h3>여러 시트를 하나의 데이터프레임으로 합치려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">sheet_name=None</code>으로 읽은 딕셔너리를 <code class="language-plaintext highlighter-rouge">pd.concat(sheets, names=["시트", None])</code>에 넘긴 뒤 <code class="language-plaintext highlighter-rouge">reset_index(level=0)</code>을 하면 시트 이름이 열로 붙은 하나의 표가 된다.</p>
+
+
+<h3>데이터프레임 여러 개를 한 엑셀 파일의 시트별로 저장하려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">with pd.ExcelWriter("파일.xlsx") as writer:</code> 안에서 <code class="language-plaintext highlighter-rouge">df.to_excel(writer, sheet_name="이름")</code>을 데이터프레임마다 부른다.</p>
+
+
+<h3>기존 엑셀 파일을 지우지 않고 시트만 추가하려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">pd.ExcelWriter(파일, mode="a", engine="openpyxl", if_sheet_exists="replace")</code>로 연다. <code class="language-plaintext highlighter-rouge">mode="a"</code>가 없으면 파일을 새로 만들어 기존 시트가 사라진다.</p>
+
+
+<h3>00123 같은 코드의 앞자리 0이 사라진다. 어떻게 막나?</h3>
+<p>읽을 때 <code class="language-plaintext highlighter-rouge">dtype={"코드": str}</code>로 그 열을 문자열로 읽는다. 숫자로 읽히는 순간 앞의 0이 사라진다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html">https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.ExcelWriter.html">https://pandas.pydata.org/docs/reference/api/pandas.ExcelWriter.html</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_excel.html">https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_excel.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pandas" class="page__taxonomy-item" rel="tag">pandas</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=pandas%EB%A1%9C+%EC%97%91%EC%85%80+%EC%97%AC%EB%9F%AC+%EC%8B%9C%ED%8A%B8+%EC%9D%BD%EA%B3%A0+%EC%93%B0%EA%B8%B0+%28read_excel%2C+ExcelWriter%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpandas-excel-sheets%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpandas-excel-sheets%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpandas-excel-sheets%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/ml/gguf-quantization/" class="pagination--pager" title="GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기
+">이전</a>
+    
+    
+      <a href="/quant/mdd-calc/" class="pagination--pager" title="MDD 뜻과 계산법 - 최대 낙폭을 엑셀처럼 손으로, 파이썬 pandas로 구하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pandas-excel-sheets/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pandas-excel-sheets"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

@@ -1,0 +1,838 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python AutoViz - 데이터 자동으로 시각화하기 - 정우일 블로그</title>
+<meta name="description" content="AutoViz를 이용하면 데이터 전처리 및 시각화를 자동화할 수 있다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python AutoViz - 데이터 자동으로 시각화하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/autoviz-quick-start/">
+
+
+  <meta property="og:description" content="AutoViz를 이용하면 데이터 전처리 및 시각화를 자동화할 수 있다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-10-14T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/autoviz-quick-start/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/autoviz-quick-start/"},
+    "headline": "Python AutoViz - 데이터 자동으로 시각화하기",
+    "description": "AutoViz를 이용하면 데이터 전처리 및 시각화를 자동화할 수 있다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-10-14T00:00:00+09:00",
+    "dateModified": "2022-10-14T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python AutoViz - 데이터 자동으로 시각화하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Python AutoViz - 데이터 자동으로 시각화하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-10-14T00:00:00+09:00">2022년 10월 14일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python AutoViz - 데이터 자동으로 시각화하기">
+    <meta itemprop="description" content="AutoViz를 이용하면 데이터 전처리 및 시각화를 자동화할 수 있다.">
+    <meta itemprop="datePublished" content="October 14, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#autoviz">AutoViz</a></li>
+  <li><a href="#autoviz-설치">AutoViz 설치</a></li>
+  <li><a href="#예제-데이터">예제 데이터</a></li>
+  <li><a href="#autoviz-임포트하기">AutoViz 임포트하기</a></li>
+  <li><a href="#시각화-실행하기">시각화 실행하기</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>AutoViz를 이용하면 데이터 전처리 및 시각화를 자동화할 수 있다.</p>
+
+<h2 id="autoviz">AutoViz</h2>
+
+<p>0.1.50 이후 버전의 AutoViz를 사용하면 자동으로 데이터를 분석해주고, 데이터 정제 방법도 제안해준다. 누락값, 적은 수의 카테고리, 무한한 값 그리고 혼합 데이터 유형 등을 찾아주는 작업을 수행한다. 이러한 기능을 활용하면 데이터 정제 작업에 소요되는 시간을 줄일 수 있다.</p>
+
+<p><br /></p>
+
+<h2 id="autoviz-설치">AutoViz 설치</h2>
+
+<p>다음과 같이 Shell 명령을 통해 최신 버전의 AutoViz를 설치한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>autoviz <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="예제-데이터">예제 데이터</h2>
+
+<p>유명한 아이리스 데이터를 판다스 데이터프레임으로 불러온다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="c1"># 예제 데이터 URL
+</span><span class="n">url</span> <span class="o">=</span> <span class="s">'https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data'</span>
+
+<span class="c1"># 예제 데이터를 데이터프레임으로 읽기
+</span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s">'sepal length'</span><span class="p">,</span><span class="s">'sepal width'</span><span class="p">,</span><span class="s">'petal length'</span><span class="p">,</span><span class="s">'petal width'</span><span class="p">,</span><span class="s">'target'</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="autoviz-임포트하기">AutoViz 임포트하기</h2>
+
+<p>이제 AutoViz 라이브러리를 임포트한다. <code class="language-plaintext highlighter-rouge">AutoViz_Class</code> 를 이용해 AutoViz 인스턴스를 생성한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">autoviz.AutoViz_Class</span> <span class="kn">import</span> <span class="n">AutoViz_Class</span>
+
+<span class="c1"># AutoViz 인스턴스 생성
+</span><span class="n">AV</span> <span class="o">=</span> <span class="n">AutoViz_Class</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="시각화-실행하기">시각화 실행하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">AV.AutoViz()</code> 이용 시 아래와 같이 옵션을 지정하면 다양한 형태로 시각화 결과를 출력할 수 있다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">chart_format='bokeh</code>: bokeh 대시보드를 주피터 노트북에서 실행</li>
+  <li><code class="language-plaintext highlighter-rouge">chart_format='server</code>: 웹 브라우저에서 실행</li>
+  <li><code class="language-plaintext highlighter-rouge">chart_format='html</code>: 로컬 경로에 동적 HTML 파일 저장</li>
+  <li><code class="language-plaintext highlighter-rouge">chart_format='png</code>, <code class="language-plaintext highlighter-rouge">chart_format='svg</code>, <code class="language-plaintext highlighter-rouge">chart_format='jpg</code>: Matplotlib 차트 인라인 실행
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">verbose=0</code>: 주피터 노트북에 표시 (최소 정보)</li>
+      <li><code class="language-plaintext highlighter-rouge">verbose=1</code>: 주피터 노트북에 표시</li>
+      <li><code class="language-plaintext highlighter-rouge">verbose=2</code>: 로컬에 저장</li>
+    </ul>
+  </li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">%</span><span class="n">matplotlib</span> <span class="n">inline</span>
+
+<span class="c1"># 시각화 결과 저장 경로
+</span><span class="n">save_plot_dir</span> <span class="o">=</span> <span class="s">"./result"</span>
+
+<span class="c1"># 자동 시각화 실행
+</span><span class="n">dft</span> <span class="o">=</span> <span class="n">AV</span><span class="p">.</span><span class="n">AutoViz</span><span class="p">(</span>
+    <span class="n">filename</span><span class="o">=</span><span class="s">""</span><span class="p">,</span>
+    <span class="n">sep</span><span class="o">=</span><span class="s">","</span><span class="p">,</span>
+    <span class="n">depVar</span><span class="o">=</span><span class="s">"target"</span><span class="p">,</span>
+    <span class="n">dfte</span><span class="o">=</span><span class="n">df</span><span class="p">,</span>
+    <span class="n">header</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">verbose</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">lowess</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+    <span class="n">chart_format</span><span class="o">=</span><span class="s">"png"</span><span class="p">,</span>
+    <span class="n">max_rows_analyzed</span><span class="o">=</span><span class="mi">150000</span><span class="p">,</span>
+    <span class="n">max_cols_analyzed</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">save_plot_dir</span><span class="o">=</span><span class="n">save_plot_dir</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Shape of your Data Set loaded: (150, 5)
+#######################################################################################
+######################## C L A S S I F Y I N G  V A R I A B L E S  ####################
+#######################################################################################
+Classifying variables in data set...
+Data cleaning improvement suggestions. Complete them before proceeding to ML modeling.
+</code></pre></div></div>
+
+<style type="text/css">
+#T_8a9f4_row0_col0, #T_8a9f4_row0_col4 {
+  background-color: #67000d;
+  color: #f1f1f1;
+  font-family: Segoe UI;
+}
+#T_8a9f4_row0_col1, #T_8a9f4_row0_col6, #T_8a9f4_row1_col1, #T_8a9f4_row1_col6, #T_8a9f4_row2_col1, #T_8a9f4_row2_col6, #T_8a9f4_row3_col1, #T_8a9f4_row3_col6 {
+  font-family: Segoe UI;
+}
+#T_8a9f4_row0_col2, #T_8a9f4_row0_col3, #T_8a9f4_row0_col5, #T_8a9f4_row1_col2, #T_8a9f4_row1_col3, #T_8a9f4_row1_col5, #T_8a9f4_row2_col2, #T_8a9f4_row2_col3, #T_8a9f4_row2_col5, #T_8a9f4_row3_col0, #T_8a9f4_row3_col2, #T_8a9f4_row3_col3, #T_8a9f4_row3_col4, #T_8a9f4_row3_col5 {
+  background-color: #fff5f0;
+  color: #000000;
+  font-family: Segoe UI;
+}
+#T_8a9f4_row1_col0, #T_8a9f4_row1_col4 {
+  background-color: #f03d2d;
+  color: #f1f1f1;
+  font-family: Segoe UI;
+}
+#T_8a9f4_row2_col0, #T_8a9f4_row2_col4 {
+  background-color: #ffede5;
+  color: #000000;
+  font-family: Segoe UI;
+}
+</style>
+
+<table id="T_8a9f4">
+  <thead>
+    <tr>
+      <th class="blank level0">&nbsp;</th>
+      <th id="T_8a9f4_level0_col0" class="col_heading level0 col0">Nuniques</th>
+      <th id="T_8a9f4_level0_col1" class="col_heading level0 col1">dtype</th>
+      <th id="T_8a9f4_level0_col2" class="col_heading level0 col2">Nulls</th>
+      <th id="T_8a9f4_level0_col3" class="col_heading level0 col3">Nullpercent</th>
+      <th id="T_8a9f4_level0_col4" class="col_heading level0 col4">NuniquePercent</th>
+      <th id="T_8a9f4_level0_col5" class="col_heading level0 col5">Value counts Min</th>
+      <th id="T_8a9f4_level0_col6" class="col_heading level0 col6">Data cleaning improvement suggestions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_8a9f4_level0_row0" class="row_heading level0 row0">petal length</th>
+      <td id="T_8a9f4_row0_col0" class="data row0 col0">43</td>
+      <td id="T_8a9f4_row0_col1" class="data row0 col1">float64</td>
+      <td id="T_8a9f4_row0_col2" class="data row0 col2">0</td>
+      <td id="T_8a9f4_row0_col3" class="data row0 col3">0.000000</td>
+      <td id="T_8a9f4_row0_col4" class="data row0 col4">28.666667</td>
+      <td id="T_8a9f4_row0_col5" class="data row0 col5">0</td>
+      <td id="T_8a9f4_row0_col6" class="data row0 col6"></td>
+    </tr>
+    <tr>
+      <th id="T_8a9f4_level0_row1" class="row_heading level0 row1">sepal length</th>
+      <td id="T_8a9f4_row1_col0" class="data row1 col0">35</td>
+      <td id="T_8a9f4_row1_col1" class="data row1 col1">float64</td>
+      <td id="T_8a9f4_row1_col2" class="data row1 col2">0</td>
+      <td id="T_8a9f4_row1_col3" class="data row1 col3">0.000000</td>
+      <td id="T_8a9f4_row1_col4" class="data row1 col4">23.333333</td>
+      <td id="T_8a9f4_row1_col5" class="data row1 col5">0</td>
+      <td id="T_8a9f4_row1_col6" class="data row1 col6"></td>
+    </tr>
+    <tr>
+      <th id="T_8a9f4_level0_row2" class="row_heading level0 row2">sepal width</th>
+      <td id="T_8a9f4_row2_col0" class="data row2 col0">23</td>
+      <td id="T_8a9f4_row2_col1" class="data row2 col1">float64</td>
+      <td id="T_8a9f4_row2_col2" class="data row2 col2">0</td>
+      <td id="T_8a9f4_row2_col3" class="data row2 col3">0.000000</td>
+      <td id="T_8a9f4_row2_col4" class="data row2 col4">15.333333</td>
+      <td id="T_8a9f4_row2_col5" class="data row2 col5">0</td>
+      <td id="T_8a9f4_row2_col6" class="data row2 col6"></td>
+    </tr>
+    <tr>
+      <th id="T_8a9f4_level0_row3" class="row_heading level0 row3">petal width</th>
+      <td id="T_8a9f4_row3_col0" class="data row3 col0">22</td>
+      <td id="T_8a9f4_row3_col1" class="data row3 col1">float64</td>
+      <td id="T_8a9f4_row3_col2" class="data row3 col2">0</td>
+      <td id="T_8a9f4_row3_col3" class="data row3 col3">0.000000</td>
+      <td id="T_8a9f4_row3_col4" class="data row3 col4">14.666667</td>
+      <td id="T_8a9f4_row3_col5" class="data row3 col5">0</td>
+      <td id="T_8a9f4_row3_col6" class="data row3 col6"></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Printing upto 30 columns max in each category:
+    Numeric Columns : ['sepal length', 'sepal width', 'petal length', 'petal width']
+    Integer-Categorical Columns: []
+    String-Categorical Columns: []
+    Factor-Categorical Columns: []
+    String-Boolean Columns: []
+    Numeric-Boolean Columns: []
+    Discrete String Columns: []
+    NLP text Columns: []
+    Date Time Columns: []
+    ID Columns: []
+    Columns that will not be considered in modeling: []
+    4 Predictors classified...
+        No variables removed since no ID or low-information variables found in data set
+
+################ Multi_Classification problem #####################
+   Columns to delete:
+'   []'
+   Boolean variables %s 
+'   []'
+   Categorical variables %s 
+'   []'
+   Continuous variables %s 
+"   ['sepal length', 'sepal width', 'petal length', 'petal width']"
+   Discrete string variables %s 
+'   []'
+   Date and time variables %s 
+'   []'
+   ID variables %s 
+'   []'
+   Target variable %s 
+'   target'
+Total Number of Scatter Plots = 10
+No categorical or boolean vars in data set. Hence no pivot plots...
+No categorical or numeric vars in data set. Hence no bar charts.
+All Plots are saved in ./result\target
+Time to run AutoViz = 2 seconds 
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-10-14-autoviz-quick-start/1.png" alt="PNG" class="align-center" /></p>
+
+<p><img src="/assets/img/post_img/2022-10-14-autoviz-quick-start/2.png" alt="PNG" class="align-center" /></p>
+
+<p><img src="/assets/img/post_img/2022-10-14-autoviz-quick-start/3.png" alt="PNG" class="align-center" /></p>
+
+<p><img src="/assets/img/post_img/2022-10-14-autoviz-quick-start/4.png" alt="PNG" class="align-center" /></p>
+
+<p><img src="/assets/img/post_img/2022-10-14-autoviz-quick-start/5.png" alt="PNG" class="align-center" /></p>
+
+<p><img src="/assets/img/post_img/2022-10-14-autoviz-quick-start/6.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/AutoViML/AutoViz">AutoViz GitHub Repository</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#autoviz" class="page__taxonomy-item" rel="tag">autoviz</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-10-14T00:00:00+09:00">2022년 10월 14일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python+AutoViz+-+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%9E%90%EB%8F%99%EC%9C%BC%EB%A1%9C+%EC%8B%9C%EA%B0%81%ED%99%94%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fautoviz-quick-start%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fautoviz-quick-start%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fautoviz-quick-start%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/kubernetes/vagrant-vm/" class="pagination--pager" title="K8S-Vagrant 가상 머신 생성 접속 삭제
+">이전</a>
+    
+    
+      <a href="/python/sphinx-quick-start/" class="pagination--pager" title="Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/autoviz-quick-start/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/autoviz-quick-start"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

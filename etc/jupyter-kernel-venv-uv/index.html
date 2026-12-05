@@ -1,0 +1,837 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법) - 정우일 블로그</title>
+<meta name="description" content="python -m venv나 uv로 만든 가상환경을 ipykernel로 주피터 노트북 커널에 등록하는 방법과, 커널이 목록에 안 보이거나 설치한 패키지가 import되지 않을 때 확인할 것을 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/jupyter-kernel-venv-uv/">
+
+
+  <meta property="og:description" content="python -m venv나 uv로 만든 가상환경을 ipykernel로 주피터 노트북 커널에 등록하는 방법과, 커널이 목록에 안 보이거나 설치한 패키지가 import되지 않을 때 확인할 것을 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-08T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/jupyter-kernel-venv-uv/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/jupyter-kernel-venv-uv/"},
+    "headline": "venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)",
+    "description": "python -m venv나 uv로 만든 가상환경을 ipykernel로 주피터 노트북 커널에 등록하는 방법과, 커널이 목록에 안 보이거나 설치한 패키지가 import되지 않을 때 확인할 것을 정리했다.",
+    
+    "datePublished": "2026-10-08T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "가상환경을 주피터 커널로 추가하는 명령은?", "acceptedAnswer": {"@type": "Answer", "text": "가상환경을 켠 상태에서 pip install ipykernel 다음 python -m ipykernel install --user --name 이름 --display-name \"보일 이름\"을 실행한다."}},
+      {"@type": "Question", "name": "커널을 추가했는데 목록에 안 보인다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "이미 열려 있는 주피터 화면은 새 커널을 바로 보여 주지 않는 경우가 있다. 브라우저를 새로 고치거나 주피터를 다시 켠다. 그래도 없으면 jupyter kernelspec list에 나오는지 확인한다."}},
+      {"@type": "Question", "name": "pip install로 설치했는데 노트북에서 ModuleNotFoundError가 난다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "패키지를 설치한 파이썬과 커널이 쓰는 파이썬이 다르기 때문이다. 노트북 셀에서 import sys; print(sys.executable)로 커널의 파이썬을 확인하고, 셀에서 %pip install 패키지로 설치하면 지금 커널에 설치된다."}},
+      {"@type": "Question", "name": "커널을 삭제하면 가상환경도 지워지나?", "acceptedAnswer": {"@type": "Answer", "text": "아니다. jupyter kernelspec uninstall 이름은 주피터에 등록한 정보만 지운다. 가상환경 폴더와 그 안의 패키지는 그대로 남는다."}},
+      {"@type": "Question", "name": "uv로 만든 프로젝트는 어떻게 커널로 등록하나?", "acceptedAnswer": {"@type": "Answer", "text": "프로젝트 폴더에서 uv add --dev ipykernel 다음 uv run python -m ipykernel install --user --name 이름을 실행한다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)">
+    <meta itemprop="description" content="Jupyter Notebook 가상환경 커널 추가 및 삭제하기에서는 conda로 만든 가상환경을 커널로 등록했다. 요즘은 conda 없이 파이썬에 들어 있는 venv나 uv로 가상환경을 만드는 경우가 많아서, 이번에는 그 두 가지 방법과 함께 커널이 안 보이거나 패키지가 import되지 않을 때 확인할 것을 정리한다.">
+    <meta itemprop="datePublished" content="October 08, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#커널이-무엇인가">커널이 무엇인가</a></li>
+  <li><a href="#venv-가상환경을-커널로-추가하기">venv 가상환경을 커널로 추가하기</a>
+    <ul>
+      <li><a href="#1-가상환경-만들고-켜기">1. 가상환경 만들고 켜기</a></li>
+      <li><a href="#2-ipykernel-설치하기">2. ipykernel 설치하기</a></li>
+      <li><a href="#3-커널로-등록하기">3. 커널로 등록하기</a></li>
+      <li><a href="#4-등록된-커널-확인하기">4. 등록된 커널 확인하기</a></li>
+      <li><a href="#등록된-내용-들여다보기">등록된 내용 들여다보기</a></li>
+    </ul>
+  </li>
+  <li><a href="#uv-프로젝트를-커널로-추가하기">uv 프로젝트를 커널로 추가하기</a></li>
+  <li><a href="#커널-삭제하기">커널 삭제하기</a></li>
+  <li><a href="#문제가-생겼을-때">문제가 생겼을 때</a>
+    <ul>
+      <li><a href="#커널이-목록에-안-보인다">커널이 목록에 안 보인다</a></li>
+      <li><a href="#설치한-패키지가-import되지-않는다">설치한 패키지가 import되지 않는다</a></li>
+      <li><a href="#커널이-시작되지-않고-계속-죽는다">커널이 시작되지 않고 계속 죽는다</a></li>
+      <li><a href="#같은-이름으로-다시-등록하면">같은 이름으로 다시 등록하면</a></li>
+    </ul>
+  </li>
+  <li><a href="#conda-venv-uv-비교">conda, venv, uv 비교</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><a href="/etc/jupyter-kernel/">Jupyter Notebook 가상환경 커널 추가 및 삭제하기</a>에서는 conda로 만든 가상환경을 커널로 등록했다. 요즘은 conda 없이 파이썬에 들어 있는 <code class="language-plaintext highlighter-rouge">venv</code>나 <code class="language-plaintext highlighter-rouge">uv</code>로 가상환경을 만드는 경우가 많아서, 이번에는 그 두 가지 방법과 함께 커널이 안 보이거나 패키지가 import되지 않을 때 확인할 것을 정리한다.</p>
+
+<p>이 글의 명령은 리눅스의 Python 3.12, ipykernel 7.4.0, uv 0.13에서 실행해 확인했다. 결과에 나오는 폴더 경로는 컴퓨터마다 다르다.</p>
+
+<h2 id="커널이-무엇인가">커널이 무엇인가</h2>
+
+<p>주피터에서 커널은 노트북의 코드를 실제로 실행하는 파이썬이다. 주피터 화면을 띄운 파이썬과 코드를 실행하는 파이썬은 서로 달라도 된다. 그래서 주피터는 한 곳에만 설치해 두고, 프로젝트마다 만든 가상환경을 커널로 등록해 골라 쓰는 방식이 편하다.</p>
+
+<p>커널을 등록한다는 것은 “이 이름의 커널을 고르면 저 폴더의 파이썬으로 실행하라”고 적은 작은 설정 파일(<code class="language-plaintext highlighter-rouge">kernel.json</code>)을 주피터가 찾는 자리에 두는 일이다.</p>
+
+<h2 id="venv-가상환경을-커널로-추가하기">venv 가상환경을 커널로 추가하기</h2>
+
+<h3 id="1-가상환경-만들고-켜기">1. 가상환경 만들고 켜기</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> venv myenv
+<span class="nb">source </span>myenv/bin/activate
+</code></pre></div></div>
+
+<p>윈도우에서는 켜는 명령이 다르다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>myenv<span class="se">\S</span>cripts<span class="se">\a</span>ctivate
+</code></pre></div></div>
+
+<h3 id="2-ipykernel-설치하기">2. ipykernel 설치하기</h3>
+
+<p>가상환경이 켜진 상태에서 설치한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>ipykernel
+</code></pre></div></div>
+
+<h3 id="3-커널로-등록하기">3. 커널로 등록하기</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> ipykernel <span class="nb">install</span> <span class="nt">--user</span> <span class="nt">--name</span> myenv <span class="nt">--display-name</span> <span class="s2">"Python (myenv)"</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Installed kernelspec myenv in /root/.local/share/jupyter/kernels/myenv
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">--name</code>: 커널을 가리키는 이름이다. 삭제할 때 이 이름을 쓴다. 영문, 숫자, <code class="language-plaintext highlighter-rouge">-</code>, <code class="language-plaintext highlighter-rouge">_</code>만 쓰는 것이 안전하다.</li>
+  <li><code class="language-plaintext highlighter-rouge">--display-name</code>: 주피터 화면의 커널 목록에 보이는 이름이다. 빼면 <code class="language-plaintext highlighter-rouge">--name</code>과 같게 들어간다.</li>
+  <li><code class="language-plaintext highlighter-rouge">--user</code>: 내 계정의 폴더에 등록한다. 관리자 권한이 필요 없다.</li>
+</ul>
+
+<h3 id="4-등록된-커널-확인하기">4. 등록된 커널 확인하기</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jupyter kernelspec list
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Available kernels:
+  python3    /tmp/myenv/share/jupyter/kernels/python3
+  myenv      /root/.local/share/jupyter/kernels/myenv
+</code></pre></div></div>
+
+<p>이제 주피터 화면을 새로 고치면 커널 목록에 “Python (myenv)”가 보인다.</p>
+
+<h3 id="등록된-내용-들여다보기">등록된 내용 들여다보기</h3>
+
+<p>등록된 폴더 안의 <code class="language-plaintext highlighter-rouge">kernel.json</code>을 열어 보면 어떤 파이썬으로 실행하는지 적혀 있다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> ~/.local/share/jupyter/kernels/myenv/kernel.json
+</code></pre></div></div>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+ </span><span class="nl">"argv"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+  </span><span class="s2">"/tmp/myenv/bin/python"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"-Xfrozen_modules=off"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"-m"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"ipykernel_launcher"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"-f"</span><span class="p">,</span><span class="w">
+  </span><span class="s2">"{connection_file}"</span><span class="w">
+ </span><span class="p">],</span><span class="w">
+ </span><span class="nl">"display_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Python (myenv)"</span><span class="p">,</span><span class="w">
+ </span><span class="nl">"language"</span><span class="p">:</span><span class="w"> </span><span class="s2">"python"</span><span class="p">,</span><span class="w">
+ </span><span class="nl">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nl">"debugger"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"supported_encryption"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+   </span><span class="s2">"curve"</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+ </span><span class="p">},</span><span class="w">
+ </span><span class="nl">"kernel_protocol_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5.5"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">argv</code>의 첫 줄이 이 커널이 쓰는 파이썬의 위치다. 가상환경 폴더를 옮기거나 지우면 이 경로가 틀어져 커널이 시작되지 않는다. 그럴 때는 커널을 삭제하고 다시 등록하면 된다.</p>
+
+<h2 id="uv-프로젝트를-커널로-추가하기">uv 프로젝트를 커널로 추가하기</h2>
+
+<p>uv로 관리하는 프로젝트는 가상환경이 프로젝트 폴더의 <code class="language-plaintext highlighter-rouge">.venv</code>에 만들어진다. 프로젝트 폴더에서 다음을 실행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>uv init          <span class="c"># 이미 uv 프로젝트라면 건너뛴다</span>
+uv add <span class="nt">--dev</span> ipykernel
+uv run python <span class="nt">-m</span> ipykernel <span class="nb">install</span> <span class="nt">--user</span> <span class="nt">--name</span> proj <span class="nt">--display-name</span> <span class="s2">"Python (proj)"</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Installed kernelspec proj in /root/.local/share/jupyter/kernels/proj
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">uv run</code>은 프로젝트의 가상환경으로 명령을 실행해 주므로 가상환경을 따로 켜지 않아도 된다. 등록된 <code class="language-plaintext highlighter-rouge">kernel.json</code>을 보면 프로젝트의 <code class="language-plaintext highlighter-rouge">.venv</code> 안 파이썬을 가리킨다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="w"> </span><span class="nl">"argv"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+  </span><span class="s2">"/tmp/proj/.venv/bin/python"</span><span class="p">,</span><span class="w">
+</span></code></pre></div></div>
+
+<p>노트북에서 쓸 패키지는 터미널에서 <code class="language-plaintext highlighter-rouge">uv add pandas</code>처럼 추가하면 된다. 프로젝트의 패키지 목록(<code class="language-plaintext highlighter-rouge">pyproject.toml</code>)에도 함께 기록된다.</p>
+
+<h2 id="커널-삭제하기">커널 삭제하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jupyter kernelspec uninstall myenv <span class="nt">-y</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Removed /root/.local/share/jupyter/kernels/myenv
+</code></pre></div></div>
+
+<p>주피터에 등록한 정보만 지워지고, 가상환경 폴더와 그 안의 패키지는 그대로 남는다. 가상환경까지 없애려면 <code class="language-plaintext highlighter-rouge">myenv</code> 폴더를 따로 지운다.</p>
+
+<h2 id="문제가-생겼을-때">문제가 생겼을 때</h2>
+
+<h3 id="커널이-목록에-안-보인다">커널이 목록에 안 보인다</h3>
+
+<ol>
+  <li>주피터 화면을 새로 고치거나 주피터를 껐다 켠다.</li>
+  <li>터미널에서 <code class="language-plaintext highlighter-rouge">jupyter kernelspec list</code>를 실행해 목록에 있는지 본다.</li>
+  <li>목록에 없으면 등록이 안 된 것이다. 가상환경을 켠 상태였는지 확인하고 등록 명령을 다시 실행한다.</li>
+  <li>목록에는 있는데 화면에 없으면, 주피터를 실행한 계정과 커널을 등록한 계정이 다른지 확인한다. <code class="language-plaintext highlighter-rouge">--user</code>로 등록한 커널은 그 계정에서만 보인다. 도커나 서버에서 주피터를 다른 계정으로 띄운 경우에 자주 생긴다.</li>
+</ol>
+
+<h3 id="설치한-패키지가-import되지-않는다">설치한 패키지가 import되지 않는다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">pip install pandas</code>를 했는데 노트북에서 <code class="language-plaintext highlighter-rouge">ModuleNotFoundError: No module named 'pandas'</code>가 나는 경우다. 터미널의 pip가 설치한 곳과 커널이 쓰는 파이썬이 서로 다르기 때문이다. 노트북 셀에서 커널의 파이썬이 어디인지 먼저 확인한다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">sys</span>
+<span class="k">print</span><span class="p">(</span><span class="n">sys</span><span class="p">.</span><span class="n">executable</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>기대한 가상환경의 경로가 아니라면 커널을 잘못 골랐거나 등록이 잘못된 것이다. 경로가 맞는데 패키지만 없는 것이라면 노트북 셀에서 다음과 같이 설치한다. <code class="language-plaintext highlighter-rouge">%pip</code>는 지금 실행 중인 커널의 파이썬에 설치해 준다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="n">pandas</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">!pip install pandas</code>는 터미널의 pip를 부르는 것이라 다른 파이썬에 설치될 수 있다. 노트북 안에서는 <code class="language-plaintext highlighter-rouge">%pip</code>를 쓰는 습관을 들이는 편이 안전하다.</p>
+
+<h3 id="커널이-시작되지-않고-계속-죽는다">커널이 시작되지 않고 계속 죽는다</h3>
+
+<ul>
+  <li>가상환경 폴더를 옮기거나 지우지 않았는지 확인한다. <code class="language-plaintext highlighter-rouge">kernel.json</code>의 파이썬 경로가 실제로 있는지 보면 된다.</li>
+  <li>그 가상환경에 <code class="language-plaintext highlighter-rouge">ipykernel</code>이 설치돼 있는지 확인한다. 가상환경을 켜고 <code class="language-plaintext highlighter-rouge">pip show ipykernel</code>을 실행해 본다.</li>
+  <li>고치기 번거로우면 커널을 삭제하고 다시 등록하는 것이 가장 빠르다.</li>
+</ul>
+
+<h3 id="같은-이름으로-다시-등록하면">같은 이름으로 다시 등록하면</h3>
+
+<p>같은 <code class="language-plaintext highlighter-rouge">--name</code>으로 등록 명령을 다시 실행하면 앞의 것을 덮어쓴다. 가상환경을 새로 만들었을 때는 삭제하지 않고 다시 등록만 해도 된다.</p>
+
+<h2 id="conda-venv-uv-비교">conda, venv, uv 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>가상환경 만들기</th>
+      <th>ipykernel 설치</th>
+      <th>커널 등록</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>conda</td>
+      <td><code class="language-plaintext highlighter-rouge">conda create -n myenv python=3.12</code></td>
+      <td><code class="language-plaintext highlighter-rouge">conda install ipykernel</code></td>
+      <td><code class="language-plaintext highlighter-rouge">python -m ipykernel install --user --name myenv</code></td>
+    </tr>
+    <tr>
+      <td>venv</td>
+      <td><code class="language-plaintext highlighter-rouge">python -m venv myenv</code></td>
+      <td><code class="language-plaintext highlighter-rouge">pip install ipykernel</code></td>
+      <td><code class="language-plaintext highlighter-rouge">python -m ipykernel install --user --name myenv</code></td>
+    </tr>
+    <tr>
+      <td>uv</td>
+      <td><code class="language-plaintext highlighter-rouge">uv init</code> (또는 <code class="language-plaintext highlighter-rouge">uv venv</code>)</td>
+      <td><code class="language-plaintext highlighter-rouge">uv add --dev ipykernel</code></td>
+      <td><code class="language-plaintext highlighter-rouge">uv run python -m ipykernel install --user --name myenv</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>어느 방법으로 만들었든 등록하는 명령은 같다. 그 가상환경의 파이썬으로 <code class="language-plaintext highlighter-rouge">python -m ipykernel install</code>을 실행하는 것이 핵심이다.</p>
+
+<p>VS Code에서 노트북을 연다면 커널로 등록하지 않아도 된다. 오른쪽 위의 커널 선택에서 가상환경의 파이썬을 직접 고를 수 있고, 그 환경에 <code class="language-plaintext highlighter-rouge">ipykernel</code>만 설치돼 있으면 된다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>가상환경을 주피터 커널로 추가하는 명령은?</h3>
+<p>가상환경을 켠 상태에서 <code class="language-plaintext highlighter-rouge">pip install ipykernel</code> 다음 <code class="language-plaintext highlighter-rouge">python -m ipykernel install --user --name 이름 --display-name "보일 이름"</code>을 실행한다.</p>
+
+
+<h3>커널을 추가했는데 목록에 안 보인다. 왜 그런가?</h3>
+<p>이미 열려 있는 주피터 화면은 새 커널을 바로 보여 주지 않는 경우가 있다. 브라우저를 새로 고치거나 주피터를 다시 켠다. 그래도 없으면 <code class="language-plaintext highlighter-rouge">jupyter kernelspec list</code>에 나오는지 확인한다.</p>
+
+
+<h3>pip install로 설치했는데 노트북에서 ModuleNotFoundError가 난다. 왜 그런가?</h3>
+<p>패키지를 설치한 파이썬과 커널이 쓰는 파이썬이 다르기 때문이다. 노트북 셀에서 <code class="language-plaintext highlighter-rouge">import sys; print(sys.executable)</code>로 커널의 파이썬을 확인하고, 셀에서 <code class="language-plaintext highlighter-rouge">%pip install 패키지</code>로 설치하면 지금 커널에 설치된다.</p>
+
+
+<h3>커널을 삭제하면 가상환경도 지워지나?</h3>
+<p>아니다. <code class="language-plaintext highlighter-rouge">jupyter kernelspec uninstall 이름</code>은 주피터에 등록한 정보만 지운다. 가상환경 폴더와 그 안의 패키지는 그대로 남는다.</p>
+
+
+<h3>uv로 만든 프로젝트는 어떻게 커널로 등록하나?</h3>
+<p>프로젝트 폴더에서 <code class="language-plaintext highlighter-rouge">uv add --dev ipykernel</code> 다음 <code class="language-plaintext highlighter-rouge">uv run python -m ipykernel install --user --name 이름</code>을 실행한다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://ipython.readthedocs.io/en/stable/install/kernel_install.html">https://ipython.readthedocs.io/en/stable/install/kernel_install.html</a></li>
+<li><a href="https://docs.astral.sh/uv/guides/integration/jupyter/">https://docs.astral.sh/uv/guides/integration/jupyter/</a></li>
+<li><a href="https://jupyter-client.readthedocs.io/en/stable/kernels.html">https://jupyter-client.readthedocs.io/en/stable/kernels.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#jupyter" class="page__taxonomy-item" rel="tag">jupyter</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=venv%2C+uv+%EA%B0%80%EC%83%81%ED%99%98%EA%B2%BD%EC%9D%84+Jupyter+%EC%BB%A4%EB%84%90%EB%A1%9C+%EC%B6%94%EA%B0%80%ED%95%98%EA%B8%B0+%28%EC%BB%A4%EB%84%90%EC%9D%B4+%EC%95%88+%EB%B3%B4%EC%9D%BC+%EB%95%8C+%ED%95%B4%EA%B2%B0%EB%B2%95%29%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fjupyter-kernel-venv-uv%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fjupyter-kernel-venv-uv%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fjupyter-kernel-venv-uv%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pdf-merge-split/" class="pagination--pager" title="Python으로 PDF 합치기, 나누기, 회전하기 (pypdf)
+">이전</a>
+    
+    
+      <a href="/python/python-pptx-chart/" class="pagination--pager" title="python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/claude-code-mcp/">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</a><time datetime="2026-11-26T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/mcp-meaning/">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</a><time datetime="2026-11-08T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호</a><time datetime="2026-10-24T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/claude-code-start/">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리</a><time datetime="2026-10-22T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/adsense-kakao-bank/">애드센스 카카오뱅크 결제수단 등록방법 (SWIFT코드변경)</a><time datetime="2023-04-06T00:00:00+09:00">2023.04</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/jupyter-kernel-venv-uv/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/jupyter-kernel-venv-uv"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

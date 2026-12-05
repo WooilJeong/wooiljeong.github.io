@@ -1,0 +1,2372 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Lazypredict를 이용해 ML모델 선택하기(Regression) - 정우일 블로그</title>
+<meta name="description" content="Python AutoML 라이브러리 중 하나인 Lazypredict를 이용해 여러 ML 모델들을 동시에 학습하고, 예측 성능을 비교해보자.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Lazypredict를 이용해 ML모델 선택하기(Regression)">
+<meta property="og:url" content="https://wooiljeong.github.io/ml/lazypredict-regression/">
+
+
+  <meta property="og:description" content="Python AutoML 라이브러리 중 하나인 Lazypredict를 이용해 여러 ML 모델들을 동시에 학습하고, 예측 성능을 비교해보자.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-10-16T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/ml/lazypredict-regression/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/ml/lazypredict-regression/"},
+    "headline": "Lazypredict를 이용해 ML모델 선택하기(Regression)",
+    "description": "Python AutoML 라이브러리 중 하나인 Lazypredict를 이용해 여러 ML 모델들을 동시에 학습하고, 예측 성능을 비교해보자.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-10-16T00:00:00+09:00",
+    "dateModified": "2022-10-16T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "ml", "item": "https://wooiljeong.github.io/ml/"},
+      {"@type": "ListItem", "position": 3, "name": "Lazypredict를 이용해 ML모델 선택하기(Regression)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/ml/">ml</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Lazypredict를 이용해 ML모델 선택하기(Regression)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-10-16T00:00:00+09:00">2022년 10월 16일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Lazypredict를 이용해 ML모델 선택하기(Regression)">
+    <meta itemprop="description" content="Python AutoML 라이브러리 중 하나인 Lazypredict를 이용해 여러 ML 모델들을 동시에 학습하고, 예측 성능을 비교해보자.">
+    <meta itemprop="datePublished" content="October 16, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#lazypredict">Lazypredict</a></li>
+  <li><a href="#예제-데이터-로드">예제 데이터 로드</a></li>
+  <li><a href="#quality-컬럼-분할">quality 컬럼 분할</a></li>
+  <li><a href="#학습검증-데이터-분할">학습/검증 데이터 분할</a></li>
+  <li><a href="#lazypredict를-통한-자동-모델-학습">Lazypredict를 통한 자동 모델 학습</a></li>
+  <li><a href="#단일-모델-선택">단일 모델 선택</a></li>
+  <li><a href="#표준화-후-결과-비교">표준화 후 결과 비교</a></li>
+  <li><a href="#pca-적용-후-lazypredict-사용">PCA 적용 후 Lazypredict 사용</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>Python AutoML 라이브러리 중 하나인 Lazypredict를 이용해 여러 ML 모델들을 동시에 학습하고, 예측 성능을 비교해보자.</p>
+
+<p><br /></p>
+
+<h2 id="lazypredict">Lazypredict</h2>
+
+<p>Lazy Predict는 인도의 어느 시니어 데이터 사이언티스트인 Shankar Rao Pandala라는 개인이 개발한 오픈소스 머신러닝 자동화 관련 파이썬 오픈소스 프로젝트이다. 현재는 Classification과 Regression에 대한 기능만 제공되고 있다. Lazypredict를 이용하면 코드 한 줄로 여러 ML 모델을 불러와 학습시킬 수 있고, 추론 결과도 확인할 수 있다. 여러 모델들의 성능 지표도 비교할 수 있어 성능이 더 좋은 모델을 가려낼 수도 있다. 다만, 파라미터를 조정하는 기능은 따로 제공되지 않는다는 한계가 있다.</p>
+
+<p><br /></p>
+
+<h2 id="예제-데이터-로드">예제 데이터 로드</h2>
+
+<p>예제 데이터로 <a href="https://archive.ics.uci.edu/ml/datasets/Wine+Quality">와인 품질 데이터</a>를 사용한다. 예측하고자 하는 값은 <code class="language-plaintext highlighter-rouge">quality</code>이고, 0 ~ 10 사이의 값을 갖는다. 데이터셋에 대한 자세한 설명은 앞의 링크를 참조하면 된다. 데이터 내의 여러 속성들을 바탕으로 와인의 품질 점수를 예측하는 Regression 모델을 만들어보자. 아래와 같이 우선 데이터를 로드한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s">"https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/winequality-red.csv"</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s">";"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">info</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
+RangeIndex: 1599 entries, 0 to 1598
+Data columns (total 12 columns):
+ #   Column                Non-Null Count  Dtype  
+---  ------                --------------  -----  
+ 0   fixed acidity         1599 non-null   float64
+ 1   volatile acidity      1599 non-null   float64
+ 2   citric acid           1599 non-null   float64
+ 3   residual sugar        1599 non-null   float64
+ 4   chlorides             1599 non-null   float64
+ 5   free sulfur dioxide   1599 non-null   float64
+ 6   total sulfur dioxide  1599 non-null   float64
+ 7   density               1599 non-null   float64
+ 8   pH                    1599 non-null   float64
+ 9   sulphates             1599 non-null   float64
+ 10  alcohol               1599 non-null   float64
+ 11  quality               1599 non-null   int64  
+dtypes: float64(11), int64(1)
+memory usage: 150.0 KB
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>fixed acidity</th>
+      <th>volatile acidity</th>
+      <th>citric acid</th>
+      <th>residual sugar</th>
+      <th>chlorides</th>
+      <th>free sulfur dioxide</th>
+      <th>total sulfur dioxide</th>
+      <th>density</th>
+      <th>pH</th>
+      <th>sulphates</th>
+      <th>alcohol</th>
+      <th>quality</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>7.4</td>
+      <td>0.70</td>
+      <td>0.00</td>
+      <td>1.9</td>
+      <td>0.076</td>
+      <td>11.0</td>
+      <td>34.0</td>
+      <td>0.9978</td>
+      <td>3.51</td>
+      <td>0.56</td>
+      <td>9.4</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>7.8</td>
+      <td>0.88</td>
+      <td>0.00</td>
+      <td>2.6</td>
+      <td>0.098</td>
+      <td>25.0</td>
+      <td>67.0</td>
+      <td>0.9968</td>
+      <td>3.20</td>
+      <td>0.68</td>
+      <td>9.8</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>7.8</td>
+      <td>0.76</td>
+      <td>0.04</td>
+      <td>2.3</td>
+      <td>0.092</td>
+      <td>15.0</td>
+      <td>54.0</td>
+      <td>0.9970</td>
+      <td>3.26</td>
+      <td>0.65</td>
+      <td>9.8</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>11.2</td>
+      <td>0.28</td>
+      <td>0.56</td>
+      <td>1.9</td>
+      <td>0.075</td>
+      <td>17.0</td>
+      <td>60.0</td>
+      <td>0.9980</td>
+      <td>3.16</td>
+      <td>0.58</td>
+      <td>9.8</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>7.4</td>
+      <td>0.70</td>
+      <td>0.00</td>
+      <td>1.9</td>
+      <td>0.076</td>
+      <td>11.0</td>
+      <td>34.0</td>
+      <td>0.9978</td>
+      <td>3.51</td>
+      <td>0.56</td>
+      <td>9.4</td>
+      <td>5</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>fixed acidity</th>
+      <th>volatile acidity</th>
+      <th>citric acid</th>
+      <th>residual sugar</th>
+      <th>chlorides</th>
+      <th>free sulfur dioxide</th>
+      <th>total sulfur dioxide</th>
+      <th>density</th>
+      <th>pH</th>
+      <th>sulphates</th>
+      <th>alcohol</th>
+      <th>quality</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1594</th>
+      <td>6.2</td>
+      <td>0.600</td>
+      <td>0.08</td>
+      <td>2.0</td>
+      <td>0.090</td>
+      <td>32.0</td>
+      <td>44.0</td>
+      <td>0.99490</td>
+      <td>3.45</td>
+      <td>0.58</td>
+      <td>10.5</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>1595</th>
+      <td>5.9</td>
+      <td>0.550</td>
+      <td>0.10</td>
+      <td>2.2</td>
+      <td>0.062</td>
+      <td>39.0</td>
+      <td>51.0</td>
+      <td>0.99512</td>
+      <td>3.52</td>
+      <td>0.76</td>
+      <td>11.2</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>1596</th>
+      <td>6.3</td>
+      <td>0.510</td>
+      <td>0.13</td>
+      <td>2.3</td>
+      <td>0.076</td>
+      <td>29.0</td>
+      <td>40.0</td>
+      <td>0.99574</td>
+      <td>3.42</td>
+      <td>0.75</td>
+      <td>11.0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>1597</th>
+      <td>5.9</td>
+      <td>0.645</td>
+      <td>0.12</td>
+      <td>2.0</td>
+      <td>0.075</td>
+      <td>32.0</td>
+      <td>44.0</td>
+      <td>0.99547</td>
+      <td>3.57</td>
+      <td>0.71</td>
+      <td>10.2</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>1598</th>
+      <td>6.0</td>
+      <td>0.310</td>
+      <td>0.47</td>
+      <td>3.6</td>
+      <td>0.067</td>
+      <td>18.0</td>
+      <td>42.0</td>
+      <td>0.99549</td>
+      <td>3.39</td>
+      <td>0.66</td>
+      <td>11.0</td>
+      <td>6</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="quality-컬럼-분할">quality 컬럼 분할</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">y_data</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">pop</span><span class="p">(</span><span class="s">"quality"</span><span class="p">)</span>
+<span class="n">x_data</span> <span class="o">=</span> <span class="n">df</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"Shape of X: "</span><span class="p">,</span> <span class="n">x_data</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"Shape of Y: "</span><span class="p">,</span> <span class="n">y_data</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Shape of X:  (1599, 11)
+Shape of Y:  (1599,)
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="학습검증-데이터-분할">학습/검증 데이터 분할</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="c1"># 학습/검증 데이터 분할
+</span><span class="n">x_train</span><span class="p">,</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">x_data</span><span class="p">,</span> 
+    <span class="n">y_data</span><span class="p">,</span> 
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> 
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">x_train</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">y_train</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">x_test</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">y_test</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(1279, 11) (1279,)
+(320, 11) (320,)
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="lazypredict를-통한-자동-모델-학습">Lazypredict를 통한 자동 모델 학습</h2>
+
+<p><code class="language-plaintext highlighter-rouge">LazyClassifier</code>를 이용해 Lazypredict의 지도학습 분류기 인스턴스 <code class="language-plaintext highlighter-rouge">clf</code>를 만든다. 이렇게 만든 <code class="language-plaintext highlighter-rouge">clf</code>의 <code class="language-plaintext highlighter-rouge">fit</code> 메서드의 인자료 위에서 분할한 학습 데이터와 검증 데이터를 입력한다. 그 결과로 <code class="language-plaintext highlighter-rouge">models</code>와 <code class="language-plaintext highlighter-rouge">predictions</code>가 반환된다. <code class="language-plaintext highlighter-rouge">models</code>는 Scikit-Learn의 여러 분류 모델을 적용해 학습한 결과 데이터프레임이고, <code class="language-plaintext highlighter-rouge">predictions</code>은 각 모델 별 예측값을 모아둔 데이터프레임이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">lazypredict.Supervised</span> <span class="kn">import</span> <span class="n">LazyRegressor</span>
+
+<span class="n">reg</span> <span class="o">=</span> <span class="n">LazyRegressor</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">predictions</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">models</span><span class="p">,</span> <span class="n">predictions</span> <span class="o">=</span> <span class="n">reg</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>100%|███████████████████████████████████████████████████████████████████████████████| 41/41 [00:03&lt;00:00, 12.45it/s]
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">models</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Adjusted R-Squared</th>
+      <th>R-Squared</th>
+      <th>RMSE</th>
+      <th>Time Taken</th>
+    </tr>
+    <tr>
+      <th>Model</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>ExtraTreesRegressor</th>
+      <td>0.54</td>
+      <td>0.55</td>
+      <td>0.54</td>
+      <td>0.22</td>
+    </tr>
+    <tr>
+      <th>RandomForestRegressor</th>
+      <td>0.52</td>
+      <td>0.54</td>
+      <td>0.55</td>
+      <td>0.40</td>
+    </tr>
+    <tr>
+      <th>LGBMRegressor</th>
+      <td>0.48</td>
+      <td>0.50</td>
+      <td>0.57</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>HistGradientBoostingRegressor</th>
+      <td>0.48</td>
+      <td>0.49</td>
+      <td>0.58</td>
+      <td>0.46</td>
+    </tr>
+    <tr>
+      <th>XGBRegressor</th>
+      <td>0.47</td>
+      <td>0.49</td>
+      <td>0.58</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>BaggingRegressor</th>
+      <td>0.47</td>
+      <td>0.49</td>
+      <td>0.58</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>NuSVR</th>
+      <td>0.45</td>
+      <td>0.46</td>
+      <td>0.59</td>
+      <td>0.06</td>
+    </tr>
+    <tr>
+      <th>SVR</th>
+      <td>0.44</td>
+      <td>0.46</td>
+      <td>0.59</td>
+      <td>0.06</td>
+    </tr>
+    <tr>
+      <th>GradientBoostingRegressor</th>
+      <td>0.43</td>
+      <td>0.45</td>
+      <td>0.60</td>
+      <td>0.15</td>
+    </tr>
+    <tr>
+      <th>TransformedTargetRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LinearRegression</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>Lars</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>Ridge</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>RidgeCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>BayesianRidge</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>SGDRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoLarsIC</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>HuberRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>LassoCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>ElasticNetCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>LassoLarsCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>AdaBoostRegressor</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>PoissonRegressor</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LarsCV</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>OrthogonalMatchingPursuitCV</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LinearSVR</th>
+      <td>0.36</td>
+      <td>0.38</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>MLPRegressor</th>
+      <td>0.33</td>
+      <td>0.35</td>
+      <td>0.65</td>
+      <td>1.08</td>
+    </tr>
+    <tr>
+      <th>KNeighborsRegressor</th>
+      <td>0.31</td>
+      <td>0.33</td>
+      <td>0.66</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>TweedieRegressor</th>
+      <td>0.30</td>
+      <td>0.32</td>
+      <td>0.67</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>GammaRegressor</th>
+      <td>0.30</td>
+      <td>0.32</td>
+      <td>0.67</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>OrthogonalMatchingPursuit</th>
+      <td>0.21</td>
+      <td>0.24</td>
+      <td>0.71</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>RANSACRegressor</th>
+      <td>0.07</td>
+      <td>0.10</td>
+      <td>0.77</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>DecisionTreeRegressor</th>
+      <td>0.03</td>
+      <td>0.06</td>
+      <td>0.78</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>ElasticNet</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>DummyRegressor</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>Lasso</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoLars</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>ExtraTreeRegressor</th>
+      <td>-0.09</td>
+      <td>-0.05</td>
+      <td>0.83</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>PassiveAggressiveRegressor</th>
+      <td>-0.18</td>
+      <td>-0.14</td>
+      <td>0.86</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>GaussianProcessRegressor</th>
+      <td>-3.42</td>
+      <td>-3.27</td>
+      <td>1.67</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>KernelRidge</th>
+      <td>-50.33</td>
+      <td>-48.56</td>
+      <td>5.69</td>
+      <td>0.05</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">predictions</span><span class="p">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>AdaBoostRegressor</th>
+      <th>BaggingRegressor</th>
+      <th>BayesianRidge</th>
+      <th>DecisionTreeRegressor</th>
+      <th>DummyRegressor</th>
+      <th>ElasticNet</th>
+      <th>ElasticNetCV</th>
+      <th>ExtraTreeRegressor</th>
+      <th>ExtraTreesRegressor</th>
+      <th>GammaRegressor</th>
+      <th>...</th>
+      <th>RANSACRegressor</th>
+      <th>RandomForestRegressor</th>
+      <th>Ridge</th>
+      <th>RidgeCV</th>
+      <th>SGDRegressor</th>
+      <th>SVR</th>
+      <th>TransformedTargetRegressor</th>
+      <th>TweedieRegressor</th>
+      <th>XGBRegressor</th>
+      <th>LGBMRegressor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>5.47</td>
+      <td>5.10</td>
+      <td>5.34</td>
+      <td>6.00</td>
+      <td>5.62</td>
+      <td>5.62</td>
+      <td>5.34</td>
+      <td>6.00</td>
+      <td>5.30</td>
+      <td>5.40</td>
+      <td>...</td>
+      <td>5.77</td>
+      <td>5.30</td>
+      <td>5.35</td>
+      <td>5.34</td>
+      <td>5.34</td>
+      <td>5.44</td>
+      <td>5.35</td>
+      <td>5.41</td>
+      <td>5.32</td>
+      <td>5.34</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>5.41</td>
+      <td>5.20</td>
+      <td>5.07</td>
+      <td>5.00</td>
+      <td>5.62</td>
+      <td>5.62</td>
+      <td>5.09</td>
+      <td>5.00</td>
+      <td>5.19</td>
+      <td>5.31</td>
+      <td>...</td>
+      <td>5.66</td>
+      <td>5.22</td>
+      <td>5.06</td>
+      <td>5.06</td>
+      <td>5.09</td>
+      <td>5.09</td>
+      <td>5.06</td>
+      <td>5.31</td>
+      <td>4.81</td>
+      <td>5.11</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>5.61</td>
+      <td>5.30</td>
+      <td>5.65</td>
+      <td>5.00</td>
+      <td>5.62</td>
+      <td>5.62</td>
+      <td>5.63</td>
+      <td>5.00</td>
+      <td>5.41</td>
+      <td>5.55</td>
+      <td>...</td>
+      <td>5.79</td>
+      <td>5.46</td>
+      <td>5.66</td>
+      <td>5.66</td>
+      <td>5.66</td>
+      <td>5.60</td>
+      <td>5.66</td>
+      <td>5.56</td>
+      <td>4.78</td>
+      <td>5.02</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>5.20</td>
+      <td>5.00</td>
+      <td>5.46</td>
+      <td>5.00</td>
+      <td>5.62</td>
+      <td>5.62</td>
+      <td>5.46</td>
+      <td>7.00</td>
+      <td>5.31</td>
+      <td>5.48</td>
+      <td>...</td>
+      <td>4.79</td>
+      <td>5.19</td>
+      <td>5.46</td>
+      <td>5.46</td>
+      <td>5.46</td>
+      <td>5.33</td>
+      <td>5.46</td>
+      <td>5.49</td>
+      <td>5.20</td>
+      <td>5.34</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5.76</td>
+      <td>6.00</td>
+      <td>5.73</td>
+      <td>6.00</td>
+      <td>5.62</td>
+      <td>5.62</td>
+      <td>5.73</td>
+      <td>6.00</td>
+      <td>6.00</td>
+      <td>5.69</td>
+      <td>...</td>
+      <td>5.73</td>
+      <td>6.00</td>
+      <td>5.73</td>
+      <td>5.73</td>
+      <td>5.74</td>
+      <td>5.71</td>
+      <td>5.73</td>
+      <td>5.70</td>
+      <td>6.00</td>
+      <td>5.94</td>
+    </tr>
+  </tbody>
+</table>
+<p>5 rows × 41 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="단일-모델-선택">단일 모델 선택</h2>
+
+<p>여러 성능 지표 중 RMSE 값이 가장 작은 모델 중 하나를 고르면, ExtraTreesRegressor 모델이 선택된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">models</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">models</span><span class="p">[</span><span class="s">'RMSE'</span><span class="p">]</span> <span class="o">==</span> <span class="n">models</span><span class="p">[</span><span class="s">'RMSE'</span><span class="p">].</span><span class="nb">min</span><span class="p">()].</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'ExtraTreesRegressor'
+</code></pre></div></div>
+
+<p>해당 모델을 직접 불러와 직접 학습을 진행한 후 검증 데이터에 대해 예측값을 생성해보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.ensemble</span> <span class="kn">import</span> <span class="n">ExtraTreesRegressor</span>
+<span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="n">r2_score</span><span class="p">,</span> <span class="n">mean_squared_error</span>
+
+<span class="c1"># 학습
+</span><span class="n">etr</span> <span class="o">=</span> <span class="n">ExtraTreesRegressor</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span><span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">).</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="c1"># 예측값
+</span><span class="n">y_pred</span> <span class="o">=</span> <span class="n">etr</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>검증 데이터에 대한 모델의 예측 성능을 평가해보면, 위에서 Lazypredict를 이용한 결과와 유사한 것을 알 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># R-Squared
+</span><span class="n">r_squared</span> <span class="o">=</span> <span class="n">r2_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+<span class="c1"># Adjusted R-Squared
+</span><span class="k">def</span> <span class="nf">adjusted_rsquared</span><span class="p">(</span><span class="n">r2</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">r2</span><span class="p">)</span> <span class="o">*</span> <span class="p">((</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">adj_rsquared</span> <span class="o">=</span> <span class="n">adjusted_rsquared</span><span class="p">(</span>
+    <span class="n">r_squared</span><span class="p">,</span> <span class="n">x_test</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">x_test</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="c1"># RMSE
+</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="n">rmse</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">mean_squared_error</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">))</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"""
+R-Squared: </span><span class="si">{</span><span class="n">r_squared</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">
+Adjusted R-Squared: </span><span class="si">{</span><span class="n">adj_rsquared</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">
+RMSE: </span><span class="si">{</span><span class="n">rmse</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">
+"""</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>R-Squared: 0.55
+Adjusted R-Squared: 0.54
+RMSE: 0.54
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="표준화-후-결과-비교">표준화 후 결과 비교</h2>
+
+<p>데이터 표준화 후 Lazypredict를 사용하면 학습 결과에 영향을 줄 것으로 생각하고, 테스트를 진행했지만, 사실 결과는 위에서 진행한 것과 같다. 그 이유는 Lazypredict의 내부 소스코드에 이미 StandardScaler가 적용되어 있기 때문이다. 이외에 모델의 성능을 향상시키기 위해서 Feature Engineering이나 파라미터를 튜닝하는 방식 등을 추가적으로 적용해 볼 수 있겠다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">StandardScaler</span>
+
+<span class="c1"># 학습 데이터 기준으로 표준화
+</span><span class="n">scaler</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span>
+<span class="n">x_train_scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="p">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">x_train</span><span class="p">)</span>
+<span class="n">x_test_scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">x_train_scaled</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">y_train</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">x_test_scaled</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">y_test</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(1279, 11) (1279,)
+(320, 11) (320,)
+</code></pre></div></div>
+
+<p>아래 결과를 참고하면 스케일러에 x_train의 각 컬럼의 평균과 표준편차가 저장된 것을 확인할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"scaler_mean"</span><span class="p">:</span> <span class="n">scaler</span><span class="p">.</span><span class="n">mean_</span><span class="p">,</span> <span class="s">"scaler_std"</span><span class="p">:</span> <span class="n">scaler</span><span class="p">.</span><span class="n">scale_</span><span class="p">})</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>scaler_mean</th>
+      <th>scaler_std</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>8.32</td>
+      <td>1.72</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.53</td>
+      <td>0.18</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>0.27</td>
+      <td>0.20</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2.56</td>
+      <td>1.44</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>0.09</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>15.88</td>
+      <td>10.31</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>46.66</td>
+      <td>32.93</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>3.31</td>
+      <td>0.15</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>0.66</td>
+      <td>0.17</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>10.42</td>
+      <td>1.05</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x_train</span><span class="p">.</span><span class="n">describe</span><span class="p">().</span><span class="n">T</span><span class="p">[[</span><span class="s">'mean'</span><span class="p">,</span><span class="s">'std'</span><span class="p">]]</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>mean</th>
+      <th>std</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>fixed acidity</th>
+      <td>8.32</td>
+      <td>1.72</td>
+    </tr>
+    <tr>
+      <th>volatile acidity</th>
+      <td>0.53</td>
+      <td>0.18</td>
+    </tr>
+    <tr>
+      <th>citric acid</th>
+      <td>0.27</td>
+      <td>0.20</td>
+    </tr>
+    <tr>
+      <th>residual sugar</th>
+      <td>2.56</td>
+      <td>1.44</td>
+    </tr>
+    <tr>
+      <th>chlorides</th>
+      <td>0.09</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>free sulfur dioxide</th>
+      <td>15.88</td>
+      <td>10.31</td>
+    </tr>
+    <tr>
+      <th>total sulfur dioxide</th>
+      <td>46.66</td>
+      <td>32.94</td>
+    </tr>
+    <tr>
+      <th>density</th>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>pH</th>
+      <td>3.31</td>
+      <td>0.15</td>
+    </tr>
+    <tr>
+      <th>sulphates</th>
+      <td>0.66</td>
+      <td>0.17</td>
+    </tr>
+    <tr>
+      <th>alcohol</th>
+      <td>10.42</td>
+      <td>1.05</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">lazypredict.Supervised</span> <span class="kn">import</span> <span class="n">LazyRegressor</span>
+
+<span class="n">reg</span> <span class="o">=</span> <span class="n">LazyRegressor</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">predictions</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">models</span><span class="p">,</span> <span class="n">predictions</span> <span class="o">=</span> <span class="n">reg</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train_scaled</span><span class="p">,</span> <span class="n">x_test_scaled</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>100%|███████████████████████████████████████████████████████████████████████████████| 41/41 [00:03&lt;00:00, 12.51it/s]
+</code></pre></div></div>
+
+<p>표준화된 데이터를 Lazypredict 내부에서 한 번 더 표준화하므로 사실 표준화를 하지 않은 데이터를 사용한 것과 결과가 동일한 것을 알 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">models</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Adjusted R-Squared</th>
+      <th>R-Squared</th>
+      <th>RMSE</th>
+      <th>Time Taken</th>
+    </tr>
+    <tr>
+      <th>Model</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>ExtraTreesRegressor</th>
+      <td>0.54</td>
+      <td>0.55</td>
+      <td>0.54</td>
+      <td>0.22</td>
+    </tr>
+    <tr>
+      <th>RandomForestRegressor</th>
+      <td>0.52</td>
+      <td>0.54</td>
+      <td>0.55</td>
+      <td>0.41</td>
+    </tr>
+    <tr>
+      <th>LGBMRegressor</th>
+      <td>0.48</td>
+      <td>0.50</td>
+      <td>0.57</td>
+      <td>0.04</td>
+    </tr>
+    <tr>
+      <th>HistGradientBoostingRegressor</th>
+      <td>0.48</td>
+      <td>0.49</td>
+      <td>0.58</td>
+      <td>0.47</td>
+    </tr>
+    <tr>
+      <th>XGBRegressor</th>
+      <td>0.47</td>
+      <td>0.49</td>
+      <td>0.58</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>BaggingRegressor</th>
+      <td>0.47</td>
+      <td>0.49</td>
+      <td>0.58</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>NuSVR</th>
+      <td>0.45</td>
+      <td>0.46</td>
+      <td>0.59</td>
+      <td>0.06</td>
+    </tr>
+    <tr>
+      <th>SVR</th>
+      <td>0.44</td>
+      <td>0.46</td>
+      <td>0.59</td>
+      <td>0.06</td>
+    </tr>
+    <tr>
+      <th>GradientBoostingRegressor</th>
+      <td>0.43</td>
+      <td>0.45</td>
+      <td>0.60</td>
+      <td>0.15</td>
+    </tr>
+    <tr>
+      <th>TransformedTargetRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LinearRegression</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>Lars</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>Ridge</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>RidgeCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>BayesianRidge</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>SGDRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoLarsIC</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>HuberRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>LassoCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>ElasticNetCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>LassoLarsCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>AdaBoostRegressor</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>PoissonRegressor</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LarsCV</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>OrthogonalMatchingPursuitCV</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LinearSVR</th>
+      <td>0.36</td>
+      <td>0.38</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>MLPRegressor</th>
+      <td>0.33</td>
+      <td>0.35</td>
+      <td>0.65</td>
+      <td>1.09</td>
+    </tr>
+    <tr>
+      <th>KNeighborsRegressor</th>
+      <td>0.31</td>
+      <td>0.33</td>
+      <td>0.66</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>TweedieRegressor</th>
+      <td>0.30</td>
+      <td>0.32</td>
+      <td>0.67</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>GammaRegressor</th>
+      <td>0.30</td>
+      <td>0.32</td>
+      <td>0.67</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>OrthogonalMatchingPursuit</th>
+      <td>0.21</td>
+      <td>0.24</td>
+      <td>0.71</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>RANSACRegressor</th>
+      <td>0.07</td>
+      <td>0.10</td>
+      <td>0.77</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>DecisionTreeRegressor</th>
+      <td>0.03</td>
+      <td>0.06</td>
+      <td>0.78</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>ElasticNet</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>DummyRegressor</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>Lasso</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoLars</th>
+      <td>-0.04</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>ExtraTreeRegressor</th>
+      <td>-0.09</td>
+      <td>-0.05</td>
+      <td>0.83</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>PassiveAggressiveRegressor</th>
+      <td>-0.18</td>
+      <td>-0.14</td>
+      <td>0.86</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>GaussianProcessRegressor</th>
+      <td>-3.42</td>
+      <td>-3.27</td>
+      <td>1.67</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>KernelRidge</th>
+      <td>-50.33</td>
+      <td>-48.56</td>
+      <td>5.69</td>
+      <td>0.06</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="pca-적용-후-lazypredict-사용">PCA 적용 후 Lazypredict 사용</h2>
+
+<p>표준화된 데이터를 가지고 PCA를 통해 차원을 축소한 뒤 Lazypredict를 사용해보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.decomposition</span> <span class="kn">import</span> <span class="n">PCA</span>
+
+<span class="n">pca</span> <span class="o">=</span> <span class="n">PCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">pca</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">)</span>
+
+<span class="n">x_train_</span> <span class="o">=</span> <span class="n">pca</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">x_train_scaled</span><span class="p">)</span>
+<span class="n">x_test_</span> <span class="o">=</span> <span class="n">pca</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">x_test_scaled</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>ExtraTreesRegressor 모델의 성능 지표들의 값이 위 결과 보다 약간 좋아진 걸 알 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">lazypredict.Supervised</span> <span class="kn">import</span> <span class="n">LazyRegressor</span>
+
+<span class="n">reg</span> <span class="o">=</span> <span class="n">LazyRegressor</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">predictions</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">models</span><span class="p">,</span> <span class="n">predictions</span> <span class="o">=</span> <span class="n">reg</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train_</span><span class="p">,</span> <span class="n">x_test_</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+<span class="n">models</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>100%|███████████████████████████████████████████████████████████████████████████████| 41/41 [00:03&lt;00:00, 12.48it/s]
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Adjusted R-Squared</th>
+      <th>R-Squared</th>
+      <th>RMSE</th>
+      <th>Time Taken</th>
+    </tr>
+    <tr>
+      <th>Model</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>ExtraTreesRegressor</th>
+      <td>0.56</td>
+      <td>0.57</td>
+      <td>0.53</td>
+      <td>0.21</td>
+    </tr>
+    <tr>
+      <th>RandomForestRegressor</th>
+      <td>0.56</td>
+      <td>0.57</td>
+      <td>0.53</td>
+      <td>0.43</td>
+    </tr>
+    <tr>
+      <th>LGBMRegressor</th>
+      <td>0.52</td>
+      <td>0.54</td>
+      <td>0.55</td>
+      <td>0.04</td>
+    </tr>
+    <tr>
+      <th>HistGradientBoostingRegressor</th>
+      <td>0.52</td>
+      <td>0.54</td>
+      <td>0.55</td>
+      <td>0.42</td>
+    </tr>
+    <tr>
+      <th>BaggingRegressor</th>
+      <td>0.52</td>
+      <td>0.53</td>
+      <td>0.55</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>GradientBoostingRegressor</th>
+      <td>0.49</td>
+      <td>0.51</td>
+      <td>0.57</td>
+      <td>0.22</td>
+    </tr>
+    <tr>
+      <th>XGBRegressor</th>
+      <td>0.48</td>
+      <td>0.50</td>
+      <td>0.57</td>
+      <td>0.11</td>
+    </tr>
+    <tr>
+      <th>SVR</th>
+      <td>0.45</td>
+      <td>0.46</td>
+      <td>0.59</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>NuSVR</th>
+      <td>0.44</td>
+      <td>0.46</td>
+      <td>0.59</td>
+      <td>0.06</td>
+    </tr>
+    <tr>
+      <th>AdaBoostRegressor</th>
+      <td>0.39</td>
+      <td>0.40</td>
+      <td>0.62</td>
+      <td>0.11</td>
+    </tr>
+    <tr>
+      <th>KNeighborsRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>Lars</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>TransformedTargetRegressor</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LinearRegression</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>Ridge</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>RidgeCV</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>BayesianRidge</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoLarsIC</th>
+      <td>0.38</td>
+      <td>0.40</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoCV</th>
+      <td>0.38</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.04</td>
+    </tr>
+    <tr>
+      <th>ElasticNetCV</th>
+      <td>0.38</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.05</td>
+    </tr>
+    <tr>
+      <th>SGDRegressor</th>
+      <td>0.38</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoLarsCV</th>
+      <td>0.38</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LarsCV</th>
+      <td>0.38</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>HuberRegressor</th>
+      <td>0.37</td>
+      <td>0.39</td>
+      <td>0.63</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <th>PoissonRegressor</th>
+      <td>0.37</td>
+      <td>0.38</td>
+      <td>0.63</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>OrthogonalMatchingPursuitCV</th>
+      <td>0.36</td>
+      <td>0.38</td>
+      <td>0.64</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LinearSVR</th>
+      <td>0.35</td>
+      <td>0.37</td>
+      <td>0.64</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>MLPRegressor</th>
+      <td>0.35</td>
+      <td>0.37</td>
+      <td>0.64</td>
+      <td>1.08</td>
+    </tr>
+    <tr>
+      <th>TweedieRegressor</th>
+      <td>0.28</td>
+      <td>0.30</td>
+      <td>0.68</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>GammaRegressor</th>
+      <td>0.28</td>
+      <td>0.30</td>
+      <td>0.68</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>RANSACRegressor</th>
+      <td>0.24</td>
+      <td>0.27</td>
+      <td>0.69</td>
+      <td>0.04</td>
+    </tr>
+    <tr>
+      <th>OrthogonalMatchingPursuit</th>
+      <td>0.24</td>
+      <td>0.26</td>
+      <td>0.69</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>DecisionTreeRegressor</th>
+      <td>0.19</td>
+      <td>0.21</td>
+      <td>0.72</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>ExtraTreeRegressor</th>
+      <td>0.12</td>
+      <td>0.15</td>
+      <td>0.75</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>LassoLars</th>
+      <td>-0.03</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>DummyRegressor</th>
+      <td>-0.03</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>ElasticNet</th>
+      <td>-0.03</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>Lasso</th>
+      <td>-0.03</td>
+      <td>-0.01</td>
+      <td>0.81</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>PassiveAggressiveRegressor</th>
+      <td>-0.61</td>
+      <td>-0.57</td>
+      <td>1.01</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>GaussianProcessRegressor</th>
+      <td>-2.42</td>
+      <td>-2.33</td>
+      <td>1.47</td>
+      <td>0.10</td>
+    </tr>
+    <tr>
+      <th>KernelRidge</th>
+      <td>-50.04</td>
+      <td>-48.60</td>
+      <td>5.69</td>
+      <td>0.05</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>Lazypredict의 Regression 기능을 간단하게 살펴본 결과, 이 라이브러리는 최적의 ML 모델을 자동으로 찾아준다기 보다는 간략하게 여러 ML 모델들의 성능을 비교해보는 용도로 사용하는 것이 적합해 보인다.</p>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/shankarpandala/lazypredict">lazypredict GitHub</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#lazypredict" class="page__taxonomy-item" rel="tag">lazypredict</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#ml" class="page__taxonomy-item" rel="tag">ml</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-10-16T00:00:00+09:00">2022년 10월 16일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Lazypredict%EB%A5%BC+%EC%9D%B4%EC%9A%A9%ED%95%B4+ML%EB%AA%A8%EB%8D%B8+%EC%84%A0%ED%83%9D%ED%95%98%EA%B8%B0%28Regression%29%20https%3A%2F%2Fwooiljeong.github.io%2Fml%2Flazypredict-regression%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Flazypredict-regression%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Flazypredict-regression%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/ml/lazypredict-classification/" class="pagination--pager" title="Lazypredict를 이용해 ML모델 선택하기(Classification)
+">이전</a>
+    
+    
+      <a href="/etc/github-copilot/" class="pagination--pager" title="GitHub Copilot으로 Python 코드 자동 작성하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/ml/llama-cpp-python/">llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버</a><time datetime="2026-11-15T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/ml/ollama-python/">Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기</a><time datetime="2026-11-04T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/ml/gguf-quantization/">GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기</a><time datetime="2026-10-12T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/ml/gguf-llm-en/">Running LLM locally with GGUF files</a><time datetime="2024-05-01T00:00:00+09:00">2024.05</time></li>
+        
+          <li><a href="/ml/gguf-llm/">GGUF 파일로 로컬에서 LLM 실행하기</a><time datetime="2024-04-28T00:00:00+09:00">2024.04</time></li>
+        
+          <li><a href="/ml/ggml-gguf/">LLM 모델 저장 형식 GGML, GGUF</a><time datetime="2023-12-21T00:00:00+09:00">2023.12</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/ml/lazypredict-regression/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/ml/lazypredict-regression"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

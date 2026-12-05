@@ -1,0 +1,984 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률 - 정우일 블로그</title>
+<meta name="description" content="FinanceDataReader로 KODEX 200, 국고채 ETF, SPY 주가 데이터를 받아 pandas로 일간(pct_change), 누적, 로그, 월간(resample) 수익률을 계산하고 CAGR, 변동성, 샤프, MDD를 한 번에 구하는 perf() 함수를 만든다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률">
+<meta property="og:url" content="https://wooiljeong.github.io/quant/stock-returns-python/">
+
+
+  <meta property="og:description" content="FinanceDataReader로 KODEX 200, 국고채 ETF, SPY 주가 데이터를 받아 pandas로 일간(pct_change), 누적, 로그, 월간(resample) 수익률을 계산하고 CAGR, 변동성, 샤프, MDD를 한 번에 구하는 perf() 함수를 만든다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-10T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/quant/stock-returns-python/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/quant/stock-returns-python/"},
+    "headline": "파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률",
+    "description": "FinanceDataReader로 KODEX 200, 국고채 ETF, SPY 주가 데이터를 받아 pandas로 일간(pct_change), 누적, 로그, 월간(resample) 수익률을 계산하고 CAGR, 변동성, 샤프, MDD를 한 번에 구하는 perf() 함수를 만든다.",
+    
+    "datePublished": "2026-11-10T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "파이썬으로 주가 데이터는 어떻게 받나?", "acceptedAnswer": {"@type": "Answer", "text": "pip install finance-datareader로 설치하고 fdr.DataReader(\"069500\", \"2015-01-01\", \"2025-12-31\")처럼 종목 코드와 기간을 넣는다. 한국 종목은 6자리 코드, 미국 종목은 SPY 같은 티커를 쓴다."}},
+      {"@type": "Question", "name": "pandas로 일간 수익률은 어떻게 계산하나?", "acceptedAnswer": {"@type": "Answer", "text": "종가 시리즈에 pct_change()를 쓴다. 오늘 종가 / 어제 종가 - 1과 같다. 첫날은 전날이 없으므로 NaN이 나온다."}},
+      {"@type": "Question", "name": "누적 수익률은 어떻게 구하나?", "acceptedAnswer": {"@type": "Answer", "text": "(1 + 일간 수익률).cumprod() - 1로 구한다. 결과는 가격 / 첫날 가격 - 1과 같다. 일간 수익률을 그냥 더하면(cumsum) 복리가 빠져 틀린 값이 나온다."}},
+      {"@type": "Question", "name": "로그 수익률은 언제 쓰나?", "acceptedAnswer": {"@type": "Answer", "text": "np.log(가격 / 전날 가격)으로 구하며, 여러 날의 로그 수익률을 더하면 전체 기간의 로그 수익률이 된다. 통계 모형이나 기간 합산에 편해서 쓰고, 성과 보고에는 보통 단순 수익률을 쓴다."}},
+      {"@type": "Question", "name": "일간 데이터로 월간 수익률을 구하려면?", "acceptedAnswer": {"@type": "Answer", "text": "prices.resample(\"ME\").last().pct_change()로 월말 가격의 변화율을 구한다. pandas 2.2부터 월말 규칙 이름이 \"M\"에서 \"ME\"로 바뀌었다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "quant", "item": "https://wooiljeong.github.io/quant/"},
+      {"@type": "ListItem", "position": 3, "name": "파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률">
+    <meta itemprop="description" content="파이썬 퀀트 백테스트 기초 1편 / 5편">
+    <meta itemprop="datePublished" content="November 10, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#financedatareader-설치">FinanceDataReader 설치</a></li>
+  <li><a href="#financedatareader-사용법---주가-데이터-받기">FinanceDataReader 사용법 - 주가 데이터 받기</a>
+    <ul>
+      <li><a href="#여러-종목을-한-표로-받기">여러 종목을 한 표로 받기</a></li>
+      <li><a href="#미국-etf는-adj-close를-쓴다">미국 ETF는 Adj Close를 쓴다</a></li>
+    </ul>
+  </li>
+  <li><a href="#일간-수익률-계산-pct_change">일간 수익률 계산 (pct_change)</a></li>
+  <li><a href="#누적-수익률-계산-cumprod">누적 수익률 계산 (cumprod)</a></li>
+  <li><a href="#로그-수익률-계산">로그 수익률 계산</a></li>
+  <li><a href="#월간-수익률-연도별-수익률-계산-resample">월간 수익률, 연도별 수익률 계산 (resample)</a></li>
+  <li><a href="#성과-지표를-한-번에---perf-함수">성과 지표를 한 번에 - perf() 함수</a></li>
+  <li><a href="#누적-수익률-그래프-그리기">누적 수익률 그래프 그리기</a></li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><strong>파이썬 퀀트 백테스트 기초</strong> 1편 / 5편</p>
+
+<p>파이썬으로 주가 데이터를 받을 때는 FinanceDataReader가 가장 간단하다. <code class="language-plaintext highlighter-rouge">fdr.DataReader("069500", "2015-01-01")</code> 한 줄이면 KODEX 200의 날짜별 시가, 고가, 저가, 종가가 데이터프레임으로 들어온다. 수익률은 pandas로 계산한다. 일간 수익률은 <code class="language-plaintext highlighter-rouge">pct_change()</code>, 누적 수익률은 <code class="language-plaintext highlighter-rouge">(1 + r).cumprod() - 1</code>, 월간 수익률은 <code class="language-plaintext highlighter-rouge">resample("ME").last().pct_change()</code>다. 성과 지표의 뜻은 <a href="/quant/sharpe-ratio/">변동성과 샤프 지수</a>에서 다뤘고, 이 글은 실제 데이터로 계산하는 첫 단계다. 이 연재는 다섯 편에 걸쳐 백테스트(backtest, 과거 데이터로 전략을 미리 돌려 보는 일)의 기초를 쌓는다.</p>
+
+<p>이 글의 코드는 pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, FinanceDataReader 0.9.202에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하려는 일</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>주가 받기</td>
+      <td><code class="language-plaintext highlighter-rouge">fdr.DataReader("069500", "2015-01-01", "2025-12-31")</code></td>
+    </tr>
+    <tr>
+      <td>일간 수익률</td>
+      <td><code class="language-plaintext highlighter-rouge">prices.pct_change()</code></td>
+    </tr>
+    <tr>
+      <td>누적 수익률</td>
+      <td><code class="language-plaintext highlighter-rouge">(1 + r).cumprod() - 1</code></td>
+    </tr>
+    <tr>
+      <td>로그 수익률</td>
+      <td><code class="language-plaintext highlighter-rouge">np.log(prices / prices.shift(1))</code></td>
+    </tr>
+    <tr>
+      <td>월간 수익률</td>
+      <td><code class="language-plaintext highlighter-rouge">prices.resample("ME").last().pct_change()</code></td>
+    </tr>
+    <tr>
+      <td>연도별 수익률</td>
+      <td><code class="language-plaintext highlighter-rouge">prices.resample("YE").last().pct_change()</code></td>
+    </tr>
+    <tr>
+      <td>성과 지표 한 번에</td>
+      <td>아래에서 만드는 <code class="language-plaintext highlighter-rouge">perf(r)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="financedatareader-설치">FinanceDataReader 설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>finance-datareader
+</code></pre></div></div>
+
+<p>설치 이름은 <code class="language-plaintext highlighter-rouge">finance-datareader</code>이고, 불러올 때는 <code class="language-plaintext highlighter-rouge">import FinanceDataReader as fdr</code>로 쓴다. 한국거래소, 미국 시장, 지수, 환율 데이터를 같은 함수로 받는다.</p>
+
+<h2 id="financedatareader-사용법---주가-데이터-받기">FinanceDataReader 사용법 - 주가 데이터 받기</h2>
+
+<p>종목 코드, 시작일, 끝일을 넣는다. 한국 종목은 6자리 코드를 쓴다. KODEX 200(069500)은 코스피 200 지수를 따라가는 ETF다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">FinanceDataReader</span> <span class="k">as</span> <span class="n">fdr</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">kodex</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"069500"</span><span class="p">,</span> <span class="s">"2010-01-01"</span><span class="p">,</span> <span class="s">"2025-12-31"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">kodex</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"받은 기간:"</span><span class="p">,</span> <span class="n">kodex</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">kodex</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="sa">f</span><span class="s">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">kodex</span><span class="p">)</span><span class="si">}</span><span class="s">거래일)"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>             Open   High    Low  Close    Volume    Change
+Date
+2025-12-26  58327  58886  58292  58584   8089898  0.008539
+2025-12-29  59109  60209  59099  60179  12302628  0.027226
+2025-12-30  59918  60591  59793  60354  11080431  0.002908
+받은 기간: 2014-09-16 ~ 2025-12-30 (2773거래일)
+</code></pre></div></div>
+
+<p>인덱스는 날짜이고, <code class="language-plaintext highlighter-rouge">Close</code>가 종가다. KODEX 200은 2002년에 상장했지만 2010년부터 달라고 해도 받은 데이터는 위처럼 2014년 9월부터 시작한다. 받은 첫날과 마지막 날을 항상 출력해 보는 습관이 필요한 이유다. 2025년 12월 31일은 휴장일이라 마지막 날이 30일이다.</p>
+
+<h3 id="여러-종목을-한-표로-받기">여러 종목을 한 표로 받기</h3>
+
+<p>종가만 뽑아 열로 붙인다. 여기서는 주식 ETF와 채권 ETF를 함께 받는다. KOSEF 국고채10년(148070)은 10년 만기 국고채 지수를 따라가는 ETF다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">kr_codes</span> <span class="o">=</span> <span class="p">{</span><span class="s">"KODEX 200"</span><span class="p">:</span> <span class="s">"069500"</span><span class="p">,</span> <span class="s">"국고채10년"</span><span class="p">:</span> <span class="s">"148070"</span><span class="p">}</span>
+<span class="n">kr</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="s">"2015-01-01"</span><span class="p">,</span> <span class="s">"2025-12-31"</span><span class="p">)[</span><span class="s">"Close"</span><span class="p">]</span>
+                   <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">kr_codes</span><span class="p">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">kr</span><span class="p">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"받은 기간:"</span><span class="p">,</span> <span class="n">kr</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">kr</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>            KODEX 200  국고채10년
+Date
+2015-01-02      19639   91157
+2025-12-30      60354  109180
+받은 기간: 2015-01-02 ~ 2025-12-30
+</code></pre></div></div>
+
+<h3 id="미국-etf는-adj-close를-쓴다">미국 ETF는 Adj Close를 쓴다</h3>
+
+<p>미국 종목은 <code class="language-plaintext highlighter-rouge">SPY</code>(S&amp;P 500 ETF), <code class="language-plaintext highlighter-rouge">TLT</code>(미국 장기 국채 ETF)처럼 티커를 넣는다. 미국 데이터에는 <code class="language-plaintext highlighter-rouge">Adj Close</code>(수정 종가) 열이 따로 있다. 배당을 다시 투자했다고 보고 과거 가격을 고친 값이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">spy</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"SPY"</span><span class="p">,</span> <span class="s">"2015-01-01"</span><span class="p">,</span> <span class="s">"2025-12-31"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">spy</span><span class="p">[[</span><span class="s">"Close"</span><span class="p">,</span> <span class="s">"Adj Close"</span><span class="p">]].</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]].</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"Close"</span><span class="p">,</span> <span class="s">"Adj Close"</span><span class="p">]:</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">spy</span><span class="p">[</span><span class="n">col</span><span class="p">].</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">spy</span><span class="p">[</span><span class="n">col</span><span class="p">].</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">col</span><span class="si">:</span><span class="mi">9</span><span class="si">}</span><span class="s"> 기준 총수익률: </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>             Close  Adj Close
+2015-01-02  205.43     169.27
+2025-12-30  687.01     681.69
+Close     기준 총수익률: 234.4%
+Adj Close 기준 총수익률: 302.7%
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Close</code>로 계산하면 234.4%, 배당을 반영한 <code class="language-plaintext highlighter-rouge">Adj Close</code>로 계산하면 302.7%다. 11년 동안 배당만으로 70%포인트 가까이 차이가 난다. 이자를 꾸준히 나눠 주는 채권 ETF는 차이가 더 크다. 한국 ETF의 <code class="language-plaintext highlighter-rouge">Close</code>는 분배금이 빠진 가격이라 실제 투자 성과보다 조금 낮게 나온다는 점도 기억해 둔다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">us</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">t</span><span class="p">:</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s">"2015-01-01"</span><span class="p">,</span> <span class="s">"2025-12-31"</span><span class="p">)[</span><span class="s">"Adj Close"</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"SPY"</span><span class="p">,</span> <span class="s">"TLT"</span><span class="p">]})</span>
+<span class="n">prices</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">([</span><span class="n">kr</span><span class="p">,</span> <span class="n">us</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="nb">sum</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>KODEX 200    151
+국고채10년       151
+SPY           86
+TLT           86
+dtype: int64
+</code></pre></div></div>
+
+<p>한국과 미국은 휴일이 달라서, 한 표로 합치면 한쪽만 쉬는 날에 빈칸(NaN)이 생긴다. 이 빈칸을 그대로 두고 <code class="language-plaintext highlighter-rouge">pct_change()</code>를 하면 휴일 다음 날 수익률이 NaN이 되어 그날 움직임이 통째로 빠진다. 그래서 수익률은 종목마다 빈칸을 뺀 뒤 따로 계산한다.</p>
+
+<h2 id="일간-수익률-계산-pct_change">일간 수익률 계산 (pct_change)</h2>
+
+<p>일간 수익률은 <code class="language-plaintext highlighter-rouge">오늘 종가 / 어제 종가 - 1</code>이다. pandas에서는 <code class="language-plaintext highlighter-rouge">pct_change()</code> 한 번이면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">returns</span> <span class="o">=</span> <span class="n">prices</span><span class="p">.</span><span class="nb">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="p">.</span><span class="n">dropna</span><span class="p">().</span><span class="n">pct_change</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="n">returns</span><span class="p">[</span><span class="s">"KODEX 200"</span><span class="p">].</span><span class="n">dropna</span><span class="p">().</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">returns</span><span class="p">.</span><span class="n">count</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2015-01-05   -0.0021
+2015-01-06   -0.0178
+2015-01-07    0.0023
+Name: KODEX 200, dtype: float64
+KODEX 200    2699
+국고채10년       2699
+SPY          2764
+TLT          2764
+dtype: int64
+</code></pre></div></div>
+
+<p>종목마다 거래일 수가 다르게 나온다. 각자의 거래일 기준으로 수익률을 구했기 때문이다.</p>
+
+<h2 id="누적-수익률-계산-cumprod">누적 수익률 계산 (cumprod)</h2>
+
+<p>누적 수익률은 <code class="language-plaintext highlighter-rouge">(1 + 일간 수익률)</code>을 차례로 곱한 뒤 1을 뺀다. 가격의 처음과 끝을 직접 나눈 값과 같아야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">r</span> <span class="o">=</span> <span class="n">returns</span><span class="p">[</span><span class="s">"KODEX 200"</span><span class="p">].</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">cum</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">).</span><span class="n">cumprod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="s">"KODEX 200"</span><span class="p">].</span><span class="n">dropna</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"cumprod로 구한 값:  </span><span class="si">{</span><span class="n">cum</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"가격으로 직접 구한 값: </span><span class="si">{</span><span class="n">p</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">p</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"cumsum(틀린 방법):   </span><span class="si">{</span><span class="n">r</span><span class="p">.</span><span class="n">cumsum</span><span class="p">().</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cumprod로 구한 값:  2.0732
+가격으로 직접 구한 값: 2.0732
+cumsum(틀린 방법):   1.2942
+</code></pre></div></div>
+
+<p>수익률을 그냥 더하면(<code class="language-plaintext highlighter-rouge">cumsum</code>) 복리가 빠져 값이 크게 달라진다. 수익률은 더하는 것이 아니라 곱해서 쌓는다.</p>
+
+<h2 id="로그-수익률-계산">로그 수익률 계산</h2>
+
+<p>로그 수익률은 <code class="language-plaintext highlighter-rouge">log(오늘 가격 / 어제 가격)</code>이다. 날마다의 로그 수익률을 더하면 전체 기간의 로그 수익률이 되므로 기간을 합치거나 나누기 쉽다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">log_r</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">p</span><span class="p">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">)).</span><span class="n">dropna</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"로그 수익률 합계:     </span><span class="si">{</span><span class="n">log_r</span><span class="p">.</span><span class="nb">sum</span><span class="p">()</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"log(끝 가격 / 첫 가격): </span><span class="si">{</span><span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">p</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"단순 수익률로 되돌림:  </span><span class="si">{</span><span class="n">np</span><span class="p">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_r</span><span class="p">.</span><span class="nb">sum</span><span class="p">())</span> <span class="o">-</span> <span class="mi">1</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>로그 수익률 합계:     1.1227
+log(끝 가격 / 첫 가격): 1.1227
+단순 수익률로 되돌림:  2.0732
+</code></pre></div></div>
+
+<p>하루 수익률이 작을 때는 단순 수익률과 로그 수익률이 거의 같다. 성과를 보여 줄 때는 단순 수익률을 쓰고, 로그 수익률은 통계 계산에 주로 쓴다.</p>
+
+<h2 id="월간-수익률-연도별-수익률-계산-resample">월간 수익률, 연도별 수익률 계산 (resample)</h2>
+
+<p><code class="language-plaintext highlighter-rouge">resample("ME")</code>는 날짜를 달 단위로 묶는다. 각 달의 마지막 가격을 고른 뒤 변화율을 구하면 월간 수익률이다. 결과의 날짜는 실제 마지막 거래일(12월 30일)이 아니라 달력상 월말(12월 31일)로 붙는다는 점을 기억해 둔다. 5편에서 월말 리밸런싱을 할 때 다시 나온다. pandas 2.2부터 월말 규칙 이름이 <code class="language-plaintext highlighter-rouge">"M"</code>에서 <code class="language-plaintext highlighter-rouge">"ME"</code>로, 연말은 <code class="language-plaintext highlighter-rouge">"Y"</code>에서 <code class="language-plaintext highlighter-rouge">"YE"</code>로 바뀌었다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">monthly</span> <span class="o">=</span> <span class="n">p</span><span class="p">.</span><span class="n">resample</span><span class="p">(</span><span class="s">"ME"</span><span class="p">).</span><span class="n">last</span><span class="p">().</span><span class="n">pct_change</span><span class="p">().</span><span class="n">dropna</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">monthly</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="c1"># 일간 수익률을 달마다 곱해도 같은 값이 나온다
+</span><span class="n">check</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">).</span><span class="n">resample</span><span class="p">(</span><span class="s">"ME"</span><span class="p">).</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"두 방법의 최대 차이:"</span><span class="p">,</span> <span class="nb">float</span><span class="p">((</span><span class="n">monthly</span> <span class="o">-</span> <span class="n">check</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">monthly</span><span class="p">.</span><span class="n">index</span><span class="p">]).</span><span class="nb">abs</span><span class="p">().</span><span class="nb">max</span><span class="p">()))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2025-10-31    0.2236
+2025-11-30   -0.0429
+2025-12-31    0.0943
+Freq: ME, Name: KODEX 200, dtype: float64
+두 방법의 최대 차이: 8.881784197001252e-16
+</code></pre></div></div>
+
+<p>연도별 수익률은 <code class="language-plaintext highlighter-rouge">"YE"</code>로 묶는다. 네 자산을 한 번에 보면 성격이 드러난다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">yearly</span> <span class="o">=</span> <span class="n">prices</span><span class="p">.</span><span class="n">resample</span><span class="p">(</span><span class="s">"YE"</span><span class="p">).</span><span class="n">last</span><span class="p">().</span><span class="n">pct_change</span><span class="p">().</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">yearly</span><span class="p">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">yearly</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">year</span>
+<span class="p">(</span><span class="n">yearly</span> <span class="o">*</span> <span class="mi">100</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>      KODEX 200  국고채10년   SPY   TLT
+2016       10.2     1.7  12.0   1.2
+2017       27.1    -1.4  21.7   9.2
+2018      -17.3     6.8  -4.6  -1.6
+2019       14.4     3.8  31.2  14.1
+2020       35.6     1.4  18.3  18.2
+2021        3.0    -2.4  28.7  -4.6
+2022      -24.1    -9.2 -18.2 -31.2
+2023       24.9     8.1  26.2   2.8
+2024       -9.4     4.3  24.9  -8.1
+2025       94.2    -0.3  18.6   5.1
+</code></pre></div></div>
+
+<p>주식 ETF는 해마다 크게 오르내리고, 국고채10년은 대체로 한 자릿수로 움직인다. KODEX 200은 2025년 한 해에만 94.2% 올랐다. 2022년에는 금리가 빠르게 오르면서 네 자산이 모두 떨어졌고, 미국 장기 국채인 TLT는 -31.2%로 주식보다 더 크게 빠졌다.</p>
+
+<h2 id="성과-지표를-한-번에---perf-함수">성과 지표를 한 번에 - perf() 함수</h2>
+
+<p><a href="/quant/cagr-calc/">CAGR</a>, <a href="/quant/mdd-calc/">MDD</a>, 연 변동성, <a href="/quant/sharpe-ratio/">샤프 지수</a>를 일간 수익률 하나로 계산하는 함수를 만든다. 이 연재의 다음 글에서도 같은 함수를 다시 정의해 전략을 비교한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">perf</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">rf</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+    <span class="s">"""일간 수익률을 받아 CAGR, 연 변동성, 샤프 지수, MDD를 돌려준다."""</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">).</span><span class="n">cumprod</span><span class="p">()</span>                       <span class="c1"># 1원이 불어난 값
+</span>    <span class="n">years</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">r</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]).</span><span class="n">days</span> <span class="o">/</span> <span class="mf">365.25</span>
+    <span class="n">cagr</span> <span class="o">=</span> <span class="n">value</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">vol</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>                    <span class="c1"># 연 변동성
+</span>    <span class="n">sharpe</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">252</span> <span class="o">-</span> <span class="n">rf</span><span class="p">)</span> <span class="o">/</span> <span class="n">vol</span>
+    <span class="n">mdd</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">/</span> <span class="n">value</span><span class="p">.</span><span class="n">cummax</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">).</span><span class="nb">min</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">({</span><span class="s">"CAGR"</span><span class="p">:</span> <span class="n">cagr</span><span class="p">,</span> <span class="s">"연 변동성"</span><span class="p">:</span> <span class="n">vol</span><span class="p">,</span> <span class="s">"샤프"</span><span class="p">:</span> <span class="n">sharpe</span><span class="p">,</span> <span class="s">"MDD"</span><span class="p">:</span> <span class="n">mdd</span><span class="p">})</span>
+
+<span class="n">summary</span> <span class="o">=</span> <span class="n">returns</span><span class="p">.</span><span class="nb">apply</span><span class="p">(</span><span class="n">perf</span><span class="p">).</span><span class="n">T</span>
+<span class="n">summary</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>            CAGR  연 변동성     샤프    MDD
+KODEX 200  0.108  0.179  0.676 -0.381
+국고채10년     0.017  0.053  0.342 -0.203
+SPY        0.135  0.178  0.803 -0.337
+TLT       -0.007  0.150  0.029 -0.484
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">returns.apply(perf)</code>는 열마다 함수를 돌려 결과를 모은다. 무위험 수익률(<code class="language-plaintext highlighter-rouge">rf</code>)은 0으로 두었다. 이 기간에는 SPY가 CAGR 13.5%, 샤프 0.80으로 가장 좋았다. KODEX 200은 2025년 급등 덕에 CAGR 10.8%까지 올라왔지만 MDD가 -38.1%로 더 크게 흔들렸다. TLT는 11년을 들고 있어도 CAGR이 -0.7%였고 MDD는 -48.4%로 주식보다 깊었다. 채권이라고 늘 안전한 것은 아니다.</p>
+
+<h2 id="누적-수익률-그래프-그리기">누적 수익률 그래프 그리기</h2>
+
+<p>네 자산의 누적 수익률을 한 그림에 그린다. 한글이 깨지지 않도록 나눔고딕 글꼴을 지정했다. 윈도우에서는 <code class="language-plaintext highlighter-rouge">Malgun Gothic</code>, 맥에서는 <code class="language-plaintext highlighter-rouge">AppleGothic</code>을 쓰면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="n">matplotlib</span><span class="p">.</span><span class="n">use</span><span class="p">(</span><span class="s">"Agg"</span><span class="p">)</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">rc</span><span class="p">(</span><span class="s">"font"</span><span class="p">,</span> <span class="n">family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rc</span><span class="p">(</span><span class="s">"axes"</span><span class="p">,</span> <span class="n">unicode_minus</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">colors</span> <span class="o">=</span> <span class="p">{</span><span class="s">"KODEX 200"</span><span class="p">:</span> <span class="s">"#c8553d"</span><span class="p">,</span> <span class="s">"국고채10년"</span><span class="p">:</span> <span class="s">"#0b6477"</span><span class="p">,</span> <span class="s">"SPY"</span><span class="p">:</span> <span class="s">"#e09f3e"</span><span class="p">,</span> <span class="s">"TLT"</span><span class="p">:</span> <span class="s">"#5c7aa6"</span><span class="p">}</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">returns</span><span class="p">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="n">growth</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">returns</span><span class="p">[</span><span class="n">name</span><span class="p">].</span><span class="n">dropna</span><span class="p">()).</span><span class="n">cumprod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">growth</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="p">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"gray"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">set_title</span><span class="p">(</span><span class="s">"누적 수익률 (%), 2015년 1월 ~ 2025년 12월"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"left"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">spines</span><span class="p">[[</span><span class="s">"top"</span><span class="p">,</span> <span class="s">"right"</span><span class="p">]].</span><span class="n">set_visible</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"cumulative_returns.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-10-stock-returns-python/cumulative_returns.png" alt="KODEX 200, 국고채10년, SPY, TLT의 누적 수익률 비교" class="align-center" /></p>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">resample("M")</code>에서 경고가 날 때</strong>: pandas 2.2부터 월말은 <code class="language-plaintext highlighter-rouge">"ME"</code>, 연말은 <code class="language-plaintext highlighter-rouge">"YE"</code>, 분기말은 <code class="language-plaintext highlighter-rouge">"QE"</code>로 쓴다.</li>
+  <li><strong>누적 수익률이 이상하게 클 때</strong>: <code class="language-plaintext highlighter-rouge">cumsum()</code>으로 더하지 않았는지 확인한다. <code class="language-plaintext highlighter-rouge">cumprod()</code>로 곱해야 한다.</li>
+  <li><strong>한국과 미국 종목을 합쳤더니 수익률에 빈칸이 생길 때</strong>: 휴일이 달라서다. 종목마다 <code class="language-plaintext highlighter-rouge">dropna()</code> 후 수익률을 계산한다.</li>
+  <li><strong>미국 종목 수익률이 생각보다 낮을 때</strong>: <code class="language-plaintext highlighter-rouge">Close</code> 대신 배당이 반영된 <code class="language-plaintext highlighter-rouge">Adj Close</code>를 쓴다.</li>
+  <li><strong>원하는 시작일보다 늦게 시작할 때</strong>: 데이터 출처가 가진 기간만 들어온다. <code class="language-plaintext highlighter-rouge">index[0]</code>을 꼭 출력해 본다.</li>
+</ul>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>수익률</th>
+      <th>계산</th>
+      <th>쓰임</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>일간</td>
+      <td><code class="language-plaintext highlighter-rouge">p.pct_change()</code></td>
+      <td>모든 계산의 출발점</td>
+    </tr>
+    <tr>
+      <td>누적</td>
+      <td><code class="language-plaintext highlighter-rouge">(1 + r).cumprod() - 1</code></td>
+      <td>그래프, 총수익률</td>
+    </tr>
+    <tr>
+      <td>로그</td>
+      <td><code class="language-plaintext highlighter-rouge">np.log(p / p.shift(1))</code></td>
+      <td>기간 합산, 통계</td>
+    </tr>
+    <tr>
+      <td>월간</td>
+      <td><code class="language-plaintext highlighter-rouge">p.resample("ME").last().pct_change()</code></td>
+      <td>월별 성과, 월말 리밸런싱</td>
+    </tr>
+    <tr>
+      <td>연도별</td>
+      <td><code class="language-plaintext highlighter-rouge">p.resample("YE").last().pct_change()</code></td>
+      <td>연도별 성과표</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>다음 글에서는 이 수익률과 <code class="language-plaintext highlighter-rouge">perf()</code>로 이동평균 골든크로스 전략을 백테스트한다. 성과 지표 하나하나의 뜻은 <a href="/quant/cagr-mdd/">CAGR과 MDD</a>와 <a href="/quant/sharpe-ratio/">변동성과 샤프 지수</a>에 정리했다.</p>
+
+<p>이 글의 수익률은 과거 데이터로 계산한 결과일 뿐이며 특정 종목에 대한 투자 권유가 아니다. 과거 성과는 미래 수익을 보장하지 않는다.</p>
+
+<p>다음 글: <a href="/quant/moving-average-backtest/">이동평균 골든크로스 전략 백테스트</a> (2편)</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>파이썬으로 주가 데이터는 어떻게 받나?</h3>
+<p><code class="language-plaintext highlighter-rouge">pip install finance-datareader</code>로 설치하고 <code class="language-plaintext highlighter-rouge">fdr.DataReader("069500", "2015-01-01", "2025-12-31")</code>처럼 종목 코드와 기간을 넣는다. 한국 종목은 6자리 코드, 미국 종목은 <code class="language-plaintext highlighter-rouge">SPY</code> 같은 티커를 쓴다.</p>
+
+
+<h3>pandas로 일간 수익률은 어떻게 계산하나?</h3>
+<p>종가 시리즈에 <code class="language-plaintext highlighter-rouge">pct_change()</code>를 쓴다. 오늘 종가 / 어제 종가 - 1과 같다. 첫날은 전날이 없으므로 NaN이 나온다.</p>
+
+
+<h3>누적 수익률은 어떻게 구하나?</h3>
+<p><code class="language-plaintext highlighter-rouge">(1 + 일간 수익률).cumprod() - 1</code>로 구한다. 결과는 <code class="language-plaintext highlighter-rouge">가격 / 첫날 가격 - 1</code>과 같다. 일간 수익률을 그냥 더하면(<code class="language-plaintext highlighter-rouge">cumsum</code>) 복리가 빠져 틀린 값이 나온다.</p>
+
+
+<h3>로그 수익률은 언제 쓰나?</h3>
+<p><code class="language-plaintext highlighter-rouge">np.log(가격 / 전날 가격)</code>으로 구하며, 여러 날의 로그 수익률을 더하면 전체 기간의 로그 수익률이 된다. 통계 모형이나 기간 합산에 편해서 쓰고, 성과 보고에는 보통 단순 수익률을 쓴다.</p>
+
+
+<h3>일간 데이터로 월간 수익률을 구하려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">prices.resample("ME").last().pct_change()</code>로 월말 가격의 변화율을 구한다. pandas 2.2부터 월말 규칙 이름이 <code class="language-plaintext highlighter-rouge">"M"</code>에서 <code class="language-plaintext highlighter-rouge">"ME"</code>로 바뀌었다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://github.com/FinanceData/FinanceDataReader">https://github.com/FinanceData/FinanceDataReader</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.pct_change.html">https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.pct_change.html</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.resample.html">https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.resample.html</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.cumprod.html">https://pandas.pydata.org/docs/reference/api/pandas.Series.cumprod.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%8C%8C%EC%9D%B4%EC%8D%AC+%EC%A3%BC%EA%B0%80+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EB%B0%9B%EA%B3%A0+%EC%88%98%EC%9D%B5%EB%A5%A0+%EA%B3%84%EC%82%B0%ED%95%98%EA%B8%B0+-+FinanceDataReader+%EC%82%AC%EC%9A%A9%EB%B2%95%2C+%EC%9D%BC%EA%B0%84%2C+%EB%88%84%EC%A0%81%2C+%EB%A1%9C%EA%B7%B8%2C+%EC%9B%94%EA%B0%84+%EC%88%98%EC%9D%B5%EB%A5%A0%20https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fstock-returns-python%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fstock-returns-python%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fstock-returns-python%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pdf-korean-text/" class="pagination--pager" title="PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법
+">이전</a>
+    
+    
+      <a href="/python/excel-merge-files/" class="pagination--pager" title="파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/quant/dual-momentum-backtest/">듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교</a><time datetime="2026-12-04T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/volatility-managed-portfolio/">변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira & Muir 2017, 파이썬)</a><time datetime="2026-12-02T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/rebalancing-backtest/">리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</a><time datetime="2026-11-30T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/halloween-effect/">핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&P500으로 확인 (논문과 파이썬 t검정)</a><time datetime="2026-11-28T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/time-series-momentum/">시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)</a><time datetime="2026-11-24T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/correlation-diversification/">상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</a><time datetime="2026-11-23T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/quant/stock-returns-python/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/quant/stock-returns-python"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

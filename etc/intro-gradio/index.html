@@ -1,0 +1,907 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Gradio - Python으로 머신러닝 모델 웹 앱 배포하기 - 정우일 블로그</title>
+<meta name="description" content="Gradio는 머신러닝 모델을 웹 앱 형태로 빌드하고 배포할 수 있도록 돕는 파이썬 라이브러리이다. 실제로 코드 몇 줄이면 머신러닝 모델을 사용할 수 있는 웹 기반 인터페이스를 구현할 수 있다. Gradio의 장점은 다음과 같다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Gradio - Python으로 머신러닝 모델 웹 앱 배포하기">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/intro-gradio/">
+
+
+  <meta property="og:description" content="Gradio는 머신러닝 모델을 웹 앱 형태로 빌드하고 배포할 수 있도록 돕는 파이썬 라이브러리이다. 실제로 코드 몇 줄이면 머신러닝 모델을 사용할 수 있는 웹 기반 인터페이스를 구현할 수 있다. Gradio의 장점은 다음과 같다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-09-18T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/intro-gradio/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/intro-gradio/"},
+    "headline": "Gradio - Python으로 머신러닝 모델 웹 앱 배포하기",
+    "description": "Gradio는 머신러닝 모델을 웹 앱 형태로 빌드하고 배포할 수 있도록 돕는 파이썬 라이브러리이다. 실제로 코드 몇 줄이면 머신러닝 모델을 사용할 수 있는 웹 기반 인터페이스를 구현할 수 있다. Gradio의 장점은 다음과 같다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2021-09-18T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "Gradio - Python으로 머신러닝 모델 웹 앱 배포하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/etc/">etc</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Gradio - Python으로 머신러닝 모델 웹 앱 배포하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-09-18T00:00:00+09:00">2021년 9월 18일</time> 작성<span class="page-head__updated">, <time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time> 수정</span>
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Gradio - Python으로 머신러닝 모델 웹 앱 배포하기">
+    <meta itemprop="description" content="Gradio - Python으로 머신러닝 모델 웹 앱 배포하기">
+    <meta itemprop="datePublished" content="September 18, 2021">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#gradio-설치">Gradio 설치</a></li>
+  <li><a href="#gradio-실행-예시">Gradio 실행 예시</a></li>
+  <li><a href="#인터페이스-클래스">인터페이스 클래스</a></li>
+  <li><a href="#커스터마이징-가능한-컴포넌트">커스터마이징 가능한 컴포넌트</a></li>
+  <li><a href="#다중-입출력">다중 입출력</a></li>
+  <li><a href="#이미지-작업">이미지 작업</a></li>
+  <li><a href="#블록-클래스">블록 클래스</a></li>
+  <li><a href="#블록-예시">블록 예시</a></li>
+  <li><a href="#더-높은-자유도">더 높은 자유도</a></li>
+  <li><a href="#flagging">Flagging</a></li>
+  <li><a href="#인터페이스-공유-publicly--privacy">인터페이스 공유 (Publicly &amp; Privacy)</a></li>
+  <li><a href="#인증-authentication">인증 (Authentication)</a></li>
+  <li><a href="#영구-호스팅-permanent-hosting">영구 호스팅 (Permanent Hosting)</a></li>
+  <li><a href="#더-알아보기">더 알아보기</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p class="notice--warning"><strong>2026년 12월 수정</strong> Gradio 4부터 <code class="language-plaintext highlighter-rouge">gr.inputs</code>, <code class="language-plaintext highlighter-rouge">gr.outputs</code> 모듈과 <code class="language-plaintext highlighter-rouge">gr.Image</code>의 <code class="language-plaintext highlighter-rouge">shape</code> 인자가 없어져서 예제 코드를 지금 문법(<code class="language-plaintext highlighter-rouge">gr.Textbox</code>, <code class="language-plaintext highlighter-rouge">gr.Image()</code>)으로 고쳤습니다. 화면 캡처는 글을 처음 쓸 때의 버전이라 지금 모습과 조금 다를 수 있습니다.</p>
+
+<p>*<a href="https://www.gradio.app/">Gradio</a>의 ‘Getting Started’를 번역한 글임.</p>
+
+<p>Gradio는 머신러닝 모델을 웹 앱 형태로 빌드하고 배포할 수 있도록 돕는 파이썬 라이브러리이다. 실제로 코드 몇 줄이면 머신러닝 모델을 사용할 수 있는 웹 기반 인터페이스를 구현할 수 있다. Gradio의 장점은 다음과 같다.</p>
+
+<p><strong>Gradio 장점</strong></p>
+<ul>
+  <li>추가적인 모델 검증이 가능하다. 다양한 입력값으로 모델의 결과를 인터렉티브하게 테스트할 수 있다.</li>
+  <li>데모를 구현하기 좋다.</li>
+  <li>구현 및 배포가 쉽다. 공개 링크를 공유하면 누구나 웹 앱에 접근할 수 있다.</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="gradio-설치">Gradio 설치</h2>
+
+<p>셸에서 다음 명령으로 Gradio를 설치한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>gradio
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="gradio-실행-예시">Gradio 실행 예시</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+
+
+<span class="k">def</span> <span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s">"Hello "</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="s">"!!"</span>
+
+
+<span class="n">iface</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">greet</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">iface</span><span class="p">.</span><span class="n">launch</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-09-18-intro-gradio/1.png" alt="png" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="인터페이스-클래스">인터페이스 클래스</h2>
+
+<p>Gradio는 사용하기 쉬운 인터페이스로 거의 모든 Python 함수를 래핑할 수 있다. 간단한 세금 계산기부터 사전학습 된 모델에 이르기까지 다양한 함수를 인터페이스에 연동할 수 있다.</p>
+
+<p>핵심인 <code class="language-plaintext highlighter-rouge">Interface</code> 클래스는 세 가지 파라미터로 초기화된다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">fn</code>: 래핑할 함수</li>
+  <li><code class="language-plaintext highlighter-rouge">inputs</code>: 입력 컴포넌트의 타입</li>
+  <li><code class="language-plaintext highlighter-rouge">outputs</code>: 출력 컴포넌트의 타입</li>
+</ul>
+
+<p>위 세 가지 파라미터를 사용해 인터페이스를 빠르게 만들고 <code class="language-plaintext highlighter-rouge">launch()</code>할 수 있다.</p>
+
+<p><br /></p>
+
+<h2 id="커스터마이징-가능한-컴포넌트">커스터마이징 가능한 컴포넌트</h2>
+
+<p>예를 들어, 입력 텍스트 필드를 더 크게 만들고, 텍스트 힌트를 넣고 싶다고 한다면 다음과 같이 축약된 문자열 대신 실제 입력 클래스인 <code class="language-plaintext highlighter-rouge">Textbox</code>를 사용하면 된다. 컴포넌트 커스터마이징과 관련한 더 많은 정보는 <a href="https://gradio.app/docs">공식문서</a>를 참조하면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+
+
+<span class="k">def</span> <span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s">"Hello "</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="s">"!!"</span>
+
+
+<span class="n">iface</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span>
+    <span class="n">fn</span><span class="o">=</span><span class="n">greet</span><span class="p">,</span>
+    <span class="n">inputs</span><span class="o">=</span><span class="n">gr</span><span class="p">.</span><span class="n">Textbox</span><span class="p">(</span><span class="n">lines</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s">"이름을 입력하세요."</span><span class="p">),</span>
+    <span class="n">outputs</span><span class="o">=</span><span class="s">"text"</span><span class="p">)</span>
+<span class="n">iface</span><span class="p">.</span><span class="n">launch</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-09-18-intro-gradio/2.png" alt="png" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="다중-입출력">다중 입출력</h2>
+
+<p>여러 입력값과 여러 출력값을 갖는 더 복잡한 함수를 가정해보자. 문자열, 불리언 그리고 숫자를 입력 받고, 문자열과 숫자를 출력하는 함수를 정의하고 인터페이스를 만들어보자. 입력 및 출력 컴포넌트에 다음과 같이 리스트를 넘겨주면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+
+<span class="k">def</span> <span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">is_morning</span><span class="p">,</span> <span class="n">temperature</span><span class="p">):</span>
+    <span class="n">salutation</span> <span class="o">=</span> <span class="s">"Good morning"</span> <span class="k">if</span> <span class="n">is_morning</span> <span class="k">else</span> <span class="s">"Good evening"</span>
+    <span class="n">greeting</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">salutation</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">. It is </span><span class="si">{</span><span class="n">temperature</span><span class="si">}</span><span class="s"> degrees today"</span>
+    <span class="n">celsius</span> <span class="o">=</span> <span class="p">(</span><span class="n">temperature</span> <span class="o">-</span> <span class="mi">32</span><span class="p">)</span> <span class="o">*</span> <span class="mi">5</span> <span class="o">/</span> <span class="mi">9</span>
+    <span class="k">return</span> <span class="n">greeting</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">celsius</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="n">demo</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span>
+    <span class="n">fn</span><span class="o">=</span><span class="n">greet</span><span class="p">,</span>
+    <span class="n">inputs</span><span class="o">=</span><span class="p">[</span><span class="s">"text"</span><span class="p">,</span> <span class="s">"checkbox"</span><span class="p">,</span> <span class="n">gr</span><span class="p">.</span><span class="n">Slider</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)],</span>
+    <span class="n">outputs</span><span class="o">=</span><span class="p">[</span><span class="s">"text"</span><span class="p">,</span> <span class="s">"number"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">demo</span><span class="p">.</span><span class="n">launch</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-09-18-intro-gradio/3.png" alt="png" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="이미지-작업">이미지 작업</h2>
+
+<p>Gradio는 Image, DataFrame, Video 혹은 Label과 같은 다양한 유형의 구성 요소를 지원한다. 이미지를 이미지로 변환하는 기능을 사용해보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+
+<span class="k">def</span> <span class="nf">sepia</span><span class="p">(</span><span class="n">input_img</span><span class="p">):</span>
+    <span class="n">sepia_filter</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span>
+        <span class="p">[</span><span class="mf">0.393</span><span class="p">,</span> <span class="mf">0.769</span><span class="p">,</span> <span class="mf">0.189</span><span class="p">],</span> 
+        <span class="p">[</span><span class="mf">0.349</span><span class="p">,</span> <span class="mf">0.686</span><span class="p">,</span> <span class="mf">0.168</span><span class="p">],</span> 
+        <span class="p">[</span><span class="mf">0.272</span><span class="p">,</span> <span class="mf">0.534</span><span class="p">,</span> <span class="mf">0.131</span><span class="p">]</span>
+    <span class="p">])</span>
+    <span class="n">sepia_img</span> <span class="o">=</span> <span class="n">input_img</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">sepia_filter</span><span class="p">.</span><span class="n">T</span><span class="p">)</span>
+    <span class="n">sepia_img</span> <span class="o">/=</span> <span class="n">sepia_img</span><span class="p">.</span><span class="nb">max</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">sepia_img</span>
+
+<span class="n">demo</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">sepia</span><span class="p">,</span> <span class="n">gr</span><span class="p">.</span><span class="n">Image</span><span class="p">(),</span> <span class="s">"image"</span><span class="p">)</span>
+<span class="n">demo</span><span class="p">.</span><span class="n">launch</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-09-18-intro-gradio/4.png" alt="png" class="align-center" /></p>
+
+<p><br /></p>
+
+<p>Image 구성 요소를 입력으로 사용할 때 함수는 Shape(너비, 높이, 3)의 NumPy Array을 받는다. 여기서 마지막 차원은 RGB 값을 나타낸다. NumPy Array 형태로 이미지를 변환한다.</p>
+
+<p>type 키워드 인수를 사용하여 구성 요소에서 사용하는 데이터 유형을 설정할 수도 있다. 예를 들어 함수가 NumPy Array 대신 이미지 경로를 사용하도록 하려면 입력 이미지 구성 요소를 다음과 같이 작성할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gr</span><span class="p">.</span><span class="n">Image</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s">"filepath"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>또, 입력 이미지 구성 요소에는 편집 버튼 🖉이 있어 이미지를 자르고 확대할 수 있다. 이런 식으로 이미지를 조작하면 기계 학습 모델의 편향이나 숨겨진 결함을 드러내는 데 도움이 될 수 있다!</p>
+
+<p>Gradio <a href="https://gradio.app/docs/">문서</a>에서 많은 구성 요소와 사용 방법에 대해 자세히 읽을 수 있다.</p>
+
+<p><br /></p>
+
+<h2 id="블록-클래스">블록 클래스</h2>
+
+<p>Gradio에는 인터페이스 클래스 말고도 블록이라는 클래스도 존재한다. 이 클래스는 더 자유도 높은 기능을 제공한다.</p>
+
+<h2 id="블록-예시">블록 예시</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+
+<span class="k">def</span> <span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s">"Hello "</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="s">"!"</span>
+
+<span class="k">with</span> <span class="n">gr</span><span class="p">.</span><span class="n">Blocks</span><span class="p">()</span> <span class="k">as</span> <span class="n">demo</span><span class="p">:</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Textbox</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s">"Name"</span><span class="p">)</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Textbox</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s">"Output Box"</span><span class="p">)</span>
+    <span class="n">greet_btn</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Button</span><span class="p">(</span><span class="s">"Greet"</span><span class="p">)</span>
+    <span class="n">greet_btn</span><span class="p">.</span><span class="n">click</span><span class="p">(</span><span class="n">fn</span><span class="o">=</span><span class="n">greet</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="n">output</span><span class="p">)</span>
+
+<span class="n">demo</span><span class="p">.</span><span class="n">launch</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-09-18-intro-gradio/5.png" alt="png" class="align-center" /></p>
+
+<ul>
+  <li>블록은 with 절로 만들어지며 이 절 안에 생성된 모든 구성 요소는 자동으로 앱에 추가된다.</li>
+  <li>구성 요소는 만들어진 순서대로 앱에 세로로 나타난다.</li>
+  <li>버튼이 생성되었고, 이 버튼에 클릭 이벤트 리스너가 추가되었다. 인터페이스와 마찬가지로 click 메서드는 Python 함수, 입력 구성 요소 및 출력 구성 요소를 사용한다.</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="더-높은-자유도">더 높은 자유도</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">gradio</span> <span class="k">as</span> <span class="n">gr</span>
+
+<span class="k">def</span> <span class="nf">flip_text</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="k">def</span> <span class="nf">flip_image</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="p">.</span><span class="n">fliplr</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">gr</span><span class="p">.</span><span class="n">Blocks</span><span class="p">()</span> <span class="k">as</span> <span class="n">demo</span><span class="p">:</span>
+    <span class="n">gr</span><span class="p">.</span><span class="n">Markdown</span><span class="p">(</span><span class="s">"Flip text or image files using this demo."</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">gr</span><span class="p">.</span><span class="n">Tab</span><span class="p">(</span><span class="s">"Flip Text"</span><span class="p">):</span>
+        <span class="n">text_input</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Textbox</span><span class="p">()</span>
+        <span class="n">text_output</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Textbox</span><span class="p">()</span>
+        <span class="n">text_button</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Button</span><span class="p">(</span><span class="s">"Flip"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">gr</span><span class="p">.</span><span class="n">Tab</span><span class="p">(</span><span class="s">"Flip Image"</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">gr</span><span class="p">.</span><span class="n">Row</span><span class="p">():</span>
+            <span class="n">image_input</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Image</span><span class="p">()</span>
+            <span class="n">image_output</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Image</span><span class="p">()</span>
+        <span class="n">image_button</span> <span class="o">=</span> <span class="n">gr</span><span class="p">.</span><span class="n">Button</span><span class="p">(</span><span class="s">"Flip"</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">gr</span><span class="p">.</span><span class="n">Accordion</span><span class="p">(</span><span class="s">"Open for More!"</span><span class="p">):</span>
+        <span class="n">gr</span><span class="p">.</span><span class="n">Markdown</span><span class="p">(</span><span class="s">"Look at me..."</span><span class="p">)</span>
+
+    <span class="n">text_button</span><span class="p">.</span><span class="n">click</span><span class="p">(</span><span class="n">flip_text</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">text_input</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="n">text_output</span><span class="p">)</span>
+    <span class="n">image_button</span><span class="p">.</span><span class="n">click</span><span class="p">(</span><span class="n">flip_image</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">image_input</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="n">image_output</span><span class="p">)</span>
+
+<span class="n">demo</span><span class="p">.</span><span class="n">launch</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-09-18-intro-gradio/6.png" alt="png" class="align-center" /></p>
+
+<h2 id="flagging">Flagging</h2>
+
+<p>출력 인터페이스의 아래에 “Flag” 버튼이 있다. 사용자가 모델을 테스트하면서 에러와 같은 이슈를 발견하게 될 때, 인터페이스 작성자가 해당 이슈를 검토할 수 있도록 입력에 플래그를 지정할 수 있다. 인터페이스 생성자의 <code class="language-plaintext highlighter-rouge">flagging_dir</code> 인수에 설정한 경로 안의 CSV 파일이 플래그가 지정된 입력을 기록한다. 인터페이스에 이미지 및 오디오 컴포넌트와 같은 파일 데이터가 포함된 경우 플래그가 지정된 데이터도 저장하기 위해 폴더가 생성된다.</p>
+
+<p>예를 들어, 위의 계산기 인터페이스를 사용하면 아래와 같이 플래그가 지정된 경로에 데이터가 저장된다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>+-- calculator.py
++-- flagged/
+|   +-- logs.csv
+</code></pre></div></div>
+
+<p><strong>flagged/logs.csv</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>num1,operation,num2,Output
+5,add,7,12
+6,subtract,1.5,4.5
+</code></pre></div></div>
+
+<p>위의 세피아 인터페이스를 사용하면 아래와 같이 플래그가 지정된 경로에 데이터가 저장된다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>+-- sepia.py
++-- flagged/
+|   +-- logs.csv
+|   +-- im/
+|   |   +-- 0.png
+|   |   +-- 1.png
+|   +-- Output/
+|   |   +-- 0.png
+|   |   +-- 1.png
+</code></pre></div></div>
+
+<p><strong>flagged/logs.csv</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>im,Output
+im/0.png,Output/0.png
+im/1.png,Output/1.png
+</code></pre></div></div>
+
+<p>플래그가 지정된 경로를 수동으로 찾아가 플래그가 지정된 입력을 검토하거나, <code class="language-plaintext highlighter-rouge">examples</code> 인수를 플래그가 지정된 경로로 지정하여 Gradio 인터페이스의 예제에 로드할 수 있다. 사용자가 플래그 지정 이유를 제공하도록 하려면 인터페이스의 <code class="language-plaintext highlighter-rouge">flagging_options</code> 인수에 문자열 리스트를 전달할 수 있다. 사용자는 플래그를 지정할 때 문자열 중 하나를 선택해야 하며, 이는 CSV 파일에 추가 열로 저장된다.</p>
+
+<p><br /></p>
+
+<h2 id="인터페이스-공유-publicly--privacy">인터페이스 공유 (Publicly &amp; Privacy)</h2>
+
+<p><code class="language-plaintext highlighter-rouge">launch()</code> 메서드 안에 <code class="language-plaintext highlighter-rouge">share=True</code>를 설정하면 인터페이스를 공개적으로 공유가 가능하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gr</span><span class="p">.</span><span class="n">Interface</span><span class="p">(</span><span class="n">classify_image</span><span class="p">,</span> <span class="s">"image"</span><span class="p">,</span> <span class="s">"label"</span><span class="p">).</span><span class="n">launch</span><span class="p">(</span><span class="n">share</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>이렇게 하면 누구나 접근 가능한 공개 링크가 생성된다. 이 링크를 공유하면 상대방의 브라우저에서 모델을 시험해 볼 수 있다. 서버에서 처리가 이루어지므로(서버가 켜져 있는 한) 종속성에 대해 걱정할 필요가 없다. colab 노트북에서 작업하는 경우 공유 링크가 항상 자동으로 생성된다. 일반적으로 XXXXX.gradio.app와 같다. 링크가 Gradio 링크를 통해 제공되지만 Gradio는 로컬 서버의 프록시일 뿐이며 인터페이스를 통해 전송된 데이터를 저장하지 않는다고 한다.</p>
+
+<p>이 링크는 공개적으로 누구나 접근할 수 있기 때문에 누구나 모델을 사용해 예측을 할 수 있으니 주의해야한다. 작성한 함수에 민감한 정보가 노출되지 않도록 하거나 서버에 중요한 변경 사항이 발생하지 않도록 해야한다. <code class="language-plaintext highlighter-rouge">share=False</code> (기본값)를 설정하면 특정 사용자와 포트 포워딩을 통해 공유할 수 있는 로컬 링크만 생성된다. 공유 링크는 72시간 후에 만료된다. 영구 호스팅 방법은 아래 내용을 참조하면 된다.</p>
+
+<p><img src="https://www.gradio.app/static/home/img/sharing.svg" alt="PNG" /></p>
+
+<p><br /></p>
+
+<h2 id="인증-authentication">인증 (Authentication)</h2>
+
+<p>접근을 제한하기 위해 인터페이스 앞에 인증 페이지를 넣을 수 있다. <code class="language-plaintext highlighter-rouge">launch()</code> 메서드의 <code class="language-plaintext highlighter-rouge">auth</code> 인자를 사용하면 허용되는 사용자 이름/암호 튜플 리스트를 전달할 수 있다. 또는 커스텀 인증 처리를 위해서는 사용자 이름과 암호를 인자로 사용하는 함수를 전달하고, 인증을 허용하려면 True를 반환하고 그렇지 않으면 False를 반환한다.</p>
+
+<p><br /></p>
+
+<h2 id="영구-호스팅-permanent-hosting">영구 호스팅 (Permanent Hosting)</h2>
+
+<p>Gradio 인프라에서 호스팅하여 인터페이스를 영구적으로 공개 공유할 수 있다. 이 경우 Gradio 프리미엄 계정을 만들어야 한다. 먼저 <strong>gradio.app</strong>에서 Gradio에 로그인하고 상단의 Sign In을 클릭한다. Github 계정으로 로그인하면 Github 프로필에서 Gradio에서 호스팅할 저장소를 지정할 수 있다. Gradio <code class="language-plaintext highlighter-rouge">launch()</code> 명령을 실행하는 저장소 내에서 파일을 지정해야 한다. 이렇게 하면 Gradio가 인터페이스를 시작하고 공유 가능한 공개 링크를 제공해준다.</p>
+
+<p><br /></p>
+
+<h2 id="더-알아보기">더 알아보기</h2>
+
+<ul>
+  <li><a href="https://www.gradio.app/advanced_features">고급기능</a> - 추가적인 강력한 기능</li>
+  <li><a href="https://www.gradio.app/introducing-hosted">호스팅</a> - <a href="https://www.gradio.app/hub">Hub</a>에서 온라인으로 모델을 영구적으로 호스팅하는 방법</li>
+  <li><a href="https://www.gradio.app/docs">공식문서</a> - 사용 가능한 모든 컴포넌트</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+<p><a href="https://www.gradio.app/#contact-box">인터페이스 추가 제안하기</a>
+<a href="https://github.com/gradio-app/gradio">Gradio 공식 Github Repository</a></p>
+
+<p><strong>이어서 읽기</strong> <a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속</a>, <a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기</a></p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#gradio" class="page__taxonomy-item" rel="tag">Gradio</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Gradio+-+Python%EC%9C%BC%EB%A1%9C+%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D+%EB%AA%A8%EB%8D%B8+%EC%9B%B9+%EC%95%B1+%EB%B0%B0%ED%8F%AC%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fintro-gradio%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fintro-gradio%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fintro-gradio%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/python-logger/" class="pagination--pager" title="Python Custom Logger 만들기
+">이전</a>
+    
+    
+      <a href="/etc/gdp-now/" class="pagination--pager" title="애틀랜타 연방준비은행 GDP나우(GDPNow)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/claude-code-mcp/">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</a><time datetime="2026-11-26T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/mcp-meaning/">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</a><time datetime="2026-11-08T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호</a><time datetime="2026-10-24T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/claude-code-start/">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리</a><time datetime="2026-10-22T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/jupyter-kernel-venv-uv/">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)</a><time datetime="2026-10-08T00:00:00+09:00">2026.10</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/intro-gradio/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/intro-gradio"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

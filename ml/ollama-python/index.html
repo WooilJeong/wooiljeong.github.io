@@ -1,0 +1,932 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기 - 정우일 블로그</title>
+<meta name="description" content="Ollama로 내 컴퓨터에서 실행 중인 LLM을 파이썬에서 부르는 방법을 정리했다. ollama 라이브러리의 chat, generate, 스트리밍, 시스템 프롬프트, JSON 형식 출력과 requests로 REST API를 직접 부르는 방법을 실행 결과와 함께 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기">
+<meta property="og:url" content="https://wooiljeong.github.io/ml/ollama-python/">
+
+
+  <meta property="og:description" content="Ollama로 내 컴퓨터에서 실행 중인 LLM을 파이썬에서 부르는 방법을 정리했다. ollama 라이브러리의 chat, generate, 스트리밍, 시스템 프롬프트, JSON 형식 출력과 requests로 REST API를 직접 부르는 방법을 실행 결과와 함께 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-04T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/ml/ollama-python/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/ml/ollama-python/"},
+    "headline": "Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기",
+    "description": "Ollama로 내 컴퓨터에서 실행 중인 LLM을 파이썬에서 부르는 방법을 정리했다. ollama 라이브러리의 chat, generate, 스트리밍, 시스템 프롬프트, JSON 형식 출력과 requests로 REST API를 직접 부르는 방법을 실행 결과와 함께 담았다.",
+    
+    "datePublished": "2026-11-04T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "파이썬에서 Ollama 모델을 부르려면 무엇을 설치하나?", "acceptedAnswer": {"@type": "Answer", "text": "Ollama 프로그램을 설치해 실행해 두고, 파이썬에서는 pip install ollama로 라이브러리를 설치한다. ollama.chat(model=\"모델이름\", messages=[...])로 부른다."}},
+      {"@type": "Question", "name": "GGUF 파일로 만든 내 모델도 파이썬에서 부를 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "된다. ollama create 이름 -f Modelfile로 만든 모델은 ollama list에 나오고, 파이썬에서도 model=\"이름\"으로 똑같이 부른다."}},
+      {"@type": "Question", "name": "다른 컴퓨터나 도커에서 실행 중인 Ollama에 붙으려면?", "acceptedAnswer": {"@type": "Answer", "text": "ollama.Client(host=\"http://주소:11434\")로 클라이언트를 만들거나, 환경 변수 OLLAMA_HOST에 주소를 넣는다. 기본값은 http://localhost:11434다."}},
+      {"@type": "Question", "name": "답을 JSON으로 받을 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "된다. format에 JSON 스키마를 주면 그 모양에 맞춰 답한다. pydantic 모델의 model_json_schema()를 넘기고, 받은 답을 model_validate_json()으로 검사하면 편하다."}},
+      {"@type": "Question", "name": "같은 질문에 답이 매번 다르다. 고정할 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "options={\"temperature\": 0}을 주면 거의 같은 답이 나온다. seed도 함께 지정하면 더 안정적이다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "ml", "item": "https://wooiljeong.github.io/ml/"},
+      {"@type": "ListItem", "position": 3, "name": "Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기">
+    <meta itemprop="description" content="GGUF 파일로 로컬에서 LLM 실행하기에서는 Ollama를 설치하고 터미널에서 ollama run으로 모델과 대화했다. 실제로 쓰려면 파이썬 코드 안에서 모델을 불러 결과를 받아야 할 때가 많다. 엑셀의 문장을 요약하거나, 수집한 글을 분류하거나, 내 서비스에 대화 기능을 붙이는 경우다. 이번에는 Ollama를 파이썬에서 쓰는 방법을 정리한다.">
+    <meta itemprop="datePublished" content="November 04, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#준비">준비</a>
+    <ul>
+      <li><a href="#ollama-실행과-모델-받기">Ollama 실행과 모델 받기</a></li>
+      <li><a href="#파이썬-라이브러리-설치">파이썬 라이브러리 설치</a></li>
+    </ul>
+  </li>
+  <li><a href="#설치된-모델-확인">설치된 모델 확인</a></li>
+  <li><a href="#대화하기-chat">대화하기: chat</a></li>
+  <li><a href="#시스템-프롬프트로-말투와-역할-정하기">시스템 프롬프트로 말투와 역할 정하기</a></li>
+  <li><a href="#내가-준-글을-바탕으로-답하게-하기">내가 준 글을 바탕으로 답하게 하기</a></li>
+  <li><a href="#이전-대화-이어-가기">이전 대화 이어 가기</a></li>
+  <li><a href="#글자가-나오는-대로-받기-스트리밍">글자가 나오는 대로 받기: 스트리밍</a></li>
+  <li><a href="#한-번-묻고-끝낼-때-generate">한 번 묻고 끝낼 때: generate</a></li>
+  <li><a href="#답을-json으로-받기">답을 JSON으로 받기</a></li>
+  <li><a href="#다른-컴퓨터의-ollama에-붙기">다른 컴퓨터의 Ollama에 붙기</a></li>
+  <li><a href="#rest-api로-직접-부르기">REST API로 직접 부르기</a></li>
+  <li><a href="#없는-모델을-부르면">없는 모델을 부르면</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><a href="/ml/gguf-llm/">GGUF 파일로 로컬에서 LLM 실행하기</a>에서는 Ollama를 설치하고 터미널에서 <code class="language-plaintext highlighter-rouge">ollama run</code>으로 모델과 대화했다. 실제로 쓰려면 파이썬 코드 안에서 모델을 불러 결과를 받아야 할 때가 많다. 엑셀의 문장을 요약하거나, 수집한 글을 분류하거나, 내 서비스에 대화 기능을 붙이는 경우다. 이번에는 Ollama를 파이썬에서 쓰는 방법을 정리한다.</p>
+
+<p>이 글의 코드는 Ollama 0.40, ollama 파이썬 라이브러리 0.6.5에서 <code class="language-plaintext highlighter-rouge">qwen2.5:3b</code> 모델로 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 같은 코드라도 모델과 버전에 따라 답의 문장은 달라진다.</p>
+
+<h2 id="준비">준비</h2>
+
+<h3 id="ollama-실행과-모델-받기">Ollama 실행과 모델 받기</h3>
+
+<p><a href="https://ollama.com/">ollama.com</a>에서 Ollama를 설치하면 백그라운드에서 서버가 실행된다. 터미널에서 쓸 모델을 받아 둔다. 이 글에서는 한국어를 어느 정도 하면서 노트북에서도 가볍게 도는 <code class="language-plaintext highlighter-rouge">qwen2.5:3b</code>(약 1.9GB)를 쓴다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ollama pull qwen2.5:3b
+</code></pre></div></div>
+
+<p>지난 글처럼 GGUF 파일과 Modelfile로 직접 만든 모델(<code class="language-plaintext highlighter-rouge">ollama create llama3-ko -f Modelfile</code>)도 똑같이 쓸 수 있다. 아래 코드의 모델 이름만 바꾸면 된다.</p>
+
+<h3 id="파이썬-라이브러리-설치">파이썬 라이브러리 설치</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>ollama
+</code></pre></div></div>
+
+<h2 id="설치된-모델-확인">설치된 모델 확인</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">ollama</span>
+
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ollama</span><span class="p">.</span><span class="nb">list</span><span class="p">().</span><span class="n">models</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">model</span><span class="p">,</span> <span class="n">m</span><span class="p">.</span><span class="n">details</span><span class="p">.</span><span class="n">parameter_size</span><span class="p">,</span> <span class="n">m</span><span class="p">.</span><span class="n">details</span><span class="p">.</span><span class="n">quantization_level</span><span class="p">,</span> <span class="n">m</span><span class="p">.</span><span class="n">details</span><span class="p">.</span><span class="nb">format</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>qwen2.5:3b 3.1B Q4_K_M gguf
+qwen2.5:0.5b 494.03M Q4_K_M gguf
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Q4_K_M</code>은 양자화 방식, <code class="language-plaintext highlighter-rouge">gguf</code>는 파일 형식이다. Ollama가 내려받은 모델도 결국 GGUF 파일이라는 것을 알 수 있다.</p>
+
+<h2 id="대화하기-chat">대화하기: chat</h2>
+
+<p><code class="language-plaintext highlighter-rouge">chat()</code>에 모델 이름과 메시지 목록을 넘긴다. 메시지는 <code class="language-plaintext highlighter-rouge">role</code>(누가)과 <code class="language-plaintext highlighter-rouge">content</code>(무엇을)로 이루어진 딕셔너리다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">response</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"한국의 수도는 어디인가요? 한 문장으로 답해 주세요."</span><span class="p">}],</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>한국의 수도는 서울입니다.
+</code></pre></div></div>
+
+<p>돌려받은 객체에는 답 말고도 처리 정보가 들어 있다. <code class="language-plaintext highlighter-rouge">eval_count</code>는 모델이 만든 토큰 수, <code class="language-plaintext highlighter-rouge">total_duration</code>은 걸린 시간(나노초)이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">role</span><span class="p">,</span> <span class="n">response</span><span class="p">.</span><span class="n">done_reason</span><span class="p">,</span> <span class="n">response</span><span class="p">.</span><span class="n">eval_count</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">total_duration</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s">"초"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>assistant stop 9
+0.7 초
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">options</code>의 <code class="language-plaintext highlighter-rouge">temperature</code>는 답의 무작위성이다. 0이면 같은 질문에 거의 같은 답을 하고, 높일수록 다양해진다. 요약이나 분류처럼 일관된 결과가 필요한 일에는 0을 쓴다.</p>
+
+<h2 id="시스템-프롬프트로-말투와-역할-정하기">시스템 프롬프트로 말투와 역할 정하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">role</code>이 <code class="language-plaintext highlighter-rouge">system</code>인 메시지를 맨 앞에 넣으면 모델의 역할과 말투를 정할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">response</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"system"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"너는 초등학생에게 설명하는 선생님이다. 반말로 짧게 답한다."</span><span class="p">},</span>
+        <span class="p">{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"GGUF가 뭐야?"</span><span class="p">},</span>
+    <span class="p">],</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GGUF은 독일의 정부 기관이야. 에너지 문제에 대해 연구하고 정책을 만드는 거야.
+</code></pre></div></div>
+
+<p>말투는 지시대로 바뀌었지만 내용은 틀렸다. GGUF는 LLM 모델을 저장하는 파일 형식이다. 3B처럼 작은 모델은 모르는 것을 그럴듯하게 지어내는 일이 잦다. 사실을 묻는 용도보다는, 내가 준 글을 요약하거나 분류하는 용도에 쓰는 편이 안전하다.</p>
+
+<h2 id="내가-준-글을-바탕으로-답하게-하기">내가 준 글을 바탕으로 답하게 하기</h2>
+
+<p>모델이 모르는 내용은 메시지 안에 함께 넣어 주면 된다. 지난 글의 GGUF 설명을 주고 요약을 시켜 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">text</span> <span class="o">=</span> <span class="s">"""GGUF는 GGML을 사용하여 대형 모델을 실행하는 프로그램과 모델을 저장하는 파일 형식이다.
+GGML은 보통 컴퓨터에서도 큰 모델을 빠르게 돌릴 수 있는 ML용 라이브러리이다.
+GGUF는 모델을 빠르고 쉽게 불러오고 저장할 수 있게 해주는 바이너리 형식으로 설계되었다."""</span>
+
+<span class="n">response</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"다음 글을 한 문장으로 요약해 주세요.</span><span class="se">\n\n</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s">"</span><span class="p">}],</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GGUF는 GGML을 사용하여 대형 모델을 빠르고 쉽게 불러와 저장하고 실행할 수 있게 하는 바이너리 형식이다.
+</code></pre></div></div>
+
+<h2 id="이전-대화-이어-가기">이전 대화 이어 가기</h2>
+
+<p>모델은 앞의 대화를 기억하지 않는다. 대화를 이어 가려면 지금까지 주고받은 메시지를 목록에 쌓아서 매번 함께 보낸다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">history</span> <span class="o">=</span> <span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"제 이름은 우일입니다. 기억해 주세요."</span><span class="p">}]</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">history</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})</span>
+<span class="n">history</span><span class="p">.</span><span class="n">append</span><span class="p">({</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"assistant"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="n">reply</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">})</span>
+
+<span class="n">history</span><span class="p">.</span><span class="n">append</span><span class="p">({</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"제 이름이 뭐라고 했죠?"</span><span class="p">})</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">history</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">reply</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>당신이 직접 말씀하신 이름은 '우일'입니다.
+</code></pre></div></div>
+
+<h2 id="글자가-나오는-대로-받기-스트리밍">글자가 나오는 대로 받기: 스트리밍</h2>
+
+<p>긴 답은 다 만들어질 때까지 기다리면 한참 걸린다. <code class="language-plaintext highlighter-rouge">stream=True</code>를 주면 조각이 만들어지는 대로 받을 수 있어서, 채팅 화면처럼 글자가 이어서 찍히게 할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">stream</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"파이썬 리스트와 튜플의 차이를 두 문장으로 설명해 주세요."</span><span class="p">}],</span>
+    <span class="n">stream</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<span class="p">)</span>
+
+<span class="n">pieces</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">pieces</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">chunk</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">chunk</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">print</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pieces</span><span class="p">),</span> <span class="s">"조각"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>파이썬 리스트는 변경 가능한 순서로 저장된 데이터를 저장하며, 튜플은 불변의 순서로 저장된 데이터를 저장합니다.
+34 조각
+</code></pre></div></div>
+
+<h2 id="한-번-묻고-끝낼-때-generate">한 번 묻고 끝낼 때: generate</h2>
+
+<p>대화가 아니라 문장 하나를 주고 이어 쓰게 하거나 한 번만 물을 때는 <code class="language-plaintext highlighter-rouge">generate()</code>가 간단하다. 답은 <code class="language-plaintext highlighter-rouge">response</code>에 들어 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">result</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">generate</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span> <span class="n">prompt</span><span class="o">=</span><span class="s">"'데이터 엔지니어'를 영어로 번역해 주세요. 번역만 답하세요."</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">response</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Data Engineer
+</code></pre></div></div>
+
+<h2 id="답을-json으로-받기">답을 JSON으로 받기</h2>
+
+<p>답을 코드에서 바로 쓰려면 정해진 모양의 JSON으로 받는 것이 편하다. <code class="language-plaintext highlighter-rouge">format</code>에 JSON 스키마를 주면 모델이 그 모양에 맞춰 답한다. pydantic으로 모양을 정의하면 스키마를 만들고 결과를 검사하는 일까지 한 번에 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="k">class</span> <span class="nc">Review</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">sentiment</span><span class="p">:</span> <span class="nb">str</span>      <span class="c1"># positive, negative, neutral 가운데 하나
+</span>    <span class="n">score</span><span class="p">:</span> <span class="nb">int</span>          <span class="c1"># 1~5
+</span>    <span class="n">keywords</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+<span class="n">review</span> <span class="o">=</span> <span class="s">"배송은 빨랐는데 포장이 엉망이라 상자가 찌그러져 왔어요. 제품 자체는 괜찮습니다."</span>
+
+<span class="n">response</span> <span class="o">=</span> <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"다음 상품 후기를 분석해 주세요. sentiment는 positive, negative, neutral 가운데 하나로, score는 1~5로 답하세요.</span><span class="se">\n\n</span><span class="si">{</span><span class="n">review</span><span class="si">}</span><span class="s">"</span><span class="p">}],</span>
+    <span class="nb">format</span><span class="o">=</span><span class="n">Review</span><span class="p">.</span><span class="n">model_json_schema</span><span class="p">(),</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">Review</span><span class="p">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">content</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">sentiment</span><span class="p">,</span> <span class="n">result</span><span class="p">.</span><span class="n">score</span><span class="p">,</span> <span class="n">result</span><span class="p">.</span><span class="n">keywords</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+  "sentiment": "negative",
+  "score": 2,
+  "keywords": ["빠르게 배송", "포장이 엉망", "상자가 찌그러져 왔어요", "제품 자체는 괜찮습니다"]
+}
+negative 2 ['빠르게 배송', '포장이 엉망', '상자가 찌그러져 왔어요', '제품 자체는 괜찮습니다']
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">model_validate_json()</code>은 답이 정의한 모양과 다르면 오류를 낸다. 여러 건을 처리할 때는 이 오류를 잡아 다시 묻거나 따로 모아 두면 된다.</p>
+
+<h2 id="다른-컴퓨터의-ollama에-붙기">다른 컴퓨터의 Ollama에 붙기</h2>
+
+<p>Ollama를 서버나 도커에서 따로 돌리고 있다면 <code class="language-plaintext highlighter-rouge">Client</code>에 주소를 준다. 환경 변수 <code class="language-plaintext highlighter-rouge">OLLAMA_HOST</code>에 주소를 넣어 두면 위의 <code class="language-plaintext highlighter-rouge">ollama.chat()</code> 같은 함수들도 그 주소로 간다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">ollama</span> <span class="kn">import</span> <span class="n">Client</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s">"http://192.168.0.10:11434"</span><span class="p">)</span>
+<span class="n">client</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s">"qwen2.5:3b"</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"안녕"</span><span class="p">}])</span>
+</code></pre></div></div>
+
+<h2 id="rest-api로-직접-부르기">REST API로 직접 부르기</h2>
+
+<p>Ollama는 <code class="language-plaintext highlighter-rouge">11434</code> 포트에서 HTTP API를 연다. 라이브러리 없이 <code class="language-plaintext highlighter-rouge">requests</code>로도 부를 수 있어서, 다른 언어나 도구와 붙일 때 이 방식을 알아 두면 좋다. <code class="language-plaintext highlighter-rouge">stream</code>을 <code class="language-plaintext highlighter-rouge">False</code>로 주지 않으면 답이 여러 줄의 JSON으로 나뉘어 온다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">requests</span>
+
+<span class="n">host</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="n">environ</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"OLLAMA_HOST"</span><span class="p">,</span> <span class="s">"http://localhost:11434"</span><span class="p">)</span>
+
+<span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s">/api/chat"</span><span class="p">,</span>
+    <span class="n">json</span><span class="o">=</span><span class="p">{</span>
+        <span class="s">"model"</span><span class="p">:</span> <span class="s">"qwen2.5:3b"</span><span class="p">,</span>
+        <span class="s">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"한국의 수도는 어디인가요? 한 문장으로 답해 주세요."</span><span class="p">}],</span>
+        <span class="s">"stream"</span><span class="p">:</span> <span class="bp">False</span><span class="p">,</span>
+        <span class="s">"options"</span><span class="p">:</span> <span class="p">{</span><span class="s">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+    <span class="p">},</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">res</span><span class="p">.</span><span class="n">json</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s">"message"</span><span class="p">][</span><span class="s">"content"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>200 한국의 수도는 서울입니다.
+['created_at', 'done', 'done_reason', 'eval_count', 'eval_duration', 'load_duration', 'message', 'model', 'prompt_eval_cached_count', 'prompt_eval_count', 'prompt_eval_duration', 'total_duration']
+</code></pre></div></div>
+
+<h2 id="없는-모델을-부르면">없는 모델을 부르면</h2>
+
+<p>모델 이름을 틀리거나 아직 받지 않은 모델을 부르면 <code class="language-plaintext highlighter-rouge">ResponseError</code>가 난다. 상태 코드와 메시지로 원인을 알 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">ollama</span><span class="p">.</span><span class="n">chat</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s">"no-such-model"</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s">"role"</span><span class="p">:</span> <span class="s">"user"</span><span class="p">,</span> <span class="s">"content"</span><span class="p">:</span> <span class="s">"안녕"</span><span class="p">}])</span>
+<span class="k">except</span> <span class="n">ollama</span><span class="p">.</span><span class="n">ResponseError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">e</span><span class="p">.</span><span class="n">error</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>404 model 'no-such-model' not found
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ollama.pull("모델이름")</code>으로 코드에서 모델을 받게 할 수도 있다.</p>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>모델 목록</td>
+      <td><code class="language-plaintext highlighter-rouge">ollama.list().models</code></td>
+    </tr>
+    <tr>
+      <td>대화</td>
+      <td><code class="language-plaintext highlighter-rouge">ollama.chat(model=..., messages=[...])</code> 후 <code class="language-plaintext highlighter-rouge">.message.content</code></td>
+    </tr>
+    <tr>
+      <td>역할과 말투</td>
+      <td><code class="language-plaintext highlighter-rouge">{"role": "system", "content": ...}</code>를 맨 앞에</td>
+    </tr>
+    <tr>
+      <td>대화 이어 가기</td>
+      <td>주고받은 메시지를 목록에 쌓아 매번 보냄</td>
+    </tr>
+    <tr>
+      <td>스트리밍</td>
+      <td><code class="language-plaintext highlighter-rouge">stream=True</code> 후 <code class="language-plaintext highlighter-rouge">for chunk in ...</code></td>
+    </tr>
+    <tr>
+      <td>한 번 묻기</td>
+      <td><code class="language-plaintext highlighter-rouge">ollama.generate(model=..., prompt=...)</code> 후 <code class="language-plaintext highlighter-rouge">.response</code></td>
+    </tr>
+    <tr>
+      <td>JSON 답</td>
+      <td><code class="language-plaintext highlighter-rouge">format=스키마</code>, <code class="language-plaintext highlighter-rouge">Model.model_validate_json()</code></td>
+    </tr>
+    <tr>
+      <td>다른 주소</td>
+      <td><code class="language-plaintext highlighter-rouge">Client(host=...)</code> 또는 환경 변수 <code class="language-plaintext highlighter-rouge">OLLAMA_HOST</code></td>
+    </tr>
+    <tr>
+      <td>HTTP로 직접</td>
+      <td><code class="language-plaintext highlighter-rouge">POST /api/chat</code>, <code class="language-plaintext highlighter-rouge">"stream": False</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>로컬 모델은 API 요금이 들지 않고 데이터가 밖으로 나가지 않는다는 장점이 있지만, 작은 모델일수록 사실을 지어내는 일이 잦다. 답을 그대로 믿기보다 요약, 분류, 형식 바꾸기처럼 내가 준 내용 안에서 일하게 하는 것이 좋은 쓰임새다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>파이썬에서 Ollama 모델을 부르려면 무엇을 설치하나?</h3>
+<p>Ollama 프로그램을 설치해 실행해 두고, 파이썬에서는 <code class="language-plaintext highlighter-rouge">pip install ollama</code>로 라이브러리를 설치한다. <code class="language-plaintext highlighter-rouge">ollama.chat(model="모델이름", messages=[...])</code>로 부른다.</p>
+
+
+<h3>GGUF 파일로 만든 내 모델도 파이썬에서 부를 수 있나?</h3>
+<p>된다. <code class="language-plaintext highlighter-rouge">ollama create 이름 -f Modelfile</code>로 만든 모델은 <code class="language-plaintext highlighter-rouge">ollama list</code>에 나오고, 파이썬에서도 <code class="language-plaintext highlighter-rouge">model="이름"</code>으로 똑같이 부른다.</p>
+
+
+<h3>다른 컴퓨터나 도커에서 실행 중인 Ollama에 붙으려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">ollama.Client(host="http://주소:11434")</code>로 클라이언트를 만들거나, 환경 변수 <code class="language-plaintext highlighter-rouge">OLLAMA_HOST</code>에 주소를 넣는다. 기본값은 <code class="language-plaintext highlighter-rouge">http://localhost:11434</code>다.</p>
+
+
+<h3>답을 JSON으로 받을 수 있나?</h3>
+<p>된다. <code class="language-plaintext highlighter-rouge">format</code>에 JSON 스키마를 주면 그 모양에 맞춰 답한다. pydantic 모델의 <code class="language-plaintext highlighter-rouge">model_json_schema()</code>를 넘기고, 받은 답을 <code class="language-plaintext highlighter-rouge">model_validate_json()</code>으로 검사하면 편하다.</p>
+
+
+<h3>같은 질문에 답이 매번 다르다. 고정할 수 있나?</h3>
+<p><code class="language-plaintext highlighter-rouge">options={"temperature": 0}</code>을 주면 거의 같은 답이 나온다. <code class="language-plaintext highlighter-rouge">seed</code>도 함께 지정하면 더 안정적이다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://github.com/ollama/ollama-python">https://github.com/ollama/ollama-python</a></li>
+<li><a href="https://github.com/ollama/ollama/blob/main/docs/api.md">https://github.com/ollama/ollama/blob/main/docs/api.md</a></li>
+<li><a href="https://ollama.com/library/qwen2.5">https://ollama.com/library/qwen2.5</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#llm" class="page__taxonomy-item" rel="tag">llm</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#ml" class="page__taxonomy-item" rel="tag">ml</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Ollama%EB%A5%BC+%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%97%90%EC%84%9C+%EC%93%B0%EA%B8%B0+-+ollama+%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC%EC%99%80+REST+API%EB%A1%9C+%EB%A1%9C%EC%BB%AC+LLM+%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fml%2Follama-python%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Follama-python%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Follama-python%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/python-pptx-table/" class="pagination--pager" title="python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로
+">이전</a>
+    
+    
+      <a href="/quant/cagr-calc/" class="pagination--pager" title="CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/ml/llama-cpp-python/">llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버</a><time datetime="2026-11-15T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/ml/gguf-quantization/">GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기</a><time datetime="2026-10-12T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/ml/gguf-llm-en/">Running LLM locally with GGUF files</a><time datetime="2024-05-01T00:00:00+09:00">2024.05</time></li>
+        
+          <li><a href="/ml/gguf-llm/">GGUF 파일로 로컬에서 LLM 실행하기</a><time datetime="2024-04-28T00:00:00+09:00">2024.04</time></li>
+        
+          <li><a href="/ml/ggml-gguf/">LLM 모델 저장 형식 GGML, GGUF</a><time datetime="2023-12-21T00:00:00+09:00">2023.12</time></li>
+        
+          <li><a href="/ml/lazypredict-regression/">Lazypredict를 이용해 ML모델 선택하기(Regression)</a><time datetime="2022-10-16T00:00:00+09:00">2022.10</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/ml/ollama-python/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/ml/ollama-python"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

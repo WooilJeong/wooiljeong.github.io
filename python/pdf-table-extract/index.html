@@ -1,0 +1,879 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기 - 정우일 블로그</title>
+<meta name="description" content="PDF 안의 표를 파이썬으로 뽑아 판다스 데이터프레임과 엑셀 파일로 만드는 방법을 pdfplumber의 extract_tables와 PyMuPDF의 find_tables로 실행 결과와 함께 정리했다. 여러 쪽에 걸친 표를 합치는 방법도 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdf-table-extract/">
+
+
+  <meta property="og:description" content="PDF 안의 표를 파이썬으로 뽑아 판다스 데이터프레임과 엑셀 파일로 만드는 방법을 pdfplumber의 extract_tables와 PyMuPDF의 find_tables로 실행 결과와 함께 정리했다. 여러 쪽에 걸친 표를 합치는 방법도 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-19T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdf-table-extract/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdf-table-extract/"},
+    "headline": "Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기",
+    "description": "PDF 안의 표를 파이썬으로 뽑아 판다스 데이터프레임과 엑셀 파일로 만드는 방법을 pdfplumber의 extract_tables와 PyMuPDF의 find_tables로 실행 결과와 함께 정리했다. 여러 쪽에 걸친 표를 합치는 방법도 담았다.",
+    
+    "datePublished": "2026-10-19T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "PDF의 표를 엑셀로 옮기려면 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "pdfplumber의 page.extract_tables()나 PyMuPDF의 page.find_tables()로 표를 읽어 데이터프레임으로 만든 뒤 to_excel()로 저장한다."}},
+      {"@type": "Question", "name": "pdfplumber와 PyMuPDF 중 무엇을 쓰면 좋은가?", "acceptedAnswer": {"@type": "Answer", "text": "PyMuPDF는 빠르고 to_pandas()로 바로 데이터프레임이 된다. pdfplumber는 표를 찾는 기준을 세밀하게 바꿀 수 있어서 선이 없는 표처럼 까다로운 경우에 조정하기 좋다. 먼저 PyMuPDF로 해 보고 결과가 어긋나면 pdfplumber로 바꾸는 순서를 권한다."}},
+      {"@type": "Question", "name": "스캔한 PDF의 표도 뽑을 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "이 방법으로는 안 된다. 스캔한 PDF는 글자가 그림으로 들어 있어서 OCR로 글자를 먼저 인식해야 한다."}},
+      {"@type": "Question", "name": "숫자에 쉼표가 붙어 문자열로 나온다. 어떻게 숫자로 바꾸나?", "acceptedAnswer": {"@type": "Answer", "text": "df[열] = pd.to_numeric(df[열].str.replace(\",\", \"\"))처럼 쉼표를 지운 뒤 숫자로 바꾼다."}},
+      {"@type": "Question", "name": "선이 없는 표는 왜 잘 안 잡히나?", "acceptedAnswer": {"@type": "Answer", "text": "두 라이브러리 모두 기본으로 표의 선을 보고 칸을 나눈다. 선이 없으면 pdfplumber에서 table_settings={\"vertical_strategy\": \"text\", \"horizontal_strategy\": \"text\"}처럼 글자 위치로 칸을 나누게 바꾼다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기">
+    <meta itemprop="description" content="PDF에서 텍스트 추출하기에서 글자를 뽑는 방법을 다뤘는데, 실무에서 더 자주 필요한 것은 PDF 안의 표를 엑셀로 옮기는 일이다. 텍스트로 뽑으면 칸이 뒤섞여 다시 정리하기 어렵다. 이번에는 표를 표 그대로 꺼내 판다스 데이터프레임과 엑셀 파일로 만드는 방법을 pdfplumber와 PyMuPDF 두 가지로 정리한다.">
+    <meta itemprop="datePublished" content="October 19, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-pdf-만들기">예제 PDF 만들기</a></li>
+  <li><a href="#pdfplumber로-표-뽑기">pdfplumber로 표 뽑기</a></li>
+  <li><a href="#pymupdf로-표-뽑기">PyMuPDF로 표 뽑기</a></li>
+  <li><a href="#여러-쪽에-걸친-표-합치기">여러 쪽에 걸친 표 합치기</a></li>
+  <li><a href="#숫자로-바꾸고-엑셀로-저장하기">숫자로 바꾸고 엑셀로 저장하기</a></li>
+  <li><a href="#잘-안-될-때">잘 안 될 때</a>
+    <ul>
+      <li><a href="#선이-없는-표">선이 없는 표</a></li>
+      <li><a href="#표가-안-잡히거나-엉뚱한-곳이-잡힐-때">표가 안 잡히거나 엉뚱한 곳이 잡힐 때</a></li>
+      <li><a href="#스캔한-pdf">스캔한 PDF</a></li>
+    </ul>
+  </li>
+  <li><a href="#어떤-것을-쓸까">어떤 것을 쓸까</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><a href="/python/pdf-to-text/">PDF에서 텍스트 추출하기</a>에서 글자를 뽑는 방법을 다뤘는데, 실무에서 더 자주 필요한 것은 PDF 안의 표를 엑셀로 옮기는 일이다. 텍스트로 뽑으면 칸이 뒤섞여 다시 정리하기 어렵다. 이번에는 표를 표 그대로 꺼내 판다스 데이터프레임과 엑셀 파일로 만드는 방법을 pdfplumber와 PyMuPDF 두 가지로 정리한다.</p>
+
+<p>이 글의 코드는 pdfplumber 0.11.11, PyMuPDF 2.2, pandas 3.1.2에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pdfplumber pymupdf pandas openpyxl
+</code></pre></div></div>
+
+<h2 id="예제-pdf-만들기">예제 PDF 만들기</h2>
+
+<p>표가 들어 있는 PDF가 있다면 이 단계는 건너뛰어도 된다. 여기서는 결과를 눈으로 확인할 수 있게, PyMuPDF의 <code class="language-plaintext highlighter-rouge">Story</code>로 HTML 표를 PDF에 그려 연습용 파일을 만든다. 첫 쪽에 지점별 매출 표, 둘째 쪽에 그 표가 이어지는 모양이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pymupdf</span>
+
+<span class="n">style</span> <span class="o">=</span> <span class="s">"table {border-collapse: collapse;} th, td {border: 1px solid #555; padding: 4px 8px;}"</span>
+
+<span class="k">def</span> <span class="nf">table_html</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+    <span class="n">head</span> <span class="o">=</span> <span class="s">"&lt;tr&gt;&lt;th&gt;지점&lt;/th&gt;&lt;th&gt;1월&lt;/th&gt;&lt;th&gt;2월&lt;/th&gt;&lt;th&gt;3월&lt;/th&gt;&lt;/tr&gt;"</span> <span class="k">if</span> <span class="n">header</span> <span class="k">else</span> <span class="s">""</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="s">""</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="s">"&lt;tr&gt;"</span> <span class="o">+</span> <span class="s">""</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s">"&lt;td&gt;</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s">&lt;/td&gt;"</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="p">)</span> <span class="o">+</span> <span class="s">"&lt;/tr&gt;"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s">"&lt;table&gt;</span><span class="si">{</span><span class="n">head</span><span class="si">}{</span><span class="n">body</span><span class="si">}</span><span class="s">&lt;/table&gt;"</span>
+
+<span class="n">pages</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s">"&lt;h2&gt;지점별 매출&lt;/h2&gt;&lt;p&gt;단위: 원&lt;/p&gt;"</span> <span class="o">+</span> <span class="n">table_html</span><span class="p">([</span>
+        <span class="p">[</span><span class="s">"강남"</span><span class="p">,</span> <span class="s">"1,250,000"</span><span class="p">,</span> <span class="s">"1,380,000"</span><span class="p">,</span> <span class="s">"990,000"</span><span class="p">],</span>
+        <span class="p">[</span><span class="s">"홍대"</span><span class="p">,</span> <span class="s">"870,000"</span><span class="p">,</span> <span class="s">"910,000"</span><span class="p">,</span> <span class="s">"1,120,000"</span><span class="p">],</span>
+    <span class="p">]),</span>
+    <span class="s">"&lt;p&gt;(앞 쪽에서 이어짐)&lt;/p&gt;"</span> <span class="o">+</span> <span class="n">table_html</span><span class="p">([</span>
+        <span class="p">[</span><span class="s">"잠실"</span><span class="p">,</span> <span class="s">"1,430,000"</span><span class="p">,</span> <span class="s">"1,205,000"</span><span class="p">,</span> <span class="s">"1,510,000"</span><span class="p">],</span>
+        <span class="p">[</span><span class="s">"판교"</span><span class="p">,</span> <span class="s">"640,000"</span><span class="p">,</span> <span class="s">"720,000"</span><span class="p">,</span> <span class="s">"580,000"</span><span class="p">],</span>
+    <span class="p">]),</span>
+<span class="p">]</span>
+
+<span class="n">writer</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">DocumentWriter</span><span class="p">(</span><span class="s">"sales.pdf"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">html</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">:</span>
+    <span class="n">story</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Story</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">user_css</span><span class="o">=</span><span class="n">style</span><span class="p">)</span>
+    <span class="n">device</span> <span class="o">=</span> <span class="n">writer</span><span class="p">.</span><span class="n">begin_page</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="n">paper_rect</span><span class="p">(</span><span class="s">"a4"</span><span class="p">))</span>
+    <span class="n">story</span><span class="p">.</span><span class="n">place</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="n">paper_rect</span><span class="p">(</span><span class="s">"a4"</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="o">-</span><span class="mi">60</span><span class="p">))</span>
+    <span class="n">story</span><span class="p">.</span><span class="n">draw</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">end_page</span><span class="p">()</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"sales.pdf"</span><span class="p">).</span><span class="n">page_count</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-10-19-pdf-table-extract/page1.png" alt="예제 PDF의 첫 쪽" class="align-center" /></p>
+
+<p>먼저 텍스트로만 뽑으면 어떻게 나오는지 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"sales.pdf"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_text</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>지점별 매출
+단위: 원
+지점
+1월
+2월
+3월
+강남
+1,250,000
+1,380,000
+990,000
+홍대
+870,000
+910,000
+1,120,000
+</code></pre></div></div>
+
+<p>칸의 구분이 줄바꿈과 섞여 버려서, 이것을 다시 표로 맞추는 일은 번거롭다. 표 추출 기능을 쓰는 이유다.</p>
+
+<h2 id="pdfplumber로-표-뽑기">pdfplumber로 표 뽑기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">page.extract_tables()</code>는 쪽 안의 표를 모두 찾아, 표마다 “행의 목록”을 돌려준다. 각 행은 칸 값의 목록이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pdfplumber</span>
+
+<span class="k">with</span> <span class="n">pdfplumber</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"sales.pdf"</span><span class="p">)</span> <span class="k">as</span> <span class="n">pdf</span><span class="p">:</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">pdf</span><span class="p">.</span><span class="n">pages</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">tables</span> <span class="o">=</span> <span class="n">first</span><span class="p">.</span><span class="n">extract_tables</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tables</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">tables</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1
+['지점', '1월', '2월', '3월']
+['강남', '1,250,000', '1,380,000', '990,000']
+['홍대', '870,000', '910,000', '1,120,000']
+</code></pre></div></div>
+
+<p>첫 행을 머리글로 삼아 데이터프레임을 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">table</span> <span class="o">=</span> <span class="n">tables</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">columns</span><span class="o">=</span><span class="n">table</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">df</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   지점         1월         2월         3월
+0  강남  1,250,000  1,380,000    990,000
+1  홍대    870,000    910,000  1,120,000
+</code></pre></div></div>
+
+<h2 id="pymupdf로-표-뽑기">PyMuPDF로 표 뽑기</h2>
+
+<p>PyMuPDF는 <code class="language-plaintext highlighter-rouge">page.find_tables()</code>로 표를 찾고, 찾은 표마다 <code class="language-plaintext highlighter-rouge">to_pandas()</code>로 바로 데이터프레임을 만들 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"sales.pdf"</span><span class="p">)</span>
+<span class="n">found</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">find_tables</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">.</span><span class="n">tables</span><span class="p">),</span> <span class="n">found</span><span class="p">.</span><span class="n">tables</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">bbox</span><span class="p">)</span>
+<span class="n">found</span><span class="p">.</span><span class="n">tables</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">to_pandas</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1 (72.375, 138.2800048828125, 326.642578125, 208.67998657226562)
+   지점         1월         2월         3월
+0  강남  1,250,000  1,380,000    990,000
+1  홍대    870,000    910,000  1,120,000
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">bbox</code>는 표가 쪽에서 차지하는 위치(왼쪽, 위, 오른쪽, 아래)다. 한 쪽에 표가 여러 개일 때 어느 표인지 가려내는 데 쓴다. 표의 머리글은 <code class="language-plaintext highlighter-rouge">found.tables[0].header.names</code>로 따로 볼 수 있다.</p>
+
+<h2 id="여러-쪽에-걸친-표-합치기">여러 쪽에 걸친 표 합치기</h2>
+
+<p>보고서의 표는 쪽을 넘어 이어지는 경우가 많다. 쪽마다 표를 뽑아 이어 붙이면 되는데, 예제처럼 이어지는 쪽에 머리글이 없으면 첫 쪽의 머리글을 빌려 쓴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">header</span> <span class="o">=</span> <span class="bp">None</span>
+<span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">with</span> <span class="n">pdfplumber</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"sales.pdf"</span><span class="p">)</span> <span class="k">as</span> <span class="n">pdf</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">pdf</span><span class="p">.</span><span class="n">pages</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">page</span><span class="p">.</span><span class="n">extract_tables</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">header</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+                <span class="n">header</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">table</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+            <span class="k">elif</span> <span class="n">table</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">header</span><span class="p">:</span>     <span class="c1"># 이어지는 쪽에도 머리글이 있으면 건너뛴다
+</span>                <span class="n">rows</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">rows</span> <span class="o">=</span> <span class="n">table</span>
+            <span class="n">parts</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">header</span><span class="p">))</span>
+
+<span class="n">sales</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">sales</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   지점         1월         2월         3월
+0  강남  1,250,000  1,380,000    990,000
+1  홍대    870,000    910,000  1,120,000
+2  잠실  1,430,000  1,205,000  1,510,000
+3  판교    640,000    720,000    580,000
+</code></pre></div></div>
+
+<h2 id="숫자로-바꾸고-엑셀로-저장하기">숫자로 바꾸고 엑셀로 저장하기</h2>
+
+<p>PDF에서 뽑은 값은 모두 문자열이다. 쉼표를 지우고 숫자로 바꿔야 합계를 낼 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">month</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"1월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">,</span> <span class="s">"3월"</span><span class="p">]:</span>
+    <span class="n">sales</span><span class="p">[</span><span class="n">month</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="n">month</span><span class="p">].</span><span class="nb">str</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">","</span><span class="p">,</span> <span class="s">""</span><span class="p">))</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">sales</span><span class="p">.</span><span class="n">dtypes</span><span class="p">.</span><span class="n">to_dict</span><span class="p">())</span>
+<span class="n">sales</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">"지점"</span><span class="p">).</span><span class="nb">sum</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'지점': &lt;StringDtype(storage='python', na_value=nan)&gt;, '1월': dtype('int64'), '2월': dtype('int64'), '3월': dtype('int64')}
+1월    4190000
+2월    4215000
+3월    4200000
+dtype: int64
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">sales</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s">"sales_from_pdf.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"sales_from_pdf.xlsx"</span><span class="p">).</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(4, 4)
+</code></pre></div></div>
+
+<h2 id="잘-안-될-때">잘 안 될 때</h2>
+
+<h3 id="선이-없는-표">선이 없는 표</h3>
+
+<p>두 라이브러리 모두 기본으로 표의 선을 보고 칸을 나눈다. 선 없이 글자만 줄 맞춰 놓인 표는 pdfplumber에서 칸을 나누는 기준을 글자 위치로 바꿔 본다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">page</span><span class="p">.</span><span class="n">extract_tables</span><span class="p">(</span><span class="n">table_settings</span><span class="o">=</span><span class="p">{</span>
+    <span class="s">"vertical_strategy"</span><span class="p">:</span> <span class="s">"text"</span><span class="p">,</span>
+    <span class="s">"horizontal_strategy"</span><span class="p">:</span> <span class="s">"text"</span><span class="p">,</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<p>PyMuPDF에서는 <code class="language-plaintext highlighter-rouge">page.find_tables(strategy="text")</code>가 같은 역할을 한다.</p>
+
+<h3 id="표가-안-잡히거나-엉뚱한-곳이-잡힐-때">표가 안 잡히거나 엉뚱한 곳이 잡힐 때</h3>
+
+<p>pdfplumber의 <code class="language-plaintext highlighter-rouge">page.to_image().debug_tablefinder()</code>로 표를 어떻게 인식했는지 그림으로 볼 수 있다. 쪽의 일부만 잘라서 찾게 하려면 <code class="language-plaintext highlighter-rouge">page.crop((왼쪽, 위, 오른쪽, 아래)).extract_tables()</code>처럼 범위를 좁힌다.</p>
+
+<h3 id="스캔한-pdf">스캔한 PDF</h3>
+
+<p>글자가 그림으로 들어 있는 PDF는 텍스트도 표도 나오지 않는다. 첫 쪽에서 <code class="language-plaintext highlighter-rouge">page.get_text()</code>가 빈 문자열이면 스캔본일 가능성이 높다. OCR로 글자를 먼저 인식해야 한다.</p>
+
+<h2 id="어떤-것을-쓸까">어떤 것을 쓸까</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>pdfplumber</th>
+      <th>PyMuPDF</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>표 찾기</td>
+      <td><code class="language-plaintext highlighter-rouge">page.extract_tables()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">page.find_tables()</code></td>
+    </tr>
+    <tr>
+      <td>데이터프레임으로</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.DataFrame(rows[1:], columns=rows[0])</code></td>
+      <td><code class="language-plaintext highlighter-rouge">table.to_pandas()</code></td>
+    </tr>
+    <tr>
+      <td>선 없는 표</td>
+      <td><code class="language-plaintext highlighter-rouge">table_settings</code>의 <code class="language-plaintext highlighter-rouge">"text"</code> 전략</td>
+      <td><code class="language-plaintext highlighter-rouge">strategy="text"</code></td>
+    </tr>
+    <tr>
+      <td>장점</td>
+      <td>인식 기준을 세밀하게 조정, 디버그 그림</td>
+      <td>빠름, 데이터프레임 변환이 간단</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>먼저 PyMuPDF로 해 보고, 칸이 어긋나면 pdfplumber로 기준을 조정하는 순서를 권한다. 예전 글에서 다룬 tabula-py도 표 추출에 쓸 수 있지만 자바가 설치돼 있어야 한다.</p>
+
+<p>PDF 파일을 합치거나 쪽을 나누는 방법은 <a href="/python/pdf-merge-split/">Python으로 PDF 합치기, 나누기, 회전하기</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>PDF의 표를 엑셀로 옮기려면 어떻게 하나?</h3>
+<p>pdfplumber의 <code class="language-plaintext highlighter-rouge">page.extract_tables()</code>나 PyMuPDF의 <code class="language-plaintext highlighter-rouge">page.find_tables()</code>로 표를 읽어 데이터프레임으로 만든 뒤 <code class="language-plaintext highlighter-rouge">to_excel()</code>로 저장한다.</p>
+
+
+<h3>pdfplumber와 PyMuPDF 중 무엇을 쓰면 좋은가?</h3>
+<p>PyMuPDF는 빠르고 <code class="language-plaintext highlighter-rouge">to_pandas()</code>로 바로 데이터프레임이 된다. pdfplumber는 표를 찾는 기준을 세밀하게 바꿀 수 있어서 선이 없는 표처럼 까다로운 경우에 조정하기 좋다. 먼저 PyMuPDF로 해 보고 결과가 어긋나면 pdfplumber로 바꾸는 순서를 권한다.</p>
+
+
+<h3>스캔한 PDF의 표도 뽑을 수 있나?</h3>
+<p>이 방법으로는 안 된다. 스캔한 PDF는 글자가 그림으로 들어 있어서 OCR로 글자를 먼저 인식해야 한다.</p>
+
+
+<h3>숫자에 쉼표가 붙어 문자열로 나온다. 어떻게 숫자로 바꾸나?</h3>
+<p><code class="language-plaintext highlighter-rouge">df[열] = pd.to_numeric(df[열].str.replace(",", ""))</code>처럼 쉼표를 지운 뒤 숫자로 바꾼다.</p>
+
+
+<h3>선이 없는 표는 왜 잘 안 잡히나?</h3>
+<p>두 라이브러리 모두 기본으로 표의 선을 보고 칸을 나눈다. 선이 없으면 pdfplumber에서 <code class="language-plaintext highlighter-rouge">table_settings={"vertical_strategy": "text", "horizontal_strategy": "text"}</code>처럼 글자 위치로 칸을 나누게 바꾼다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://github.com/jsvine/pdfplumber#extracting-tables">https://github.com/jsvine/pdfplumber#extracting-tables</a></li>
+<li><a href="https://pymupdf.readthedocs.io/en/latest/page.html#Page.find_tables">https://pymupdf.readthedocs.io/en/latest/page.html#Page.find_tables</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pdf" class="page__taxonomy-item" rel="tag">pdf</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python%EC%9C%BC%EB%A1%9C+PDF+%ED%91%9C+%EC%B6%94%EC%B6%9C%ED%95%98%EA%B8%B0+-+pdfplumber%2C+PyMuPDF%EB%A1%9C+%EB%8D%B0%EC%9D%B4%ED%84%B0%ED%94%84%EB%A0%88%EC%9E%84+%EB%A7%8C%EB%93%A4%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-table-extract%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-table-extract%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-table-extract%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/mdd-calc/" class="pagination--pager" title="MDD 뜻과 계산법 - 최대 낙폭을 엑셀처럼 손으로, 파이썬 pandas로 구하기
+">이전</a>
+    
+    
+      <a href="/python/openpyxl-install-error/" class="pagination--pager" title="openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdf-table-extract/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdf-table-extract"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

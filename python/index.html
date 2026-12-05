@@ -1,0 +1,2483 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python - 정우일 블로그</title>
+<meta name="description" content="Python 분류의 글 100편을 모았습니다. 최근 글: 큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python">
+<meta property="og:url" content="https://wooiljeong.github.io/python/">
+
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--category">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Python
+
+      
+    </h1>
+    
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/" class="active">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <div class="archive">
+    
+    
+
+<br>
+<section class="taxonomy__section">
+  <div class="entries-list">
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/excel-large-fast/" rel="permalink">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">10만 행 엑셀 파일을 파이썬으로 읽고 쓰는 속도를 openpyxl 기본 모드, read_only, write_only, pandas read_excel의 openpyxl과 calamine 엔진, xlsxwriter, CSV로 직접 재서 비교했다...</p>
+    <p class="archive__item-meta"><time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pptx-to-pdf-image/" rel="permalink">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬에서 LibreOffice headless로 pptx를 PDF로 변환하고, PyMuPDF로 슬라이드마다 PNG 이미지로 저장하는 방법을 정리했다. 윈도우 PowerPoint로 변환하는 코드와 리눅스 서버에서 한글이 사라지는 문제의 해결법(글...</p>
+    <p class="archive__item-meta"><time datetime="2026-12-03T00:00:00+09:00">2026년 12월 3일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/folium-marker-cluster/" rel="permalink">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 folium으로 지도에 마커와 팝업, 아이콘을 넣고, 점이 많을 때 MarkerCluster로 묶고, HeatMap과 원(Circle)을 그리고, 레이어를 켜고 끄고, HTML로 저장하는 방법을 실행 결과와 지도 화면으로 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-12-01T00:00:00+09:00">2026년 12월 1일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pandas-read-excel/" rel="permalink">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">pandas read_excel의 자주 쓰는 옵션을 예제 파일로 정리했다. sheet_name, header, skiprows, usecols, nrows, dtype으로 앞자리 0 지키기, na_values, 날짜 파싱, 병합 셀과 여러 줄 머...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-29T00:00:00+09:00">2026년 11월 29일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdf-extract-images/" rel="permalink">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬으로 PDF 안에 들어 있는 사진과 그림을 원본 파일 그대로 추출하는 방법을 PyMuPDF의 get_images, extract_image와 pypdf의 page.images로 정리했다. 작은 아이콘 거르기, 투명 배경(smask) 살리기,...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-27T00:00:00+09:00">2026년 11월 27일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pptx-template-replace/" rel="permalink">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">python-pptx로 PPT 템플릿 속 {{이름}} 같은 자리 표시를 실제 값으로 일괄 바꾸는 방법을 정리했다. run이 나뉘어 안 바뀌는 문제의 원인과 해결, 표와 그룹 도형 안 텍스트 처리, 서식 유지, 한 템플릿으로 여러 파일 만들기를 실...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-22T00:00:00+09:00">2026년 11월 22일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/distance-latlon/" rel="permalink">위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">위도 경도 두 지점의 거리를 파이썬으로 계산하는 방법을 하버사인 공식 직접 구현, pyproj Geod, geopy로 비교하고, 판다스로 여러 지점을 한 번에 계산해 가장 가까운 지점을 찾는 코드까지 실제 결과로 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-11-20T00:00:00+09:00">2026년 11월 20일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/openpyxl-formula/" rel="permalink">openpyxl 수식 넣기와 계산 결과 읽기 - data_only=True가 None일 때 해결법
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">openpyxl로 엑셀 셀에 SUM 같은 수식을 넣고, 수식의 계산 결과를 읽는 방법을 정리했다. 수식이 문자열로 읽히는 이유, data_only=True가 None을 주는 이유와 LibreOffice로 다시 계산해 값을 읽는 해결법, 한국어 함...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-18T00:00:00+09:00">2026년 11월 18일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/mcp-server-python/" rel="permalink">파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">공식 파이썬 SDK(mcp 패키지)로 엑셀과 CSV 파일을 읽어 요약해 주는 MCP 서버를 만들고, 같은 SDK의 클라이언트로 list_tools와 call_tool을 실행해 결과를 확인했다. FastMCP가 MCPServer로 바뀐 점과 디버그...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-17T00:00:00+09:00">2026년 11월 17일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/plotly-express/" rel="permalink">Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 plotly 사용법을 Plotly Express 기준으로 정리했다. 선, 막대, 산점도, 히스토그램을 한 줄로 그리고 색 구분, 한글 글꼴, write_html로 HTML 저장, kaleido와 크롬으로 write_image PNG 저장까...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-13T00:00:00+09:00">2026년 11월 13일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/excel-merge-files/" rel="permalink">파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">폴더 안의 엑셀 파일 여러 개를 파이썬 pandas로 한 시트에 합치는 방법을 정리했다. pathlib으로 파일 목록을 만들고 read_excel과 concat으로 합치며, 파일명 열 추가, 시트 여러 개 합치기, 열 이름이 다를 때 맞추기, 결...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-11T00:00:00+09:00">2026년 11월 11일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdf-korean-text/" rel="permalink">PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬으로 PDF 한글 텍스트를 추출할 때 글자가 깨지는 원인(ToUnicode 없는 글꼴), 읽는 순서가 뒤섞이는 문제, 2단 편집, 줄바꿈과 띄어쓰기 정리, 스캔본 판별을 PyMuPDF 중심으로 실행 결과와 함께 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-11-09T00:00:00+09:00">2026년 11월 9일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python-pptx-table/" rel="permalink">python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">python-pptx로 파워포인트 슬라이드에 표를 넣고 셀 글자, 정렬, 글꼴 크기, 배경색, 열 너비, 셀 병합을 지정하는 방법과 판다스 데이터프레임을 PPT 표로 바꾸는 함수, 행이 많을 때 여러 슬라이드로 나누는 방법을 실행 결과와 함께 정...</p>
+    <p class="archive__item-meta"><time datetime="2026-11-02T00:00:00+09:00">2026년 11월 2일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/images-to-pdf/" rel="permalink">Python으로 이미지 여러 장을 PDF 하나로 합치기 (Pillow, img2pdf, PyMuPDF)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">JPG, PNG 이미지 여러 장을 파이썬으로 PDF 파일 하나로 합치는 방법을 Pillow, img2pdf, PyMuPDF 세 가지로 정리했다. 파일 이름 순서 맞추기, 투명한 PNG 처리, A4 용지에 맞추기까지 실행 결과와 함께 담았다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-30T00:00:00+09:00">2026년 10월 30일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/wgs84-epsg/" rel="permalink">WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">WGS84 좌표계의 뜻과 EPSG:4326, 3857, 5179, 5186, 5181, 5174가 어떻게 다른지, 좌표 숫자만 보고 좌표계를 짐작하는 법, pyproj로 WGS84 좌표 변환할 때 위도와 경도 순서 함정까지 실제 결과로 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-28T00:00:00+09:00">2026년 10월 28일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/openpyxl-chart/" rel="permalink">Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">openpyxl로 엑셀 시트의 데이터를 막대, 꺾은선, 원 차트로 만들어 넣는 방법을 Reference, 차트 위치와 크기, 축 제목, 데이터 레이블 설정과 함께 실행 결과로 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-26T00:00:00+09:00">2026년 10월 26일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/openpyxl-install-error/" rel="permalink">openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">openpyxl 설치는 pip install openpyxl 한 줄이면 된다. 설치했는데 No module named ‘openpyxl’이 날 때, pandas가 openpyxl을 요구할 때, 인터넷 없는 PC에 수동 설치할 때, 회사 프록시나 ...</p>
+    <p class="archive__item-meta"><time datetime="2026-10-21T00:00:00+09:00">2026년 10월 21일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdf-table-extract/" rel="permalink">Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PDF 안의 표를 파이썬으로 뽑아 판다스 데이터프레임과 엑셀 파일로 만드는 방법을 pdfplumber의 extract_tables와 PyMuPDF의 find_tables로 실행 결과와 함께 정리했다. 여러 쪽에 걸친 표를 합치는 방법도 담았다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-19T00:00:00+09:00">2026년 10월 19일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pandas-excel-sheets/" rel="permalink">pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">pandas read_excel로 엑셀의 시트 하나, 여러 개, 전체를 읽어 하나로 합치는 방법과 ExcelWriter로 데이터프레임 여러 개를 시트별로 저장하고 기존 파일에 시트를 추가하는 방법을 실행 결과와 함께 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-15T00:00:00+09:00">2026년 10월 15일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python-pptx-chart/" rel="permalink">python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">python-pptx로 파워포인트 슬라이드에 막대, 꺾은선, 원 차트를 넣고 범례, 데이터 레이블, 색을 바꾸는 방법과 판다스 데이터프레임으로 차트를 만드는 방법, 이미 있는 차트의 숫자만 바꾸는 방법을 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-10T00:00:00+09:00">2026년 10월 10일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdf-merge-split/" rel="permalink">Python으로 PDF 합치기, 나누기, 회전하기 (pypdf)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">pypdf로 여러 PDF 파일을 하나로 합치고, 원하는 쪽만 뽑거나 한 쪽씩 나누고, 회전하고, 비밀번호를 걸고 푸는 방법을 실행 결과와 함께 정리했다. PyMuPDF로 하는 방법도 함께 담았다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-05T00:00:00+09:00">2026년 10월 5일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/openpyxl-style/" rel="permalink">Python openpyxl 셀 서식 지정하기 - 글꼴, 색, 테두리, 열 너비, 조건부 서식
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">openpyxl로 엑셀 셀의 글꼴, 배경색, 정렬, 테두리, 숫자 형식을 지정하고 열 너비 조절, 틀 고정, 조건부 서식까지 넣는 방법을 실행 결과와 함께 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2026-10-01T00:00:00+09:00">2026년 10월 1일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-fred-en/" rel="permalink">Python for FRED: Exploring Economic Data
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Using the Python PublicDataReader library, you can easily query the economy data provided by FRED.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-07-01T00:00:00+09:00">2023년 7월 1일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-fred/" rel="permalink">PublicDataReader - 주요 경제 지표 조회하기(feat.FRED)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 FRED에서 제공하는 경제 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-06-29T00:00:00+09:00">2023년 6월 29일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-ecos/" rel="permalink">PublicDataReader - ECOS 한국은행 경제통계 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 한국은행에서 제공하는 경제통계 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-03-19T00:00:00+09:00">2023년 3월 19일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-building-license/" rel="permalink">PublicDataReader - 건축인허가 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축인허가정보 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-03-19T00:00:00+09:00">2023년 3월 19일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/whisper-api/" rel="permalink">Whisper API Python 사용법
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬으로 쉽게 Whisper API(Speech to text)를 사용할 수 있습니다. 먼저 Whisper API가 무엇인지 알아보고, 파이썬으로 이 API를 사용할 수 있는 방법에 대해 살펴보겠습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-03-04T00:00:00+09:00">2023년 3월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdf-to-text/" rel="permalink">Python으로 PDF에서 텍스트 추출하기(pdf to text)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬으로 PDF에서 텍스트를 뽑는 방법을 PyMuPDF, pypdf(예전 PyPDF2), pdfminer.six, pdfplumber, tabula 다섯 가지 라이브러리의 예제 코드와 함께 비교했습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-03-04T00:00:00+09:00">2023년 3월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdf-to-image/" rel="permalink">Python으로 PDF를 이미지로 변환하기(pdf to image)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬으로 PDF의 각 쪽을 PNG, JPG 이미지로 바꾸는 방법입니다. 설치가 간단한 PyMuPDF와 poppler가 필요한 pdf2image 두 가지를 해상도 설정과 함께 정리했습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-03-04T00:00:00+09:00">2023년 3월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/chatgpt-api/" rel="permalink">ChatGPT API Python 사용법 (feat.DALL-E, Karlo)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬으로 쉽게 챗GPT API(ChatCompletions)를 사용할 수 있습니다. 먼저, 챗GPT API의 사용법을 간단히 알아보고, 이미지 생성을 위해 필요한 프롬프트를 자동으로 작성하는 방법을 설명합니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-03-04T00:00:00+09:00">2023년 3월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-land-ownership/" rel="permalink">PublicDataReader - 토지소유정보 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 토지소유정보 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-01-24T00:00:00+09:00">2023년 1월 24일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-land-forest-ledger/" rel="permalink">PublicDataReader - 토지대장 및 임야대장 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 토지임야정보 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-01-24T00:00:00+09:00">2023년 1월 24일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-housing-license/" rel="permalink">PublicDataReader - 주택인허가 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 주택인허가정보 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-01-24T00:00:00+09:00">2023년 1월 24일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pykakao-karlo/" rel="permalink">PyKakao - Python으로 카카오 Karlo API 사용하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-01-14T00:00:00+09:00">2023년 1월 14일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-code/" rel="permalink">PublicDataReader - 법정동코드와 행정동코드 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 법정동코드와 행정동코드를 쉽게 조회할 수 있습니다. 또, 행정동과 관할 법정동의 연결내용도 확인 가능합니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2023-01-04T00:00:00+09:00">2023년 1월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-kbland/" rel="permalink">PublicDataReader - KB부동산 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 KB부동산 데이터허브에서 제공하는 주택가격동향조사 데이터를 쉽게 조회할 수 있습니다. 인증키 발급 과정이 필요한 Open API와 달리 별도의 API 인증키가 필요하지 않습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-12-28T00:00:00+09:00">2022년 12월 28일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-nts/" rel="permalink">PublicDataReader - 사업자등록정보 진위확인 및 상태조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 간단하게 사업자등록정보의 진위를 확인하거나 상태를 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-12-20T00:00:00+09:00">2022년 12월 20일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pykakao-message/" rel="permalink">PyKakao - 파이썬으로 카카오톡 메시지 보내기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-12-18T00:00:00+09:00">2022년 12월 18일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pykakao-local/" rel="permalink">PyKakao - Python으로 카카오 로컬 API 사용하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-12-18T00:00:00+09:00">2022년 12월 18일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pykakao-kogpt/" rel="permalink">PyKakao - Python으로 카카오 KoGPT API 사용하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-12-18T00:00:00+09:00">2022년 12월 18일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pykakao-daum/" rel="permalink">PyKakao - Python으로 다음 검색 API 사용하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-12-18T00:00:00+09:00">2022년 12월 18일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-kamco/" rel="permalink">PublicDataReader -  캠코 공매물건 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 한국자산관리공사 캠코에서 제공하는 공매물건 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-12-02T00:00:00+09:00">2022년 12월 2일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pandas-multi-index/" rel="permalink">Pandas MultiIndex 컬럼 정렬 및 레벨 스왑 방법
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">보통 Pandas DataFrame을 다룰 때, 단일 레벨의 컬럼을 다루지만, 상황에 따라 다중 레벨로 이루어진 MultiIndex 컬럼을 다뤄야할 수도 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-11-27T00:00:00+09:00">2022년 11월 27일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-kosis-ex2/" rel="permalink">PublicDataReader - 미분양주택현황 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python 라이브러리 PublicDataReader를 이용하면 최신 지역별 주민등록인구 데이터를 쉽게 가져올 수 있다. 해당 데이터는 국가통계포털(KOSIS) 웹 사이트에 접속해 직접 조회할 수도 있지만, KOSIS 공유서비스 Open API를...</p>
+    <p class="archive__item-meta"><time datetime="2022-10-23T00:00:00+09:00">2022년 10월 23일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-kosis-ex1/" rel="permalink">PublicDataReader - 주민등록인구 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python 라이브러리 PublicDataReader를 이용하면 최신 지역별 주민등록인구 데이터를 쉽게 가져올 수 있다. 해당 데이터는 국가통계포털(KOSIS) 웹 사이트에 접속해 직접 조회할 수도 있지만, KOSIS 공유서비스 Open API를...</p>
+    <p class="archive__item-meta"><time datetime="2022-10-23T00:00:00+09:00">2022년 10월 23일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdr-kosis/" rel="permalink">PublicDataReader - KOSIS 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬으로 국가통계포털(KOSIS)에 수록된 데이터를 쉽게 조회할 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-10-21T00:00:00+09:00">2022년 10월 21일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/sphinx-quick-start/" rel="permalink">Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Sphinx를 이용하면 Python으로 작성한 모듈, 클래스 그리고 함수 등의 소스코드에 대한 정적 페이지(HTML)을 자동으로 만들 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-10-14T00:00:00+09:00">2022년 10월 14일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/autoviz-quick-start/" rel="permalink">Python AutoViz - 데이터 자동으로 시각화하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">AutoViz를 이용하면 데이터 전처리 및 시각화를 자동화할 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-10-14T00:00:00+09:00">2022년 10월 14일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pyscript/" rel="permalink">PyScript - 웹 브라우저에서 Python 실행하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python을 이용해 웹 브라우저에서 동작하는 간단한 애플리케이션을 만드는 방법에 대해 알아보자.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-10-03T00:00:00+09:00">2022년 10월 3일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/folium-naver-tiles/" rel="permalink">Python folium 네이버 지도를 배경으로 사용하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">공간정보를 Python으로 시각화할 수 있도록 도와주는 folium 라이브러리를 아래와 같이 설치한다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-10-01T00:00:00+09:00">2022년 10월 1일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/folium-google-tiles/" rel="permalink">Python folium 구글 지도를 배경으로 사용하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">공간정보를 Python으로 시각화할 수 있도록 도와주는 folium 라이브러리를 아래와 같이 설치한다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-10-01T00:00:00+09:00">2022년 10월 1일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/tistory/" rel="permalink">Python tistory 패키지로 블로그 자동화하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">tistory 라이브러리를 이용하면 Python으로 운영중인 티스토리 블로그를 자동화할 수 있습니다. 티스토리 계정 정보를 미리 설정해두면 자동으로 로그인하여 게시물을 작성할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-09-28T00:00:00+09:00">2022년 9월 28일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/openpyxl-usage/" rel="permalink">Python openpyxl 간단한 사용방법
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">openpyxl을 이용해 엑셀 통합 문서를 읽고, 쓰는 방법과 숫자 형식, 수식을 이용하는 방법을 알아보자. 또, 셀 병합 및 병합 해제 방법, 이미지 삽입 방법 그리고 행, 열 숨기기 방법도 살펴보자.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-09-25T00:00:00+09:00">2022년 9월 25일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/openpyxl-tutorial/" rel="permalink">Python openpyxl 설치 및 사용법
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">pip install openpyxl로 설치하고 버전을 확인하는 방법부터, 엑셀 파일(xlsx)을 만들고 읽고 저장하는 기본 사용법, 설치 후 ModuleNotFoundError가 날 때의 해결법까지 정리했다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-09-25T00:00:00+09:00">2022년 9월 25일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/openpyxl-pandas/" rel="permalink">Python openpyxl - DataFrame을 엑셀에 삽입하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Pandas로 직접 DataFrame을 엑셀 파일로 저장하는 기능을 제공해주기도 하지만, Openpyxl을 이용하면 자유도 높게 DataFrame을 엑셀 파일로 저장할 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-09-25T00:00:00+09:00">2022년 9월 25일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pynaver/" rel="permalink">PyNaver - 파이썬 네이버 API 라이브러리
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyNaver는 네이버 개발자 센터와 네이버 클라우드 플랫폼에서 제공하는 다양한 API를 파이썬으로 쉽게 사용할 수 있도록 해주는 라이브러리입니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-09-03T00:00:00+09:00">2022년 9월 3일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/google-streetview-api/" rel="permalink">Google API - 위경도 좌표로 스트리트뷰 사진 가져오기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Google Street View API
+
+</p>
+    <p class="archive__item-meta"><time datetime="2022-08-11T00:00:00+09:00">2022년 8월 11일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/google-elevation-api/" rel="permalink">Google API - 위경도 좌표로 해발고도 구하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Google Elevation API
+
+</p>
+    <p class="archive__item-meta"><time datetime="2022-08-11T00:00:00+09:00">2022년 8월 11일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/shp-to-csv/" rel="permalink">Geopandas - shp 파일을 csv 파일로 컨버팅하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">geopandas 모듈을 이용하면 shp 파일을 csv 파일로 쉽게 변환할 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-08-01T00:00:00+09:00">2022년 8월 1일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/static-map/" rel="permalink">NAVER API - 정적 지도(Static Map)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">네이버 클라우드 플랫폼의 Static Map API를 이용하면 파이썬으로 네이버 지도 시각화 이미지를 만들 수 있다. 최대 월 이용한도 3,000,000건이 무료로 제공된다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-07-21T00:00:00+09:00">2022년 7월 21일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/reverse-geocoding/" rel="permalink">NAVER API - 리버스 지오코딩(Reverse Geocoding)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">좌표를 통해 주소 정보(법정동, 행정동, 지번주소, 도로명주소 등)를 반환해주는 Reverse Geocoding 기능을 네이버 클라우드 플랫폼에서 제공해주고 있다. 최대 월 이용한도 3,000,000건이 무료로 제공된다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-07-21T00:00:00+09:00">2022년 7월 21일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/geocoding/" rel="permalink">NAVER API - 지오코딩(Geocoding)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">주소의 텍스트를 입력받아 좌표를 포함한 상세정보들을 제공해주는 Geocoding 기능을 네이버 클라우드 플랫폼에서 제공해주고 있다. 최대 월 이용한도 3,000,000건이 무료로 제공된다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-07-21T00:00:00+09:00">2022년 7월 21일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/scraperapi/" rel="permalink">ScraperAPI - 파이썬 웹 스크래핑을 위한 프록시 API
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">ScraperAPI는 스크래핑하고자 하는 URL을 보내기만 하면 HTML 응답을 반환해주는 Proxy API이다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-07-12T00:00:00+09:00">2022년 7월 12일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python-pptx/" rel="permalink">python-pptx 파이썬으로 파워포인트 이용하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파워포인트 업무 자동화
+</p>
+    <p class="archive__item-meta"><time datetime="2022-07-06T00:00:00+09:00">2022년 7월 6일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/fastapi-image/" rel="permalink">FastAPI - Pillow Image List 전달하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">pillow 이미지 객체를 bytes 형식으로 변환하고, base64를 이용해 인코딩 및 디코딩하는 과정을 거치면 API를 통해 여러 이미지 데이터를 리스트에 담아 보낼 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-04-13T00:00:00+09:00">2022년 4월 13일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/mapboxgl/" rel="permalink">Python Mapboxgl로 지도 시각화하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">mapboxgl은 WGL과 Mapbox 벡터 타일을 사용하는 큰 규모의 데이터를 다루는 경우에 지도 시각화에 주로 사용하는 Folium 보다 훨씬 더 높은 성능을 자랑한다고 한다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-04-10T00:00:00+09:00">2022년 4월 10일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/mapboxgl_map/" rel="permalink">Mapboxgl - 서울 아파트 가격 3D 지도에 시각화하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Mapboxgl을 이용하여 2021년 1월 ~ 2022년 4월 초에 거래된 서울시 아파트의 실거래가를 바탕으로 법정동별 아파트 평균평당가 및 거래량을 3D 지도에 시각화해보자.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-04-03T00:00:00+09:00">2022년 4월 3일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/folium_vworld_dataapi/" rel="permalink">Folium - Vworld 데이터 시각화하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Vworld 오픈API의 데이터API에서 제공하는 연속지적도 서비스를 이용하여 데이터를 Folium 지도 위에 시각화하는 방법에 대해 알아보자.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-04-03T00:00:00+09:00">2022년 4월 3일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/folium_tiles/" rel="permalink">Folium - 배경지도 변경하기(feat.Vworld 오픈API)
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Folium에서 기본적으로 제공하는 타일을 이용하여 배경지도를 변경하는 방법과 Vworld에서 제공하는 OpenAPI를 이용하여 배경지도를 변경하는 방법에 대해 알아보자.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-04-03T00:00:00+09:00">2022년 4월 3일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/transform_coord/" rel="permalink">Python으로 좌표계 변환하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">좌표계 변환 기능 구현을 위한 예시 데이터는 지방행정 인허가 데이터개방의 일반음식점 관련 인허가 정보를 사용했다. 이 사이트에서는 중부원점TM(EPSG:2097) 좌표계를 기준으로 데이터를 제공하고 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-01-21T00:00:00+09:00">2022년 1월 21일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pykakao/" rel="permalink">PyKakao - 카카오 API 파이썬 라이브러리
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2022-01-16T00:00:00+09:00">2022년 1월 16일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/captcha-cracker/" rel="permalink">Python Captcha 인식 모델 만들기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">CaptchaCracker는 Captcha Image 인식을 위한 딥 러닝 모델 생성 기능과 적용 기능을 제공하는 오픈소스 파이썬 라이브러리입니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-12-24T00:00:00+09:00">2021년 12월 24일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python-bigquery/" rel="permalink">Python BigQuery 연동하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">.dataframe tbody tr th { vertical-align: top; }
+</p>
+    <p class="archive__item-meta"><time datetime="2021-12-20T00:00:00+09:00">2021년 12월 20일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/slack-bot/" rel="permalink">Python으로 Slack Bot 만들기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python과 Slack API를 이용하면 슬랙의 특정 채널에 자동으로 글을 올리는 Bot을 만들 수 있습니다. 먼저, Slack API 페이지에서 App을 생성하고, App 관련 권한 설정 작업을 진행합니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-12-15T00:00:00+09:00">2021년 12월 15일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/newsletter/" rel="permalink">Python 뉴스레터 서비스 만들기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python으로 정해진 시간에 자동으로 뉴스레터 컨텐츠를 만들어 메일로 발송하는 서비스를 만들어보자. 관심 키워드를 몇 가지 정해서 각각에 대한 네이버 뉴스 검색 결과를 정리해서 때마다 메일로 보내는 기능을 구현해볼 것이다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-12-12T00:00:00+09:00">2021년 12월 12일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/dropbox-sdk/" rel="permalink">Python Dropbox SDK 파일 업로드 및 다운로드 링크 반환
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">만료기한 없는 Access Token 발급받기
+</p>
+    <p class="archive__item-meta"><time datetime="2021-12-11T00:00:00+09:00">2021년 12월 11일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/sqlacodegen/" rel="permalink">Python MySQL 테이블 ORM model.py 자동 작성
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">이제 추출된 models.py 파일을 FastAPI 프로젝트 database 모듈에 복붙하여 CRUD를 하면 된다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-12-05T00:00:00+09:00">2021년 12월 5일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python-zip/" rel="permalink">Python 상위 경로 제외 파일 압축
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python 상위 경로 제외 파일 압축
+</p>
+    <p class="archive__item-meta"><time datetime="2021-12-05T00:00:00+09:00">2021년 12월 5일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python-logger/" rel="permalink">Python Custom Logger 만들기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">기본 logging 모듈 이용하기
+
+</p>
+    <p class="archive__item-meta"><time datetime="2021-09-12T00:00:00+09:00">2021년 9월 12일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/public_data_reader_03/" rel="permalink">PublicDataReader - 건축물대장 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축물대장정보 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-09-05T00:00:00+09:00">2021년 9월 5일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/public_data_reader_02/" rel="permalink">PublicDataReader - 상가업소 데이터 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 소상공인진흥공단 상가업소 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-09-05T00:00:00+09:00">2021년 9월 5일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/public_data_reader_01/" rel="permalink">PublicDataReader - 부동산 실거래가 조회하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 부동산 실거래가 데이터를 쉽게 조회할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-09-05T00:00:00+09:00">2021년 9월 5일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/kakao_local_api/" rel="permalink">카카오 로컬 API 파이썬 컨트롤러 만들기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">카카오 로컬 API 문서에 따르면 카카오 로컬(local) API는 키워드로 특정 장소 정보를 조회하거나, 좌표를 주소 또는 행정구역으로 변환하는 등 장소에 대한 정보를 제공한다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-02-11T00:00:00+09:00">2021년 2월 11일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/count_by_wgs84/" rel="permalink">WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">공공 데이터를 다루다 보면, WGS84 좌표계 즉, 위경도 좌표 정보가 포함되어 있는 경우가 종종 있다. 특정 위치를 기준으로 근거리 내에 관심 있는 관측치가 얼마나 존재하는지 또는 어디에 분포하는지 등을 확인하고 싶을때가 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2021-02-10T00:00:00+09:00">2021년 2월 10일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/naver_datalab_open_api/" rel="permalink">네이버 검색어 트렌드 분석 및 시각화하기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">네이버 데이터랩 오픈 API 서비스를 이용하면 Pandas DataFrame 형태로 검색어 트렌드 관련 데이터를 불러올 수 있다. 총 5개 주제어에 대한 검색어 그룹을 지정할 수 있고, 각 검색어 그룹은 주제어에 해당하는 최대 20개의 검색어를 ...</p>
+    <p class="archive__item-meta"><time datetime="2021-02-09T00:00:00+09:00">2021년 2월 9일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/mongodb-02/" rel="permalink">Python으로 MongoDB 이용하기 02
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">aggregate() 메서드를 이용해 MongoDB의 Collection에 존재하는 Documents들을 집계할 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2020-11-04T00:00:00+09:00">2020년 11월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/mongodb-01/" rel="permalink">Python으로 MongoDB 이용하기 01
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">PyMongo 라이브러리를 통해 Python으로 MongoDB를 이용할 수 있다. 우선, MongoDB를 로컬이나 클라우드 환경에 설치한 다음 PyMongo의 MongoClient 메서드를 이용해 DB에 연결할 수 있다.
+</p>
+    <p class="archive__item-meta"><time datetime="2020-11-04T00:00:00+09:00">2020년 11월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/plotly_03/" rel="permalink">플로틀리(Plotly) - Line Plot 그리기
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python 시각화 라이브러리 plotly의 express를 이용해서 Line Plot을 그려보겠습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2020-01-31T00:00:00+09:00">2020년 1월 31일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/plotly_02/" rel="permalink">플로틀리(Plotly) - Scatter Plot 그리기 02
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python 시각화 라이브러리 plotly의 express를 이용해서 Scatter Plot을 그려보겠습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2020-01-31T00:00:00+09:00">2020년 1월 31일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/plotly_01/" rel="permalink">플로틀리(Plotly) - Scatter Plot 그리기 01
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">Python 시각화 라이브러리 plotly의 express를 이용해서 Scatter Plot을 그려보겠습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2020-01-31T00:00:00+09:00">2020년 1월 31일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdpipe_02/" rel="permalink">pdpipe - Pandas DataFrame 전처리 자동화 02
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">pdpipe에는 Scikit-learn의 스케일러 메소드와 NLTK의 문자열 처리 메소드가 내장되어 있습니다. 따라서 데이터 스케일링과 문자열 처리에도 파이프라인을 심플하게 적용할 수 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2019-12-24T00:00:00+09:00">2019년 12월 24일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/pdpipe_01/" rel="permalink">pdpipe - Pandas DataFrame 전처리 자동화 01
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">데이터 분석가들은 일반적으로 데이터 전처리 작업에 오랜 시간을 소요한다고 알려져있습니다. 반복적이고 번거로운 데이터 전처리 작업을 직관적이고 쉽게 만들어줄 파이썬 라이브러리가 공개되어 직접 사용해본 후기를 소개해드리겠습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2019-12-24T00:00:00+09:00">2019년 12월 24일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python_std_library/" rel="permalink">python 표준 라이브러리 소개
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">‘/Users/wooil/opt/anaconda3/envs/wooil/bin:/Users/wooil/opt/anaconda3/condabin:/Users/wooil/opt/anaconda3/bin:/usr/local/bin:/usr/bin:/bi...</p>
+    <p class="archive__item-meta"><time datetime="2019-12-16T00:00:00+09:00">2019년 12월 16일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python_library/" rel="permalink">데이터 과학을 위한 파이썬 라이브러리 모음
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">데이터 분석에 필요한 파이썬 라이브러리들의 사용법을 지속적으로 업데이트할 예정입니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2019-12-16T00:00:00+09:00">2019년 12월 16일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/folium/" rel="permalink">folium - 스타벅스와 이디야 입지 시각화
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">“왜 스타벅스 옆에는 항상 토종 커피 브랜드 ‘이디야’가 있을까?”와 같은 뉴스 기사를 보면 이디야는 스타벅스와 같이 장사가 잘 되는 점포 인근에 위치해 있다고 합니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2019-10-04T00:00:00+09:00">2019년 10월 4일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/python_plotly/" rel="permalink">플로틀리(Plotly) - 파이썬 데이터 시각화
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">플로틀리(Plotly)는 캐나다 퀘벡 몬트리올에 본사를 두고있는 컴퓨팅 기술 회사로 온라인 데이터 분석 및 시각화 툴을 개발하고 있습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2019-09-30T00:00:00+09:00">2019년 9월 30일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/yes24_crawling_03/" rel="permalink">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">
+  베스트셀러 데이터 크롤링하기
+
+
+</p>
+    <p class="archive__item-meta"><time datetime="2019-09-26T00:00:00+09:00">2019년 9월 26일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/yes24_crawling_02/" rel="permalink">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 02
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">이전 포스팅 ‘파이썬을 이용한 YES24 데이터 크롤링 01’에서 데이터를 수집할 웹 사이트에 접속하여 크롤링할 위치를 확인하고, 파이썬 라이브러리인 requests와 BeautifulSoup4 설치 방법에 대해 살펴봤습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2019-06-17T00:00:00+09:00">2019년 6월 17일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/yes24_crawling_01/" rel="permalink">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 01
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">안녕하세요! 이번 튜토리얼에서는 파이썬을 이용하여 웹 데이터를 자동으로 수집하고, 이를 데이터 분석을 위한 형태의 파일로 추출하는 과정에 대해 차근차근 설명해드리도록 하겠습니다.
+</p>
+    <p class="archive__item-meta"><time datetime="2019-06-10T00:00:00+09:00">2019년 6월 10일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+    
+
+
+
+<div class="list__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title" itemprop="headline">
+      
+        <a href="/python/data_collecting_tutorial/" rel="permalink">퀀들(Quandl) - 파이썬 금융 데이터 수집
+</a>
+      
+    </h2>
+    
+    <p class="archive__item-excerpt" itemprop="description">이번 튜토리얼에서는 파이썬(Python) 환경에서 를 이용해 다양한 금융 데이터를 수집하는 방법에 대해 다뤄보겠습니다. 데이터를 수집한 뒤에는 간단한 시각화도 진행해보겠습니다. 끝으로 수집한 데이터를 CSV파일 형태로 저장하는 방법에 대해서도 소...</p>
+    <p class="archive__item-meta"><time datetime="2019-01-18T00:00:00+09:00">2019년 1월 18일</time><a href="/python/">python</a></p>
+  </article>
+</div>
+
+    
+  </div>
+  <a href="#page-title" class="back-to-top">맨 위로 이동
+    &uarr;</a>
+</section>
+  </div>
+</div>
+    </div>
+
+    
+    <!-- 구글 애드센스 시작 -->
+    <div align="center" style="margin: 1em 0;">
+    <ins class="adsbygoogle"
+         style="display:block; border-bottom: initial;"
+         data-ad-client="ca-pub-5083146661516357"
+         data-ad-format="auto"></ins>
+    </div>
+    <script>
+    (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+    <!-- 구글 애드센스 끝 -->
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

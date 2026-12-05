@@ -1,0 +1,946 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로 - 정우일 블로그</title>
+<meta name="description" content="python-pptx로 파워포인트 슬라이드에 표를 넣고 셀 글자, 정렬, 글꼴 크기, 배경색, 열 너비, 셀 병합을 지정하는 방법과 판다스 데이터프레임을 PPT 표로 바꾸는 함수, 행이 많을 때 여러 슬라이드로 나누는 방법을 실행 결과와 함께 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로">
+<meta property="og:url" content="https://wooiljeong.github.io/python/python-pptx-table/">
+
+
+  <meta property="og:description" content="python-pptx로 파워포인트 슬라이드에 표를 넣고 셀 글자, 정렬, 글꼴 크기, 배경색, 열 너비, 셀 병합을 지정하는 방법과 판다스 데이터프레임을 PPT 표로 바꾸는 함수, 행이 많을 때 여러 슬라이드로 나누는 방법을 실행 결과와 함께 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-02T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/python-pptx-table/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/python-pptx-table/"},
+    "headline": "python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로",
+    "description": "python-pptx로 파워포인트 슬라이드에 표를 넣고 셀 글자, 정렬, 글꼴 크기, 배경색, 열 너비, 셀 병합을 지정하는 방법과 판다스 데이터프레임을 PPT 표로 바꾸는 함수, 행이 많을 때 여러 슬라이드로 나누는 방법을 실행 결과와 함께 정리했다.",
+    
+    "datePublished": "2026-11-02T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "python-pptx에서 표는 어떻게 넣나?", "acceptedAnswer": {"@type": "Answer", "text": "slide.shapes.add_table(행 수, 열 수, 왼쪽, 위, 너비, 높이)로 표 도형을 넣고 .table로 표를 얻는다. 값은 table.cell(행, 열).text = \"값\"으로 넣는다."}},
+      {"@type": "Question", "name": "표 셀의 글꼴 크기와 정렬은 어떻게 바꾸나?", "acceptedAnswer": {"@type": "Answer", "text": "셀의 text_frame.paragraphs를 돌며 paragraph.font.size = Pt(12), paragraph.alignment = PP_ALIGN.CENTER를 지정한다. 세로 정렬은 cell.vertical_anchor = MSO_ANCHOR.MIDDLE이다."}},
+      {"@type": "Question", "name": "셀 병합은 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "table.cell(0, 0).merge(table.cell(0, 2))처럼 왼쪽 위 셀에서 오른쪽 아래 셀까지 합친다. 값은 왼쪽 위 셀에 넣는다."}},
+      {"@type": "Question", "name": "판다스 데이터프레임을 PPT 표로 넣을 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "직접 넣는 함수는 없다. df.columns를 머리글 행에, df.itertuples()로 각 행을 셀에 채우는 작은 함수를 만들어 쓴다. 이 글의 add_df_table()을 그대로 쓰면 된다."}},
+      {"@type": "Question", "name": "열 너비를 바꿨는데 표 전체 너비가 달라진다.", "acceptedAnswer": {"@type": "Answer", "text": "python-pptx의 표 너비는 열 너비의 합이다. add_table()에 준 너비는 열을 처음 똑같이 나눌 때만 쓰이므로, 열 너비를 바꿀 때는 합이 원하는 표 너비가 되도록 나눠 준다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로">
+    <meta itemprop="description" content="python-pptx로 표를 넣으려면 slide.shapes.add_table(행 수, 열 수, 왼쪽, 위, 너비, 높이).table로 표를 만들고 table.cell(행, 열).text에 값을 넣는다. 글꼴 크기와 정렬은 셀 안의 문단(paragraph)에, 배경색은 셀(cell.fill)에, 너비는 열(table.columns[i].width)에 지정한다. 슬라이드를 만드는 기본 사용법은 python-pptx 파이썬으로 파워포인트 이용하기에 있고, 이 글은 보고서에 쓸 만한 표를 만드는 데 집중한다.">
+    <meta itemprop="datePublished" content="November 02, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#python-pptx-표-넣기">python-pptx 표 넣기</a></li>
+  <li><a href="#셀-글자-정렬-글꼴-크기-배경색-바꾸기">셀 글자 정렬, 글꼴 크기, 배경색 바꾸기</a></li>
+  <li><a href="#열-너비와-행-높이-지정하기">열 너비와 행 높이 지정하기</a></li>
+  <li><a href="#셀-병합하기">셀 병합하기</a></li>
+  <li><a href="#판다스-데이터프레임을-ppt-표로-넣기">판다스 데이터프레임을 PPT 표로 넣기</a></li>
+  <li><a href="#행이-많을-때-여러-슬라이드로-나누기">행이 많을 때 여러 슬라이드로 나누기</a></li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a>
+    <ul>
+      <li><a href="#글꼴-크기를-줬는데-행-높이가-줄지-않는다">글꼴 크기를 줬는데 행 높이가 줄지 않는다</a></li>
+      <li><a href="#한글-글꼴을-지정하고-싶다">한글 글꼴을 지정하고 싶다</a></li>
+      <li><a href="#이미-있는-ppt의-표-찾기">이미 있는 PPT의 표 찾기</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>python-pptx로 표를 넣으려면 <code class="language-plaintext highlighter-rouge">slide.shapes.add_table(행 수, 열 수, 왼쪽, 위, 너비, 높이).table</code>로 표를 만들고 <code class="language-plaintext highlighter-rouge">table.cell(행, 열).text</code>에 값을 넣는다. 글꼴 크기와 정렬은 셀 안의 문단(<code class="language-plaintext highlighter-rouge">paragraph</code>)에, 배경색은 셀(<code class="language-plaintext highlighter-rouge">cell.fill</code>)에, 너비는 열(<code class="language-plaintext highlighter-rouge">table.columns[i].width</code>)에 지정한다. 슬라이드를 만드는 기본 사용법은 <a href="/python/python-pptx/">python-pptx 파이썬으로 파워포인트 이용하기</a>에 있고, 이 글은 보고서에 쓸 만한 표를 만드는 데 집중한다.</p>
+
+<p>이 글의 코드는 python-pptx 1.0.2, pandas 3.1.2에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 슬라이드 그림은 만들어진 파일을 LibreOffice로 열어 저장한 것이라 파워포인트에서 볼 때와 글꼴이 조금 다를 수 있다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>표 넣기</td>
+      <td><code class="language-plaintext highlighter-rouge">slide.shapes.add_table(rows, cols, x, y, w, h).table</code></td>
+    </tr>
+    <tr>
+      <td>값 넣기</td>
+      <td><code class="language-plaintext highlighter-rouge">table.cell(r, c).text = "값"</code></td>
+    </tr>
+    <tr>
+      <td>글꼴 크기, 굵게</td>
+      <td><code class="language-plaintext highlighter-rouge">paragraph.font.size = Pt(12)</code>, <code class="language-plaintext highlighter-rouge">paragraph.font.bold = True</code></td>
+    </tr>
+    <tr>
+      <td>가로 정렬</td>
+      <td><code class="language-plaintext highlighter-rouge">paragraph.alignment = PP_ALIGN.RIGHT</code></td>
+    </tr>
+    <tr>
+      <td>세로 정렬</td>
+      <td><code class="language-plaintext highlighter-rouge">cell.vertical_anchor = MSO_ANCHOR.MIDDLE</code></td>
+    </tr>
+    <tr>
+      <td>배경색</td>
+      <td><code class="language-plaintext highlighter-rouge">cell.fill.solid()</code>, <code class="language-plaintext highlighter-rouge">cell.fill.fore_color.rgb = RGBColor(...)</code></td>
+    </tr>
+    <tr>
+      <td>열 너비, 행 높이</td>
+      <td><code class="language-plaintext highlighter-rouge">table.columns[i].width</code>, <code class="language-plaintext highlighter-rouge">table.rows[i].height</code></td>
+    </tr>
+    <tr>
+      <td>셀 병합</td>
+      <td><code class="language-plaintext highlighter-rouge">table.cell(0, 0).merge(table.cell(0, 2))</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>python-pptx pandas
+</code></pre></div></div>
+
+<h2 id="python-pptx-표-넣기">python-pptx 표 넣기</h2>
+
+<p>제목만 있는 슬라이드(레이아웃 5번)에 4행 4열 표를 넣는다. 위치와 크기는 <code class="language-plaintext highlighter-rouge">Inches</code>(인치)나 <code class="language-plaintext highlighter-rouge">Cm</code>(센티미터)로 준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Inches</span><span class="p">,</span> <span class="n">Pt</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"지점별 매출"</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">[</span><span class="s">"지점"</span><span class="p">,</span> <span class="s">"1월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">,</span> <span class="s">"3월"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s">"강남"</span><span class="p">,</span> <span class="mi">1250000</span><span class="p">,</span> <span class="mi">1380000</span><span class="p">,</span> <span class="mi">990000</span><span class="p">],</span>
+    <span class="p">[</span><span class="s">"홍대"</span><span class="p">,</span> <span class="mi">870000</span><span class="p">,</span> <span class="mi">910000</span><span class="p">,</span> <span class="mi">1120000</span><span class="p">],</span>
+    <span class="p">[</span><span class="s">"잠실"</span><span class="p">,</span> <span class="mi">1430000</span><span class="p">,</span> <span class="mi">1205000</span><span class="p">,</span> <span class="mi">1510000</span><span class="p">],</span>
+<span class="p">]</span>
+
+<span class="n">frame</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_table</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.8</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">frame</span><span class="p">.</span><span class="n">table</span>
+
+<span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+        <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="p">,</span><span class="si">}</span><span class="s">"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span>
+
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"table_basic.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">rows</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">).</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>4 4 1,250,000
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cell.text</code>에는 문자열만 넣을 수 있다. 숫자는 <code class="language-plaintext highlighter-rouge">f"{value:,}"</code>처럼 천 단위 쉼표를 붙인 문자열로 바꿔 넣는다. 첫 행은 기본 표 스타일 때문에 자동으로 머리글 색이 칠해진다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-02-python-pptx-table/basic.png" alt="기본 표" class="align-center" /></p>
+
+<h2 id="셀-글자-정렬-글꼴-크기-배경색-바꾸기">셀 글자 정렬, 글꼴 크기, 배경색 바꾸기</h2>
+
+<p>셀 하나의 글자 서식은 셀 안의 문단마다 지정한다. <code class="language-plaintext highlighter-rouge">cell.text</code>로 넣은 글은 문단 하나다. 숫자 열은 오른쪽, 머리글은 가운데 정렬하고, 머리글 배경을 남색으로 칠한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx.dml.color</span> <span class="kn">import</span> <span class="n">RGBColor</span>
+<span class="kn">from</span> <span class="nn">pptx.enum.text</span> <span class="kn">import</span> <span class="n">PP_ALIGN</span><span class="p">,</span> <span class="n">MSO_ANCHOR</span>
+
+<span class="k">def</span> <span class="nf">style_cell</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">LEFT</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="n">cell</span><span class="p">.</span><span class="n">vertical_anchor</span> <span class="o">=</span> <span class="n">MSO_ANCHOR</span><span class="p">.</span><span class="n">MIDDLE</span>          <span class="c1"># 세로 가운데
+</span>    <span class="k">for</span> <span class="n">paragraph</span> <span class="ow">in</span> <span class="n">cell</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">:</span>
+        <span class="n">paragraph</span><span class="p">.</span><span class="n">alignment</span> <span class="o">=</span> <span class="n">align</span>
+        <span class="n">paragraph</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+        <span class="n">paragraph</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">bold</span> <span class="o">=</span> <span class="n">bold</span>
+        <span class="k">if</span> <span class="n">color</span><span class="p">:</span>
+            <span class="n">paragraph</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">color</span><span class="p">.</span><span class="n">rgb</span> <span class="o">=</span> <span class="n">color</span>
+    <span class="k">if</span> <span class="n">fill</span><span class="p">:</span>
+        <span class="n">cell</span><span class="p">.</span><span class="n">fill</span><span class="p">.</span><span class="n">solid</span><span class="p">()</span>
+        <span class="n">cell</span><span class="p">.</span><span class="n">fill</span><span class="p">.</span><span class="n">fore_color</span><span class="p">.</span><span class="n">rgb</span> <span class="o">=</span> <span class="n">fill</span>
+
+<span class="n">navy</span><span class="p">,</span> <span class="n">white</span> <span class="o">=</span> <span class="n">RGBColor</span><span class="p">(</span><span class="mh">0x1F</span><span class="p">,</span> <span class="mh">0x4E</span><span class="p">,</span> <span class="mh">0x78</span><span class="p">),</span> <span class="n">RGBColor</span><span class="p">(</span><span class="mh">0xFF</span><span class="p">,</span> <span class="mh">0xFF</span><span class="p">,</span> <span class="mh">0xFF</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">rows</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">)):</span>
+        <span class="n">cell</span> <span class="o">=</span> <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">style_cell</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">CENTER</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">navy</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">white</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">style_cell</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">RIGHT</span> <span class="k">if</span> <span class="n">c</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">CENTER</span><span class="p">)</span>
+
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"table_style.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">).</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">alignment</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RIGHT (3)
+</code></pre></div></div>
+
+<p>줄무늬 배경(한 행씩 번갈아 칠하는 것)은 <code class="language-plaintext highlighter-rouge">table.horz_banding = False</code>로 끌 수 있고, 첫 행 머리글 서식은 <code class="language-plaintext highlighter-rouge">table.first_row = False</code>로 끈다.</p>
+
+<h2 id="열-너비와-행-높이-지정하기">열 너비와 행 높이 지정하기</h2>
+
+<p>처음에는 표 너비가 열 개수로 똑같이 나뉜다. 지점 이름 열은 좁게, 숫자 열은 넓게 바꾼다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Emu</span>
+
+<span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="n">c</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">2.3</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">rows</span><span class="p">)):</span>
+    <span class="n">table</span><span class="p">.</span><span class="n">rows</span><span class="p">[</span><span class="n">r</span><span class="p">].</span><span class="n">height</span> <span class="o">=</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">col</span><span class="p">.</span><span class="n">width</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Emu</span><span class="p">(</span><span class="n">total</span><span class="p">).</span><span class="n">inches</span><span class="p">,</span> <span class="n">frame</span><span class="p">.</span><span class="n">width</span><span class="p">.</span><span class="n">inches</span><span class="p">)</span>
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"table_style.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>8.4 8.4
+</code></pre></div></div>
+
+<p>열 너비의 합(8.4인치)이 표 도형(<code class="language-plaintext highlighter-rouge">frame</code>)의 너비가 됐다. 처음 <code class="language-plaintext highlighter-rouge">add_table()</code>에 준 9인치는 열을 처음 나눌 때만 쓰인다. 표를 가운데에 두고 싶으면 <code class="language-plaintext highlighter-rouge">frame.left = (prs.slide_width - frame.width) // 2</code>처럼 위치를 다시 계산한다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-02-python-pptx-table/style.png" alt="서식과 열 너비를 바꾼 표" class="align-center" /></p>
+
+<h2 id="셀-병합하기">셀 병합하기</h2>
+
+<p>“상반기 실적”처럼 여러 열을 묶는 제목 칸이 필요할 때 셀을 합친다. 왼쪽 위 셀에서 <code class="language-plaintext highlighter-rouge">merge()</code>에 오른쪽 아래 셀을 주면 그 사이 칸이 모두 합쳐진다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"셀 병합"</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_table</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.8</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">2</span><span class="p">)).</span><span class="n">table</span>
+
+<span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">).</span><span class="n">merge</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>      <span class="c1"># 1열: 위아래 두 칸
+</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">).</span><span class="n">merge</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>      <span class="c1"># 1행: 2~4열
+</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="s">"지점"</span>
+<span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="s">"1분기 매출"</span>
+<span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">month</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="s">"1월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">,</span> <span class="s">"3월"</span><span class="p">],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="n">month</span>
+<span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([[</span><span class="s">"강남"</span><span class="p">,</span> <span class="s">"125"</span><span class="p">,</span> <span class="s">"138"</span><span class="p">,</span> <span class="s">"99"</span><span class="p">],</span> <span class="p">[</span><span class="s">"홍대"</span><span class="p">,</span> <span class="s">"87"</span><span class="p">,</span> <span class="s">"91"</span><span class="p">,</span> <span class="s">"112"</span><span class="p">]],</span> <span class="n">start</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+        <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="n">value</span>
+
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="n">cell</span> <span class="o">=</span> <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">cell</span><span class="p">.</span><span class="n">is_spanned</span><span class="p">:</span>                  <span class="c1"># 합쳐져 가려진 칸은 건너뛴다
+</span>            <span class="n">style_cell</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">CENTER</span><span class="p">)</span>
+
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"table_merge.pptx"</span><span class="p">)</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="n">is_merge_origin</span><span class="p">,</span> <span class="n">first</span><span class="p">.</span><span class="n">span_width</span><span class="p">,</span> <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">).</span><span class="n">is_spanned</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>True 3 True
+</code></pre></div></div>
+
+<p>합친 칸의 값은 왼쪽 위 셀(<code class="language-plaintext highlighter-rouge">is_merge_origin</code>)에 넣는다. 가려진 칸(<code class="language-plaintext highlighter-rouge">is_spanned</code>)에 넣은 값은 화면에 보이지 않는다. 합친 것을 풀려면 왼쪽 위 셀에서 <code class="language-plaintext highlighter-rouge">cell.split()</code>을 부른다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-02-python-pptx-table/merge.png" alt="셀을 병합한 표" class="align-center" /></p>
+
+<h2 id="판다스-데이터프레임을-ppt-표로-넣기">판다스 데이터프레임을 PPT 표로 넣기</h2>
+
+<p>실무에서는 판다스로 계산한 결과를 그대로 표로 옮기는 일이 많다. 데이터프레임을 받아 표를 만드는 함수를 만들어 두면 편하다. 숫자 열은 쉼표를 붙여 오른쪽 정렬한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="k">def</span> <span class="nf">add_df_table</span><span class="p">(</span><span class="n">slide</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">Inches</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">y</span><span class="o">=</span><span class="n">Inches</span><span class="p">(</span><span class="mf">1.6</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="n">Inches</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">row_height</span><span class="o">=</span><span class="n">Inches</span><span class="p">(</span><span class="mf">0.4</span><span class="p">),</span>
+                 <span class="n">font_size</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">col_widths</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="n">n_rows</span><span class="p">,</span> <span class="n">n_cols</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_table</span><span class="p">(</span><span class="n">n_rows</span><span class="p">,</span> <span class="n">n_cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">row_height</span> <span class="o">*</span> <span class="n">n_rows</span><span class="p">)</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">frame</span><span class="p">.</span><span class="n">table</span>
+    <span class="k">if</span> <span class="n">col_widths</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">col_widths</span><span class="p">):</span>
+            <span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="n">c</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="n">w</span>
+
+    <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">):</span>
+        <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">style_cell</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="n">font_size</span><span class="p">,</span> <span class="n">bold</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">CENTER</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">navy</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">white</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+            <span class="n">is_num</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+            <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="p">,.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">"</span> <span class="k">if</span> <span class="n">is_num</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="n">style_cell</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="n">font_size</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">RIGHT</span> <span class="k">if</span> <span class="n">is_num</span> <span class="k">else</span> <span class="n">PP_ALIGN</span><span class="p">.</span><span class="n">LEFT</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"단지"</span><span class="p">:</span> <span class="p">[</span><span class="s">"래미안"</span><span class="p">,</span> <span class="s">"자이"</span><span class="p">,</span> <span class="s">"힐스테이트"</span><span class="p">,</span> <span class="s">"푸르지오"</span><span class="p">,</span> <span class="s">"아이파크"</span><span class="p">],</span>
+    <span class="s">"전용면적"</span><span class="p">:</span> <span class="p">[</span><span class="mf">84.9</span><span class="p">,</span> <span class="mf">59.9</span><span class="p">,</span> <span class="mf">84.9</span><span class="p">,</span> <span class="mf">114.8</span><span class="p">,</span> <span class="mf">84.9</span><span class="p">],</span>
+    <span class="s">"거래금액(만원)"</span><span class="p">:</span> <span class="p">[</span><span class="mi">215000</span><span class="p">,</span> <span class="mi">138000</span><span class="p">,</span> <span class="mi">189500</span><span class="p">,</span> <span class="mi">262000</span><span class="p">,</span> <span class="mi">177000</span><span class="p">],</span>
+    <span class="s">"층"</span><span class="p">:</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"이번 달 실거래"</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">add_df_table</span><span class="p">(</span><span class="n">slide</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">col_widths</span><span class="o">=</span><span class="p">[</span><span class="n">Inches</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">2.5</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)])</span>
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"table_df.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">([</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['래미안', '85', '215,000', '12']
+</code></pre></div></div>
+
+<p>전용면적 <code class="language-plaintext highlighter-rouge">84.9</code>가 <code class="language-plaintext highlighter-rouge">85</code>로 반올림됐다. <code class="language-plaintext highlighter-rouge">{value:,.0f}</code>가 소수점을 버리기 때문이다. 소수점이 필요한 열이 있다면 열마다 형식을 다르게 줘야 한다. 형식을 함수 인자로 받게 고치거나, 넣기 전에 데이터프레임에서 문자열로 바꿔 두면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df_text</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="n">전용면적</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s">"전용면적"</span><span class="p">].</span><span class="nb">map</span><span class="p">(</span><span class="s">"{:.1f}㎡"</span><span class="p">.</span><span class="nb">format</span><span class="p">))</span>
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"이번 달 실거래"</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">add_df_table</span><span class="p">(</span><span class="n">slide</span><span class="p">,</span> <span class="n">df_text</span><span class="p">,</span> <span class="n">col_widths</span><span class="o">=</span><span class="p">[</span><span class="n">Inches</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">2.5</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)])</span>
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"table_df.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">([</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['래미안', '84.9㎡', '215,000', '12']
+</code></pre></div></div>
+
+<p>문자열로 바꾼 열은 왼쪽 정렬된다. 숫자처럼 오른쪽에 붙이고 싶으면 <code class="language-plaintext highlighter-rouge">style_cell()</code>로 그 열만 다시 정렬한다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-02-python-pptx-table/df.png" alt="데이터프레임으로 만든 표" class="align-center" /></p>
+
+<h2 id="행이-많을-때-여러-슬라이드로-나누기">행이 많을 때 여러 슬라이드로 나누기</h2>
+
+<p>표는 슬라이드 밖으로 넘쳐도 자동으로 나뉘지 않는다. 한 슬라이드에 들어갈 행 수를 정해 데이터프레임을 잘라 슬라이드마다 표를 넣는다. 머리글은 슬라이드마다 다시 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">big</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"순위"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span>
+    <span class="s">"지역"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s">"지역</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="mi">02</span><span class="n">d</span><span class="si">}</span><span class="s">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">24</span><span class="p">)],</span>
+    <span class="s">"거래량"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1000</span> <span class="o">-</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">37</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">23</span><span class="p">)],</span>
+<span class="p">})</span>
+
+<span class="k">def</span> <span class="nf">add_df_slides</span><span class="p">(</span><span class="n">prs</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">rows_per_slide</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+    <span class="n">pages</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">),</span> <span class="n">rows_per_slide</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pages</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">rows_per_slide</span><span class="p">]</span>
+        <span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+        <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s"> (</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">)</span><span class="si">}</span><span class="s">)"</span>
+        <span class="n">add_df_table</span><span class="p">(</span><span class="n">slide</span><span class="p">,</span> <span class="n">part</span><span class="p">,</span> <span class="n">row_height</span><span class="o">=</span><span class="n">Inches</span><span class="p">(</span><span class="mf">0.42</span><span class="p">))</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="n">add_df_slides</span><span class="p">(</span><span class="n">prs</span><span class="p">,</span> <span class="n">big</span><span class="p">,</span> <span class="s">"지역별 거래량"</span><span class="p">,</span> <span class="n">rows_per_slide</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"table_split.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">),</span> <span class="p">[</span><span class="n">s</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3 ['지역별 거래량 (1/3)', '지역별 거래량 (2/3)', '지역별 거래량 (3/3)']
+</code></pre></div></div>
+
+<p>23행이 10행, 10행, 3행으로 세 슬라이드에 나뉘었다. 4:3 기본 슬라이드에 글꼴 12pt, 행 높이 0.42인치로 10행을 넣으면 아래에 여유가 조금 남는다(아래 그림). 글꼴과 행 높이를 바꾸면 <code class="language-plaintext highlighter-rouge">rows_per_slide</code>도 다시 맞춘다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-02-python-pptx-table/split.png" alt="두 번째 슬라이드" class="align-center" /></p>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<h3 id="글꼴-크기를-줬는데-행-높이가-줄지-않는다">글꼴 크기를 줬는데 행 높이가 줄지 않는다</h3>
+
+<p>행 높이는 “최소 높이”다. 글자가 크거나 셀 안 여백이 크면 행이 저절로 늘어난다. 줄이려면 글꼴을 줄이거나 <code class="language-plaintext highlighter-rouge">cell.margin_top</code>, <code class="language-plaintext highlighter-rouge">cell.margin_bottom</code>을 <code class="language-plaintext highlighter-rouge">Pt(2)</code>처럼 작게 준다.</p>
+
+<h3 id="한글-글꼴을-지정하고-싶다">한글 글꼴을 지정하고 싶다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">paragraph.font.name = "맑은 고딕"</code>으로 지정한다. 다만 이 값은 라틴 글꼴 칸에 들어가서 파워포인트에 따라 한글에는 다른 글꼴이 쓰일 수 있다. 회사 양식이 있다면 양식 파일의 표 스타일과 테마 글꼴을 쓰는 편이 확실하다.</p>
+
+<h3 id="이미-있는-ppt의-표-찾기">이미 있는 PPT의 표 찾기</h3>
+
+<p>슬라이드의 도형 중 <code class="language-plaintext highlighter-rouge">shape.has_table</code>이 참인 것이 표다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"table_df.pptx"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">shapes</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_table</span><span class="p">:</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">shape</span><span class="p">.</span><span class="n">table</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">shape</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">rows</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">t</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">).</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Table 2 6 4 거래금액(만원)
+</code></pre></div></div>
+
+<p>같은 양식의 표에서 값만 매번 바꾸는 일이라면 <a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기</a>의 방법이 더 편하다. 숫자를 표 대신 그래프로 보여 주려면 <a href="/python/python-pptx-chart/">python-pptx로 파워포인트에 차트 넣기</a>를 보면 된다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>python-pptx에서 표는 어떻게 넣나?</h3>
+<p><code class="language-plaintext highlighter-rouge">slide.shapes.add_table(행 수, 열 수, 왼쪽, 위, 너비, 높이)</code>로 표 도형을 넣고 <code class="language-plaintext highlighter-rouge">.table</code>로 표를 얻는다. 값은 <code class="language-plaintext highlighter-rouge">table.cell(행, 열).text = "값"</code>으로 넣는다.</p>
+
+
+<h3>표 셀의 글꼴 크기와 정렬은 어떻게 바꾸나?</h3>
+<p>셀의 <code class="language-plaintext highlighter-rouge">text_frame.paragraphs</code>를 돌며 <code class="language-plaintext highlighter-rouge">paragraph.font.size = Pt(12)</code>, <code class="language-plaintext highlighter-rouge">paragraph.alignment = PP_ALIGN.CENTER</code>를 지정한다. 세로 정렬은 <code class="language-plaintext highlighter-rouge">cell.vertical_anchor = MSO_ANCHOR.MIDDLE</code>이다.</p>
+
+
+<h3>셀 병합은 어떻게 하나?</h3>
+<p><code class="language-plaintext highlighter-rouge">table.cell(0, 0).merge(table.cell(0, 2))</code>처럼 왼쪽 위 셀에서 오른쪽 아래 셀까지 합친다. 값은 왼쪽 위 셀에 넣는다.</p>
+
+
+<h3>판다스 데이터프레임을 PPT 표로 넣을 수 있나?</h3>
+<p>직접 넣는 함수는 없다. <code class="language-plaintext highlighter-rouge">df.columns</code>를 머리글 행에, <code class="language-plaintext highlighter-rouge">df.itertuples()</code>로 각 행을 셀에 채우는 작은 함수를 만들어 쓴다. 이 글의 <code class="language-plaintext highlighter-rouge">add_df_table()</code>을 그대로 쓰면 된다.</p>
+
+
+<h3>열 너비를 바꿨는데 표 전체 너비가 달라진다.</h3>
+<p>python-pptx의 표 너비는 열 너비의 합이다. <code class="language-plaintext highlighter-rouge">add_table()</code>에 준 너비는 열을 처음 똑같이 나눌 때만 쓰이므로, 열 너비를 바꿀 때는 합이 원하는 표 너비가 되도록 나눠 준다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://python-pptx.readthedocs.io/en/latest/user/table.html">https://python-pptx.readthedocs.io/en/latest/user/table.html</a></li>
+<li><a href="https://python-pptx.readthedocs.io/en/latest/api/table.html">https://python-pptx.readthedocs.io/en/latest/api/table.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pptx" class="page__taxonomy-item" rel="tag">pptx</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=python-pptx+%ED%91%9C+%EB%84%A3%EA%B8%B0+-+%EC%85%80+%EC%84%9C%EC%8B%9D%2C+%EC%97%B4+%EB%84%88%EB%B9%84%2C+%EC%85%80+%EB%B3%91%ED%95%A9%2C+%EB%8D%B0%EC%9D%B4%ED%84%B0%ED%94%84%EB%A0%88%EC%9E%84%EC%9D%84+PPT+%ED%91%9C%EB%A1%9C%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx-table%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx-table%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx-table%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/images-to-pdf/" class="pagination--pager" title="Python으로 이미지 여러 장을 PDF 하나로 합치기 (Pillow, img2pdf, PyMuPDF)
+">이전</a>
+    
+    
+      <a href="/ml/ollama-python/" class="pagination--pager" title="Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/python-pptx-table/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/python-pptx-table"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

@@ -1,0 +1,819 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PyKakao - Python으로 카카오 Karlo API 사용하기 - 정우일 블로그</title>
+<meta name="description" content="PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PyKakao - Python으로 카카오 Karlo API 사용하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pykakao-karlo/">
+
+
+  <meta property="og:description" content="PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/logo/PyKakao.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2023-01-14T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pykakao-karlo/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pykakao-karlo/"},
+    "headline": "PyKakao - Python으로 카카오 Karlo API 사용하기",
+    "description": "PyKakao 라이브러리를 사용하면 Kakao Developers에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/logo/PyKakao.jpg",
+    "datePublished": "2023-01-14T00:00:00+09:00",
+    "dateModified": "2023-01-14T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PyKakao - Python으로 카카오 Karlo API 사용하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PyKakao - Python으로 카카오 Karlo API 사용하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">카카오 API를 사용하기 위한 오픈소스 파이썬 라이브러리
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2023-01-14T00:00:00+09:00">2023년 1월 14일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PyKakao - Python으로 카카오 Karlo API 사용하기">
+    <meta itemprop="description" content="카카오 API를 사용하기 위한 오픈소스 파이썬 라이브러리">
+    <meta itemprop="datePublished" content="January 14, 2023">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#pykakao">PyKakao</a></li>
+  <li><a href="#pykakao-설치하기">PyKakao 설치하기</a></li>
+  <li><a href="#rest-api-키-발급받기">REST API 키 발급받기</a></li>
+  <li><a href="#카카오-karlo-api-사용하기">카카오 Karlo API 사용하기</a>
+    <ul>
+      <li><a href="#카카오-karlo-api-클래스-임포트하기">카카오 Karlo API 클래스 임포트하기</a></li>
+      <li><a href="#이미지-생성하기">이미지 생성하기</a></li>
+      <li><a href="#이미지-변환하기">이미지 변환하기</a></li>
+      <li><a href="#이미지-편집하기">이미지 편집하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <div align="center">
+  <img src="https://github.com/WooilJeong/PyKakao/blob/main/assets/img/logo.png?raw=true" width="300" />
+</div>
+
+<p><br /></p>
+
+<h2 id="pykakao">PyKakao</h2>
+
+<p><a href="https://github.com/WooilJeong/PyKakao"><strong>PyKakao</strong></a> 라이브러리를 사용하면 <a href="https://developers.kakao.com/">Kakao Developers</a>에서 제공하는 여러 종류의 카카오 API를 파이썬으로 쉽게 사용할 수 있습니다. 예를 들어, <a href="https://developers.kakao.com/docs/latest/ko/daum-search/dev-guide">Daum 검색 API</a>를 이용해서 웹에서 정보를 검색할 수 있고, <a href="https://developers.kakao.com/docs/latest/ko/message/rest-api">메시지 API</a>를 사용해서 카카오톡 메시지를 전송할 수 있습니다. 또한, <a href="https://developers.kakao.com/docs/latest/ko/local/dev-guide">로컬 API</a>를 통해 주변 정보를 조회할 수 있고, <a href="https://developers.kakao.com/docs/latest/ko/kogpt/rest-api">KoGPT API</a>와 <a href="https://developers.kakao.com/docs/latest/ko/karlo/rest-api">Karlo API</a>를 이용해 자연어 처리를 하거나 생성형 인공지능으로 새로운 이미지를 만들어 볼 수도 있습니다.</p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PyKakao">PyKakao 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gh1N1kJe">PyKakao 사용자 모임 (카카오톡)</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-daum/">PyKakao - Python으로 다음 검색 API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-kogpt/">PyKakao - Python으로 카카오 KoGPT API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-karlo/">PyKakao - Python으로 카카오 Karlo API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-local/">PyKakao - Python으로 카카오 로컬 API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-message/">PyKakao - Python으로 카카오톡 메시지 API 사용하기</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="pykakao-설치하기">PyKakao 설치하기</h2>
+
+<ol>
+  <li>운영체제(OS)에 따라 아래 중 하나를 선택합니다.</li>
+</ol>
+
+<ul>
+  <li>Windows: CMD(명령 프롬프트) 실행</li>
+  <li>Mac: Terminal(터미널) 실행</li>
+</ul>
+
+<ol>
+  <li>아래 Shell 명령어를 입력 후 실행합니다.</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>PyKakao <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="rest-api-키-발급받기">REST API 키 발급받기</h2>
+
+<p>PyKakao 라이브러리로 카카오 API를 사용하기 위해서는 <a href="https://developers.kakao.com/">Kakao Developers</a>에 가입해야 합니다. 가입 후 로그인한 상태에서 상단 메뉴의 <a href="https://developers.kakao.com/console/app">내 애플리케이션</a>을 선택합니다. ‘애플리케이션 추가하기’를 눌러 팝업창이 뜨면 ‘앱 이름’, ‘사업자명’을 입력하고, 운영정책에 동의 후 ‘저장’을 선택합니다. 추가한 애플리케이션을 선택하면 ‘앱 키’ 아래에 ‘<strong>REST API 키</strong>‘가 생성된 것을 확인할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="카카오-karlo-api-사용하기">카카오 Karlo API 사용하기</h2>
+
+<p>Karlo API는 사용자가 입력한 문장과 이미지를 기반으로 새로운 이미지를 만드는 기능을 제공합니다. 생성형 인공지능(AI) Karlo는 1억 8천만 장 규모의 이미지-텍스트 학습을 통해 사용자가 묘사한 내용을 이해하고, 픽셀 단위로 완전히 새로운 이미지를 생성합니다. 또한 사용자가 원하는 콘셉트에 맞춰 창작 활동을 할 수 있도록 사물, 배경, 조명, 구도, 다양한 화풍을 지원합니다.</p>
+
+<p><a href="https://developers.kakao.com/docs/latest/ko/karlo/common#intro">자세히 보기</a></p>
+
+<p><br /></p>
+
+<h3 id="카카오-karlo-api-클래스-임포트하기">카카오 Karlo API 클래스 임포트하기</h3>
+
+<p>PyKakao 라이브러리의 <code class="language-plaintext highlighter-rouge">Karlo</code> 클래스를 임포트합니다. <code class="language-plaintext highlighter-rouge">Karlo</code>의 인자로 위에서 발급받은 ‘<strong>REST API 키</strong>‘를 입력하여 <code class="language-plaintext highlighter-rouge">api</code> 인스턴스를 생성합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PyKakao</span> <span class="kn">import</span> <span class="n">Karlo</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">Karlo</span><span class="p">(</span><span class="n">service_key</span> <span class="o">=</span> <span class="s">"REST API 키"</span><span class="p">)</span>
+</code></pre></div></div>
+<p><br /></p>
+
+<h3 id="이미지-생성하기">이미지 생성하기</h3>
+
+<p>먼저 텍스트 프롬프트를 기반으로 이미지를 생성하는 하는 방법에 대해 알아보겠습니다. “Cute magical flyng cat, soft golden fur, fantasy art drawn by Pixar concept artist, Toy Story main character, clear and bright eyes, sharp nose”와 같이 생성하고 싶은 이미지를 묘사하는 영문 텍스트를 text 변수에 할당합니다. 그리고 api.text_to_image(text, 1) 함수를 호출합니다. 여기서 두번째 인자 ‘1’은 생성할 이미지의 개수를 의미합니다.</p>
+
+<p>함수 호출 결과는 생성된 이미지 정보가 들어 있는 딕셔너리 객체로 img_dict 변수에 저장됩니다. 이미지 데이터는 images 키의 리스트 첫번째 인덱스에 base64 인코딩된 문자열로 저장됩니다. 이 데이터는 img_str 변수에 저장됩니다.</p>
+
+<p>마지막으로 api.string_to_image 함수를 사용해 base64 인코딩된 문자열을 이미지 객체로 변환합니다. base64_string 인자는 img_str 변수로 설정하고 mode 인자는 RGBA로 설정합니다. 이렇게 변환된 이미지 객체는 img 변수에 저장됩니다. 이 코드를 실행하면, 프롬프트에 제시된 텍스트를 기반으로 이미지가 생성되고, 이 이미지를 img 변수에 저장됩니다. img.save() 함수로 이미지를 파일로 저장할 수도 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 프롬프트에 사용할 제시어
+</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Cute magical flyng cat, soft golden fur, fantasy art drawn by Pixar concept artist, Toy Story main character, clear and bright eyes, sharp nose"</span>
+
+<span class="c1"># 이미지 생성하기 REST API 호출
+</span><span class="n">img_dict</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">text_to_image</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 생성된 이미지 정보
+</span><span class="n">img_str</span> <span class="o">=</span> <span class="n">img_dict</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"images"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get</span><span class="p">(</span><span class="s">'image'</span><span class="p">)</span>
+
+<span class="c1"># base64 string을 이미지로 변환
+</span><span class="n">img</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">string_to_image</span><span class="p">(</span><span class="n">base64_string</span> <span class="o">=</span> <span class="n">img_str</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="s">'RGBA'</span><span class="p">)</span>
+
+<span class="c1"># 이미지 저장하기
+</span><span class="n">img</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./original.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div align="center">
+    <figure>
+      <img src="https://github.com/WooilJeong/PyKakao/blob/main/assets/img/example_karlo_cat.png?raw=true" width="350" /><br />
+    </figure>
+</div>
+
+<p><br /></p>
+
+<h3 id="이미지-변환하기">이미지 변환하기</h3>
+
+<p>Karlo API를 이용하면 기존 이미지를 다른 형태로 변환할 수도 있습니다. 앞에서 파일로 저장한 이미지(‘./original.png’)를 불러와 img 변수에 저장합니다.</p>
+
+<p>api.image_to_string(img) 라는 함수를 사용하여 img변수에 저장된 이미지를 Base64 인코딩 합니다. 인코딩된 이미지는 img_base64라는 변수에 저장됩니다.</p>
+
+<p>api.transform_image(image = img_base64, batch_size=1)라는 함수를 사용하여 인코딩된 이미지를 변환합니다. 이 함수는 img_base64변수에 저장된 이미지를 인자로 받으며, batch_size=1 인자는 한번에 변환할 이미지의 개수를 의미합니다. 함수를 호출하면 변환된 이미지를 포함하는 응답이 반환됩니다.</p>
+
+<p>마지막으로 api.string_to_image(response.get(“images”)[0].get(“image”), mode = ‘RGB’)라는 함수를 사용하여 응답에서 첫번째 이미지를 추출합니다. 이 함수는 response.get(“images”)[0].get(“image”)라는 변수에 저장된 이미지를 인자로 받으며, mode=’RGB’는 이미지의 색상 모드를 RGB로 설정합니다. 이 함수는 이미지 객체를 반환하며, 이 객체를 result 변수에 저장합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 이미지 파일 불러오기
+</span><span class="n">img</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">'./original.png'</span><span class="p">)</span>
+
+<span class="c1"># 이미지를 Base64 인코딩하기
+</span><span class="n">img_base64</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">image_to_string</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+
+<span class="c1"># 이미지 변환하기 REST API 호출
+</span><span class="n">response</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">transform_image</span><span class="p">(</span><span class="n">image</span> <span class="o">=</span> <span class="n">img_base64</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 응답의 첫 번째 이미지 생성 결과 출력하기
+</span><span class="n">result</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">string_to_image</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"images"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get</span><span class="p">(</span><span class="s">"image"</span><span class="p">),</span> <span class="n">mode</span> <span class="o">=</span> <span class="s">'RGB'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div align="center">
+
+<table>
+<thead>
+<tr>
+<th style="text-align:center">원본 이미지</th>
+<th style="text-align:center">변환된 이미지 </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><img src="https://github.com/WooilJeong/PyKakao/blob/main/assets/img/example_karlo_cat.png?raw=true" width="250" /></td>
+<td style="text-align:center"><img src="https://github.com/WooilJeong/PyKakao/blob/main/assets/img/example_karlo_cat_transformed.png?raw=true" width="250" /></td>
+</tr>
+</tbody>
+</table>
+
+</div>
+
+<p><br /></p>
+
+<h3 id="이미지-편집하기">이미지 편집하기</h3>
+
+<p>기존 이미지의 특정 부분을 마스킹(검정색으로 표시)하고 텍스트 프롬프트 정보도 함께 입력하여 이미지를 수정할 수도 있습니다. Image.open(‘./original.png’)라는 함수를 사용하여 ‘./original.png’ 경로에 있는 원본 이미지 파일을 불러옵니다. 그리고 Image.open(‘./mask.png’)라는 함수를 사용하여 ‘./mask.png’ 경로에 있는 mask 이미지 파일을 불러옵니다. mask 이미지 파일은 이미지 편집 툴을 이용해 직접 만들어야 합니다. 이미지 파일은 img와 mask라는 변수에 저장됩니다.</p>
+
+<p>api.image_to_string(img) 라는 함수를 사용하여 img변수에 저장된 원본 이미지를 Base64 인코딩 합니다. 같은 방식으로 api.image_to_string(mask) 라는 함수를 사용하여 mask변수에 저장된 mask 이미지를 Base64 인코딩 합니다. 인코딩된 원본 이미지와 mask 이미지는 img_base64와 mask_base64라는 변수에 저장됩니다.</p>
+
+<p>다음으로, api.inpaint_image(image = img_base64, mask = mask_base64, text = text, batch_size = 1) 라는 함수를 사용하여 원본 이미지와 mask 이미지를 이용하여 inpainting(이미지 편집)을 합니다. 이 함수는 image = img_base64, mask = mask_base64, text = text, batch_size = 1 라는 인자를 사용합니다. 이 함수를 호출하면 편집된 이미지를 담고 있는 결과가 반환됩니다.</p>
+
+<p>마지막으로 api.string_to_image(response.get(“images”)[0].get(“image”), mode = ‘RGB’)라는 함수를 사용하여 결과에서 첫번째 이미지를 추출합니다. 이 함수는 이미지 객체를 반환하며, 이 객체를 result 변수에 저장합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 이미지 파일 불러오기
+</span><span class="n">img</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">'./original.png'</span><span class="p">)</span>
+<span class="n">mask</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">'./mask.png'</span><span class="p">)</span>
+
+<span class="c1"># 이미지를 Base64 인코딩하기
+</span><span class="n">img_base64</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">image_to_string</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+<span class="n">mask_base64</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">image_to_string</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>
+
+<span class="c1"># 프롬프트에 사용할 제시어
+</span><span class="n">text</span> <span class="o">=</span> <span class="s">"whatever"</span>
+
+<span class="c1"># 이미지 변환하기 REST API 호출
+</span><span class="n">response</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">inpaint_image</span><span class="p">(</span><span class="n">image</span> <span class="o">=</span> <span class="n">img_base64</span><span class="p">,</span> <span class="n">mask</span> <span class="o">=</span> <span class="n">mask_base64</span><span class="p">,</span> <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="p">,</span> <span class="n">batch_size</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 응답의 첫 번째 이미지 생성 결과 출력하기
+</span><span class="n">result</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">string_to_image</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"images"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get</span><span class="p">(</span><span class="s">"image"</span><span class="p">),</span> <span class="n">mode</span> <span class="o">=</span> <span class="s">'RGB'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div align="center">
+
+<table>
+<thead>
+<tr>
+<th style="text-align:center">원본 이미지</th>
+<th style="text-align:center">마스킹한 이미지</th>
+<th style="text-align:center">편집된 이미지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><img src="https://github.com/WooilJeong/PyKakao/blob/main/assets/img/example_karlo_cat.png?raw=true" width="350" /></td>
+<td style="text-align:center"><img src="https://github.com/WooilJeong/PyKakao/blob/main/assets/img/example_karlo_mask.png?raw=true" width="350" /></td>
+<td style="text-align:center"><img src="https://github.com/WooilJeong/PyKakao/blob/main/assets/img/example_karlo_inpaint.png?raw=true" width="350" /></td>
+</tr>
+</tbody>
+</table>
+
+</div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PyKakao">PyKakao 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gh1N1kJe">PyKakao 사용자 모임 (카카오톡)</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-daum/">PyKakao - Python으로 다음 검색 API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-kogpt/">PyKakao - Python으로 카카오 KoGPT API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-karlo/">PyKakao - Python으로 카카오 Karlo API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-local/">PyKakao - Python으로 카카오 로컬 API 사용하기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pykakao-message/">PyKakao - Python으로 카카오톡 메시지 API 사용하기</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pykakao" class="page__taxonomy-item" rel="tag">PyKakao</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2023-01-14T00:00:00+09:00">2023년 1월 14일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PyKakao+-+Python%EC%9C%BC%EB%A1%9C+%EC%B9%B4%EC%B9%B4%EC%98%A4+Karlo+API+%EC%82%AC%EC%9A%A9%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpykakao-karlo%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpykakao-karlo%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpykakao-karlo%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pdr-code/" class="pagination--pager" title="PublicDataReader - 법정동코드와 행정동코드 조회하기
+">이전</a>
+    
+    
+      <a href="/python/pdr-housing-license/" class="pagination--pager" title="PublicDataReader - 주택인허가 데이터 조회하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pykakao-karlo/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pykakao-karlo"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

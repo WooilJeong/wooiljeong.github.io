@@ -1,0 +1,786 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Hadoop 01 - 가상머신에 호튼웍스 샌드박스 설치 - 정우일 블로그</title>
+<meta name="description" content="Virutal Box에 HDP가 정상적으로 볼러와졌다면 시작 버튼을 클릭합니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Hadoop 01 - 가상머신에 호튼웍스 샌드박스 설치">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/hadoop_01/">
+
+
+  <meta property="og:description" content="Virutal Box에 HDP가 정상적으로 볼러와졌다면 시작 버튼을 클릭합니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2019-12-19T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/hadoop_01/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/hadoop_01/"},
+    "headline": "Hadoop 01 - 가상머신에 호튼웍스 샌드박스 설치",
+    "description": "Virutal Box에 HDP가 정상적으로 볼러와졌다면 시작 버튼을 클릭합니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2019-12-19T00:00:00+09:00",
+    "dateModified": "2019-12-19T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "Hadoop 01 - 가상머신에 호튼웍스 샌드박스 설치"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/etc/">etc</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Hadoop 01 - 가상머신에 호튼웍스 샌드박스 설치
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">Virtual Box에 Hortonworks Sandbox 설치하기
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2019-12-19T00:00:00+09:00">2019년 12월 19일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Hadoop 01 - 가상머신에 호튼웍스 샌드박스 설치">
+    <meta itemprop="description" content="Virtual Box에 Hortonworks Sandbox 설치하기">
+    <meta itemprop="datePublished" content="December 19, 2019">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#environment">Environment</a></li>
+  <li><a href="#1virtual-box-설치">1.Virtual Box 설치</a></li>
+  <li><a href="#2hdphortonworks-data-platform-설치">2.HDP(Hortonworks Data Platform) 설치</a></li>
+  <li><a href="#3하둡에-데이터-임포트하기">3.하둡에 데이터 임포트하기</a></li>
+  <li><a href="#4hive로-데이터-조회하기">4.Hive로 데이터 조회하기</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <h2 id="environment">Environment</h2>
+
+<ul>
+  <li>OS : macOS Mojave 10.14.6 ver</li>
+  <li>RAM : 16GB</li>
+</ul>
+
+<h2 id="1virtual-box-설치">1.Virtual Box 설치</h2>
+
+<ul>
+  <li><a href="https://www.virtualbox.org/wiki/Downloads">Virtual Box</a> - OS에 맞는 <code class="language-plaintext highlighter-rouge">Virtual Box</code> 다운로드 및 설치</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_01-1.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>Mac OS 에서 Virtual Box 설치 실패 시 참조<br />
+https://hongku.tistory.com/64</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="2hdphortonworks-data-platform-설치">2.HDP(Hortonworks Data Platform) 설치</h2>
+
+<ul>
+  <li><a href="https://downloads-hortonworks.akamaized.net/sandbox-hdp-2.6.5/HDP_2.6.5_virtualbox_180626.ova">HDP 2.6.5 다운로드</a> - 약 15GB</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-1.png" alt="PNG" class="align-center" /></p>
+
+<p>다운로드받은 <code class="language-plaintext highlighter-rouge">HDP</code>를 실행합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-2.png" alt="PNG" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">가져오기</code>를 클릭합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-3.png" alt="PNG" class="align-center" /></p>
+
+<p>약간의 시간이 소요됩니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-4.png" alt="PNG" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">Virutal Box</code>에 <code class="language-plaintext highlighter-rouge">HDP</code>가 정상적으로 볼러와졌다면 <code class="language-plaintext highlighter-rouge">시작</code> 버튼을 클릭합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-5.png" alt="PNG" class="align-center" /></p>
+
+<p>이번에도 약간의 시간이 소요됩니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-6.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>Welcome Screen : http://localhost:1080</li>
+  <li>SSH : http://localhost:4200</li>
+</ul>
+
+<p>접속 정보를 확인합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-7.png" alt="PNG" class="align-center" /></p>
+
+<p>웹 브라우저에서 Welcome Screen에 접속되면 <code class="language-plaintext highlighter-rouge">HDP</code> 설치가 정상적으로 된 것입니다. <code class="language-plaintext highlighter-rouge">LAUNCH DASHBOARD</code> 버튼을 누르고 Username, Password에 모두 <code class="language-plaintext highlighter-rouge">maria_dev</code>를 입력하여 로그인합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_02-8.png" alt="PNG" class="align-center" /></p>
+
+<p>Ambari 대시보드가 출력됩니다.</p>
+
+<h2 id="3하둡에-데이터-임포트하기">3.하둡에 데이터 임포트하기</h2>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-1.png" alt="PNG" class="align-center" /></p>
+
+<ul>
+  <li>하둡에 임포트할 데이터 예제를 <a href="https://grouplens.org/datasets/movielens/">Grouplens-Datasets</a>에서 <code class="language-plaintext highlighter-rouge">ml-100k.zip</code> 다운로드합니다. 압축 파일 내에 <code class="language-plaintext highlighter-rouge">u.data</code>와 <code class="language-plaintext highlighter-rouge">u.item</code>파일을 하둡에 임포트해보겠습니다. <code class="language-plaintext highlighter-rouge">u.data</code>는 영화에 대한 평점이 담겨 있는 <code class="language-plaintext highlighter-rouge">tab</code>으로 구분된 데이터이며, <code class="language-plaintext highlighter-rouge">u.item</code>은 영화 이름 등이 담겨 있는 <code class="language-plaintext highlighter-rouge">|(pipe)</code>로 구분된 데이터입니다.</li>
+</ul>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-2.png" alt="PNG" class="align-center" /></p>
+
+<p>우측 상단 메뉴 아이콘을 눌러 <code class="language-plaintext highlighter-rouge">Hive View</code>을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-3.png" alt="PNG" class="align-center" /></p>
+
+<p>Upload Table 탭을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-4.png" alt="PNG" class="align-center" /></p>
+
+<p>설정 버튼을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-5.png" alt="PNG" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">Field Delimiter</code>를 9번 항목으로 설정해줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-6.png" alt="PNG" class="align-center" /></p>
+
+<p>파일선택을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-7.png" alt="PNG" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">u.data</code>파일을 업로드합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-8.png" alt="PNG" class="align-center" /></p>
+
+<p>테이블 명과 필드 명을 설정해줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-9.png" alt="PNG" class="align-center" /></p>
+
+<p>같은 방식으로 두 번째 데이터 업로드를 진행합니다. 이번엔 <code class="language-plaintext highlighter-rouge">Field Delimiter</code>를 124번 항목으로 설정해줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-10.png" alt="PNG" class="align-center" /></p>
+
+<p>파일선택 버튼을 눌러 <code class="language-plaintext highlighter-rouge">u.item</code>파일을 업로드합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_03-11.png" alt="PNG" class="align-center" /></p>
+
+<p>마찬가지로 테이블 명과 필드 명을 설정해줍니다.</p>
+
+<p><br /></p>
+
+<h2 id="4hive로-데이터-조회하기">4.Hive로 데이터 조회하기</h2>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_04-1.png" alt="PNG" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">Query</code> 탭으로 이동해 SQL 쿼리를 작성합니다. 사람들이 평점을 많이 남긴 순으로 영화 리스트를 출력하겠습니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_04-2.png" alt="PNG" class="align-center" /></p>
+
+<p>쿼리 결과를 출력합니다. <code class="language-plaintext highlighter-rouge">movie_id</code>가 <code class="language-plaintext highlighter-rouge">50</code>인 영화가 가장 많은 리뷰를 가지고 있는 것을 확인했습니다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">movie_id</span><span class="p">,</span> <span class="k">count</span><span class="p">(</span><span class="n">movie_id</span><span class="p">)</span> <span class="k">as</span> <span class="n">ratingCount</span>
+<span class="k">FROM</span> <span class="n">ratings</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">movie_id</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">ratingCount</span> <span class="k">DESC</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-19-hadoop_01/img_04-3.png" alt="PNG" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">movie_id</code>가 <code class="language-plaintext highlighter-rouge">50</code>인 영화의 제목을 조회한 결과 스타워즈인 것을 확인할 수 있습니다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">name</span>
+<span class="k">FROM</span> <span class="n">movie_names</span>
+<span class="k">WHERE</span> <span class="n">movie_id</span> <span class="o">=</span> <span class="mi">50</span><span class="p">;</span>
+</code></pre></div></div>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#hadoop" class="page__taxonomy-item" rel="tag">Hadoop</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2019-12-19T00:00:00+09:00">2019년 12월 19일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Hadoop+01+-+%EA%B0%80%EC%83%81%EB%A8%B8%EC%8B%A0%EC%97%90+%ED%98%B8%ED%8A%BC%EC%9B%8D%EC%8A%A4+%EC%83%8C%EB%93%9C%EB%B0%95%EC%8A%A4+%EC%84%A4%EC%B9%98%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fhadoop_01%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fhadoop_01%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fhadoop_01%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/bigdata_sites/" class="pagination--pager" title="빅데이터 처리 기술 관련 사이트 모음
+">이전</a>
+    
+    
+      <a href="/server/cloud_jupyter/" class="pagination--pager" title="AWS EC2 Ubuntu에 주피터 서버 구축하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/claude-code-mcp/">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</a><time datetime="2026-11-26T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/mcp-meaning/">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</a><time datetime="2026-11-08T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호</a><time datetime="2026-10-24T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/claude-code-start/">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리</a><time datetime="2026-10-22T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/jupyter-kernel-venv-uv/">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)</a><time datetime="2026-10-08T00:00:00+09:00">2026.10</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/hadoop_01/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/hadoop_01"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

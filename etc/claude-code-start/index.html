@@ -1,0 +1,1014 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리 - 정우일 블로그</title>
+<meta name="description" content="Claude Code는 터미널에서 프로젝트의 코드를 읽고, 고치고, 명령을 실행하는 Anthropic의 AI 코딩 도구다. 공식 문서 기준 설치 명령과 로그인, 첫 대화, CLAUDE.md로 규칙 알려주기, 권한 모드, 자주 쓰는 슬래시 명령, 되돌리는 법을 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/claude-code-start/">
+
+
+  <meta property="og:description" content="Claude Code는 터미널에서 프로젝트의 코드를 읽고, 고치고, 명령을 실행하는 Anthropic의 AI 코딩 도구다. 공식 문서 기준 설치 명령과 로그인, 첫 대화, CLAUDE.md로 규칙 알려주기, 권한 모드, 자주 쓰는 슬래시 명령, 되돌리는 법을 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-22T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/claude-code-start/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/claude-code-start/"},
+    "headline": "Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리",
+    "description": "Claude Code는 터미널에서 프로젝트의 코드를 읽고, 고치고, 명령을 실행하는 Anthropic의 AI 코딩 도구다. 공식 문서 기준 설치 명령과 로그인, 첫 대화, CLAUDE.md로 규칙 알려주기, 권한 모드, 자주 쓰는 슬래시 명령, 되돌리는 법을 정리했다.",
+    
+    "datePublished": "2026-10-22T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Claude Code는 어떻게 설치하나?", "acceptedAnswer": {"@type": "Answer", "text": "macOS, 리눅스, WSL에서는 curl -fsSL https://claude.ai/install.sh | bash, 윈도우 PowerShell에서는 irm https://claude.ai/install.ps1 | iex를 실행한다. Homebrew(brew install --cask claude-code)나 WinGet(winget install Anthropic.ClaudeCode)으로도 설치할 수 있다."}},
+      {"@type": "Question", "name": "Claude Code는 무료로 쓸 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "공식 문서에 따르면 무료 claude.ai 요금제에는 Claude Code가 포함되지 않는다. Pro, Max, Ultra, Team, Enterprise 구독이나 Claude Console(API) 계정이 필요하다. 요금은 claude.com/pricing에서 확인한다."}},
+      {"@type": "Question", "name": "CLAUDE.md는 무엇이고 어디에 두나?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code가 세션을 시작할 때마다 읽는 지시문 파일이다. 프로젝트 규칙은 프로젝트 루트의 CLAUDE.md나 .claude/CLAUDE.md, 모든 프로젝트에 쓸 개인 규칙은 ~/.claude/CLAUDE.md에 둔다. /init을 실행하면 처음 내용을 만들어 준다."}},
+      {"@type": "Question", "name": "Claude Code가 고친 내용을 되돌릴 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "/rewind를 실행하거나 입력창이 비어 있을 때 Esc를 두 번 누르면 이전 시점으로 코드와 대화를 되돌릴 수 있다. 다만 셸 명령으로만 바뀐 파일은 추적하지 않으므로 git으로 커밋해 두는 것이 안전하다."}},
+      {"@type": "Question", "name": "Claude Code가 매번 허락을 묻는다. 어떻게 바꾸나?", "acceptedAnswer": {"@type": "Answer", "text": "Shift+Tab으로 권한 모드를 바꾼다. 파일 수정을 묻지 않게 하려면 acceptEdits, 계획만 세우게 하려면 plan 모드를 쓴다. 자주 쓰는 명령은 /permissions에서 허용 규칙으로 등록한다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리">
+    <meta itemprop="description" content="Claude Code는 Anthropic이 만든 AI 코딩 도구로, 터미널에서 프로젝트의 파일을 읽고, 코드를 고치고, 명령을 실행한다. 설치는 macOS, 리눅스에서 curl -fsSL https://claude.ai/install.sh | bash 한 줄이면 되고, 프로젝트 폴더에서 claude를 실행하면 시작된다. 예전에 다룬 GitHub Copilot이 편집기에서 다음 코드를 자동 완성해 주는 도구라면, Claude Code는 “엑셀 파일들을 합치는 스크립트를 만들고 실행해서 확인해 줘”처럼 일을 맡기는 쪽에 가깝다.">
+    <meta itemprop="datePublished" content="October 22, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#설치">설치</a>
+    <ul>
+      <li><a href="#macos-리눅스-wsl">macOS, 리눅스, WSL</a></li>
+      <li><a href="#윈도우">윈도우</a></li>
+      <li><a href="#homebrew-winget으로-설치하기">Homebrew, WinGet으로 설치하기</a></li>
+      <li><a href="#설치-확인">설치 확인</a></li>
+    </ul>
+  </li>
+  <li><a href="#로그인하기">로그인하기</a></li>
+  <li><a href="#첫-대화-해-보기">첫 대화 해 보기</a></li>
+  <li><a href="#claudemd로-프로젝트-규칙-알려주기">CLAUDE.md로 프로젝트 규칙 알려주기</a>
+    <ul>
+      <li><a href="#init으로-처음-만들기">/init으로 처음 만들기</a></li>
+      <li><a href="#어디에-두나">어디에 두나</a></li>
+      <li><a href="#무엇을-적나">무엇을 적나</a></li>
+    </ul>
+  </li>
+  <li><a href="#권한-확인과-권한-모드">권한 확인과 권한 모드</a></li>
+  <li><a href="#자주-쓰는-슬래시-명령">자주 쓰는 슬래시 명령</a></li>
+  <li><a href="#vs-code-데스크톱-앱-등-다른-실행-방법">VS Code, 데스크톱 앱 등 다른 실행 방법</a></li>
+  <li><a href="#주의할-점">주의할 점</a>
+    <ul>
+      <li><a href="#비밀-값은-대화에-넣지-않는다">비밀 값은 대화에 넣지 않는다</a></li>
+      <li><a href="#git으로-커밋해-두고-시작한다">git으로 커밋해 두고 시작한다</a></li>
+      <li><a href="#결과는-직접-확인한다">결과는 직접 확인한다</a></li>
+    </ul>
+  </li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>Claude Code는 Anthropic이 만든 AI 코딩 도구로, 터미널에서 프로젝트의 파일을 읽고, 코드를 고치고, 명령을 실행한다. 설치는 macOS, 리눅스에서 <code class="language-plaintext highlighter-rouge">curl -fsSL https://claude.ai/install.sh | bash</code> 한 줄이면 되고, 프로젝트 폴더에서 <code class="language-plaintext highlighter-rouge">claude</code>를 실행하면 시작된다. 예전에 다룬 <a href="/etc/github-copilot/">GitHub Copilot</a>이 편집기에서 다음 코드를 자동 완성해 주는 도구라면, Claude Code는 “엑셀 파일들을 합치는 스크립트를 만들고 실행해서 확인해 줘”처럼 일을 맡기는 쪽에 가깝다.</p>
+
+<p>이 글의 명령은 macOS의 Claude Code 2.1.337에서 확인했고, 명령 아래의 결과는 실제 출력이다. 설치 방법과 옵션은 공식 문서를 기준으로 적었다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>할 일</th>
+      <th>명령</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>설치 (macOS, 리눅스, WSL)</td>
+      <td><code class="language-plaintext highlighter-rouge">curl -fsSL https://claude.ai/install.sh \| bash</code></td>
+    </tr>
+    <tr>
+      <td>설치 (윈도우 PowerShell)</td>
+      <td><code class="language-plaintext highlighter-rouge">irm https://claude.ai/install.ps1 \| iex</code></td>
+    </tr>
+    <tr>
+      <td>설치 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">claude --version</code></td>
+    </tr>
+    <tr>
+      <td>시작</td>
+      <td>프로젝트 폴더에서 <code class="language-plaintext highlighter-rouge">claude</code></td>
+    </tr>
+    <tr>
+      <td>한 번만 묻고 끝내기</td>
+      <td><code class="language-plaintext highlighter-rouge">claude -p "질문"</code></td>
+    </tr>
+    <tr>
+      <td>이어서 하기</td>
+      <td><code class="language-plaintext highlighter-rouge">claude -c</code> (가장 최근 대화), <code class="language-plaintext highlighter-rouge">claude -r</code> (골라서)</td>
+    </tr>
+    <tr>
+      <td>프로젝트 규칙 파일 만들기</td>
+      <td>세션 안에서 <code class="language-plaintext highlighter-rouge">/init</code></td>
+    </tr>
+    <tr>
+      <td>권한 모드 바꾸기</td>
+      <td><code class="language-plaintext highlighter-rouge">Shift+Tab</code></td>
+    </tr>
+    <tr>
+      <td>되돌리기</td>
+      <td><code class="language-plaintext highlighter-rouge">/rewind</code> 또는 <code class="language-plaintext highlighter-rouge">Esc</code> 두 번</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<h3 id="macos-리눅스-wsl">macOS, 리눅스, WSL</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-fsSL</span> https://claude.ai/install.sh | bash
+</code></pre></div></div>
+
+<h3 id="윈도우">윈도우</h3>
+
+<p>PowerShell에서는 다음을 실행한다. 프롬프트가 <code class="language-plaintext highlighter-rouge">PS C:\</code>로 시작하면 PowerShell이다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>irm https://claude.ai/install.ps1 | iex
+</code></pre></div></div>
+
+<p>명령 프롬프트(CMD)에서는 다음을 실행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-fsSL</span> https://claude.ai/install.cmd <span class="nt">-o</span> install.cmd <span class="o">&amp;&amp;</span> install.cmd <span class="o">&amp;&amp;</span> del install.cmd
+</code></pre></div></div>
+
+<p>윈도우에서는 <a href="https://git-scm.com/downloads/win">Git for Windows</a>를 함께 설치하는 것을 권한다. 없으면 Claude Code가 셸 명령을 PowerShell로 실행한다. 관리자 권한은 필요 없다.</p>
+
+<h3 id="homebrew-winget으로-설치하기">Homebrew, WinGet으로 설치하기</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brew <span class="nb">install</span> <span class="nt">--cask</span> claude-code        <span class="c"># macOS Homebrew</span>
+winget <span class="nb">install </span>Anthropic.ClaudeCode    <span class="c"># 윈도우 WinGet</span>
+</code></pre></div></div>
+
+<p>위의 설치 스크립트(네이티브 설치)는 백그라운드에서 자동으로 업데이트된다. Homebrew와 WinGet으로 설치하면 자동 업데이트가 되지 않으니 <code class="language-plaintext highlighter-rouge">brew upgrade claude-code</code>, <code class="language-plaintext highlighter-rouge">winget upgrade Anthropic.ClaudeCode</code>로 직접 올린다. Node.js 22 이상이 있다면 <code class="language-plaintext highlighter-rouge">npm install -g @anthropic-ai/claude-code@latest</code>로도 설치할 수 있는데, <code class="language-plaintext highlighter-rouge">sudo</code>를 붙이지 않는다.</p>
+
+<h3 id="설치-확인">설치 확인</h3>
+
+<p>새 터미널 창을 열고 버전을 확인한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude <span class="nt">--version</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2.1.337 (Claude Code)
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">claude: command not found</code>가 나오면 설치 폴더가 PATH에 아직 없는 것이다. 터미널을 새로 열어 보고, 그래도 안 되면 공식 문서의 설치 문제 해결 페이지를 본다. <code class="language-plaintext highlighter-rouge">claude doctor</code>를 실행하면 설치 상태와 설정 파일 오류를 점검해 준다.</p>
+
+<p>공식 문서에 적힌 시스템 요구 사항은 macOS 13.0 이상, Windows 10 1809 이상, Ubuntu 20.04 이상, Debian 10 이상, 메모리 4GB 이상이고, 인터넷 연결이 필요하다.</p>
+
+<h2 id="로그인하기">로그인하기</h2>
+
+<p>프로젝트 폴더로 가서 <code class="language-plaintext highlighter-rouge">claude</code>를 실행하면 처음에 로그인을 안내한다. 브라우저가 열리면 계정으로 로그인한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/work/sales-report
+claude
+</code></pre></div></div>
+
+<p>로그인할 수 있는 계정은 다음과 같다.</p>
+
+<ul>
+  <li>Claude 구독(Pro, Max, Ultra, Team, Enterprise)</li>
+  <li>Claude Console 계정(API 선불 크레딧)</li>
+  <li>Amazon Bedrock, Google Cloud, Microsoft Foundry 같은 클라우드 제공자</li>
+</ul>
+
+<p>공식 문서에 따르면 무료 claude.ai 요금제에는 Claude Code가 포함되지 않는다. 요금제별 가격과 사용량은 바뀔 수 있으니 <a href="https://claude.com/pricing">공식 요금 페이지</a>에서 확인한다. 세션 안에서 계정을 바꾸려면 <code class="language-plaintext highlighter-rouge">/login</code>, 로그아웃은 <code class="language-plaintext highlighter-rouge">/logout</code>이다.</p>
+
+<h2 id="첫-대화-해-보기">첫 대화 해 보기</h2>
+
+<p>로그인하면 입력창이 뜬다. 파일을 따로 붙여 넣지 않아도 Claude Code가 필요한 파일을 알아서 찾아 읽는다. 한국어로 물어도 된다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>이 폴더에 있는 파이썬 파일들이 각각 무슨 일을 하는지 설명해 줘
+</code></pre></div></div>
+
+<p>업무 자동화 프로젝트라면 이런 식으로 일을 맡길 수 있다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>data 폴더의 엑셀 파일들을 모두 읽어서 지점별 월 매출 합계를 summary.xlsx로 저장하는 스크립트를 만들어 줘. 만든 다음 실행해서 결과 행 수를 알려 줘
+</code></pre></div></div>
+
+<p>Claude Code는 파일을 만들거나 고치기 전, 명령을 실행하기 전에 바꿀 내용을 보여 주고 승인을 받는다(권한 모드에 따라 다르다. 아래에서 다룬다). 요청은 구체적으로 할수록 좋다. “버그 고쳐 줘”보다 “빈 엑셀 파일이 섞여 있으면 KeyError가 나는 문제를 고쳐 줘”가 낫다.</p>
+
+<p>대화를 끝내지 않고 한 번만 묻고 결과만 받으려면 <code class="language-plaintext highlighter-rouge">-p</code>를 쓴다. 스크립트나 다른 명령과 이어 붙일 때 편하다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude <span class="nt">-p</span> <span class="s2">"requirements.txt에 있는 패키지를 용도별로 정리해 줘"</span>
+</code></pre></div></div>
+
+<h2 id="claudemd로-프로젝트-규칙-알려주기">CLAUDE.md로 프로젝트 규칙 알려주기</h2>
+
+<p>Claude Code는 세션마다 새로 시작해서, 지난번에 알려 준 규칙을 기억하지 못한다. 매번 말해야 하는 규칙은 <code class="language-plaintext highlighter-rouge">CLAUDE.md</code> 파일에 적어 둔다. Claude Code는 세션을 시작할 때 이 파일을 읽는다.</p>
+
+<h3 id="init으로-처음-만들기">/init으로 처음 만들기</h3>
+
+<p>세션 안에서 <code class="language-plaintext highlighter-rouge">/init</code>을 실행하면 Claude Code가 프로젝트를 살펴보고 빌드, 테스트 명령과 규칙을 담은 <code class="language-plaintext highlighter-rouge">CLAUDE.md</code>를 만들어 준다. 이미 파일이 있으면 덮어쓰지 않고 고칠 점을 제안한다.</p>
+
+<h3 id="어디에-두나">어디에 두나</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>파일 위치</th>
+      <th>용도</th>
+      <th>누구에게 적용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">./CLAUDE.md</code> 또는 <code class="language-plaintext highlighter-rouge">./.claude/CLAUDE.md</code></td>
+      <td>프로젝트 규칙</td>
+      <td>git으로 공유하면 팀 전체</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">./CLAUDE.local.md</code></td>
+      <td>나만 쓰는 프로젝트 설정. <code class="language-plaintext highlighter-rouge">.gitignore</code>에 추가</td>
+      <td>나(이 프로젝트)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">~/.claude/CLAUDE.md</code></td>
+      <td>모든 프로젝트에 쓸 개인 규칙</td>
+      <td>나(모든 프로젝트)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="무엇을-적나">무엇을 적나</h3>
+
+<p>엑셀 자동화 프로젝트라면 이렇게 적을 수 있다.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># CLAUDE.md</span>
+
+<span class="gu">## 실행</span>
+<span class="p">-</span> 가상환경: <span class="sb">`source .venv/bin/activate`</span>
+<span class="p">-</span> 테스트: <span class="sb">`python -m pytest tests -q`</span>
+
+<span class="gu">## 규칙</span>
+<span class="p">-</span> 엑셀은 pandas로 읽고, 서식이 필요할 때만 openpyxl을 쓴다.
+<span class="p">-</span> 원본 파일(data/raw/)은 절대 덮어쓰지 않는다. 결과는 output/에 저장한다.
+<span class="p">-</span> 금액 열은 정수(원 단위)로 다룬다.
+<span class="p">-</span> .env 파일의 값은 출력하지 않는다.
+</code></pre></div></div>
+
+<p>공식 문서는 파일 하나를 200줄 이내로 유지하라고 권한다. 길어질수록 규칙을 덜 지킨다. 다른 파일을 불러오려면 <code class="language-plaintext highlighter-rouge">@README.md</code>처럼 <code class="language-plaintext highlighter-rouge">@경로</code>를 쓴다. 세션 안에서 <code class="language-plaintext highlighter-rouge">/memory</code>를 실행하면 CLAUDE.md 파일을 열어 고칠 수 있다.</p>
+
+<h2 id="권한-확인과-권한-모드">권한 확인과 권한 모드</h2>
+
+<p>Claude Code는 기본적으로 위험할 수 있는 동작 전에 허락을 묻는다. 묻는 범위는 권한 모드로 정한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>모드</th>
+      <th>하는 일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">default</code> (Manual)</td>
+      <td>파일 수정, 셸 명령 대부분을 실행 전에 묻는다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">acceptEdits</code></td>
+      <td>작업 폴더 안의 파일 수정과 <code class="language-plaintext highlighter-rouge">mkdir</code>, <code class="language-plaintext highlighter-rouge">mv</code> 같은 흔한 파일 명령은 묻지 않는다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">plan</code></td>
+      <td>조사하고 계획만 세운다. 계획을 승인하기 전에는 소스를 고치지 않는다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">auto</code></td>
+      <td>별도의 분류 모델이 위험한 동작을 걸러 내고, 나머지는 묻지 않고 실행한다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dontAsk</code></td>
+      <td>물어야 할 동작은 모두 거부한다. 미리 허용한 도구만 실행한다(CI용)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">bypassPermissions</code></td>
+      <td>아무것도 묻지 않는다. 인터넷이 막힌 컨테이너, VM 같은 격리 환경에서만 쓴다</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>세션 중에는 <code class="language-plaintext highlighter-rouge">Shift+Tab</code>으로 모드를 돌아가며 바꾼다. 시작할 때 정하려면 옵션을 붙인다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude <span class="nt">--permission-mode</span> plan
+</code></pre></div></div>
+
+<p>공식 문서에 따르면 2.1.283 이후 버전은 터미널과 VS Code에서 <code class="language-plaintext highlighter-rouge">auto</code> 모드로 시작한다. 처음 써서 무엇을 하는지 지켜보고 싶다면 <code class="language-plaintext highlighter-rouge">Shift+Tab</code>으로 Manual(<code class="language-plaintext highlighter-rouge">default</code>)이나 <code class="language-plaintext highlighter-rouge">plan</code>으로 바꿔 두고, 익숙해지면 넓혀 가는 것이 안전하다.</p>
+
+<p>자주 쓰는 명령은 <code class="language-plaintext highlighter-rouge">/permissions</code>에서 허용(allow), 확인(ask), 거부(deny) 규칙으로 등록한다. 설정 파일에는 이런 모양으로 들어간다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"permissions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"allow"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Bash(python -m pytest *)"</span><span class="p">],</span><span class="w">
+    </span><span class="nl">"deny"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Read(./.env)"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Bash(git push *)"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="자주-쓰는-슬래시-명령">자주 쓰는 슬래시 명령</h2>
+
+<p>입력창에 <code class="language-plaintext highlighter-rouge">/</code>를 치면 쓸 수 있는 명령 목록이 뜬다. 자주 쓰는 것만 추렸다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령</th>
+      <th>하는 일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/init</code></td>
+      <td>프로젝트를 살펴 <code class="language-plaintext highlighter-rouge">CLAUDE.md</code>를 만든다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/clear</code></td>
+      <td>새 대화를 시작한다. 이전 대화는 <code class="language-plaintext highlighter-rouge">/resume</code>으로 돌아갈 수 있다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/compact</code></td>
+      <td>지금까지의 대화를 요약해 컨텍스트(모델이 한 번에 기억하는 분량)를 비운다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/context</code></td>
+      <td>컨텍스트를 얼마나 쓰고 있는지 보여 준다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/resume</code></td>
+      <td>이전 대화를 골라 이어 간다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/rewind</code></td>
+      <td>이전 시점으로 코드와 대화를 되돌린다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/model</code></td>
+      <td>모델을 바꾼다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/permissions</code></td>
+      <td>허용, 거부 규칙을 관리한다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/memory</code></td>
+      <td><code class="language-plaintext highlighter-rouge">CLAUDE.md</code>를 연다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/mcp</code></td>
+      <td>연결한 MCP 서버 상태를 본다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/usage</code></td>
+      <td>사용량과 비용을 본다(<code class="language-plaintext highlighter-rouge">/cost</code>도 같다)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/status</code></td>
+      <td>버전, 모델, 계정을 본다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/help</code></td>
+      <td>명령 목록을 본다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/exit</code></td>
+      <td>끝낸다(<code class="language-plaintext highlighter-rouge">Ctrl+D</code> 두 번도 된다)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>한 작업이 끝나고 다른 일을 시작할 때는 <code class="language-plaintext highlighter-rouge">/clear</code>로 대화를 비우는 습관을 들이면 좋다. 앞 작업의 내용이 남아 있으면 엉뚱한 파일을 참고하기도 한다.</p>
+
+<h2 id="vs-code-데스크톱-앱-등-다른-실행-방법">VS Code, 데스크톱 앱 등 다른 실행 방법</h2>
+
+<p>터미널이 익숙하지 않다면 다른 방법도 있다.</p>
+
+<ul>
+  <li><strong>VS Code 확장</strong>: 확장 탭(<code class="language-plaintext highlighter-rouge">Cmd+Shift+X</code> 또는 <code class="language-plaintext highlighter-rouge">Ctrl+Shift+X</code>)에서 “Claude Code”를 검색해 설치한다. VS Code 1.94.0 이상이 필요하고, Cursor에도 설치할 수 있다. 고친 내용을 원래 코드와 나란히 비교해 보고 승인할 수 있다. 확장 안에 CLI가 들어 있지만 <code class="language-plaintext highlighter-rouge">claude</code> 명령을 PATH에 넣어 주지는 않아서, 통합 터미널에서 <code class="language-plaintext highlighter-rouge">claude</code>를 치려면 CLI를 따로 설치해야 한다.</li>
+  <li><strong>JetBrains IDE</strong>: PyCharm 같은 JetBrains IDE용 플러그인도 있다.</li>
+  <li><strong>데스크톱 앱, 웹</strong>: 터미널 없이 쓰는 데스크톱 앱과 브라우저에서 쓰는 웹(claude.ai/code)도 있다.</li>
+</ul>
+
+<h2 id="주의할-점">주의할 점</h2>
+
+<h3 id="비밀-값은-대화에-넣지-않는다">비밀 값은 대화에 넣지 않는다</h3>
+
+<p>API 키, DB 비밀번호를 대화창에 붙여 넣지 않는다. 비밀 값은 <code class="language-plaintext highlighter-rouge">.env</code> 같은 파일에 두고, 위의 예처럼 <code class="language-plaintext highlighter-rouge">Read(./.env)</code> 거부 규칙을 걸어 Claude Code의 파일 읽기 도구가 읽지 못하게 막는다. 공식 문서에 따르면 이 규칙은 Claude의 파일 도구에 적용되는 것이므로, 정말 중요한 값은 프로젝트 폴더 밖에 두는 편이 낫다. CLAUDE.md에도 비밀 값을 적지 않는다. 팀과 git으로 공유되는 파일이다.</p>
+
+<h3 id="git으로-커밋해-두고-시작한다">git으로 커밋해 두고 시작한다</h3>
+
+<p>Claude Code는 파일을 고칠 때마다 체크포인트를 남겨서 <code class="language-plaintext highlighter-rouge">/rewind</code>(또는 입력창이 비었을 때 <code class="language-plaintext highlighter-rouge">Esc</code> 두 번)로 되돌릴 수 있다. 하지만 공식 문서에 따르면 셸 명령으로만 바뀐 파일은 추적하지 않는다. 스크립트를 실행해 엑셀 파일을 덮어쓴 경우 등은 체크포인트로 되돌릴 수 없다. 큰 작업을 맡기기 전에는 git으로 커밋해 두고, 끝난 뒤 <code class="language-plaintext highlighter-rouge">git diff</code>로 바뀐 내용을 직접 확인한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nt">-A</span> <span class="o">&amp;&amp;</span> git commit <span class="nt">-m</span> <span class="s2">"Claude Code 작업 전"</span>
+<span class="c"># 작업 후</span>
+git diff
+<span class="c"># 마음에 들지 않으면 커밋 시점으로 되돌리기</span>
+git restore <span class="nb">.</span>
+</code></pre></div></div>
+
+<h3 id="결과는-직접-확인한다">결과는 직접 확인한다</h3>
+
+<p>Claude Code가 “완료했다”고 말해도 결과 파일을 열어 숫자를 확인한다. 테스트 명령을 CLAUDE.md에 적어 두면 Claude Code가 고친 뒤 스스로 테스트를 돌려 확인하는 경우가 많아진다.</p>
+
+<h2 id="정리">정리</h2>
+
+<p>설치는 명령 한 줄, 시작은 프로젝트 폴더에서 <code class="language-plaintext highlighter-rouge">claude</code>다. 자주 말하는 규칙은 <code class="language-plaintext highlighter-rouge">CLAUDE.md</code>에 적고, 처음에는 권한 모드를 Manual이나 plan으로 두고 지켜보며, 작업 전에는 git으로 커밋해 두면 안심하고 쓸 수 있다.</p>
+
+<p>Claude Code에 외부 도구를 붙이는 표준인 MCP는 <a href="/etc/mcp-meaning/">MCP 뜻과 구조</a>에서, 실제로 서버를 연결하는 방법은 <a href="/etc/claude-code-mcp/">Claude Code에 MCP 서버 연결하기</a>에서 이어서 다룬다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>Claude Code는 어떻게 설치하나?</h3>
+<p>macOS, 리눅스, WSL에서는 <code class="language-plaintext highlighter-rouge">curl -fsSL https://claude.ai/install.sh | bash</code>, 윈도우 PowerShell에서는 <code class="language-plaintext highlighter-rouge">irm https://claude.ai/install.ps1 | iex</code>를 실행한다. Homebrew(<code class="language-plaintext highlighter-rouge">brew install --cask claude-code</code>)나 WinGet(<code class="language-plaintext highlighter-rouge">winget install Anthropic.ClaudeCode</code>)으로도 설치할 수 있다.</p>
+
+
+<h3>Claude Code는 무료로 쓸 수 있나?</h3>
+<p>공식 문서에 따르면 무료 claude.ai 요금제에는 Claude Code가 포함되지 않는다. Pro, Max, Ultra, Team, Enterprise 구독이나 Claude Console(API) 계정이 필요하다. 요금은 claude.com/pricing에서 확인한다.</p>
+
+
+<h3>CLAUDE.md는 무엇이고 어디에 두나?</h3>
+<p>Claude Code가 세션을 시작할 때마다 읽는 지시문 파일이다. 프로젝트 규칙은 프로젝트 루트의 <code class="language-plaintext highlighter-rouge">CLAUDE.md</code>나 <code class="language-plaintext highlighter-rouge">.claude/CLAUDE.md</code>, 모든 프로젝트에 쓸 개인 규칙은 <code class="language-plaintext highlighter-rouge">~/.claude/CLAUDE.md</code>에 둔다. <code class="language-plaintext highlighter-rouge">/init</code>을 실행하면 처음 내용을 만들어 준다.</p>
+
+
+<h3>Claude Code가 고친 내용을 되돌릴 수 있나?</h3>
+<p><code class="language-plaintext highlighter-rouge">/rewind</code>를 실행하거나 입력창이 비어 있을 때 <code class="language-plaintext highlighter-rouge">Esc</code>를 두 번 누르면 이전 시점으로 코드와 대화를 되돌릴 수 있다. 다만 셸 명령으로만 바뀐 파일은 추적하지 않으므로 git으로 커밋해 두는 것이 안전하다.</p>
+
+
+<h3>Claude Code가 매번 허락을 묻는다. 어떻게 바꾸나?</h3>
+<p><code class="language-plaintext highlighter-rouge">Shift+Tab</code>으로 권한 모드를 바꾼다. 파일 수정을 묻지 않게 하려면 acceptEdits, 계획만 세우게 하려면 plan 모드를 쓴다. 자주 쓰는 명령은 <code class="language-plaintext highlighter-rouge">/permissions</code>에서 허용 규칙으로 등록한다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/quickstart">https://code.claude.com/docs/en/quickstart</a></li>
+<li><a href="https://code.claude.com/docs/en/setup">https://code.claude.com/docs/en/setup</a></li>
+<li><a href="https://code.claude.com/docs/en/memory">https://code.claude.com/docs/en/memory</a></li>
+<li><a href="https://code.claude.com/docs/en/permission-modes">https://code.claude.com/docs/en/permission-modes</a></li>
+<li><a href="https://code.claude.com/docs/en/permissions">https://code.claude.com/docs/en/permissions</a></li>
+<li><a href="https://code.claude.com/docs/en/commands">https://code.claude.com/docs/en/commands</a></li>
+<li><a href="https://code.claude.com/docs/en/checkpointing">https://code.claude.com/docs/en/checkpointing</a></li>
+<li><a href="https://code.claude.com/docs/en/vs-code">https://code.claude.com/docs/en/vs-code</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#claude" class="page__taxonomy-item" rel="tag">claude</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Claude+Code+%EC%84%A4%EC%B9%98%EC%99%80+%EC%82%AC%EC%9A%A9%EB%B2%95+-+%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0%2C+CLAUDE.md%2C+%EA%B6%8C%ED%95%9C+%EB%AA%A8%EB%93%9C%2C+%EC%8A%AC%EB%9E%98%EC%8B%9C+%EB%AA%85%EB%A0%B9+%EC%A0%95%EB%A6%AC%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fclaude-code-start%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fclaude-code-start%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fclaude-code-start%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/openpyxl-install-error/" class="pagination--pager" title="openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치
+">이전</a>
+    
+    
+      <a href="/etc/gradio-port-share/" class="pagination--pager" title="Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/claude-code-mcp/">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</a><time datetime="2026-11-26T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/mcp-meaning/">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</a><time datetime="2026-11-08T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호</a><time datetime="2026-10-24T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/jupyter-kernel-venv-uv/">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)</a><time datetime="2026-10-08T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/adsense-kakao-bank/">애드센스 카카오뱅크 결제수단 등록방법 (SWIFT코드변경)</a><time datetime="2023-04-06T00:00:00+09:00">2023.04</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/claude-code-start/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/claude-code-start"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

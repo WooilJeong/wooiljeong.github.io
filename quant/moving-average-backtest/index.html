@@ -1,0 +1,990 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류 - 정우일 블로그</title>
+<meta name="description" content="파이썬 pandas로 이동평균 골든크로스 전략을 KODEX 200 실제 데이터에 백테스트한다. 매매 신호 만들기, shift(1)로 다음 날 진입, 매수 후 보유와 비교, 거래 비용과 매매 횟수, shift를 빼면 수익률이 부풀려지는 look-ahead 오류를 실행 결과로 보여 준다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류">
+<meta property="og:url" content="https://wooiljeong.github.io/quant/moving-average-backtest/">
+
+
+  <meta property="og:description" content="파이썬 pandas로 이동평균 골든크로스 전략을 KODEX 200 실제 데이터에 백테스트한다. 매매 신호 만들기, shift(1)로 다음 날 진입, 매수 후 보유와 비교, 거래 비용과 매매 횟수, shift를 빼면 수익률이 부풀려지는 look-ahead 오류를 실행 결과로 보여 준다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-16T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/quant/moving-average-backtest/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/quant/moving-average-backtest/"},
+    "headline": "이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류",
+    "description": "파이썬 pandas로 이동평균 골든크로스 전략을 KODEX 200 실제 데이터에 백테스트한다. 매매 신호 만들기, shift(1)로 다음 날 진입, 매수 후 보유와 비교, 거래 비용과 매매 횟수, shift를 빼면 수익률이 부풀려지는 look-ahead 오류를 실행 결과로 보여 준다.",
+    
+    "datePublished": "2026-11-16T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "골든크로스 전략이란?", "acceptedAnswer": {"@type": "Answer", "text": "짧은 기간 이동평균선이 긴 기간 이동평균선을 아래에서 위로 뚫는 것(골든크로스)을 매수 신호로, 위에서 아래로 뚫는 것(데드크로스)을 매도 신호로 쓰는 추세 추종 전략이다. 20일과 60일, 50일과 200일 조합이 흔하다."}},
+      {"@type": "Question", "name": "백테스트에서 shift(1)은 왜 하나?", "acceptedAnswer": {"@type": "Answer", "text": "오늘 종가로 만든 신호는 오늘 장이 끝나야 알 수 있다. position.shift(1)로 하루 미뤄야 신호가 나온 다음 날 수익률부터 받는다. 빼면 이미 아는 오늘 수익률을 골라 먹는 셈이라 성과가 부풀려진다."}},
+      {"@type": "Question", "name": "look-ahead bias(미래 정보 사용)란?", "acceptedAnswer": {"@type": "Answer", "text": "백테스트 시점에는 알 수 없던 정보를 써서 결과가 실제보다 좋게 나오는 오류다. 신호를 하루 미루지 않거나, 나중에 발표된 값을 과거 날짜에 붙이는 경우가 대표적이다."}},
+      {"@type": "Question", "name": "거래 비용은 어떻게 반영하나?", "acceptedAnswer": {"@type": "Answer", "text": "포지션이 바뀐 날(position.diff().abs())에 비용률을 곱해 그날 수익률에서 뺀다. 수수료, 세금, 호가 차이(슬리피지)를 합쳐 한 번 사고팔 때 0.1%처럼 잡는다."}},
+      {"@type": "Question", "name": "이동평균 전략이 매수 후 보유보다 나은가?", "acceptedAnswer": {"@type": "Answer", "text": "이 글의 KODEX 200 2014~2025년 결과에서는 CAGR이 매수 후 보유보다 낮았다. 대신 변동성은 줄었다. 기간과 이동평균 길이에 따라 결과가 크게 달라지므로 한 번의 백테스트로 결론을 내리면 안 된다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "quant", "item": "https://wooiljeong.github.io/quant/"},
+      {"@type": "ListItem", "position": 3, "name": "이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류">
+    <meta itemprop="description" content="            파이썬 퀀트 백테스트 기초 2편 / 5편      이전 글: 파이썬 주가 데이터 받고 수익률 계산하기      ">
+    <meta itemprop="datePublished" content="November 16, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#결론부터">결론부터</a></li>
+  <li><a href="#데이터-받기와-perf-함수">데이터 받기와 perf() 함수</a></li>
+  <li><a href="#이동평균과-매매-신호-만들기">이동평균과 매매 신호 만들기</a></li>
+  <li><a href="#shift1로-다음-날부터-수익률-받기">shift(1)로 다음 날부터 수익률 받기</a></li>
+  <li><a href="#매수-후-보유와-비교하기">매수 후 보유와 비교하기</a></li>
+  <li><a href="#거래-비용-반영하기">거래 비용 반영하기</a></li>
+  <li><a href="#look-ahead-오류---shift1을-빼면-생기는-일">look-ahead 오류 - shift(1)을 빼면 생기는 일</a>
+    <ul>
+      <li><a href="#이동평균-길이에-따라-오류의-크기가-다르다">이동평균 길이에 따라 오류의 크기가 다르다</a></li>
+    </ul>
+  </li>
+  <li><a href="#그림으로-보기">그림으로 보기</a></li>
+  <li><a href="#백테스트할-때-자주-하는-실수">백테스트할 때 자주 하는 실수</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <table>
+  <tbody>
+    <tr>
+      <td><strong>파이썬 퀀트 백테스트 기초</strong> 2편 / 5편</td>
+      <td>이전 글: <a href="/quant/stock-returns-python/">파이썬 주가 데이터 받고 수익률 계산하기</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이동평균 골든크로스 전략은 짧은 이동평균이 긴 이동평균 위에 있으면 주식을 들고, 아래에 있으면 현금으로 있는 전략이다. 파이썬으로는 <code class="language-plaintext highlighter-rouge">(ma_short &gt; ma_long).astype(int)</code>로 신호를 만들고, <code class="language-plaintext highlighter-rouge">shift(1)</code>로 하루 미룬 뒤 일간 수익률에 곱하면 백테스트가 끝난다. 이 글에서는 KODEX 200 실제 데이터로 20일, 60일 이동평균 전략을 돌려 매수 후 보유와 비교하고, 거래 비용과 미래 정보 사용(look-ahead) 오류가 결과를 얼마나 바꾸는지 확인한다. 수익률 계산과 <code class="language-plaintext highlighter-rouge">perf()</code> 함수는 <a href="/quant/stock-returns-python/">1편</a>에서 만들었다.</p>
+
+<p>이 글의 코드는 pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, FinanceDataReader 0.9.202에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="결론부터">결론부터</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>순서</th>
+      <th>코드</th>
+      <th>주의</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. 이동평균</td>
+      <td><code class="language-plaintext highlighter-rouge">price.rolling(20).mean()</code></td>
+      <td>처음 19일은 NaN</td>
+    </tr>
+    <tr>
+      <td>2. 신호</td>
+      <td><code class="language-plaintext highlighter-rouge">(ma_s &gt; ma_l).astype(int)</code></td>
+      <td>1이면 보유, 0이면 현금</td>
+    </tr>
+    <tr>
+      <td>3. 포지션</td>
+      <td><code class="language-plaintext highlighter-rouge">signal.shift(1)</code></td>
+      <td>빼면 look-ahead 오류</td>
+    </tr>
+    <tr>
+      <td>4. 전략 수익률</td>
+      <td><code class="language-plaintext highlighter-rouge">position * ret</code></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>5. 거래 비용</td>
+      <td><code class="language-plaintext highlighter-rouge">position.diff().abs() * fee</code></td>
+      <td>사고팔 때마다 뺀다</td>
+    </tr>
+    <tr>
+      <td>6. 성과</td>
+      <td><code class="language-plaintext highlighter-rouge">perf(전략 수익률)</code></td>
+      <td>매수 후 보유와 같은 기간끼리 비교</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="데이터-받기와-perf-함수">데이터 받기와 perf() 함수</h2>
+
+<p>1편의 <code class="language-plaintext highlighter-rouge">perf()</code>를 그대로 다시 정의한다. 이 글만 따로 실행해도 돌아가게 하기 위해서다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">FinanceDataReader</span> <span class="k">as</span> <span class="n">fdr</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="k">def</span> <span class="nf">perf</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">rf</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+    <span class="s">"""일간 수익률을 받아 CAGR, 연 변동성, 샤프 지수, MDD를 돌려준다."""</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">).</span><span class="n">cumprod</span><span class="p">()</span>
+    <span class="n">years</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">r</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]).</span><span class="n">days</span> <span class="o">/</span> <span class="mf">365.25</span>
+    <span class="n">cagr</span> <span class="o">=</span> <span class="n">value</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">vol</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>
+    <span class="n">sharpe</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">252</span> <span class="o">-</span> <span class="n">rf</span><span class="p">)</span> <span class="o">/</span> <span class="n">vol</span>
+    <span class="n">mdd</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">/</span> <span class="n">value</span><span class="p">.</span><span class="n">cummax</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">).</span><span class="nb">min</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">({</span><span class="s">"CAGR"</span><span class="p">:</span> <span class="n">cagr</span><span class="p">,</span> <span class="s">"연 변동성"</span><span class="p">:</span> <span class="n">vol</span><span class="p">,</span> <span class="s">"샤프"</span><span class="p">:</span> <span class="n">sharpe</span><span class="p">,</span> <span class="s">"MDD"</span><span class="p">:</span> <span class="n">mdd</span><span class="p">})</span>
+
+<span class="n">price</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"069500"</span><span class="p">,</span> <span class="s">"2014-01-01"</span><span class="p">,</span> <span class="s">"2025-12-31"</span><span class="p">)[</span><span class="s">"Close"</span><span class="p">]</span>
+<span class="n">ret</span> <span class="o">=</span> <span class="n">price</span><span class="p">.</span><span class="n">pct_change</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"받은 기간:"</span><span class="p">,</span> <span class="n">price</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">price</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="sa">f</span><span class="s">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">price</span><span class="p">)</span><span class="si">}</span><span class="s">거래일)"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>받은 기간: 2014-09-16 ~ 2025-12-30 (2773거래일)
+</code></pre></div></div>
+
+<h2 id="이동평균과-매매-신호-만들기">이동평균과 매매 신호 만들기</h2>
+
+<p>이동평균(moving average)은 최근 며칠 종가의 평균이다. <code class="language-plaintext highlighter-rouge">rolling(20).mean()</code>은 그날을 포함한 최근 20거래일 평균이다. 짧은 선이 긴 선 위에 있으면 1(보유), 아니면 0(현금)으로 신호를 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">short</span><span class="p">,</span> <span class="nb">long</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">60</span>
+<span class="n">ma_s</span> <span class="o">=</span> <span class="n">price</span><span class="p">.</span><span class="n">rolling</span><span class="p">(</span><span class="n">short</span><span class="p">).</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">ma_l</span> <span class="o">=</span> <span class="n">price</span><span class="p">.</span><span class="n">rolling</span><span class="p">(</span><span class="nb">long</span><span class="p">).</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="n">signal</span> <span class="o">=</span> <span class="p">(</span><span class="n">ma_s</span> <span class="o">&gt;</span> <span class="n">ma_l</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">cross</span> <span class="o">=</span> <span class="n">signal</span><span class="p">.</span><span class="n">diff</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"골든크로스:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">cross</span> <span class="o">==</span> <span class="mi">1</span><span class="p">).</span><span class="nb">sum</span><span class="p">()),</span> <span class="s">"번 / 데드크로스:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">cross</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">).</span><span class="nb">sum</span><span class="p">()),</span> <span class="s">"번"</span><span class="p">)</span>
+<span class="n">events</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"종가"</span><span class="p">:</span> <span class="n">price</span><span class="p">,</span> <span class="s">"20일선"</span><span class="p">:</span> <span class="n">ma_s</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="s">"60일선"</span><span class="p">:</span> <span class="n">ma_l</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="s">"신호"</span><span class="p">:</span> <span class="n">cross</span><span class="p">})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="n">cross</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">].</span><span class="n">dropna</span><span class="p">().</span><span class="n">tail</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>골든크로스: 25 번 / 데드크로스: 24 번
+               종가     20일선     60일선   신호
+Date
+2024-08-08  33518  36198.0  36314.0 -1.0
+2025-01-23  32649  32151.0  32096.0  1.0
+2025-04-15  32435  33071.0  33137.0 -1.0
+2025-05-16  34627  33395.0  33371.0  1.0
+</code></pre></div></div>
+
+<p>신호가 0에서 1로 바뀐 날이 골든크로스, 1에서 0으로 바뀐 날이 데드크로스다. 처음 59일은 60일 평균을 계산할 수 없어 <code class="language-plaintext highlighter-rouge">NaN &gt; NaN</code>이 <code class="language-plaintext highlighter-rouge">False</code>, 곧 0이 된다.</p>
+
+<h2 id="shift1로-다음-날부터-수익률-받기">shift(1)로 다음 날부터 수익률 받기</h2>
+
+<p>신호는 그날 종가로 계산하므로 장이 끝나야 알 수 있다. 그래서 신호가 나온 날 종가에 사고, 수익률은 다음 날부터 받는다. 이것이 <code class="language-plaintext highlighter-rouge">shift(1)</code>이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">position</span> <span class="o">=</span> <span class="n">signal</span><span class="p">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">strategy</span> <span class="o">=</span> <span class="n">position</span> <span class="o">*</span> <span class="n">ret</span>
+
+<span class="n">check</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"신호"</span><span class="p">:</span> <span class="n">signal</span><span class="p">,</span> <span class="s">"포지션"</span><span class="p">:</span> <span class="n">position</span><span class="p">,</span> <span class="s">"수익률"</span><span class="p">:</span> <span class="n">ret</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="s">"전략"</span><span class="p">:</span> <span class="n">strategy</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)})</span>
+<span class="n">first_buy</span> <span class="o">=</span> <span class="n">cross</span><span class="p">[</span><span class="n">cross</span> <span class="o">==</span> <span class="mi">1</span><span class="p">].</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">loc</span> <span class="o">=</span> <span class="n">price</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">get_loc</span><span class="p">(</span><span class="n">first_buy</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">check</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">loc</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span> <span class="n">loc</span> <span class="o">+</span> <span class="mi">3</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>            신호  포지션     수익률      전략
+Date
+2014-12-09   0  0.0 -0.0031 -0.0000
+2014-12-10   1  0.0 -0.0147 -0.0000
+2014-12-11   1  1.0 -0.0116 -0.0116
+2014-12-12   1  1.0  0.0012  0.0012
+</code></pre></div></div>
+
+<p>신호가 1이 된 날에는 포지션이 아직 0이라 전략 수익률이 0이다. 그다음 날부터 포지션이 1이 되어 KODEX 200의 수익률을 그대로 받는다.</p>
+
+<h2 id="매수-후-보유와-비교하기">매수 후 보유와 비교하기</h2>
+
+<p>비교는 같은 기간끼리 해야 한다. 60일 이동평균이 처음 생기는 날 이후만 잘라서 매수 후 보유(buy and hold, 처음에 사서 끝까지 들고 있기)와 견준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">start</span> <span class="o">=</span> <span class="n">ma_l</span><span class="p">.</span><span class="n">first_valid_index</span><span class="p">()</span>
+<span class="n">bt</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"매수 후 보유"</span><span class="p">:</span> <span class="n">ret</span><span class="p">,</span> <span class="s">"골든크로스"</span><span class="p">:</span> <span class="n">strategy</span><span class="p">}).</span><span class="n">loc</span><span class="p">[</span><span class="n">start</span><span class="p">:].</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"비교 기간:"</span><span class="p">,</span> <span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"주식 보유 비율:"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">position</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">].</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="n">bt</span><span class="p">.</span><span class="nb">apply</span><span class="p">(</span><span class="n">perf</span><span class="p">).</span><span class="n">T</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>비교 기간: 2014-12-11 ~ 2025-12-30
+주식 보유 비율: 59.7%
+          CAGR  연 변동성     샤프    MDD
+매수 후 보유  0.106  0.178  0.670 -0.381
+골든크로스    0.074  0.132  0.618 -0.339
+</code></pre></div></div>
+
+<p>골든크로스 전략은 기간의 60% 정도만 주식을 들고 있었다. 연 변동성은 17.8%에서 13.2%로 줄었지만 CAGR은 10.6%에서 7.4%로 더 많이 줄어 샤프 지수도 매수 후 보유보다 낮다. MDD는 -38.1%에서 -33.9%로 조금 나아지는 데 그쳤다. 2025년처럼 쉬지 않고 오르는 장에서는 신호가 늦게 들어가는 만큼 상승을 놓친다.</p>
+
+<h2 id="거래-비용-반영하기">거래 비용 반영하기</h2>
+
+<p>매매할 때마다 수수료와 호가 차이(slippage, 슬리피지)가 든다. 국내 ETF는 매도할 때 증권거래세가 없지만 수수료와 호가 차이는 있다. 여기서는 한 번 사거나 팔 때마다 0.1%가 든다고 잡는다. 포지션이 바뀐 날 <code class="language-plaintext highlighter-rouge">position.diff().abs()</code>가 1이 되므로, 여기에 비용률을 곱해 그날 수익률에서 뺀다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fee</span> <span class="o">=</span> <span class="mf">0.001</span>
+<span class="n">trades</span> <span class="o">=</span> <span class="n">position</span><span class="p">.</span><span class="n">diff</span><span class="p">().</span><span class="nb">abs</span><span class="p">().</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">strategy_net</span> <span class="o">=</span> <span class="n">strategy</span> <span class="o">-</span> <span class="n">trades</span> <span class="o">*</span> <span class="n">fee</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"매매 횟수(사기 + 팔기):"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">trades</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">].</span><span class="nb">sum</span><span class="p">()))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"1년 평균 매매 횟수:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">trades</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">].</span><span class="nb">sum</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">bt</span><span class="p">)</span> <span class="o">/</span> <span class="mi">252</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">bt</span><span class="p">[</span><span class="s">"골든크로스(비용 0.1%)"</span><span class="p">]</span> <span class="o">=</span> <span class="n">strategy_net</span>
+<span class="n">bt</span><span class="p">.</span><span class="nb">apply</span><span class="p">(</span><span class="n">perf</span><span class="p">).</span><span class="n">T</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>매매 횟수(사기 + 팔기): 49
+1년 평균 매매 횟수: 4.6
+                 CAGR  연 변동성     샤프    MDD
+매수 후 보유         0.106  0.178  0.670 -0.381
+골든크로스           0.074  0.132  0.618 -0.339
+골든크로스(비용 0.1%)  0.069  0.132  0.583 -0.350
+</code></pre></div></div>
+
+<p>비용률을 바꿔 가며 CAGR이 어떻게 변하는지도 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">,</span> <span class="mf">0.005</span><span class="p">]:</span>
+    <span class="n">cagr</span> <span class="o">=</span> <span class="n">perf</span><span class="p">((</span><span class="n">strategy</span> <span class="o">-</span> <span class="n">trades</span> <span class="o">*</span> <span class="n">f</span><span class="p">).</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">])[</span><span class="s">"CAGR"</span><span class="p">]</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"비용 </span><span class="si">{</span><span class="n">f</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="o">%</span><span class="si">}</span><span class="s">: CAGR </span><span class="si">{</span><span class="n">cagr</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>비용 0.0%: CAGR 7.37%
+비용 0.1%: CAGR 6.89%
+비용 0.3%: CAGR 5.94%
+비용 0.5%: CAGR 5.00%
+</code></pre></div></div>
+
+<p>비용을 0.1%로 잡으면 CAGR이 0.5%포인트쯤 줄고, 0.5%로 잡으면 2.4%포인트가 줄어 5.0%가 된다. 이 전략은 1년에 4~5번 매매하는데도 이 정도다. 5일, 20일처럼 짧은 이동평균을 쓰면 매매가 훨씬 잦아져 비용이 바로 수익을 갉아먹는다. 아래 비교 표에서 확인할 수 있다.</p>
+
+<h2 id="look-ahead-오류---shift1을-빼면-생기는-일">look-ahead 오류 - shift(1)을 빼면 생기는 일</h2>
+
+<p>미래 정보 사용(look-ahead bias)은 그 시점에는 알 수 없던 정보를 백테스트에 쓰는 오류다. <code class="language-plaintext highlighter-rouge">shift(1)</code>을 빼면 오늘 종가까지 보고 만든 신호로 오늘 수익률을 받는다. 오늘 크게 오른 날에는 이동평균이 올라가 신호가 1이 되기 쉬우므로, 오른 날만 골라 먹는 셈이 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">wrong</span> <span class="o">=</span> <span class="n">signal</span> <span class="o">*</span> <span class="n">ret</span>      <span class="c1"># shift(1)을 뺀 잘못된 코드
+</span><span class="n">bt</span><span class="p">[</span><span class="s">"shift 없음(오류)"</span><span class="p">]</span> <span class="o">=</span> <span class="n">wrong</span>
+<span class="n">bt</span><span class="p">[[</span><span class="s">"골든크로스"</span><span class="p">,</span> <span class="s">"shift 없음(오류)"</span><span class="p">]].</span><span class="nb">apply</span><span class="p">(</span><span class="n">perf</span><span class="p">).</span><span class="n">T</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>               CAGR  연 변동성     샤프    MDD
+골든크로스         0.074  0.132  0.618 -0.339
+shift 없음(오류)  0.081  0.132  0.670 -0.275
+</code></pre></div></div>
+
+<p>신호가 바뀐 날에서만 두 결과가 다르다. 그 날들의 수익률을 보면 이유가 드러난다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">changed</span> <span class="o">=</span> <span class="n">cross</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"신호가 바뀐 날 수:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">changed</span><span class="p">.</span><span class="nb">sum</span><span class="p">()))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"골든크로스 날 평균 수익률:"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">ret</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">][</span><span class="n">cross</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">].</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"데드크로스 날 평균 수익률:"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">ret</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">][</span><span class="n">cross</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"전체 기간 하루 평균 수익률:"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">ret</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bt</span><span class="p">.</span><span class="n">index</span><span class="p">].</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="o">%</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>신호가 바뀐 날 수: 48
+골든크로스 날 평균 수익률: 0.27%
+데드크로스 날 평균 수익률: -0.03%
+전체 기간 하루 평균 수익률: 0.05%
+</code></pre></div></div>
+
+<p>골든크로스가 난 날의 평균 수익률은 전체 기간 하루 평균(0.05%)의 다섯 배가 넘는다. 그날 크게 올라서 20일선이 60일선을 넘은 경우가 많기 때문이다. <code class="language-plaintext highlighter-rouge">shift(1)</code>이 없으면 바로 그 오른 날의 수익을 챙긴 것으로 계산된다. 실제로는 장이 끝나야 신호를 알 수 있으므로 불가능한 매매다. 거꾸로 데드크로스 날의 평균은 0에 가까워서, 이번 데이터에서는 오류의 대부분이 골든크로스 날에서 나왔다.</p>
+
+<p>결과적으로 <code class="language-plaintext highlighter-rouge">shift(1)</code> 하나를 빼자 CAGR은 7.4%에서 8.1%로, MDD는 -33.9%에서 -27.5%로 좋아 보이게 바뀌었다.</p>
+
+<h3 id="이동평균-길이에-따라-오류의-크기가-다르다">이동평균 길이에 따라 오류의 크기가 다르다</h3>
+
+<p>여러 조합으로 같은 비교를 해 본다. 비교 기간은 모두 200일선이 생긴 뒤로 맞췄다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">ma_backtest</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">short</span><span class="p">,</span> <span class="nb">long</span><span class="p">,</span> <span class="n">fee</span><span class="o">=</span><span class="mf">0.001</span><span class="p">):</span>
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">price</span><span class="p">.</span><span class="n">pct_change</span><span class="p">()</span>
+    <span class="n">signal</span> <span class="o">=</span> <span class="p">(</span><span class="n">price</span><span class="p">.</span><span class="n">rolling</span><span class="p">(</span><span class="n">short</span><span class="p">).</span><span class="n">mean</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">price</span><span class="p">.</span><span class="n">rolling</span><span class="p">(</span><span class="nb">long</span><span class="p">).</span><span class="n">mean</span><span class="p">()).</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">position</span> <span class="o">=</span> <span class="n">signal</span><span class="p">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">trades</span> <span class="o">=</span> <span class="n">position</span><span class="p">.</span><span class="n">diff</span><span class="p">().</span><span class="nb">abs</span><span class="p">().</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">position</span> <span class="o">*</span> <span class="n">ret</span><span class="p">,</span> <span class="n">position</span> <span class="o">*</span> <span class="n">ret</span> <span class="o">-</span> <span class="n">trades</span> <span class="o">*</span> <span class="n">fee</span><span class="p">,</span> <span class="n">signal</span> <span class="o">*</span> <span class="n">ret</span><span class="p">,</span> <span class="n">trades</span>
+
+<span class="n">common</span> <span class="o">=</span> <span class="n">price</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">200</span><span class="p">:]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">l</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">200</span><span class="p">)]:</span>
+    <span class="n">right</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">wrong_</span><span class="p">,</span> <span class="n">trades_</span> <span class="o">=</span> <span class="n">ma_backtest</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">l</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s">/</span><span class="si">{</span><span class="n">l</span><span class="si">}</span><span class="s">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s">"매매 횟수"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">trades_</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">common</span><span class="p">].</span><span class="nb">sum</span><span class="p">()),</span>
+        <span class="s">"CAGR"</span><span class="p">:</span> <span class="n">perf</span><span class="p">(</span><span class="n">right</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">common</span><span class="p">])[</span><span class="s">"CAGR"</span><span class="p">],</span>
+        <span class="s">"CAGR(비용 0.1%)"</span><span class="p">:</span> <span class="n">perf</span><span class="p">(</span><span class="n">net</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">common</span><span class="p">])[</span><span class="s">"CAGR"</span><span class="p">],</span>
+        <span class="s">"CAGR(shift 없음)"</span><span class="p">:</span> <span class="n">perf</span><span class="p">(</span><span class="n">wrong_</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">common</span><span class="p">])[</span><span class="s">"CAGR"</span><span class="p">],</span>
+    <span class="p">}</span>
+<span class="n">bh</span> <span class="o">=</span> <span class="n">perf</span><span class="p">(</span><span class="n">ret</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">common</span><span class="p">])[</span><span class="s">"CAGR"</span><span class="p">]</span>
+<span class="n">rows</span><span class="p">[</span><span class="s">"매수 후 보유"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s">"매매 횟수"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s">"CAGR"</span><span class="p">:</span> <span class="n">bh</span><span class="p">,</span> <span class="s">"CAGR(비용 0.1%)"</span><span class="p">:</span> <span class="n">bh</span><span class="p">,</span> <span class="s">"CAGR(shift 없음)"</span><span class="p">:</span> <span class="n">bh</span><span class="p">}</span>
+<span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">).</span><span class="n">T</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>         매매 횟수   CAGR  CAGR(비용 0.1%)  CAGR(shift 없음)
+5/20     156.0  0.089          0.073           0.167
+20/60     45.0  0.079          0.074           0.087
+20/120    21.0  0.096          0.094           0.106
+50/200    15.0  0.104          0.102           0.105
+매수 후 보유    1.0  0.111          0.111           0.111
+</code></pre></div></div>
+
+<p>5일, 20일 조합에서는 <code class="language-plaintext highlighter-rouge">shift(1)</code>을 빼자 CAGR이 8.9%에서 16.7%로 두 배 가까이 뛰었다. 이 숫자만 보면 매수 후 보유(11.1%)를 크게 이기는 전략처럼 보인다. 매매가 잦을수록 신호가 바뀌는 날이 많아지고, 그만큼 오류가 쌓인다. 반대로 50일, 200일 조합은 15번만 매매해서 차이가 0.1%포인트에 그친다. 거래 비용도 같은 모양이다. 5/20은 비용 0.1%만으로 CAGR이 1.6%포인트 깎였다. 네 조합 모두 이 기간에는 매수 후 보유보다 CAGR이 낮았다.</p>
+
+<h2 id="그림으로-보기">그림으로 보기</h2>
+
+<p>위는 최근 2년의 가격과 두 이동평균, 아래는 전체 기간의 누적 수익률이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="n">matplotlib</span><span class="p">.</span><span class="n">use</span><span class="p">(</span><span class="s">"Agg"</span><span class="p">)</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">rc</span><span class="p">(</span><span class="s">"font"</span><span class="p">,</span> <span class="n">family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rc</span><span class="p">(</span><span class="s">"axes"</span><span class="p">,</span> <span class="n">unicode_minus</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">7.5</span><span class="p">),</span> <span class="n">height_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">recent</span> <span class="o">=</span> <span class="n">price</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="s">"2024-01-01"</span><span class="p">:]</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">recent</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#333333"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"종가"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">ma_s</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">recent</span><span class="p">.</span><span class="n">index</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s">"#e09f3e"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"20일선"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">ma_l</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">recent</span><span class="p">.</span><span class="n">index</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s">"#0b6477"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"60일선"</span><span class="p">)</span>
+<span class="n">golden</span> <span class="o">=</span> <span class="n">cross</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">recent</span><span class="p">.</span><span class="n">index</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">scatter</span><span class="p">(</span><span class="n">recent</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">golden</span><span class="p">],</span> <span class="n">recent</span><span class="p">[</span><span class="n">golden</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s">"#c8553d"</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"골든크로스"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"KODEX 200 종가와 이동평균 (2024년 이후)"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"left"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="n">colors</span> <span class="o">=</span> <span class="p">{</span><span class="s">"매수 후 보유"</span><span class="p">:</span> <span class="s">"#999999"</span><span class="p">,</span> <span class="s">"골든크로스"</span><span class="p">:</span> <span class="s">"#0b6477"</span><span class="p">,</span>
+          <span class="s">"골든크로스(비용 0.1%)"</span><span class="p">:</span> <span class="s">"#5c7aa6"</span><span class="p">,</span> <span class="s">"shift 없음(오류)"</span><span class="p">:</span> <span class="s">"#c8553d"</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">colors</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">style</span> <span class="o">=</span> <span class="s">"--"</span> <span class="k">if</span> <span class="s">"오류"</span> <span class="ow">in</span> <span class="n">name</span> <span class="k">else</span> <span class="s">"-"</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">plot</span><span class="p">(((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">bt</span><span class="p">[</span><span class="n">name</span><span class="p">]).</span><span class="n">cumprod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="n">style</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"누적 수익률 (%)"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"left"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">spines</span><span class="p">[[</span><span class="s">"top"</span><span class="p">,</span> <span class="s">"right"</span><span class="p">]].</span><span class="n">set_visible</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"ma_backtest.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-16-moving-average-backtest/ma_backtest.png" alt="KODEX 200 이동평균 골든크로스 신호와 전략별 누적 수익률" class="align-center" /></p>
+
+<h2 id="백테스트할-때-자주-하는-실수">백테스트할 때 자주 하는 실수</h2>
+
+<ul>
+  <li><strong>shift(1)을 빼먹는다</strong>: 가장 흔하고 가장 위험하다. 결과가 너무 좋으면 먼저 의심한다.</li>
+  <li><strong>거래 비용을 0으로 둔다</strong>: 매매가 잦은 전략일수록 실제와 차이가 커진다.</li>
+  <li><strong>기간을 다르게 비교한다</strong>: 이동평균이 생기기 전 구간을 빼고 같은 날짜끼리 비교한다.</li>
+  <li><strong>결과가 좋은 이동평균 길이만 골라 보고한다</strong>: 여러 조합을 돌려 가장 좋은 것만 고르면 과거에만 맞춘 전략이 된다. 이를 과최적화(overfitting)라고 한다.</li>
+  <li><strong>신호 날 종가에 정확히 살 수 있다고 가정한다</strong>: 실제로는 다음 날 시가에 사게 되는 경우가 많다. <code class="language-plaintext highlighter-rouge">shift(2)</code>로 하루 더 미뤄 결과가 크게 변하는지 확인해 볼 만하다.</li>
+</ul>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>이 글의 결과(KODEX 200, 20/60)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>신호</td>
+      <td>20일선 &gt; 60일선이면 보유</td>
+    </tr>
+    <tr>
+      <td>진입</td>
+      <td>신호 다음 날 수익률부터(<code class="language-plaintext highlighter-rouge">shift(1)</code>)</td>
+    </tr>
+    <tr>
+      <td>매수 후 보유 대비</td>
+      <td>CAGR 7.4% vs 10.6%, 변동성 13.2% vs 17.8%</td>
+    </tr>
+    <tr>
+      <td>매매 횟수</td>
+      <td>49번, 1년에 4.6번</td>
+    </tr>
+    <tr>
+      <td>거래 비용 0.1%</td>
+      <td>CAGR 7.4% → 6.9%</td>
+    </tr>
+    <tr>
+      <td>shift 빼면</td>
+      <td>CAGR 7.4% → 8.1% (5/20은 8.9% → 16.7%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>다음 글에서는 전략 하나가 아니라 여러 자산을 섞을 때의 효과를 본다. 성과 지표를 읽는 법은 <a href="/quant/sharpe-ratio/">변동성과 샤프 지수</a>, 시장과 견주는 법은 <a href="/quant/benchmark-alpha/">Benchmark와 Alpha</a>에 정리했다.</p>
+
+<p>이 글의 백테스트는 과거 데이터로 계산한 결과이며 투자 권유가 아니다. 과거 성과는 미래 수익을 보장하지 않는다.</p>
+
+<p>다음 글: <a href="/quant/correlation-diversification/">상관계수와 분산투자 효과</a> (3편)</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>골든크로스 전략이란?</h3>
+<p>짧은 기간 이동평균선이 긴 기간 이동평균선을 아래에서 위로 뚫는 것(골든크로스)을 매수 신호로, 위에서 아래로 뚫는 것(데드크로스)을 매도 신호로 쓰는 추세 추종 전략이다. 20일과 60일, 50일과 200일 조합이 흔하다.</p>
+
+
+<h3>백테스트에서 shift(1)은 왜 하나?</h3>
+<p>오늘 종가로 만든 신호는 오늘 장이 끝나야 알 수 있다. <code class="language-plaintext highlighter-rouge">position.shift(1)</code>로 하루 미뤄야 신호가 나온 다음 날 수익률부터 받는다. 빼면 이미 아는 오늘 수익률을 골라 먹는 셈이라 성과가 부풀려진다.</p>
+
+
+<h3>look-ahead bias(미래 정보 사용)란?</h3>
+<p>백테스트 시점에는 알 수 없던 정보를 써서 결과가 실제보다 좋게 나오는 오류다. 신호를 하루 미루지 않거나, 나중에 발표된 값을 과거 날짜에 붙이는 경우가 대표적이다.</p>
+
+
+<h3>거래 비용은 어떻게 반영하나?</h3>
+<p>포지션이 바뀐 날(<code class="language-plaintext highlighter-rouge">position.diff().abs()</code>)에 비용률을 곱해 그날 수익률에서 뺀다. 수수료, 세금, 호가 차이(슬리피지)를 합쳐 한 번 사고팔 때 0.1%처럼 잡는다.</p>
+
+
+<h3>이동평균 전략이 매수 후 보유보다 나은가?</h3>
+<p>이 글의 KODEX 200 2014~2025년 결과에서는 CAGR이 매수 후 보유보다 낮았다. 대신 변동성은 줄었다. 기간과 이동평균 길이에 따라 결과가 크게 달라지므로 한 번의 백테스트로 결론을 내리면 안 된다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.rolling.html">https://pandas.pydata.org/docs/reference/api/pandas.Series.rolling.html</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.shift.html">https://pandas.pydata.org/docs/reference/api/pandas.Series.shift.html</a></li>
+<li><a href="https://github.com/FinanceData/FinanceDataReader">https://github.com/FinanceData/FinanceDataReader</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%EC%9D%B4%EB%8F%99%ED%8F%89%EA%B7%A0+%EA%B3%A8%EB%93%A0%ED%81%AC%EB%A1%9C%EC%8A%A4+%EB%B0%B1%ED%85%8C%EC%8A%A4%ED%8A%B8+%ED%8C%8C%EC%9D%B4%EC%8D%AC+%EC%BD%94%EB%93%9C+-+%EB%A7%A4%EB%A7%A4+%EC%8B%A0%ED%98%B8%2C+shift%281%29%2C+%EA%B1%B0%EB%9E%98+%EB%B9%84%EC%9A%A9%2C+look-ahead+%EC%98%A4%EB%A5%98%20https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fmoving-average-backtest%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fmoving-average-backtest%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fmoving-average-backtest%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/ml/llama-cpp-python/" class="pagination--pager" title="llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버
+">이전</a>
+    
+    
+      <a href="/python/mcp-server-python/" class="pagination--pager" title="파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/quant/dual-momentum-backtest/">듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교</a><time datetime="2026-12-04T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/volatility-managed-portfolio/">변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira & Muir 2017, 파이썬)</a><time datetime="2026-12-02T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/rebalancing-backtest/">리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</a><time datetime="2026-11-30T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/halloween-effect/">핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&P500으로 확인 (논문과 파이썬 t검정)</a><time datetime="2026-11-28T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/time-series-momentum/">시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)</a><time datetime="2026-11-24T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/correlation-diversification/">상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</a><time datetime="2026-11-23T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/quant/moving-average-backtest/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/quant/moving-average-backtest"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

@@ -1,0 +1,1613 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python으로 PDF에서 텍스트 추출하기(pdf to text) - 정우일 블로그</title>
+<meta name="description" content="파이썬으로 PDF에서 텍스트를 뽑는 방법을 PyMuPDF, pypdf(예전 PyPDF2), pdfminer.six, pdfplumber, tabula 다섯 가지 라이브러리의 예제 코드와 함께 비교했습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python으로 PDF에서 텍스트 추출하기(pdf to text)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdf-to-text/">
+
+
+  <meta property="og:description" content="파이썬으로 PDF에서 텍스트를 뽑는 방법을 PyMuPDF, pypdf(예전 PyPDF2), pdfminer.six, pdfplumber, tabula 다섯 가지 라이브러리의 예제 코드와 함께 비교했습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2023-03-04T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdf-to-text/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdf-to-text/"},
+    "headline": "Python으로 PDF에서 텍스트 추출하기(pdf to text)",
+    "description": "파이썬으로 PDF에서 텍스트를 뽑는 방법을 PyMuPDF, pypdf(예전 PyPDF2), pdfminer.six, pdfplumber, tabula 다섯 가지 라이브러리의 예제 코드와 함께 비교했습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2023-03-04T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "파이썬으로 PDF에서 텍스트를 뽑는 가장 간단한 방법은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "pip install PyMuPDF로 설치한 뒤 pymupdf.open(\"파일.pdf\")로 열고 쪽마다 page.get_text()를 호출하면 됩니다. 속도가 빠르고 따로 설치할 프로그램이 없습니다."}},
+      {"@type": "Question", "name": "PyPDF2와 pypdf는 무엇이 다른가요?", "acceptedAnswer": {"@type": "Answer", "text": "같은 프로젝트입니다. PyPDF2는 3.0.1 버전을 끝으로 개발이 멈췄고 pypdf라는 이름으로 이어지고 있습니다. 불러오는 이름을 PyPDF2에서 pypdf로 바꾸면 기존 코드가 대부분 그대로 동작합니다."}},
+      {"@type": "Question", "name": "텍스트가 하나도 나오지 않는 PDF는 왜 그런가요?", "acceptedAnswer": {"@type": "Answer", "text": "스캔한 문서처럼 글자가 그림으로 들어 있는 PDF이기 때문입니다. 이런 파일은 텍스트 정보가 없어서 어느 라이브러리로도 추출되지 않으며, OCR로 글자를 먼저 인식해야 합니다."}},
+      {"@type": "Question", "name": "PDF 안의 표를 표 모양 그대로 가져오려면 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "pdfplumber의 page.extract_table()이나 tabula-py의 tabula.read_pdf()를 사용합니다. tabula-py는 자바가 설치돼 있어야 동작합니다."}},
+      {"@type": "Question", "name": "import fitz를 쓰면 경고가 나오는데 괜찮은가요?", "acceptedAnswer": {"@type": "Answer", "text": "동작은 하지만 fitz라는 이름은 곧 없어질 예정입니다. import pymupdf로 바꾸고 fitz.open()도 pymupdf.open()으로 고치면 됩니다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python으로 PDF에서 텍스트 추출하기(pdf to text)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Python으로 PDF에서 텍스트 추출하기(pdf to text)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">파이썬으로 PDF파일에서 텍스트 추출하는 방법
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2023-03-04T00:00:00+09:00">2023년 3월 4일</time> 작성<span class="page-head__updated">, <time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time> 수정</span>
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python으로 PDF에서 텍스트 추출하기(pdf to text)">
+    <meta itemprop="description" content="파이썬으로 PDF파일에서 텍스트 추출하는 방법">
+    <meta itemprop="datePublished" content="March 04, 2023">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#어떤-라이브러리를-쓰면-좋을까">어떤 라이브러리를 쓰면 좋을까</a></li>
+  <li><a href="#예제-pdf-파일-준비하기">예제 PDF 파일 준비하기</a></li>
+  <li><a href="#pymupdf">PyMuPDF</a></li>
+  <li><a href="#pypdf-예전-pypdf2">pypdf (예전 PyPDF2)</a></li>
+  <li><a href="#pdfminersix">pdfminer.six</a></li>
+  <li><a href="#pdfplumber">pdfplumber</a></li>
+  <li><a href="#tabula">tabula</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>파이썬으로 PDF 파일에서 텍스트를 추출하는 방법에 대해 알아보겠습니다. PyMuPDF, pypdf(예전 PyPDF2), pdfminer.six, pdfplumber와 같은 라이브러리를 이용하면 PDF에서 텍스트를 쉽게 추출할 수 있습니다. 가장 간단한 방법은 <code class="language-plaintext highlighter-rouge">pip install PyMuPDF</code>로 설치한 뒤 <code class="language-plaintext highlighter-rouge">pymupdf.open()</code>으로 파일을 열어 쪽마다 <code class="language-plaintext highlighter-rouge">page.get_text()</code>를 호출하는 것입니다. 또, tabula 라이브러리를 이용하면 PDF 파일에 있는 표 데이터를 판다스(Pandas)의 데이터프레임(DataFrame) 객체로 조회할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="어떤-라이브러리를-쓰면-좋을까">어떤 라이브러리를 쓰면 좋을까</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">라이브러리</th>
+      <th style="text-align: left">설치</th>
+      <th style="text-align: left">이럴 때 쓴다</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">PyMuPDF</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">pip install PyMuPDF</code></td>
+      <td style="text-align: left">빠르게 텍스트만 뽑을 때. 먼저 써 보기 좋다</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">pypdf (예전 PyPDF2)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">pip install pypdf</code></td>
+      <td style="text-align: left">순수 파이썬이라 설치가 쉬워야 할 때. PDF 합치기, 나누기도 함께 할 때</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">pdfminer.six</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">pip install pdfminer.six</code></td>
+      <td style="text-align: left">글자의 위치와 배치까지 분석해야 할 때</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">pdfplumber</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">pip install pdfplumber</code></td>
+      <td style="text-align: left">표가 있는 PDF에서 표와 텍스트를 함께 뽑을 때</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">tabula-py</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">pip install tabula-py</code></td>
+      <td style="text-align: left">표만 데이터프레임으로 뽑을 때 (자바가 설치돼 있어야 한다)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>스캔해서 만든 PDF처럼 글자가 그림으로 들어 있는 파일은 어느 라이브러리로도 텍스트가 나오지 않습니다. 그런 파일은 OCR을 먼저 거쳐야 합니다.</p>
+
+<p>PyMuPDF, pypdf, pdfminer.six, pdfplumber 코드는 2026년 12월에 각각 2.2, 7.2.0, 20260107, 0.11.11 버전에서 다시 실행해 확인했습니다.</p>
+
+<p><br /></p>
+
+<h2 id="예제-pdf-파일-준비하기">예제 PDF 파일 준비하기</h2>
+
+<p>텍스트가 포함된 <strong>예제 PDF 파일</strong>(sample.pdf)를 준비합니다. 다운로드한 파일이 위치한 경로를 ‘PDF_FILE_PATH’ 변수에 할당합니다.</p>
+
+<ul>
+  <li>예제 PDF 파일 출처: <a href="https://www.molit.go.kr/USR/NEWS/m_72/dtl.jsp?lcmspage=1&amp;id=95088010">국토교통부, [참고] 제주 제2공항 기본계획(안) 공개, 제주도와 협의 착수</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 예제 PDF 파일 경로
+</span><span class="n">PDF_FILE_PATH</span> <span class="o">=</span> <span class="s">"./data/sample.pdf"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="pymupdf">PyMuPDF</h2>
+
+<ul>
+  <li>관련 사이트
+    <ul>
+      <li><a href="https://github.com/pymupdf/PyMuPDF">GitHub - PyMuPDF</a></li>
+      <li><a href="https://pypi.org/project/PyMuPDF/">PyPI - PyMuPDF</a></li>
+      <li><a href="https://pymupdf.readthedocs.io/en/latest/">Docs - PyMuPDF</a></li>
+    </ul>
+  </li>
+  <li>설치
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>PyMuPDF
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<p>다음은 PyMuPDF 라이브러리를 사용해 PDF 파일을 읽어와서 그 안에 있는 모든 텍스트를 추출하도록 하는 코드입니다.</p>
+
+<p>우선, PyMuPDF 라이브러리를 사용하기 위해 pymupdf 모듈을 임포트해야 합니다(예전 이름인 <code class="language-plaintext highlighter-rouge">fitz</code>는 곧 없어질 예정이라 최신 버전에서는 경고가 나옵니다). 그 다음, PDF 파일을 불러오고 파일의 각 페이지를 가져옵니다. 페이지별로 텍스트를 추출하고 text 변수에 저장합니다. 마지막으로, 모든 페이지에서 추출한 텍스트를 출력하여 사용자에게 보여줍니다. 이 과정을 통해 PDF 파일의 텍스트를 간단하게 추출할 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pymupdf</span>
+<span class="n">path</span> <span class="o">=</span> <span class="s">"./data/sample.pdf"</span>
+<span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">()</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>- 1 -
+보 도 참 고 자 료
+배포 일시
+2023. 3. 8.(수)
+담당 부서
+공항정책관
+공항건설팀
+책임자
+팀  장 
+서정관 (044-201-4137)
+담당자
+사무관
+이양구 (044-201-4138)
+주무관
+임태호 (044-201-4589)
+보도일시
+ 3. 8.(수) 10:00 이후 보도 가능합니다.
+제주 제2공항 기본계획(안) 공개, 제주도와 협의 착수
+친환경 공항 건설계획, 공항 건설·운영 시 지역 참여방안 등 논의
+□ 국토교통부(장관 원희룡)는 3월 8일(수) 제주특별자치도에‘제주 제2공항 
+개발사업 기본계획(안) 보고서’를 송부하고 기본계획(안)에 대한 제주
+특별자치도의 의견 제시를 요청하였다고 밝혔다.
+ ㅇ 이는 제주 제2공항 건설사업의 기본계획 수립을 위해 필요한 절차로,
+지난 3월 6일 전략환경영향평가를 통과한 이후 중단된 기본계획 수립 
+절차를 재개함에 따른 조치이다.
+ ㅇ 제주 제2공항 개발사업 기본계획(안)에 대한 주민 의견수렴*에는 충분한 
+기간이 필요할 것으로 판단되어 의견 제출 기한은 별도로 정하지 않았
+으며, 주민 의견수렴은 제주특별자치도가 보고서 공개 방식과 절차 
+등을 결정하여 진행될 예정이다.
+   * ｢공항시설법｣ 제4조제4항 및 같은 법 시행령 제8조제3항 : 국토교통부장관은 기본계획 
+수립 시 관할 지방자치단체장의 의견을 들어야 하며, 의견제시 요청을 받은 관할 지방자치
+단체장은 기본계획안을 14일 이상 주민이 열람하게 하고 주민 의견을 들어야 함
+□ “제주 제2공항 개발사업 기본계획(안)”의 주요 내용은 다음과 같다.
+
+- 2 -
+ ㅇ (친환경 공항) 조류 등 생물 대체서식지 조성, 탄소배출 최소화, 신재생
+에너지 사용을 비롯하여 최근 완료된 환경부 전략환경영향평가 협의
+내용을 준수하고 환경영향평가 단계에서 환경영향 최소화 방안을 마련
+하는 등 친환경 공항으로 건설·운영한다.
+ ㅇ (제주도 참여) 기본계획(안)에 대한 제주특별자치도의 의견을 충분히 수렴
+하여 기본계획을 고시할 예정이며, 제주 제2공항은 건설·운영에 지역이 
+적극 참여하는‘도민과 함께 만들어가는 공항’으로 추진된다.
+  - 기본계획(안)에는 사업 시행자와 공항 운영자, 재원 조달방안, 기존 
+제주공항과 제2공항 간 수요배분 등 개발·운영계획에 대해서는 기본 
+방향*이 제시되고, 이후 제주특별자치도와 협의하여 계획이 확정된다.
+   * ➊ 공항 건설 · 운영에 제주도 참여 적극 권유, ➋ 공항 운영수익의 일부는 제주도에 환원, 
+➌ 1·2공항 간 역할 분담방안은 지역 의견을 수렴하여 설계 및 시공 단계에서 결정 등
+ ㅇ (충분한 협의) 기본계획 수립 시 충분한 협의 과정을 거치고, 향후 
+제주특별자치도에 동의 권한이 있는 환경영향평가 시 철저한 검증을 
+거칠 예정인 만큼, 기본계획(안)의 사업 완료(준공) 시점은‘착공 후 5년’
+으로 계획하였다.
+ ㅇ (시설 계획) 제주 제2공항은 2055년 기준 제주지역의 전체 항공여객
+수요 4,108만명/연 중 1,992만명/연의 여객(화물 12만톤)을 수용할 수 
+있는 규모로 계획되었다.
+  - 제주 서귀포시 성산읍 일대에 총 6조 6,743억 원*이 투입되어 활주로
+(3,200m×45m) 1본, 계류장(항공기 44대 주기), 여객터미널(167,381㎡), 
+화물터미널(6,920㎡), 주차장, 전면시설(교통센터 및 상업·문화시설, 친환경·
+항공산업 클러스터) 등이 설치된다.
+   * 총사업비, 재원조달계획 등은 기획재정부 총사업비 협의 후 확정될 예정
+ ㅇ 그 외 공항의 개발 및 운영계획 등에 관한 사항들이 기본계획(안)에 
+포함될 예정이며 자세한 내용은 공개될 보고서를 통해 확인할 수 있다.
+
+- 3 -
+□ 국토교통부 이상일 공항정책관은 “제주특별자치도가 주민 의견을 충분히 
+수렴하여 제주 제2공항 기본계획(안)에 대한 의견을 정부에 제시한다면 
+이를 충실히 검토하여 기본계획에 반영할 것”이라고 하면서,
+ ㅇ “제주도의 균형있고 지속가능한 발전에 기여하는 제주 제2공항으로 
+계획되도록 지역사회 내에서 건설적인 논의가 활발하게 이루어지기를 
+바란다”고 밝혔다.
+
+- 4 -
+참고
+ 제주 제2공항 개발사업 기본계획(안) 주요내용
+1. 제주 제2공항 수요 전망(‘55년 기준)
+ㅇ 여객 1,992만명(국내선 1,815만명, 국제선 177만명), 화물 120천톤
+2. 공항개발예정지역
+ㅇ 제주특별자치도 서귀포시 성산읍 일원 약 550.6만㎡
+3. 공항의 규모 및 배치
+ㅇ 공항의 규모
+구    분
+시설규모
+비고
+활주로
+3,200m × 45m, 1본
+-
+유도로
+평행유도로 2본(폭 23m) 등
+평행·고속탈출 · 직각 · 입구 · 우회 유도로
+계류장
+480,527㎡
+44대 주기
+여객터미널
+계
+167,381㎡
+19,917천인/년
+국내
+128,196㎡
+18,152천인/년
+국제
+39,185㎡
+1,765천인/년
+화물터미널
+6,920㎡
+120천톤/년
+주차장
+123,720㎡
+3,432면
+ㅇ 공항시설 배치도(자주색 표기 부분은 2단계 사업)
+
+- 5 -
+4. 건설계획
+ㅇ 사업시행자 : 제주도 등과 협의 후 확정
+ㅇ 착공 시기 : 환경영향평가 후(｢제주특별법｣에 따라 제주도 동의 필요)
+ㅇ 준공 시기 : 착공 후 5년
+5. 운영계획 : 제주도 등과 협의 후 확정
+ㅇ 공항 운영자, 기존 제주공항과 제2공항 간 역할 분담방안, 공항 운영
+수익의 제주도 환원방안 등 협의 필요
+6. 재원조달계획
+ㅇ 사 업 비 : 6조 6,743억원 ※ 기획재정부 총사업비 협의 후 확정
+ㅇ 재원조달 : 기획재정부, 사업시행자 등 추후 협의하여 결정
+7. 환경관리계획
+ㅇ 전략환경영향평가 협의내용, 공항환경관리기준 등 준수
+ㅇ 공항 건설로 인한 환경 영향 최소화 및 저감방안 마련
+- 설계단계에서 관련 법령에 따라 사전에 환경저해 요인을 면밀히 
+검토하여 예방대책 마련·시행
+ㅇ 공항의 설계, 건설, 운영 단계별 친환경 공항 계획 수립 · 시행
+8. 그 밖에 공항 개발 및 운영 등에 필요한 사항
+ㅇ 실시계획 수립 이후 단계에서 마련․시행
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="pypdf-예전-pypdf2">pypdf (예전 PyPDF2)</h2>
+
+<p>PyPDF2는 3.0.1 버전을 끝으로 개발이 멈췄고, 지금은 pypdf라는 이름으로 이어지고 있습니다. 새로 설치한다면 pypdf를 씁니다. 기존 코드는 불러오는 이름만 <code class="language-plaintext highlighter-rouge">PyPDF2</code>에서 <code class="language-plaintext highlighter-rouge">pypdf</code>로 바꾸면 됩니다.</p>
+
+<ul>
+  <li>관련 사이트
+    <ul>
+      <li><a href="https://github.com/py-pdf/pypdf">GitHub - pypdf</a></li>
+      <li><a href="https://pypi.org/project/pypdf/">PyPI - pypdf</a></li>
+      <li><a href="https://pypdf.readthedocs.io/en/stable/">Docs - pypdf</a></li>
+    </ul>
+  </li>
+  <li>설치
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pypdf
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<p>다음은 pypdf 라이브러리를 사용해 PDF 파일을 읽어와서 그 안에 있는 모든 텍스트를 추출하도록 하는 코드입니다.</p>
+
+<p>먼저 pypdf 라이브러리를 불러와 PDF 파일을 읽고 해당 파일의 페이지들을 가져옵니다. 각 페이지마다 텍스트를 추출해 text 변수에 추가합니다. 끝으로 모든 페이지에서 추출한 텍스트를 출력합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pypdf</span> <span class="kn">import</span> <span class="n">PdfReader</span>
+<span class="n">reader</span> <span class="o">=</span> <span class="n">PdfReader</span><span class="p">(</span><span class="n">PDF_FILE_PATH</span><span class="p">)</span>
+<span class="n">pages</span> <span class="o">=</span> <span class="n">reader</span><span class="p">.</span><span class="n">pages</span>
+<span class="n">text</span> <span class="o">=</span> <span class="s">""</span>
+<span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">:</span>
+    <span class="n">sub</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">extract_text</span><span class="p">()</span>
+    <span class="n">text</span> <span class="o">+=</span> <span class="n">sub</span>
+<span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>- 1 -
+보도참고자료
+배포 일시 2023. 3. 8.(수)
+담당 부서공항정책관
+공항건설팀책임자 팀  장 서정관(044-201-4137)
+담당자사무관 이양구(044-201-4138)
+주무관 임태호(044-201-4589)
+보도일시  3. 8.(수) 10:00 이후 보도 가능합니다 .
+제주 제2공항 기본계획 (안) 공개, 제주도와 협의 착수
+친환경 공항 건설계획 , 공항 건설·운영 시 지역 참여방안 등 논의
+□국토교통부 (장관 원희룡)는 3월 8일(수) 제주특별자치도에 ‘제주 제2공항 
+개발사업 기본계획 (안) 보고서’를 송부하고 기본계획 (안)에 대한 제주
+특별자치도의 의견 제시를 요청하였다고 밝혔다.
+  ㅇ이는 제주 제2공항 건설사업의 기본계획 수립을 위해 필요한 절차로,
+지난 3월 6일 전략환경영향평가를  통과한 이후 중단된 기본계획 수립 
+절차를 재개함에 따른 조치이다 .
+  ㅇ제주 제2공항 개발사업 기본계획 (안)에 대한 주민 의견수렴*에는 충분한 
+기간이 필요할 것으로 판단되어 의견 제출 기한은 별도로 정하지 않았
+으며, 주민 의견수렴 은 제주특별자치도 가 보고서 공개 방식과 절차 
+등을 결정하여 진행될 예정이다 .
+    * ｢공항시설법 ｣ 제4조제4항 및 같은 법 시행령 제8조제3항 : 국토교통부장관은 기본계획 
+수립 시 관할 지방자치단체장의 의견을 들어야 하며, 의견제시 요청을 받은 관할 지방자치
+단체장은 기본계획안을 14일 이상 주민이 열람하게 하고 주민 의견을 들어야 함
+□ “제주 제2공항 개발사업 기본계획 (안)”의 주요 내용은 다음과 같다.- 2 - ㅇ (친환경 공항) 조류 등 생물 대체서식지 조성, 탄소배출 최소화, 신재생
+에너지 사용을 비롯하여 최근 완료된 환경부 전략환경영향평가 협의
+내용을 준수하고 환경영향평가 단계에서 환경영향 최소화 방안을 마련
+하는 등 친환경 공항으로 건설·운영한다.
+  ㅇ (제주도 참여) 기본계획 (안)에 대한 제주특별자치도의 의견을 충분히 수렴
+하여 기본계획을 고시할 예정이며 , 제주 제2공항은 건설·운영에 지역이 
+적극 참여하는 ‘도민과 함께 만들어가는  공항’으로 추진된다 .
+  - 기본계획 (안)에는 사업 시행자와 공항 운영자, 재원 조달방안 , 기존 
+제주공항과 제2공항 간 수요배분 등 개발·운영계획에 대해서는 기본 
+방향*이 제시되고, 이후 제주특별자치도와 협의하여 계획이 확정된다.
+    *➊공항 건설·운영에 제주도 참여 적극 권유, ➋공항 운영수익의 일부는 제주도에 환원, 
+➌1·2공항 간 역할 분담방안은 지역 의견을 수렴하여 설계 및 시공 단계에서 결정 등
+  ㅇ (충분한 협의) 기본계획 수립 시 충분한 협의 과정을 거치고, 향후 
+제주특별자치도에 동의 권한이 있는 환경영향평가 시 철저한 검증을 
+거칠 예정인 만큼, 기본계획 (안)의 사업 완료(준공) 시점은‘착공 후 5년’
+으로 계획하였다 .
+  ㅇ (시설 계획) 제주 제2공항은 2055년 기준 제주지역의 전체 항공여객
+수요 4,108만명/연 중 1,992만명/연의 여객(화물 12만톤)을 수용할 수 
+있는 규모로 계획되었다 .
+  - 제주 서귀포시 성산읍 일대에 총 6조 6,743억 원*이 투입되어 활주로
+(3,200m×45m)  1본, 계류장(항공기 44대 주기), 여객터미널 (167,381 ㎡), 
+화물터미널 (6,920㎡), 주차장, 전면시설 (교통센터 및 상업·문화시설 , 친환경·
+항공산업 클러스터 ) 등이 설치된다 .
+    * 총사업비 , 재원조달계획 등은 기획재정부 총사업비 협의 후 확정될 예정
+  ㅇ 그 외 공항의 개발 및 운영계획 등에 관한 사항들이 기본계획 (안)에 
+포함될 예정이며 자세한 내용은 공개될 보고서를 통해 확인할 수 있다.- 3 -□ 국토교통부 이상일 공항정책관은 “제주특별자치도가 주민 의견을 충분히 
+수렴하여 제주 제2공항 기본계획(안)에 대한 의견을 정부에 제시한다면 
+이를 충실히 검토하여 기본계획에 반영할 것”이라고 하면서,
+  ㅇ“제주도의 균형있고  지속가능한 발전에 기여하는 제주 제2공항으로 
+계획되도록 지역사회 내에서 건설적인 논의가 활발하게 이루어지기를 
+바란다”고 밝혔다.
+- 4 -참고  제주 제2공항 개발사업 기본계획 (안) 주요내용
+1.제주 제2공항 수요 전망 (‘55년 기준 )
+ㅇ 여객 1,992만명 (국내선 1,815만명 ,국제선 177만명 ),화물 120천톤
+2.공항개발예정지역
+ㅇ 제주특별자치도 서귀포시 성산읍 일원 약 550.6만㎡
+3.공항의 규모 및 배치
+ㅇ 공항의 규모
+구    분 시설규모 비고
+활주로 3,200m × 45m, 1본 -
+유도로 평행유도로 2본(폭 23m) 등평행·고속탈출 ·직각·입구·우회 유도로
+계류장 480,527 ㎡ 44대 주기
+여객터미널계 167,381 ㎡ 19,917 천인/년
+국내 128,196 ㎡ 18,152 천인/년
+국제 39,185 ㎡ 1,765천인/년
+화물터미널 6,920㎡ 120천톤/년
+주차장 123,720 ㎡ 3,432면
+ㅇ 공항시설 배치도 (자주색 표기 부분은 2단계 사업 )
+- 5 -4.건설계획
+ㅇ 사업시행자 :제주도 등과 협의 후 확정
+ㅇ 착공 시기 :환경영향평가 후(｢
+제주특별법 ｣
+에 따라 제주도 동의 필요 )
+ㅇ 준공 시기 :착공 후 5년
+5.운영계획 :제주도 등과 협의 후 확정
+ㅇ 공항 운영자 ,기존 제주공항과 제2공항 간 역할 분담방안 ,공항 운영
+수익의 제주도 환원방안 등 협의 필요
+6.재원조달계획
+ㅇ 사 업 비 :6조 6,743억원 ※ 기획재정부 총사업비 협의 후 확정
+ㅇ 재원조달 :기획재정부 ,사업시행자 등 추후 협의하여 결정
+7.환경관리계획
+ㅇ 전략환경영향평가 협의내용 ,공항환경관리기준 등 준수
+ㅇ 공항 건설로 인한 환경 영향 최소화 및 저감방안 마련
+-설계단계에서 관련 법령에 따라 사전에 환경저해 요인을 면밀히 
+검토하여 예방대책 마련·시행
+ㅇ 공항의 설계 ,건설 ,운영 단계별 친환경 공항 계획 수립·시행
+8.그 밖에 공항 개발 및 운영 등에 필요한 사항
+ㅇ 실시계획 수립 이후 단계에서 마련․시행
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="pdfminersix">pdfminer.six</h2>
+
+<ul>
+  <li>관련 사이트
+    <ul>
+      <li><a href="https://github.com/pdfminer/pdfminer.six">GitHub-pdfminer.six</a></li>
+      <li><a href="https://pypi.org/project/pdfminer.six/">PyPI-pdfminer.six</a></li>
+      <li><a href="https://pdfminersix.readthedocs.io/en/latest/">Docs-pdfminer.six</a></li>
+    </ul>
+  </li>
+  <li>설치
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pdfminer.six
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<p>다음은 pdfminer 라이브러리를 사용해 PDF 파일에서 텍스트를 추출하는 코드입니다.</p>
+
+<p>pdfminer.high_level에서 extract_text 함수를 불러옵니다. 그리고 PDF 파일 경로를 인자로 넣어 extract_text 함수를 호출해 텍스트를 추출합니다.</p>
+
+<p>앞에서 살펴본 pypdf와 달리 pdfminer 라이브러리는 해당 파일의 모든 페이지를 자동으로 처리해 한 번에 텍스트를 추출합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pdfminer.high_level</span> <span class="kn">import</span> <span class="n">extract_text</span>
+<span class="n">text</span> <span class="o">=</span> <span class="n">extract_text</span><span class="p">(</span><span class="n">PDF_FILE_PATH</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>보 도 참 고 자 료
+
+배포 일시
+
+담당 부서
+
+공항정책관
+
+공항건설팀
+
+2023. 3. 8.(수)
+
+책임자
+
+팀  장  서정관 (044-201-4137)
+
+담당자
+
+사무관 이양구 (044-201-4138)
+
+주무관 임태호 (044-201-4589)
+
+보도일시
+
+  3. 8.(수) 10:00 이후 보도 가능합니다.
+
+제주  제2공항  기본계획(안)  공개,  제주도와  협의  착수
+
+친환경  공항  건설계획,  공항  건설·운영  시  지역  참여방안  등  논의
+
+□ 국토교통부(장관 원희룡)는 3월 8일(수) 제주특별자치도에‘제주 제2공항 
+
+개발사업 기본계획(안) 보고서’를 송부하고 기본계획(안)에 대한 제주
+
+특별자치도의 의견 제시를 요청하였다고 밝혔다.
+
+  ㅇ 이는 제주 제2공항 건설사업의 기본계획 수립을 위해 필요한 절차로,
+
+지난  3월  6일  전략환경영향평가를  통과한  이후  중단된  기본계획  수립 
+
+절차를 재개함에 따른 조치이다.
+
+  ㅇ 제주 제2공항 개발사업 기본계획(안)에 대한 주민 의견수렴*에는 충분한 
+
+기간이 필요할 것으로 판단되어 의견 제출 기한은 별도로 정하지 않았
+
+으며,  주민  의견수렴은  제주특별자치도가  보고서  공개  방식과  절차 
+
+등을 결정하여 진행될 예정이다.
+
+      *  ｢공항시설법｣  제4조제4항  및  같은  법  시행령  제8조제3항  :  국토교통부장관은  기본계획 
+
+수립  시  관할  지방자치단체장의  의견을  들어야  하며,  의견제시  요청을  받은  관할  지방자치
+
+단체장은  기본계획안을  14일  이상  주민이  열람하게  하고  주민  의견을  들어야  함
+
+□ “제주 제2공항 개발사업 기본계획(안)”의 주요 내용은 다음과 같다.
+
+-  1  -
+
+ ㅇ (친환경 공항) 조류 등 생물 대체서식지 조성, 탄소배출 최소화, 신재생
+
+에너지  사용을  비롯하여  최근  완료된  환경부  전략환경영향평가  협의
+
+내용을 준수하고 환경영향평가 단계에서 환경영향 최소화 방안을 마련
+
+하는 등 친환경 공항으로 건설·운영한다.
+
+  ㅇ (제주도 참여) 기본계획(안)에 대한 제주특별자치도의 의견을 충분히 수렴
+
+하여 기본계획을 고시할 예정이며, 제주 제2공항은 건설·운영에 지역이 
+
+적극 참여하는‘도민과 함께 만들어가는 공항’으로 추진된다.
+
+  -  기본계획(안)에는  사업  시행자와  공항  운영자,  재원  조달방안,  기존 
+
+제주공항과 제2공항 간 수요배분 등 개발·운영계획에 대해서는 기본 
+방향*이 제시되고, 이후 제주특별자치도와 협의하여 계획이 확정된다.
+
+      * ➊ 공항  건설 · 운영에  제주도  참여  적극  권유,  ➋ 공항  운영수익의  일부는  제주도에  환원, 
+
+➌ 1·2공항  간  역할  분담방안은  지역  의견을  수렴하여  설계  및  시공  단계에서  결정  등
+
+  ㅇ  (충분한  협의)  기본계획  수립  시  충분한  협의  과정을  거치고,  향후 
+
+제주특별자치도에  동의  권한이  있는  환경영향평가  시  철저한  검증을 
+
+거칠 예정인 만큼, 기본계획(안)의 사업 완료(준공) 시점은‘착공 후 5년’
+
+으로 계획하였다.
+
+  ㅇ (시설 계획) 제주  제2공항은 2055년 기준 제주지역의 전체 항공여객
+
+수요  4,108만명/연  중  1,992만명/연의  여객(화물  12만톤)을  수용할  수 
+
+있는 규모로 계획되었다.
+
+  - 제주 서귀포시 성산읍 일대에 총 6조 6,743억 원*이 투입되어 활주로
+
+(3,200m×45m)  1본,  계류장(항공기  44대  주기),  여객터미널(167,381㎡), 
+
+화물터미널(6,920㎡), 주차장, 전면시설(교통센터 및 상업·문화시설, 친환경·
+
+항공산업 클러스터) 등이 설치된다.
+
+      *  총사업비,  재원조달계획  등은  기획재정부  총사업비  협의  후  확정될  예정
+
+  ㅇ  그  외  공항의  개발  및  운영계획  등에  관한  사항들이  기본계획(안)에 
+
+포함될 예정이며 자세한 내용은 공개될 보고서를 통해 확인할 수 있다.
+
+-  2  -
+
+□ 국토교통부 이상일 공항정책관은 “제주특별자치도가 주민 의견을 충분히 
+
+수렴하여 제주 제2공항 기본계획(안)에 대한 의견을 정부에 제시한다면 
+
+이를 충실히 검토하여 기본계획에 반영할 것”이라고 하면서,
+
+  ㅇ “제주도의  균형있고  지속가능한  발전에  기여하는  제주  제2공항으로 
+
+계획되도록  지역사회  내에서  건설적인  논의가  활발하게  이루어지기를 
+
+바란다”고 밝혔다.
+
+-  3  -
+
+참고   제주  제2공항  개발사업  기본계획(안)  주요내용
+
+1. 제주 제2공항 수요 전망(‘55년 기준)
+
+ㅇ 여객 1,992만명(국내선 1,815만명, 국제선 177만명), 화물 120천톤
+
+2. 공항개발예정지역
+
+ㅇ 제주특별자치도 서귀포시 성산읍 일원 약 550.6만㎡
+
+3. 공항의 규모 및 배치
+
+ㅇ 공항의 규모
+
+구        분
+
+활주로
+
+유도로
+
+계류장
+
+여객터미널
+
+계
+
+국내
+
+국제
+
+화물터미널
+
+주차장
+
+시설규모
+
+3,200m  ×  45m,  1본
+
+비고
+
+-
+
+평행유도로  2본(폭  23m)  등 평행·고속탈출 · 직각 · 입구 · 우회  유도로
+
+480,527㎡
+
+167,381㎡
+
+128,196㎡
+
+39,185㎡
+
+6,920㎡
+
+123,720㎡
+
+44대  주기
+
+19,917천인/년
+
+18,152천인/년
+
+1,765천인/년
+
+120천톤/년
+
+3,432면
+
+ㅇ 공항시설 배치도(자주색 표기 부분은 2단계 사업)
+
+-  4  -
+
+4. 건설계획
+
+ㅇ 사업시행자 : 제주도 등과 협의 후 확정
+
+ㅇ 착공 시기 : 환경영향평가 후(｢제주특별법｣에 따라 제주도 동의 필요)
+
+ㅇ 준공 시기 : 착공 후 5년
+
+5. 운영계획 : 제주도 등과 협의 후 확정
+
+ㅇ 공항 운영자, 기존 제주공항과 제2공항 간 역할 분담방안, 공항 운영
+
+수익의 제주도 환원방안 등 협의 필요
+
+6. 재원조달계획
+
+ㅇ 사 업 비 : 6조 6,743억원 ※  기획재정부  총사업비  협의  후  확정
+
+ㅇ 재원조달 : 기획재정부, 사업시행자 등 추후 협의하여 결정
+
+7. 환경관리계획
+
+ㅇ 전략환경영향평가 협의내용, 공항환경관리기준 등 준수
+
+ㅇ 공항 건설로 인한 환경 영향 최소화 및 저감방안 마련
+
+- 설계단계에서 관련 법령에 따라 사전에 환경저해 요인을 면밀히 
+
+검토하여 예방대책 마련·시행
+
+ㅇ 공항의 설계, 건설, 운영 단계별 친환경 공항 계획 수립 · 시행
+
+8. 그 밖에 공항 개발 및 운영 등에 필요한 사항
+
+ㅇ 실시계획 수립 이후 단계에서 마련․시행
+
+-  5  -
+
+
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="pdfplumber">pdfplumber</h2>
+
+<ul>
+  <li>관련 사이트
+    <ul>
+      <li><a href="https://github.com/jsvine/pdfplumber">GitHub-pdfplumber</a></li>
+      <li><a href="https://pypi.org/project/pdfplumber/">PyPI-pdfplumber</a></li>
+    </ul>
+  </li>
+  <li>설치
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pdfplumber
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<p>다음은 pdfplumber 라이브러리를 사용해 PDF 파일에서 텍스트를 추출하는 코드입니다.</p>
+
+<p>먼저 pdfplumber 라이브러리를 불러옵니다. PDF 파일 경로를 인자로 pdfplumber.open() 함수를 호출해 PDF 파일을 읽습니다. 그 다음 페이지들을 가져오고 각 페이지마다 텍스트를 추출해 text 변수에 추가합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pdfplumber</span>
+<span class="n">pdf</span> <span class="o">=</span> <span class="n">pdfplumber</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">PDF_FILE_PATH</span><span class="p">)</span>
+<span class="n">pages</span> <span class="o">=</span> <span class="n">pdf</span><span class="p">.</span><span class="n">pages</span>
+<span class="n">text</span> <span class="o">=</span> <span class="s">""</span>
+<span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">:</span>
+    <span class="n">sub</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">extract_text</span><span class="p">()</span>
+    <span class="n">text</span> <span class="o">+=</span> <span class="n">sub</span>
+<span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>보 도 참 고 자 료
+배포 일시 2023. 3. 8.(수)
+담당 부서 책임자 팀 장 서정관(044-201-4137)
+공항정책관
+사무관 이양구(044-201-4138)
+공항건설팀 담당자
+주무관 임태호(044-201-4589)
+보도일시 3. 8.(수) 10:00 이후 보도 가능합니다.
+제주 제2공항 기본계획(안) 공개, 제주도와 협의 착수
+친환경 공항 건설계획, 공항 건설·운영 시 지역 참여방안 등 논의
+□ 국토교통부(장관 원희룡)는 3월 8일(수) 제주특별자치도에‘제주 제2공항
+개발사업 기본계획(안) 보고서’를 송부하고 기본계획(안)에 대한 제주
+특별자치도의 의견 제시를 요청하였다고 밝혔다.
+ㅇ 이는 제주 제2공항 건설사업의 기본계획 수립을 위해 필요한 절차로,
+지난 3월 6일 전략환경영향평가를 통과한 이후 중단된 기본계획 수립
+절차를 재개함에 따른 조치이다.
+ㅇ 제주 제2공항 개발사업 기본계획(안)에 대한 주민 의견수렴*에는 충분한
+기간이 필요할 것으로 판단되어 의견 제출 기한은 별도로 정하지 않았
+으며, 주민 의견수렴은 제주특별자치도가 보고서 공개 방식과 절차
+등을 결정하여 진행될 예정이다.
+* ｢공항시설법｣ 제4조제4항 및 같은 법 시행령 제8조제3항 : 국토교통부장관은 기본계획
+수립 시 관할 지방자치단체장의 의견을 들어야 하며, 의견제시 요청을 받은 관할 지방자치
+단체장은 기본계획안을 14일 이상 주민이 열람하게 하고 주민 의견을 들어야 함
+□ “제주 제2공항 개발사업 기본계획(안)”의 주요 내용은 다음과 같다.
+- 1 -ㅇ (친환경 공항) 조류 등 생물 대체서식지 조성, 탄소배출 최소화, 신재생
+에너지 사용을 비롯하여 최근 완료된 환경부 전략환경영향평가 협의
+내용을 준수하고 환경영향평가 단계에서 환경영향 최소화 방안을 마련
+하는 등 친환경 공항으로 건설·운영한다.
+ㅇ (제주도 참여) 기본계획(안)에 대한 제주특별자치도의 의견을 충분히 수렴
+하여 기본계획을 고시할 예정이며, 제주 제2공항은 건설·운영에 지역이
+적극 참여하는‘도민과 함께 만들어가는 공항’으로 추진된다.
+- 기본계획(안)에는 사업 시행자와 공항 운영자, 재원 조달방안, 기존
+제주공항과 제2공항 간 수요배분 등 개발·운영계획에 대해서는 기본
+방향*이 제시되고, 이후 제주특별자치도와 협의하여 계획이 확정된다.
+* ➊ 공항 건설·운영에 제주도 참여 적극 권유, ➋ 공항 운영수익의 일부는 제주도에 환원,
+➌ 1·2공항 간 역할 분담방안은 지역 의견을 수렴하여 설계 및 시공 단계에서 결정 등
+ㅇ (충분한 협의) 기본계획 수립 시 충분한 협의 과정을 거치고, 향후
+제주특별자치도에 동의 권한이 있는 환경영향평가 시 철저한 검증을
+거칠 예정인 만큼, 기본계획(안)의 사업 완료(준공) 시점은‘착공 후 5년’
+으로 계획하였다.
+ㅇ (시설 계획) 제주 제2공항은 2055년 기준 제주지역의 전체 항공여객
+수요 4,108만명/연 중 1,992만명/연의 여객(화물 12만톤)을 수용할 수
+있는 규모로 계획되었다.
+- 제주 서귀포시 성산읍 일대에 총 6조 6,743억 원*이 투입되어 활주로
+(3,200m×45m) 1본, 계류장(항공기 44대 주기), 여객터미널(167,381㎡),
+화물터미널(6,920㎡), 주차장, 전면시설(교통센터 및 상업·문화시설, 친환경·
+항공산업 클러스터) 등이 설치된다.
+* 총사업비, 재원조달계획 등은 기획재정부 총사업비 협의 후 확정될 예정
+ㅇ 그 외 공항의 개발 및 운영계획 등에 관한 사항들이 기본계획(안)에
+포함될 예정이며 자세한 내용은 공개될 보고서를 통해 확인할 수 있다.
+- 2 -□ 국토교통부 이상일 공항정책관은 “제주특별자치도가 주민 의견을 충분히
+수렴하여 제주 제2공항 기본계획(안)에 대한 의견을 정부에 제시한다면
+이를 충실히 검토하여 기본계획에 반영할 것”이라고 하면서,
+ㅇ “제주도의 균형있고 지속가능한 발전에 기여하는 제주 제2공항으로
+계획되도록 지역사회 내에서 건설적인 논의가 활발하게 이루어지기를
+바란다”고 밝혔다.
+- 3 -참고 제주 제2공항 개발사업 기본계획(안) 주요내용
+1. 제주 제2공항 수요 전망(‘55년 기준)
+ㅇ 여객 1,992만명(국내선 1,815만명, 국제선 177만명), 화물 120천톤
+2. 공항개발예정지역
+ㅇ 제주특별자치도 서귀포시 성산읍 일원 약 550.6만㎡
+3. 공항의 규모 및 배치
+ㅇ 공항의 규모
+구 분 시설규모 비고
+활주로 3,200m × 45m, 1본 -
+유도로 평행유도로 2본(폭 23m) 등 평행·고속탈출·직각·입구·우회 유도로
+계류장 480,527㎡ 44대 주기
+계 167,381㎡ 19,917천인/년
+여객터미널 국내 128,196㎡ 18,152천인/년
+국제 39,185㎡ 1,765천인/년
+화물터미널 6,920㎡ 120천톤/년
+주차장 123,720㎡ 3,432면
+ㅇ 공항시설 배치도(자주색 표기 부분은 2단계 사업)
+- 4 -4. 건설계획
+ㅇ 사업시행자 : 제주도 등과 협의 후 확정
+ㅇ 착공 시기 : 환경영향평가 후(｢제주특별법｣에 따라 제주도 동의 필요)
+ㅇ 준공 시기 : 착공 후 5년
+5. 운영계획 : 제주도 등과 협의 후 확정
+ㅇ 공항 운영자, 기존 제주공항과 제2공항 간 역할 분담방안, 공항 운영
+수익의 제주도 환원방안 등 협의 필요
+6. 재원조달계획
+ㅇ 사 업 비 : 6조 6,743억원 ※ 기획재정부 총사업비 협의 후 확정
+ㅇ 재원조달 : 기획재정부, 사업시행자 등 추후 협의하여 결정
+7. 환경관리계획
+ㅇ 전략환경영향평가 협의내용, 공항환경관리기준 등 준수
+ㅇ 공항 건설로 인한 환경 영향 최소화 및 저감방안 마련
+- 설계단계에서 관련 법령에 따라 사전에 환경저해 요인을 면밀히
+검토하여 예방대책 마련·시행
+ㅇ 공항의 설계, 건설, 운영 단계별 친환경 공항 계획 수립 · 시행
+8. 그 밖에 공항 개발 및 운영 등에 필요한 사항
+ㅇ 실시계획 수립 이후 단계에서 마련․시행
+- 5 -
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="tabula">tabula</h2>
+
+<ul>
+  <li>관련 사이트
+    <ul>
+      <li><a href="https://github.com/chezou/tabula-py">GitHub-tabula</a></li>
+      <li><a href="https://pypi.org/project/tabula-py/">PyPI-tabula</a></li>
+      <li><a href="https://tabula-py.readthedocs.io/en/latest/?badge=latest">Docs-tabula</a></li>
+    </ul>
+  </li>
+  <li>설치
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>tabula-py
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<p>다음은 tabula 라이브러리를 사용해 PDF 파일에서 표 데이터를 추출하는 코드입니다.</p>
+
+<p>먼저 tabula 라이브러리를 불러옵니다. PDF 파일 경로를 인자로 넣어 tabula.read_pdf() 함수를 호출해 모든 페이지에서 표 데이터를 추출합니다. 추출된 데이터는 pandas의 DataFrame 형태로 반환됩니다. 이 DataFrame들은 dfs라는 변수에 리스트 형태로 저장됩니다.</p>
+
+<p>dfs의 길이를 출력해 추출된 표의 개수를 확인합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">tabula</span>
+<span class="n">dfs</span> <span class="o">=</span> <span class="n">tabula</span><span class="p">.</span><span class="n">read_pdf</span><span class="p">(</span><span class="n">PDF_FILE_PATH</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="s">"all"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">'CP949'</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">dfs</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dfs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div></div>
+
+<div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>보 도 참 고 자 료</th>
+      <th>Unnamed: 0</th>
+      <th>Unnamed: 1</th>
+      <th>Unnamed: 2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>배포 일시</td>
+      <td>2023. 3. 8.(수)</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>담당 부서</td>
+      <td>공항정책관\r공항건설팀</td>
+      <td>책임자</td>
+      <td>팀장서정관 (044-201-4137)</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>담당자</td>
+      <td>사무관이양구 (044-201-4138)</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>주무관임태호 (044-201-4589)</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>보도일시</td>
+      <td>3. 8.(수) 10:00 이후 보도 가능합니다.</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dfs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</code></pre></div></div>
+
+<div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>제주 제2공항 기본계획(안) 공개, 제주도와 협의 착수\r친환경 공항 건설계획, 공항 건설·운영 시 지역 참여방안 등 논의</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dfs</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+</code></pre></div></div>
+
+<div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>구 분</th>
+      <th>Unnamed: 0</th>
+      <th>Unnamed: 1</th>
+      <th>시설규모</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>활주로</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>3,200m × 45m, 1본</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>유도로</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>평행유도로 2본(폭 23m) 등</td>
+      <td>평행·고속탈출 · 직각 · 입구 · 우회 유도로</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>계류장</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>480,527m2</td>
+      <td>44대 주기</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>계</td>
+      <td>167,381m2</td>
+      <td>19,917천인/년</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>여객터미널</td>
+      <td>국내</td>
+      <td>NaN</td>
+      <td>128,196m2</td>
+      <td>18,152천인/년</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>NaN</td>
+      <td>국제</td>
+      <td>NaN</td>
+      <td>39,185m2</td>
+      <td>1,765천인/년</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>화물터미널</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>6,920m2</td>
+      <td>120천톤/년</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>주차장</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>123,720m2</td>
+      <td>3,432면</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<p>pdftotext와 camelot이라는 라이브러리도 있지만, Windows 환경에서 별도로 설치해야 하는 의존성이 있어 설명에서 제외했습니다.</p>
+
+<ul>
+  <li>예제 PDF 파일 출처: <a href="https://www.molit.go.kr/USR/NEWS/m_72/dtl.jsp?lcmspage=1&amp;id=95088010">국토교통부, [참고] 제주 제2공항 기본계획(안) 공개, 제주도와 협의 착수</a></li>
+</ul>
+
+<p><br /></p>
+
+<p><strong>이어서 읽기</strong> <a href="/python/pdf-merge-split/">Python으로 PDF 합치기, 나누기, 회전하기</a>, <a href="/python/pdf-table-extract/">Python으로 PDF 표 추출하기</a>, <a href="/python/pdf-korean-text/">PDF 한글 추출</a></p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>파이썬으로 PDF에서 텍스트를 뽑는 가장 간단한 방법은 무엇인가요?</h3>
+<p><code class="language-plaintext highlighter-rouge">pip install PyMuPDF</code>로 설치한 뒤 <code class="language-plaintext highlighter-rouge">pymupdf.open("파일.pdf")</code>로 열고 쪽마다 <code class="language-plaintext highlighter-rouge">page.get_text()</code>를 호출하면 됩니다. 속도가 빠르고 따로 설치할 프로그램이 없습니다.</p>
+
+
+<h3>PyPDF2와 pypdf는 무엇이 다른가요?</h3>
+<p>같은 프로젝트입니다. PyPDF2는 3.0.1 버전을 끝으로 개발이 멈췄고 pypdf라는 이름으로 이어지고 있습니다. 불러오는 이름을 PyPDF2에서 pypdf로 바꾸면 기존 코드가 대부분 그대로 동작합니다.</p>
+
+
+<h3>텍스트가 하나도 나오지 않는 PDF는 왜 그런가요?</h3>
+<p>스캔한 문서처럼 글자가 그림으로 들어 있는 PDF이기 때문입니다. 이런 파일은 텍스트 정보가 없어서 어느 라이브러리로도 추출되지 않으며, OCR로 글자를 먼저 인식해야 합니다.</p>
+
+
+<h3>PDF 안의 표를 표 모양 그대로 가져오려면 어떻게 하나요?</h3>
+<p>pdfplumber의 <code class="language-plaintext highlighter-rouge">page.extract_table()</code>이나 tabula-py의 <code class="language-plaintext highlighter-rouge">tabula.read_pdf()</code>를 사용합니다. tabula-py는 자바가 설치돼 있어야 동작합니다.</p>
+
+
+<h3>import fitz를 쓰면 경고가 나오는데 괜찮은가요?</h3>
+<p>동작은 하지만 fitz라는 이름은 곧 없어질 예정입니다. <code class="language-plaintext highlighter-rouge">import pymupdf</code>로 바꾸고 <code class="language-plaintext highlighter-rouge">fitz.open()</code>도 <code class="language-plaintext highlighter-rouge">pymupdf.open()</code>으로 고치면 됩니다.</p>
+
+
+
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pdfminer" class="page__taxonomy-item" rel="tag">pdfminer</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#pdfplumber" class="page__taxonomy-item" rel="tag">pdfplumber</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#pdf" class="page__taxonomy-item" rel="tag">pdf</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#pymupdf" class="page__taxonomy-item" rel="tag">pymupdf</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#pypdf2" class="page__taxonomy-item" rel="tag">pypdf2</a><span class="sep">, </span>
+    
+      
+      
+      <a href="/tags/#tabula" class="page__taxonomy-item" rel="tag">tabula</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python%EC%9C%BC%EB%A1%9C+PDF%EC%97%90%EC%84%9C+%ED%85%8D%EC%8A%A4%ED%8A%B8+%EC%B6%94%EC%B6%9C%ED%95%98%EA%B8%B0%28pdf+to+text%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-to-text%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-to-text%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-to-text%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pdf-to-image/" class="pagination--pager" title="Python으로 PDF를 이미지로 변환하기(pdf to image)
+">이전</a>
+    
+    
+      <a href="/python/whisper-api/" class="pagination--pager" title="Whisper API Python 사용법
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdf-to-text/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdf-to-text"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

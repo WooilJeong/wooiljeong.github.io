@@ -1,0 +1,1064 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법 - 정우일 블로그</title>
+<meta name="description" content="파이썬으로 PDF 한글 텍스트를 추출할 때 글자가 깨지는 원인(ToUnicode 없는 글꼴), 읽는 순서가 뒤섞이는 문제, 2단 편집, 줄바꿈과 띄어쓰기 정리, 스캔본 판별을 PyMuPDF 중심으로 실행 결과와 함께 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdf-korean-text/">
+
+
+  <meta property="og:description" content="파이썬으로 PDF 한글 텍스트를 추출할 때 글자가 깨지는 원인(ToUnicode 없는 글꼴), 읽는 순서가 뒤섞이는 문제, 2단 편집, 줄바꿈과 띄어쓰기 정리, 스캔본 판별을 PyMuPDF 중심으로 실행 결과와 함께 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-09T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdf-korean-text/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdf-korean-text/"},
+    "headline": "PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법",
+    "description": "파이썬으로 PDF 한글 텍스트를 추출할 때 글자가 깨지는 원인(ToUnicode 없는 글꼴), 읽는 순서가 뒤섞이는 문제, 2단 편집, 줄바꿈과 띄어쓰기 정리, 스캔본 판별을 PyMuPDF 중심으로 실행 결과와 함께 정리했다.",
+    
+    "datePublished": "2026-11-09T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "PDF에서 한글을 추출하면 이상한 기호나 (cid:1234)가 나온다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "PDF 안의 글꼴에 글자 번호를 유니코드로 바꾸는 표(ToUnicode)가 없거나 잘못돼 있기 때문이다. 어느 라이브러리로 읽어도 제대로 안 나오는 경우가 많고, 이때는 쪽을 그림으로 바꿔 OCR로 읽어야 한다."}},
+      {"@type": "Question", "name": "PDF 텍스트 추출 결과의 순서가 화면과 다르다. 어떻게 맞추나?", "acceptedAnswer": {"@type": "Answer", "text": "PyMuPDF는 기본으로 파일 안에 글자가 기록된 순서대로 돌려준다. page.get_text(sort=True)를 쓰면 위에서 아래, 왼쪽에서 오른쪽 순서로 정렬된다. 2단 편집 문서는 clip으로 단을 나눠 읽는다."}},
+      {"@type": "Question", "name": "추출한 한글 문장에서 단어 검색이 안 된다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "띄어쓰기가 일반 공백이 아니라 줄바꿈 없는 공백(\\xa0)으로 나오거나, 줄 끝에서 단어가 잘려 줄바꿈이 끼어 있기 때문이다. re.sub(r\"\\s+\", \" \", text)로 공백을 정리하고, 검색할 때는 공백을 모두 지우고 비교하면 된다."}},
+      {"@type": "Question", "name": "스캔한 PDF인지 어떻게 알 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "PyMuPDF로 쪽을 열어 page.get_text().strip()이 빈 문자열이고 page.get_images()에 그림이 있으면 스캔본이다. 이런 파일은 OCR 없이 글자를 뽑을 수 없다."}},
+      {"@type": "Question", "name": "PDF 한글 추출에는 어떤 라이브러리가 가장 좋은가?", "acceptedAnswer": {"@type": "Answer", "text": "PyMuPDF를 먼저 권한다. 빠르고, 순서 정렬과 영역 잘라 읽기, 블록과 단어 단위 추출이 모두 된다. pdfplumber와 pypdf도 일반 한글 PDF는 잘 읽지만 2단 문서와 공백 처리에서 결과가 다르다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법">
+    <meta itemprop="description" content="PDF 한글 추출은 page.get_text() 한 줄이면 대부분 되지만, 글자가 기호로 깨지거나, 문단 순서가 뒤섞이거나, 2단 편집 문서에서 두 단이 한 줄로 섞여 나오는 경우가 있다. 깨짐은 PDF 안 글꼴에 유니코드 대응표가 없어서 생기고, 순서 문제는 sort=True나 영역 잘라 읽기(clip)로 해결한다. 기본 사용법은 Python으로 PDF에서 텍스트 추출하기에 정리했고, 이 글은 한글 문서에서 자주 만나는 문제와 해결법만 모았다.">
+    <meta itemprop="datePublished" content="November 09, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-한글-pdf-만들기">예제 한글 PDF 만들기</a></li>
+  <li><a href="#기본-추출과-띄어쓰기-문자-확인">기본 추출과 띄어쓰기 문자 확인</a></li>
+  <li><a href="#읽는-순서가-뒤섞일-때-sorttrue">읽는 순서가 뒤섞일 때 sort=True</a>
+    <ul>
+      <li><a href="#블록-단위로-뽑아-직접-정렬하기">블록 단위로 뽑아 직접 정렬하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#2단-편집-문서-추출하기">2단 편집 문서 추출하기</a></li>
+  <li><a href="#줄바꿈과-띄어쓰기-정리하기">줄바꿈과 띄어쓰기 정리하기</a></li>
+  <li><a href="#한글이-깨져서-나올-때-tounicode가-없는-글꼴">한글이 깨져서 나올 때 (ToUnicode가 없는 글꼴)</a></li>
+  <li><a href="#스캔본-pdf-판별하기">스캔본 PDF 판별하기</a></li>
+  <li><a href="#pymupdf-pdfplumber-pypdf-결과-비교">PyMuPDF, pdfplumber, pypdf 결과 비교</a></li>
+  <li><a href="#정리-한글-pdf-추출-함수">정리: 한글 PDF 추출 함수</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>PDF 한글 추출은 <code class="language-plaintext highlighter-rouge">page.get_text()</code> 한 줄이면 대부분 되지만, 글자가 기호로 깨지거나, 문단 순서가 뒤섞이거나, 2단 편집 문서에서 두 단이 한 줄로 섞여 나오는 경우가 있다. 깨짐은 PDF 안 글꼴에 유니코드 대응표가 없어서 생기고, 순서 문제는 <code class="language-plaintext highlighter-rouge">sort=True</code>나 영역 잘라 읽기(<code class="language-plaintext highlighter-rouge">clip</code>)로 해결한다. 기본 사용법은 <a href="/python/pdf-to-text/">Python으로 PDF에서 텍스트 추출하기</a>에 정리했고, 이 글은 한글 문서에서 자주 만나는 문제와 해결법만 모았다.</p>
+
+<p>이 글의 코드는 PyMuPDF 2.2, pdfplumber 0.11.11, pypdf 7.2.0에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>원인</th>
+      <th>해결</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>글자가 <code class="language-plaintext highlighter-rouge">ࠗز</code>나 <code class="language-plaintext highlighter-rouge">(cid:2346)</code>처럼 나온다</td>
+      <td>글꼴에 ToUnicode(글자 번호 → 유니코드 대응표)가 없음</td>
+      <td>다른 라이브러리로 확인, 안 되면 OCR</td>
+    </tr>
+    <tr>
+      <td>문단 순서가 화면과 다르다</td>
+      <td>파일 안에 글자가 기록된 순서대로 나옴</td>
+      <td><code class="language-plaintext highlighter-rouge">get_text(sort=True)</code></td>
+    </tr>
+    <tr>
+      <td>2단 문서에서 두 단이 섞인다</td>
+      <td>정렬이 줄 단위로 일어남</td>
+      <td><code class="language-plaintext highlighter-rouge">clip</code>으로 단을 나눠 읽기</td>
+    </tr>
+    <tr>
+      <td>단어 중간에 줄바꿈, 검색이 안 됨</td>
+      <td>줄 끝 줄바꿈, <code class="language-plaintext highlighter-rouge">\xa0</code> 공백</td>
+      <td>공백 정리 후 검색</td>
+    </tr>
+    <tr>
+      <td>빈 문자열만 나온다</td>
+      <td>스캔본(글자가 그림)</td>
+      <td><code class="language-plaintext highlighter-rouge">get_images()</code>로 판별 후 OCR</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pymupdf pdfplumber pypdf
+</code></pre></div></div>
+
+<h2 id="예제-한글-pdf-만들기">예제 한글 PDF 만들기</h2>
+
+<p>실험하려고 나눔고딕 글꼴로 한글 PDF를 직접 만든다. 갖고 있는 PDF로 바로 해 봐도 된다. <code class="language-plaintext highlighter-rouge">insert_htmlbox()</code>는 HTML을 지정한 사각형 안에 그려 주는 함수이고, <code class="language-plaintext highlighter-rouge">Archive</code>는 글꼴 파일이 있는 폴더를 알려 준다. 리눅스에 나눔 글꼴을 깔면 <code class="language-plaintext highlighter-rouge">/usr/share/fonts/truetype/nanum</code>에 들어간다.</p>
+
+<p>첫 쪽에는 제목과 문단 세 개를 넣되, 일부러 셋째 문단을 먼저 기록한다. 화면에서는 위에서 아래로 보이지만 파일 안 순서는 다르게 만드는 것이다. 둘째 쪽은 2단 편집이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pymupdf</span>
+
+<span class="n">arch</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Archive</span><span class="p">(</span><span class="s">"/usr/share/fonts/truetype/nanum"</span><span class="p">)</span>
+<span class="n">css</span> <span class="o">=</span> <span class="s">"@font-face {font-family: ng; src: url(NanumGothic.ttf);} * {font-family: ng; font-size: 11px; line-height: 1.6;}"</span>
+
+<span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">()</span>
+
+<span class="n">page</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">new_page</span><span class="p">()</span>
+<span class="n">boxes</span> <span class="o">=</span> <span class="p">[</span>   <span class="c1"># (위치, 내용) - 기록 순서: 제목, 셋째, 첫째, 둘째
+</span>    <span class="p">((</span><span class="mi">60</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="s">"&lt;h2&gt;2026년 3분기 주택 시장 요약&lt;/h2&gt;"</span><span class="p">),</span>
+    <span class="p">((</span><span class="mi">60</span><span class="p">,</span> <span class="mi">260</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">330</span><span class="p">),</span> <span class="s">"&lt;p&gt;셋째, 결론이다. 거래는 늘었지만 가격 오름폭은 크지 않아 시장은 관망세에 가깝다.&lt;/p&gt;"</span><span class="p">),</span>
+    <span class="p">((</span><span class="mi">60</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">170</span><span class="p">),</span> <span class="s">"&lt;p&gt;첫째, 서울 아파트 매매 거래량은 지난 분기보다 늘었고 가격은 소폭 올랐다.&lt;/p&gt;"</span><span class="p">),</span>
+    <span class="p">((</span><span class="mi">60</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">250</span><span class="p">),</span> <span class="s">"&lt;p&gt;둘째, 전세 거래는 줄었고 월세 비중이 커졌다. 보증금 부담이 원인으로 꼽힌다.&lt;/p&gt;"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">rect</span><span class="p">,</span> <span class="n">html</span> <span class="ow">in</span> <span class="n">boxes</span><span class="p">:</span>
+    <span class="n">page</span><span class="p">.</span><span class="n">insert_htmlbox</span><span class="p">(</span><span class="n">rect</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">,</span> <span class="n">archive</span><span class="o">=</span><span class="n">arch</span><span class="p">)</span>
+
+<span class="n">page</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">new_page</span><span class="p">()</span>
+<span class="n">left</span> <span class="o">=</span> <span class="s">"&lt;p&gt;"</span> <span class="o">+</span> <span class="s">"왼쪽 단의 문장이다. 아파트 매매 거래량은 지난달보다 늘었고 가격은 소폭 올랐다. "</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="s">"&lt;/p&gt;"</span>
+<span class="n">right</span> <span class="o">=</span> <span class="s">"&lt;p&gt;"</span> <span class="o">+</span> <span class="s">"오른쪽 단의 문장이다. 전세 거래는 줄었고 월세 비중이 커졌다. "</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="s">"&lt;/p&gt;"</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_htmlbox</span><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">290</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span> <span class="n">left</span><span class="p">,</span> <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">,</span> <span class="n">archive</span><span class="o">=</span><span class="n">arch</span><span class="p">)</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_htmlbox</span><span class="p">((</span><span class="mi">305</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">545</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span> <span class="n">right</span><span class="p">,</span> <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">,</span> <span class="n">archive</span><span class="o">=</span><span class="n">arch</span><span class="p">)</span>
+
+<span class="n">doc</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">({</span><span class="n">font</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">for</span> <span class="n">font</span> <span class="ow">in</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_fonts</span><span class="p">()})</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'NanumGothic Regular'}
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">get_fonts()</code>는 쪽에 쓰인 글꼴 목록이다. 네 번째 값이 글꼴 이름인데, 나눔고딕이 문서 안에 들어갔다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-09-pdf-korean-text/twocol.png" alt="예제 PDF 둘째 쪽(2단 편집)" class="align-center" /></p>
+
+<h2 id="기본-추출과-띄어쓰기-문자-확인">기본 추출과 띄어쓰기 문자 확인</h2>
+
+<p>먼저 첫 쪽을 그대로 뽑는다. <code class="language-plaintext highlighter-rouge">repr()</code>로 찍으면 눈에 안 보이는 문자까지 보인다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">)</span>
+<span class="n">text</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_text</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">text</span><span class="p">[:</span><span class="mi">60</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'2026년\xa03분기\xa0주택\xa0시장\xa0요약\n셋째,\xa0결론이다.\xa0거래는\xa0늘었지만\xa0가격\xa0오름폭은\xa0크지\xa0않아\xa0시장은\xa0관망세에'
+</code></pre></div></div>
+
+<p>띄어쓰기가 일반 공백(<code class="language-plaintext highlighter-rouge">" "</code>)이 아니라 <code class="language-plaintext highlighter-rouge">\xa0</code>(줄바꿈 없는 공백)으로 나왔다. PDF를 만든 프로그램과 글꼴에 따라 이런 일이 생기고, 이 예제 PDF가 그렇다. 화면에서는 똑같이 보이지만 <code class="language-plaintext highlighter-rouge">"주택 시장" in text</code> 같은 검색이 실패한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="s">"주택 시장"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">)</span>
+
+<span class="kn">import</span> <span class="nn">re</span>
+<span class="n">clean</span> <span class="o">=</span> <span class="n">re</span><span class="p">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s">"\s+"</span><span class="p">,</span> <span class="s">" "</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>   <span class="c1"># \xa0, 줄바꿈, 탭을 모두 공백 하나로
+</span><span class="k">print</span><span class="p">(</span><span class="s">"주택 시장"</span> <span class="ow">in</span> <span class="n">clean</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>False
+True
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">\s</code>는 <code class="language-plaintext highlighter-rouge">\xa0</code>도 공백으로 치기 때문에 이 한 줄로 정리된다.</p>
+
+<h2 id="읽는-순서가-뒤섞일-때-sorttrue">읽는 순서가 뒤섞일 때 sort=True</h2>
+
+<p>첫 쪽의 줄을 순서대로 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_text</span><span class="p">().</span><span class="n">splitlines</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">line</span><span class="p">[:</span><span class="mi">30</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2026년 3분기 주택 시장 요약
+셋째, 결론이다. 거래는 늘었지만 가격 오름폭은 크지
+첫째, 서울 아파트 매매 거래량은 지난 분기보다 늘었고
+둘째, 전세 거래는 줄었고 월세 비중이 커졌다. 보증금
+</code></pre></div></div>
+
+<p>셋째 문단이 첫째 문단보다 먼저 나왔다. PyMuPDF는 기본으로 파일 안에 기록된 순서를 따르기 때문이다. 워드나 한글(HWP)에서 만든 PDF도 머리말, 각주, 글상자 때문에 이런 일이 흔하다. <code class="language-plaintext highlighter-rouge">sort=True</code>를 주면 화면 위치(위에서 아래, 왼쪽에서 오른쪽)로 정렬한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_text</span><span class="p">(</span><span class="n">sort</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="n">splitlines</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">line</span><span class="p">.</span><span class="n">strip</span><span class="p">():</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">line</span><span class="p">[:</span><span class="mi">30</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2026년 3분기 주택 시장 요약
+첫째, 서울 아파트 매매 거래량은 지난 분기보다 늘었고
+둘째, 전세 거래는 줄었고 월세 비중이 커졌다. 보증금
+셋째, 결론이다. 거래는 늘었지만 가격 오름폭은 크지
+</code></pre></div></div>
+
+<h3 id="블록-단위로-뽑아-직접-정렬하기">블록 단위로 뽑아 직접 정렬하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">get_text("blocks")</code>는 문단 덩어리마다 <code class="language-plaintext highlighter-rouge">(x0, y0, x1, y1, 내용, 번호, 종류)</code>를 준다. 좌표가 있으니 원하는 기준으로 직접 정렬할 수 있다. 머리말이나 쪽 번호처럼 특정 영역을 빼고 싶을 때도 좌표로 거른다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">blocks</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_text</span><span class="p">(</span><span class="s">"blocks"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">content</span><span class="p">,</span> <span class="n">no</span><span class="p">,</span> <span class="n">kind</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">b</span><span class="p">:</span> <span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
+    <span class="k">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">y0</span><span class="p">),</span> <span class="n">content</span><span class="p">[:</span><span class="mi">25</span><span class="p">].</span><span class="n">replace</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="s">" "</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>67 2026년 3분기 주택 시장 요약
+113 첫째, 서울 아파트 매매 거래량은 지난 분기보
+193 둘째, 전세 거래는 줄었고 월세 비중이 커졌다
+273 셋째, 결론이다. 거래는 늘었지만 가격 오름폭
+</code></pre></div></div>
+
+<h2 id="2단-편집-문서-추출하기">2단 편집 문서 추출하기</h2>
+
+<p>논문이나 보고서처럼 두 단으로 나뉜 쪽에서 <code class="language-plaintext highlighter-rouge">sort=True</code>를 쓰면 오히려 망가진다. 같은 높이에 있는 왼쪽 줄과 오른쪽 줄을 한 줄로 이어 붙이기 때문이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">doc</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">get_text</span><span class="p">(</span><span class="n">sort</span><span class="o">=</span><span class="bp">True</span><span class="p">)[:</span><span class="mi">120</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>왼쪽 단의 문장이다. 아파트 매매 거래량은 지난달   오른쪽 단의 문장이다. 전세 거래는 줄었고 월세 비
+보다 늘었고 가격은 소폭 올랐다. 왼쪽 단의 문장이  중이 커졌다. 오른쪽 단의 문장이다. 전세 거래는 줄
+다
+</code></pre></div></div>
+
+<p>단의 경계를 알면 <code class="language-plaintext highlighter-rouge">clip</code>(읽을 영역)으로 쪽을 반씩 잘라 읽는다. 경계는 위의 <code class="language-plaintext highlighter-rouge">blocks</code> 좌표를 찍어 보면 알 수 있고, 보통 쪽 너비의 절반이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">page</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">mid</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">width</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="n">left_rect</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">page</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">height</span><span class="p">)</span>
+<span class="n">right_rect</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Rect</span><span class="p">(</span><span class="n">mid</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">page</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">page</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">height</span><span class="p">)</span>
+
+<span class="n">two_col</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">clip</span><span class="o">=</span><span class="n">left_rect</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span> <span class="o">+</span> <span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">clip</span><span class="o">=</span><span class="n">right_rect</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">lines</span> <span class="o">=</span> <span class="n">two_col</span><span class="p">.</span><span class="n">strip</span><span class="p">().</span><span class="n">splitlines</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="o">*</span><span class="n">lines</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="s">"..."</span><span class="p">,</span> <span class="o">*</span><span class="n">lines</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:],</span> <span class="n">sep</span><span class="o">=</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>왼쪽 단의 문장이다. 아파트 매매 거래량은 지난달
+보다 늘었고 가격은 소폭 올랐다. 왼쪽 단의 문장이
+...
+었고 월세 비중이 커졌다. 오른쪽 단의 문장이다. 전
+세 거래는 줄었고 월세 비중이 커졌다.
+</code></pre></div></div>
+
+<p>왼쪽 단을 다 읽은 뒤 오른쪽 단을 읽는다. 단 수가 쪽마다 다르면 <code class="language-plaintext highlighter-rouge">blocks</code>의 <code class="language-plaintext highlighter-rouge">x0</code>(왼쪽 좌표)를 찍어 보고 경계를 정한다.</p>
+
+<h2 id="줄바꿈과-띄어쓰기-정리하기">줄바꿈과 띄어쓰기 정리하기</h2>
+
+<p>위 결과를 보면 <code class="language-plaintext highlighter-rouge">지난달\n보다</code>, <code class="language-plaintext highlighter-rouge">문장이\n다</code>처럼 단어 중간에서 줄이 바뀐다. PDF에는 “여기서 줄을 바꿨다”는 정보가 없고 글자 위치만 있어서, 화면에서 줄이 바뀐 곳마다 <code class="language-plaintext highlighter-rouge">\n</code>이 들어간다. 한글은 글자 단위로 줄을 바꾸는 문서가 많아서 단어가 잘린다.</p>
+
+<p>줄을 이어 붙이는 방법은 두 가지다. 왼쪽 단의 줄을 공백으로 이은 것과 그냥 이은 것을 비교해 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">lines</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">clip</span><span class="o">=</span><span class="n">left_rect</span><span class="p">).</span><span class="n">strip</span><span class="p">().</span><span class="n">splitlines</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">5</span><span class="p">])</span>
+
+<span class="n">with_space</span> <span class="o">=</span> <span class="s">" "</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+<span class="n">no_space</span> <span class="o">=</span> <span class="s">""</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"지난달보다"</span><span class="p">,</span> <span class="s">"지난달 보다"</span><span class="p">,</span> <span class="s">"매매 거래량은"</span><span class="p">,</span> <span class="s">"매매거래량은"</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">with_space</span><span class="p">,</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">no_space</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['은\xa0소폭\xa0올랐다.\xa0왼쪽\xa0단의\xa0문장이다.\xa0아파트\xa0매매', '거래량은\xa0지난달보다\xa0늘었고\xa0가격은\xa0소폭\xa0올랐다.']
+지난달보다 True True
+지난달 보다 True False
+매매 거래량은 True False
+매매거래량은 False True
+</code></pre></div></div>
+
+<p>공백으로 이으면 <code class="language-plaintext highlighter-rouge">지난달 보다</code>처럼 잘린 자리에 공백이 생긴다. 그냥 이으면 <code class="language-plaintext highlighter-rouge">매매거래량은</code>처럼 원래 띄어 쓴 자리가 붙는다. 줄이 단어 중간에서 바뀌었는지 띄어쓰기 자리에서 바뀌었는지는 PDF만 봐서는 알 수 없어서, 어느 쪽도 완벽하지 않다. 사람이 읽거나 LLM에 넣을 글이라면 공백으로 잇는 편이 덜 해롭다.</p>
+
+<p>정확한 문구를 찾아야 한다면 텍스트와 찾는 말 양쪽에서 공백을 모두 지우고 비교한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">contains</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">keyword</span><span class="p">):</span>
+    <span class="n">squash</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="p">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s">"\s+"</span><span class="p">,</span> <span class="s">""</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">squash</span><span class="p">(</span><span class="n">keyword</span><span class="p">)</span> <span class="ow">in</span> <span class="n">squash</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+<span class="n">joined</span> <span class="o">=</span> <span class="s">" "</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"지난달보다 늘었고"</span> <span class="ow">in</span> <span class="n">joined</span><span class="p">,</span> <span class="n">contains</span><span class="p">(</span><span class="n">joined</span><span class="p">,</span> <span class="s">"지난달보다 늘었고"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>False True
+</code></pre></div></div>
+
+<h2 id="한글이-깨져서-나올-때-tounicode가-없는-글꼴">한글이 깨져서 나올 때 (ToUnicode가 없는 글꼴)</h2>
+
+<p>PDF 안에는 글자가 “유니코드”가 아니라 “글꼴 안의 글자 번호”로 기록된다. 이 번호를 유니코드로 되돌리는 표가 ToUnicode다. 이 표가 빠진 PDF는 화면에는 멀쩡히 보여도 추출하면 엉뚱한 문자가 나온다. 일부 문서 변환기나 오래된 출력 프로그램이 만든 PDF에서 생긴다.</p>
+
+<p>예제 PDF에서 ToUnicode를 일부러 지워 깨진 파일을 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">broken</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">broken</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">xref</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">page</span><span class="p">.</span><span class="n">get_fonts</span><span class="p">():</span>
+        <span class="n">broken</span><span class="p">.</span><span class="n">xref_set_key</span><span class="p">(</span><span class="n">xref</span><span class="p">,</span> <span class="s">"ToUnicode"</span><span class="p">,</span> <span class="s">"null"</span><span class="p">)</span>
+<span class="n">broken</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"broken.pdf"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"broken.pdf"</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_text</span><span class="p">()[:</span><span class="mi">30</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'\x13\x11\x13\x17֙\n\x01\x14࠙\nӝ\x01\u0ab1ఖ\x01द\u0a62\x01ਃড\nࣇ૩\r\x01Ѿۿ\u0a49\u05ee\x0f'
+</code></pre></div></div>
+
+<p>화면에서는 똑같이 보이지만 글자는 알아볼 수 없다. 이런 파일을 사람이 일일이 확인할 수는 없으니, 뽑은 글에서 한글 음절(가~힣)이 차지하는 비율을 재서 깨졌는지 판별한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">hangul_ratio</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="n">chars</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">text</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">c</span><span class="p">.</span><span class="n">isspace</span><span class="p">()]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">chars</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="s">"가"</span> <span class="o">&lt;=</span> <span class="n">c</span> <span class="o">&lt;=</span> <span class="s">"힣"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">chars</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"report.pdf"</span><span class="p">,</span> <span class="s">"broken.pdf"</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">hangul_ratio</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">name</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_text</span><span class="p">()),</span> <span class="mi">2</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>report.pdf 0.89
+broken.pdf 0.0
+</code></pre></div></div>
+
+<p>한글 문서인데 비율이 0에 가까우면 깨진 것이다. 다른 라이브러리로 읽어도 결과는 마찬가지였다(아래 비교 표 참고). 이때는 쪽을 그림으로 바꾼 뒤 OCR(그림 속 글자 인식)로 읽어야 한다. PyMuPDF는 Tesseract가 설치돼 있으면 아래처럼 OCR을 할 수 있다. 이 글의 실행 환경에는 Tesseract가 없어 이 코드는 실행하지 않았다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Tesseract와 한국어 데이터(kor) 설치가 필요하다
+</span><span class="n">tp</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_textpage_ocr</span><span class="p">(</span><span class="n">language</span><span class="o">=</span><span class="s">"kor"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">full</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">textpage</span><span class="o">=</span><span class="n">tp</span><span class="p">))</span>
+</code></pre></div></div>
+
+<h2 id="스캔본-pdf-판별하기">스캔본 PDF 판별하기</h2>
+
+<p>스캔한 PDF는 쪽 전체가 그림 한 장이라 텍스트가 아예 없다. 예제 첫 쪽을 그림으로 바꿔 스캔본처럼 만들어 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">src</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">)</span>
+<span class="n">scan</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">()</span>
+<span class="n">pix</span> <span class="o">=</span> <span class="n">src</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_pixmap</span><span class="p">(</span><span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">scan_page</span> <span class="o">=</span> <span class="n">scan</span><span class="p">.</span><span class="n">new_page</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">src</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">rect</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">src</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">rect</span><span class="p">.</span><span class="n">height</span><span class="p">)</span>
+<span class="n">scan_page</span><span class="p">.</span><span class="n">insert_image</span><span class="p">(</span><span class="n">scan_page</span><span class="p">.</span><span class="n">rect</span><span class="p">,</span> <span class="n">pixmap</span><span class="o">=</span><span class="n">pix</span><span class="p">)</span>
+<span class="n">scan</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"scanned.pdf"</span><span class="p">)</span>
+
+<span class="n">page</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"scanned.pdf"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">()),</span> <span class="nb">len</span><span class="p">(</span><span class="n">page</span><span class="p">.</span><span class="n">get_images</span><span class="p">()),</span> <span class="n">page</span><span class="p">.</span><span class="n">get_fonts</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'' 1 []
+</code></pre></div></div>
+
+<p>글자는 빈 문자열이고, 그림은 한 장, 글꼴은 없다. 여러 파일을 한꺼번에 처리할 때는 아래처럼 나눠 두면 OCR이 필요한 파일만 골라낼 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">pdf_kind</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="s">""</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">()</span> <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="p">.</span><span class="n">strip</span><span class="p">():</span>
+        <span class="k">return</span> <span class="s">"스캔본(OCR 필요)"</span>
+    <span class="k">if</span> <span class="n">hangul_ratio</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"글자 깨짐 의심"</span>
+    <span class="k">return</span> <span class="s">"정상"</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"report.pdf"</span><span class="p">,</span> <span class="s">"broken.pdf"</span><span class="p">,</span> <span class="s">"scanned.pdf"</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">pdf_kind</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>report.pdf 정상
+broken.pdf 글자 깨짐 의심
+scanned.pdf 스캔본(OCR 필요)
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">0.3</code>은 한글 위주 문서를 가정한 기준이다. 영어나 숫자가 많은 문서라면 낮춰 잡는다.</p>
+
+<h2 id="pymupdf-pdfplumber-pypdf-결과-비교">PyMuPDF, pdfplumber, pypdf 결과 비교</h2>
+
+<p>같은 파일을 세 라이브러리로 읽어 비교한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pdfplumber</span>
+<span class="kn">from</span> <span class="nn">pypdf</span> <span class="kn">import</span> <span class="n">PdfReader</span>
+
+<span class="k">def</span> <span class="nf">by_pymupdf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)[</span><span class="n">n</span><span class="p">].</span><span class="n">get_text</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">by_pdfplumber</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">pdfplumber</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">pdf</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pdf</span><span class="p">.</span><span class="n">pages</span><span class="p">[</span><span class="n">n</span><span class="p">].</span><span class="n">extract_text</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">by_pypdf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">PdfReader</span><span class="p">(</span><span class="n">path</span><span class="p">).</span><span class="n">pages</span><span class="p">[</span><span class="n">n</span><span class="p">].</span><span class="n">extract_text</span><span class="p">()</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">func</span> <span class="ow">in</span> <span class="p">[(</span><span class="s">"PyMuPDF"</span><span class="p">,</span> <span class="n">by_pymupdf</span><span class="p">),</span> <span class="p">(</span><span class="s">"pdfplumber"</span><span class="p">,</span> <span class="n">by_pdfplumber</span><span class="p">),</span> <span class="p">(</span><span class="s">"pypdf"</span><span class="p">,</span> <span class="n">by_pypdf</span><span class="p">)]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"[</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">]"</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"  1쪽:"</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">func</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">17</span><span class="p">:</span><span class="mi">45</span><span class="p">]))</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"  2쪽:"</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">func</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[:</span><span class="mi">45</span><span class="p">]))</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"  깨진 파일:"</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">func</span><span class="p">(</span><span class="s">"broken.pdf"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[:</span><span class="mi">12</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[PyMuPDF]
+  1쪽: '약\n셋째,\xa0결론이다.\xa0거래는\xa0늘었지만\xa0가격\xa0오름폭은'
+  2쪽: '왼쪽\xa0단의\xa0문장이다.\xa0아파트\xa0매매\xa0거래량은\xa0지난달\n보다\xa0늘었고\xa0가격은\xa0소폭\xa0올랐다'
+  깨진 파일: '\x13\x11\x13\x17֙\n\x01\x14࠙\nӝ\x01'
+[pdfplumber]
+  1쪽: '약\n첫째, 서울 아파트 매매 거래량은 지난 분기보다'
+  2쪽: '왼쪽 단의 문장이다. 아파트 매매 거래량은 지난달 오른쪽 단의 문장이다. 전세 거'
+  깨진 파일: '2026젌꿻3핬엟꿻(c'
+[pypdf]
+  1쪽: '약\n셋째,\xa0결론이다.\xa0거래는\xa0늘었지만\xa0가격\xa0오름폭은'
+  2쪽: '왼쪽\xa0단의\xa0문장이다.\xa0아파트\xa0매매\xa0거래량은\xa0지난달\n보다\xa0늘었고\xa0가격은\xa0소폭\xa0올랐다'
+  깨진 파일: '\x13\x11\x13\x17࠙\x14\x01֙ӝ\x01\u0ab1ఖ'
+</code></pre></div></div>
+
+<p>결과를 표로 정리하면 이렇다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>PyMuPDF</th>
+      <th>pdfplumber</th>
+      <th>pypdf</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>띄어쓰기</td>
+      <td><code class="language-plaintext highlighter-rouge">\xa0</code>로 나옴</td>
+      <td>일반 공백</td>
+      <td><code class="language-plaintext highlighter-rouge">\xa0</code>로 나옴</td>
+    </tr>
+    <tr>
+      <td>문단 순서(기본)</td>
+      <td>파일 기록 순서</td>
+      <td>화면 위치 순서</td>
+      <td>파일 기록 순서</td>
+    </tr>
+    <tr>
+      <td>2단 문서</td>
+      <td>기본은 단별로 나옴, <code class="language-plaintext highlighter-rouge">sort=True</code>는 섞임</td>
+      <td>두 단이 줄마다 섞임</td>
+      <td>단별로 나옴</td>
+    </tr>
+    <tr>
+      <td>ToUnicode 없는 글꼴</td>
+      <td>깨짐</td>
+      <td>엉뚱한 한글과 <code class="language-plaintext highlighter-rouge">(cid:번호)</code></td>
+      <td>깨짐</td>
+    </tr>
+    <tr>
+      <td>영역 잘라 읽기</td>
+      <td><code class="language-plaintext highlighter-rouge">clip=</code></td>
+      <td><code class="language-plaintext highlighter-rouge">page.crop(...)</code></td>
+      <td>없음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>pdfplumber는 화면 위치 순서로 읽고 공백도 일반 공백으로 바꿔 주지만, 2단 문서는 <code class="language-plaintext highlighter-rouge">page.crop()</code>으로 단을 잘라 읽어야 한다. 깨진 글꼴은 셋 다 해결하지 못한다. pdfplumber는 깨진 글자 가운데 엉뚱한 한글 음절이 섞여 나와서, 앞의 <code class="language-plaintext highlighter-rouge">hangul_ratio()</code>로 판별하기 어렵다. 깨짐 판별은 PyMuPDF 결과로 하는 편이 낫다. 그래서 먼저 PyMuPDF로 읽고, 순서와 공백을 위 방법으로 정리하는 순서를 권한다.</p>
+
+<h2 id="정리-한글-pdf-추출-함수">정리: 한글 PDF 추출 함수</h2>
+
+<p>지금까지 내용을 한 함수로 묶었다. 쪽을 단 수만큼 세로로 잘라 위치 순으로 읽고, 줄바꿈과 <code class="language-plaintext highlighter-rouge">\xa0</code>를 공백 하나로 바꾼다. 2단이 아닌 문서는 <code class="language-plaintext highlighter-rouge">columns=1</code>로 부른다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_korean</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">pages</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">:</span>
+        <span class="n">w</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">page</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">height</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">columns</span><span class="p">):</span>
+            <span class="n">clip</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Rect</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">i</span> <span class="o">/</span> <span class="n">columns</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">columns</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">clip</span><span class="o">=</span><span class="n">clip</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+            <span class="n">parts</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">re</span><span class="p">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s">"\s+"</span><span class="p">,</span> <span class="s">" "</span><span class="p">,</span> <span class="n">text</span><span class="p">).</span><span class="n">strip</span><span class="p">())</span>
+        <span class="n">pages</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="s">"</span><span class="se">\n\n</span><span class="s">"</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pages</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">extract_korean</span><span class="p">(</span><span class="s">"report.pdf"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">split</span><span class="p">(</span><span class="s">"</span><span class="se">\n\n</span><span class="s">"</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">part</span><span class="p">[:</span><span class="mi">45</span><span class="p">],</span> <span class="s">"..."</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>왼쪽 단의 문장이다. 아파트 매매 거래량은 지난달 보다 늘었고 가격은 소폭 올랐다 ...
+오른쪽 단의 문장이다. 전세 거래는 줄었고 월세 비 중이 커졌다. 오른쪽 단의 문 ...
+</code></pre></div></div>
+
+<p>이 함수는 문단 구분을 버리고 단 하나를 긴 문장 하나로 만든다. 문단을 살려야 하면 <code class="language-plaintext highlighter-rouge">get_text("blocks")</code>의 위쪽 좌표 간격을 보고 문단을 나눈다. 블록이 문단 단위로 나뉠지 줄 단위로 나뉠지는 PDF를 만든 프로그램에 따라 다르다. 이 예제의 둘째 쪽은 줄마다 블록이 따로 잡혔다.</p>
+
+<p>PDF 속 표를 표 그대로 뽑으려면 <a href="/python/pdf-table-extract/">Python으로 PDF 표 추출하기</a>를, 문서에 들어 있는 그림 파일을 꺼내려면 <a href="/python/pdf-extract-images/">Python으로 PDF 속 이미지 추출하기</a>를 보면 된다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>PDF에서 한글을 추출하면 이상한 기호나 (cid:1234)가 나온다. 왜 그런가?</h3>
+<p>PDF 안의 글꼴에 글자 번호를 유니코드로 바꾸는 표(ToUnicode)가 없거나 잘못돼 있기 때문이다. 어느 라이브러리로 읽어도 제대로 안 나오는 경우가 많고, 이때는 쪽을 그림으로 바꿔 OCR로 읽어야 한다.</p>
+
+
+<h3>PDF 텍스트 추출 결과의 순서가 화면과 다르다. 어떻게 맞추나?</h3>
+<p>PyMuPDF는 기본으로 파일 안에 글자가 기록된 순서대로 돌려준다. <code class="language-plaintext highlighter-rouge">page.get_text(sort=True)</code>를 쓰면 위에서 아래, 왼쪽에서 오른쪽 순서로 정렬된다. 2단 편집 문서는 <code class="language-plaintext highlighter-rouge">clip</code>으로 단을 나눠 읽는다.</p>
+
+
+<h3>추출한 한글 문장에서 단어 검색이 안 된다. 왜 그런가?</h3>
+<p>띄어쓰기가 일반 공백이 아니라 줄바꿈 없는 공백(<code class="language-plaintext highlighter-rouge">\xa0</code>)으로 나오거나, 줄 끝에서 단어가 잘려 줄바꿈이 끼어 있기 때문이다. <code class="language-plaintext highlighter-rouge">re.sub(r"\s+", " ", text)</code>로 공백을 정리하고, 검색할 때는 공백을 모두 지우고 비교하면 된다.</p>
+
+
+<h3>스캔한 PDF인지 어떻게 알 수 있나?</h3>
+<p>PyMuPDF로 쪽을 열어 <code class="language-plaintext highlighter-rouge">page.get_text().strip()</code>이 빈 문자열이고 <code class="language-plaintext highlighter-rouge">page.get_images()</code>에 그림이 있으면 스캔본이다. 이런 파일은 OCR 없이 글자를 뽑을 수 없다.</p>
+
+
+<h3>PDF 한글 추출에는 어떤 라이브러리가 가장 좋은가?</h3>
+<p>PyMuPDF를 먼저 권한다. 빠르고, 순서 정렬과 영역 잘라 읽기, 블록과 단어 단위 추출이 모두 된다. pdfplumber와 pypdf도 일반 한글 PDF는 잘 읽지만 2단 문서와 공백 처리에서 결과가 다르다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pymupdf.readthedocs.io/en/latest/recipes-text.html">https://pymupdf.readthedocs.io/en/latest/recipes-text.html</a></li>
+<li><a href="https://pymupdf.readthedocs.io/en/latest/page.html#Page.get_text">https://pymupdf.readthedocs.io/en/latest/page.html#Page.get_text</a></li>
+<li><a href="https://pypdf.readthedocs.io/en/stable/user/extract-text.html">https://pypdf.readthedocs.io/en/stable/user/extract-text.html</a></li>
+<li><a href="https://github.com/jsvine/pdfplumber#extracting-text">https://github.com/jsvine/pdfplumber#extracting-text</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pdf" class="page__taxonomy-item" rel="tag">pdf</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PDF+%ED%95%9C%EA%B8%80+%EC%B6%94%EC%B6%9C+-+%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%9C%BC%EB%A1%9C+PDF+%EA%B8%80%EC%9E%90%EA%B0%80+%EA%B9%A8%EC%A7%80%EA%B1%B0%EB%82%98+%EC%88%9C%EC%84%9C%EA%B0%80+%EB%92%A4%EC%84%9E%EC%9D%BC+%EB%95%8C+%ED%95%B4%EA%B2%B0%EB%B2%95%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-korean-text%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-korean-text%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-korean-text%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/mcp-meaning/" class="pagination--pager" title="MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트
+">이전</a>
+    
+    
+      <a href="/quant/stock-returns-python/" class="pagination--pager" title="파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdf-korean-text/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdf-korean-text"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

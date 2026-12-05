@@ -1,0 +1,965 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트) - 정우일 블로그</title>
+<meta name="description" content="시계열 모멘텀은 다른 자산과 비교하지 않고 자기 자신의 지난 12개월 수익이 플러스면 보유하고 마이너스면 피하는 전략이다. Moskowitz, Ooi, Pedersen(2012) 논문 내용과 주식, 채권, 금, 원자재 ETF로 따라 한 파이썬 코드, 2008년 위기 성과를 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)">
+<meta property="og:url" content="https://wooiljeong.github.io/quant/time-series-momentum/">
+
+
+  <meta property="og:description" content="시계열 모멘텀은 다른 자산과 비교하지 않고 자기 자신의 지난 12개월 수익이 플러스면 보유하고 마이너스면 피하는 전략이다. Moskowitz, Ooi, Pedersen(2012) 논문 내용과 주식, 채권, 금, 원자재 ETF로 따라 한 파이썬 코드, 2008년 위기 성과를 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-24T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/quant/time-series-momentum/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/quant/time-series-momentum/"},
+    "headline": "시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)",
+    "description": "시계열 모멘텀은 다른 자산과 비교하지 않고 자기 자신의 지난 12개월 수익이 플러스면 보유하고 마이너스면 피하는 전략이다. Moskowitz, Ooi, Pedersen(2012) 논문 내용과 주식, 채권, 금, 원자재 ETF로 따라 한 파이썬 코드, 2008년 위기 성과를 정리했다.",
+    
+    "datePublished": "2026-11-24T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "시계열 모멘텀이 뭔가?", "acceptedAnswer": {"@type": "Answer", "text": "어떤 자산의 지난 12개월 수익이 플러스면 사고 마이너스면 피하거나 파는 전략이다. 다른 자산과 순위를 비교하지 않고 자기 자신의 과거만 본다. 흔히 추세 추종(trend following)이라고도 부른다."}},
+      {"@type": "Question", "name": "시계열 모멘텀과 일반 모멘텀은 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "일반(횡단면) 모멘텀은 여러 주식 가운데 상대적으로 많이 오른 것을 고른다. 시계열 모멘텀은 각 자산을 따로 보고 절대적으로 올랐는지만 본다. 그래서 모든 자산이 떨어지는 시기에는 전부 피할 수 있다."}},
+      {"@type": "Question", "name": "시계열 모멘텀 논문은 무엇을 발견했나?", "acceptedAnswer": {"@type": "Answer", "text": "Moskowitz, Ooi, Pedersen의 2012년 Journal of Financial Economics 논문은 주가지수, 통화, 원자재, 국채 선물 58개에서 자기 과거 수익이 앞으로의 수익을 예측한다는 것을 25년 넘는 데이터로 보였다. 이 전략은 시장이 극단적으로 움직일 때 특히 성과가 좋았다."}},
+      {"@type": "Question", "name": "2008년 금융위기 때 시계열 모멘텀은 어땠나?", "acceptedAnswer": {"@type": "Answer", "text": "이 글의 ETF 6개 간단 버전으로 2008년 1월~2009년 2월을 계산하면 6개 자산 똑같이 보유는 -20.8%, 시계열 모멘텀은 -0.3%, SPY는 -48.2%였다. 주식 신호가 일찍 마이너스로 바뀌어 채권만 들고 있었기 때문이다."}},
+      {"@type": "Question", "name": "변동성 맞추기는 왜 하나?", "acceptedAnswer": {"@type": "Answer", "text": "원자재처럼 크게 출렁이는 자산과 중기채처럼 잔잔한 자산을 같은 금액으로 담으면 출렁이는 자산이 포트폴리오를 좌우한다. 각 자산 비중을 ‘목표 변동성 / 그 자산의 최근 변동성’으로 정하면 자산마다 위험이 비슷해진다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "quant", "item": "https://wooiljeong.github.io/quant/"},
+      {"@type": "ListItem", "position": 3, "name": "시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links">
+<li class="masthead__menu-item">
+              <a href="/year-archive/">아카이브</a>
+            </li>
+<li class="masthead__menu-item">
+              <a href="/tags/">태그</a>
+            </li>
+</ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox">
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)">
+    <meta itemprop="description" content="“논문으로 배우는 퀀트” 연재 3편이다. 이전 글: 모멘텀(Jegadeesh &amp; Titman) / 다음 글: 핼러윈 효과">
+    <meta itemprop="datePublished" content="November 24, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title">
+<i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#%ED%95%9C%EB%88%88%EC%97%90-%EB%B3%B4%EA%B8%B0">한눈에 보기</a></li>
+  <li><a href="#%EC%96%B4%EB%96%A4-%EB%85%BC%EB%AC%B8%EC%9D%B8%EA%B0%80">어떤 논문인가</a></li>
+  <li><a href="#%EC%95%84%EC%9D%B4%EB%94%94%EC%96%B4%EB%A5%BC-%EC%88%AB%EC%9E%90%EB%A1%9C-%EC%9D%B4%ED%95%B4%ED%95%98%EA%B8%B0">아이디어를 숫자로 이해하기</a></li>
+  <li>
+<a href="#%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%9C%BC%EB%A1%9C-%EC%A7%81%EC%A0%91-%ED%99%95%EC%9D%B8%ED%95%98%EA%B8%B0">파이썬으로 직접 확인하기</a>
+    <ul>
+      <li><a href="#etf-6%EA%B0%9C-%EA%B0%80%EA%B2%A9-%EB%B0%9B%EA%B8%B0">ETF 6개 가격 받기</a></li>
+      <li><a href="#%EC%A7%80%EB%82%9C-12%EA%B0%9C%EC%9B%94-%EC%8B%A0%ED%98%B8-%EB%A7%8C%EB%93%A4%EA%B8%B0">지난 12개월 신호 만들기</a></li>
+      <li><a href="#%EB%B3%80%EB%8F%99%EC%84%B1-%EB%A7%9E%EC%B6%94%EA%B8%B0%EA%B0%84%EB%8B%A8-%EB%B2%84%EC%A0%84">변동성 맞추기(간단 버전)</a></li>
+      <li><a href="#%EC%84%B1%EA%B3%BC-%EB%B9%84%EA%B5%90">성과 비교</a></li>
+      <li><a href="#%EC%9C%84%EA%B8%B0-%EA%B5%AC%EA%B0%84-%EC%84%B1%EA%B3%BC">위기 구간 성과</a></li>
+    </ul>
+  </li>
+  <li><a href="#%EA%B2%B0%EA%B3%BC-%EC%9D%BD%EB%8A%94-%EB%B2%95">결과 읽는 법</a></li>
+  <li><a href="#%EB%85%BC%EB%AC%B8-%EC%9D%B4%ED%9B%84-%EC%9D%B4%EC%95%BC%EA%B8%B0%EC%99%80-%ED%95%9C%EA%B3%84">논문 이후 이야기와 한계</a></li>
+  <li><a href="#%EC%A0%95%EB%A6%AC">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>“논문으로 배우는 퀀트” 연재 3편이다. 이전 글: <a href="/quant/momentum-jegadeesh-titman/">모멘텀(Jegadeesh &amp; Titman)</a> / 다음 글: <a href="/quant/halloween-effect/">핼러윈 효과</a></p>
+
+<p><strong>한 줄 요약: 자산 하나하나를 따로 보고 “지난 1년 동안 올랐으면 계속 들고, 떨어졌으면 피하는” 단순한 규칙이 여러 시장에서 통했다.</strong> 이것을 시계열 모멘텀(time series momentum)이라고 한다. 흔히 추세 추종이라고도 한다. 이 글에서는 주식, 채권, 금, 원자재 ETF 6개로 이 규칙을 따라 해 보고, 2008년 같은 위기 구간에서 어땠는지 확인한다.</p>
+
+<p>이 글의 코드는 pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, FinanceDataReader 0.9.202에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 논문을 그대로 재현한 것이 아니라 ETF로 간단히 따라 해 본 것이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>일반 모멘텀(2편)</th>
+      <th>시계열 모멘텀(이 글)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>비교 대상</td>
+      <td>다른 주식들과 순위 비교</td>
+      <td>자기 자신의 과거</td>
+    </tr>
+    <tr>
+      <td>질문</td>
+      <td>“누가 더 많이 올랐나”</td>
+      <td>“나는 지난 1년 올랐나”</td>
+    </tr>
+    <tr>
+      <td>다 같이 떨어질 때</td>
+      <td>덜 떨어진 것을 여전히 산다</td>
+      <td>전부 피할 수 있다</td>
+    </tr>
+    <tr>
+      <td>비유</td>
+      <td>반에서 1등 고르기</td>
+      <td>내 성적이 작년보다 올랐나 보기</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>ETF 6개로 해 본 결과(2007.03~2026.10):</p>
+
+<ul>
+  <li>연복리 수익은 그냥 보유보다 낮았다(5.1% vs 6.3%).</li>
+  <li>대신 MDD는 -24.6%에서 -11.5%로 절반 아래로 줄었다.</li>
+  <li>2008년 위기 구간 손실은 -20.8%에서 -0.3%로 줄었다.</li>
+</ul>
+
+<h2 id="어떤-논문인가">어떤 논문인가</h2>
+
+<ul>
+  <li>저자: Tobias J. Moskowitz, Yao Hua Ooi, Lasse Heje Pedersen</li>
+  <li>제목: Time series momentum</li>
+  <li>학술지: Journal of Financial Economics 104권 2호, 228~250쪽, 2012년</li>
+</ul>
+
+<p>저자들은 주가지수, 통화, 원자재, 국채의 선물과 선도 계약 58개를 25년 넘게 살폈다. 자산마다 자기 과거 수익이 앞으로의 수익을 예측했고, 이 현상은 자산군을 가리지 않고 나타났다. 1~12개월 동안은 추세가 이어지고, 더 긴 기간에는 일부 되돌아갔다.</p>
+
+<p>유명한 이유는 두 가지다. 하나는 헤지펀드 업계에서 오래 써 온 “추세 추종”을 학술적으로 정리했다는 점이다. 다른 하나는 이 전략이 시장이 극단적으로 움직일 때 특히 성과가 좋았다는 점이다. 주식이 폭락할 때 도움이 되는 전략이라 관심을 받았다.</p>
+
+<h2 id="아이디어를-숫자로-이해하기">아이디어를 숫자로 이해하기</h2>
+
+<p>매달 말 각 자산의 지난 12개월 수익만 본다. 숫자는 설명을 위해 만든 예시다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>자산</th>
+      <th>지난 12개월 수익</th>
+      <th>신호</th>
+      <th>다음 달</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>미국 주식</td>
+      <td>-15%</td>
+      <td>마이너스</td>
+      <td>피한다(현금)</td>
+    </tr>
+    <tr>
+      <td>미국 장기채</td>
+      <td>+8%</td>
+      <td>플러스</td>
+      <td>보유</td>
+    </tr>
+    <tr>
+      <td>금</td>
+      <td>+3%</td>
+      <td>플러스</td>
+      <td>보유</td>
+    </tr>
+    <tr>
+      <td>원자재</td>
+      <td>-20%</td>
+      <td>마이너스</td>
+      <td>피한다(현금)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>자산 4개에 돈을 똑같이 나눴다면 이번 달은 장기채와 금에 각각 25%, 나머지 50%는 현금이다. 다음 달 말에 다시 본다.</p>
+
+<p>논문은 마이너스인 자산을 공매도(빌려서 파는 것)했다. 이 글은 개인이 따라 하기 쉽게 “피한다(현금)”로 바꿨다.</p>
+
+<h2 id="파이썬으로-직접-확인하기">파이썬으로 직접 확인하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pandas matplotlib finance-datareader
+</code></pre></div></div>
+
+<h3 id="etf-6개-가격-받기">ETF 6개 가격 받기</h3>
+
+<p>미국 주식(SPY), 선진국 주식(EFA), 미국 중기채(IEF), 미국 장기채(TLT), 금(GLD), 원자재(DBC)다. 가장 늦게 나온 DBC가 2006년 2월 상장이라 그때부터 받는다. 배당 포함 가격(Adj Close)을 2026년 10월 말까지 받아 월말 값으로 바꾼다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">FinanceDataReader</span> <span class="k">as</span> <span class="n">fdr</span>
+
+<span class="n">assets</span> <span class="o">=</span> <span class="p">{</span><span class="s">"SPY"</span><span class="p">:</span> <span class="s">"미국 주식"</span><span class="p">,</span> <span class="s">"EFA"</span><span class="p">:</span> <span class="s">"선진국 주식"</span><span class="p">,</span> <span class="s">"IEF"</span><span class="p">:</span> <span class="s">"미국 중기채"</span><span class="p">,</span> <span class="s">"TLT"</span><span class="p">:</span> <span class="s">"미국 장기채"</span><span class="p">,</span> <span class="s">"GLD"</span><span class="p">:</span> <span class="s">"금"</span><span class="p">,</span> <span class="s">"DBC"</span><span class="p">:</span> <span class="s">"원자재"</span><span class="p">}</span>
+<span class="n">daily</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">t</span><span class="p">:</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s">"2006-01-01"</span><span class="p">,</span> <span class="s">"2026-10-31"</span><span class="p">)[</span><span class="s">"Adj Close"</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">}).</span><span class="n">dropna</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">daily</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">daily</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">daily</span><span class="p">),</span> <span class="s">"거래일"</span><span class="p">)</span>
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">daily</span><span class="p">.</span><span class="n">resample</span><span class="p">(</span><span class="s">"ME"</span><span class="p">).</span><span class="n">last</span><span class="p">()</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">monthly</span><span class="p">.</span><span class="n">pct_change</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2006-02-06 ~ 2026-10-30 5217 거래일
+</code></pre></div></div>
+
+<h3 id="지난-12개월-신호-만들기">지난 12개월 신호 만들기</h3>
+
+<p>월말 가격을 12개월 전 가격으로 나눠 플러스인지 본다. 리먼 사태 직후인 2008년 10월 말의 신호를 찍어 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">signal</span> <span class="o">=</span> <span class="p">(</span><span class="n">monthly</span> <span class="o">/</span> <span class="n">monthly</span><span class="p">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"2008년 10월 말 신호(True=다음 달 보유)"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">signal</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="s">"2008-10-31"</span><span class="p">].</span><span class="n">to_string</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2008년 10월 말 신호(True=다음 달 보유)
+SPY    False
+EFA    False
+IEF     True
+TLT     True
+GLD    False
+DBC    False
+</code></pre></div></div>
+
+<p>신호는 그달 말에 정하고 다음 달 수익에 적용해야 한다. <code class="language-plaintext highlighter-rouge">shift(1)</code>로 한 달 밀어서 미래 정보를 쓰지 않게 했다. 피한 자산은 수익 0(현금)으로 계산했다. 실제로는 현금에도 이자가 붙으므로 이 계산은 시계열 모멘텀에 조금 불리하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">hold</span> <span class="o">=</span> <span class="n">signal</span><span class="p">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="s">"boolean"</span><span class="p">)</span>
+<span class="n">valid</span> <span class="o">=</span> <span class="n">monthly</span><span class="p">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">13</span><span class="p">).</span><span class="n">notna</span><span class="p">().</span><span class="nb">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">bh</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ts</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="n">hold</span><span class="p">,</span> <span class="mi">0</span><span class="p">).</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="변동성-맞추기간단-버전">변동성 맞추기(간단 버전)</h3>
+
+<p>원자재는 출렁임이 크고 중기채는 작다. 같은 돈을 넣으면 원자재가 결과를 좌우한다. 그래서 각 자산 비중을 <code class="language-plaintext highlighter-rouge">목표 변동성 10% / 최근 3개월 변동성</code>으로 정한다. 변동성이 20%인 자산은 0.5, 10% 이하인 자산은 1(빚 없이 최대)이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dvol</span> <span class="o">=</span> <span class="n">daily</span><span class="p">.</span><span class="n">pct_change</span><span class="p">().</span><span class="n">rolling</span><span class="p">(</span><span class="mi">63</span><span class="p">).</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>
+<span class="n">mvol</span> <span class="o">=</span> <span class="n">dvol</span><span class="p">.</span><span class="n">resample</span><span class="p">(</span><span class="s">"ME"</span><span class="p">).</span><span class="n">last</span><span class="p">()</span>
+<span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.10</span> <span class="o">/</span> <span class="n">mvol</span><span class="p">).</span><span class="n">clip</span><span class="p">(</span><span class="n">upper</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">tsv</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span> <span class="o">*</span> <span class="n">w</span><span class="p">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">)).</span><span class="n">where</span><span class="p">(</span><span class="n">hold</span><span class="p">,</span> <span class="mi">0</span><span class="p">).</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"2008년 10월 말 변동성(연)과 다음 달 비중"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"변동성"</span><span class="p">:</span> <span class="n">mvol</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="s">"2008-10-31"</span><span class="p">].</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="s">"비중"</span><span class="p">:</span> <span class="n">w</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="s">"2008-10-31"</span><span class="p">].</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)}).</span><span class="n">T</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2008년 10월 말 변동성(연)과 다음 달 비중
+      SPY   EFA   IEF   TLT   GLD   DBC
+변동성  0.61  0.72  0.11  0.18  0.45  0.43
+비중   0.16  0.14  0.94  0.57  0.22  0.23
+</code></pre></div></div>
+
+<h3 id="성과-비교">성과 비교</h3>
+
+<p>네 가지를 비교한다. 6개 ETF를 매달 똑같이 나눠 보유, 시계열 모멘텀, 시계열 모멘텀 + 변동성 맞춤, 그리고 SPY 하나만 보유다. 모든 자산에 12개월 신호가 생긴 2007년 3월부터 계산한다. 거래 비용은 넣지 않았다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">res</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"6개 똑같이 보유"</span><span class="p">:</span> <span class="n">bh</span><span class="p">,</span> <span class="s">"시계열 모멘텀"</span><span class="p">:</span> <span class="n">ts</span><span class="p">,</span> <span class="s">"시계열 모멘텀+변동성 맞춤"</span><span class="p">:</span> <span class="n">tsv</span><span class="p">,</span> <span class="s">"SPY"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s">"SPY"</span><span class="p">]})[</span><span class="n">valid</span><span class="p">].</span><span class="n">dropna</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">res</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">),</span> <span class="s">"개월"</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">stats</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">eq</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">x</span><span class="p">).</span><span class="n">cumprod</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">({</span><span class="s">"CAGR"</span><span class="p">:</span> <span class="n">eq</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="p">(</span><span class="mi">12</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="s">"변동성"</span><span class="p">:</span> <span class="n">x</span><span class="p">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span>
+                      <span class="s">"샤프(무위험 0)"</span><span class="p">:</span> <span class="n">x</span><span class="p">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">x</span><span class="p">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="s">"MDD"</span><span class="p">:</span> <span class="p">(</span><span class="n">eq</span> <span class="o">/</span> <span class="n">eq</span><span class="p">.</span><span class="n">cummax</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">).</span><span class="nb">min</span><span class="p">()})</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="nb">apply</span><span class="p">(</span><span class="n">stats</span><span class="p">).</span><span class="n">T</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2007-03-31 ~ 2026-10-31 236 개월
+                 CAGR    변동성  샤프(무위험 0)    MDD
+6개 똑같이 보유       0.063  0.090      0.723 -0.246
+시계열 모멘텀         0.051  0.061      0.852 -0.115
+시계열 모멘텀+변동성 맞춤  0.037  0.041      0.926 -0.068
+SPY             0.109  0.154      0.754 -0.508
+</code></pre></div></div>
+
+<h3 id="위기-구간-성과">위기 구간 성과</h3>
+
+<p>2008년 금융위기, 2020년 코로나 폭락, 그리고 주식과 채권이 같이 떨어진 2022년의 누적 수익(%)이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">crises</span> <span class="o">=</span> <span class="p">{</span><span class="s">"2008 금융위기(08.01~09.02)"</span><span class="p">:</span> <span class="p">(</span><span class="s">"2008-01"</span><span class="p">,</span> <span class="s">"2009-02"</span><span class="p">),</span> <span class="s">"2020 코로나(20.02~03)"</span><span class="p">:</span> <span class="p">(</span><span class="s">"2020-02"</span><span class="p">,</span> <span class="s">"2020-03"</span><span class="p">),</span>
+          <span class="s">"2022 주식채권 동반 하락"</span><span class="p">:</span> <span class="p">(</span><span class="s">"2022-01"</span><span class="p">,</span> <span class="s">"2022-12"</span><span class="p">)}</span>
+<span class="k">print</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">res</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]).</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">in</span> <span class="n">crises</span><span class="p">.</span><span class="n">items</span><span class="p">()}).</span><span class="n">T</span><span class="p">.</span><span class="n">mul</span><span class="p">(</span><span class="mi">100</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                        6개 똑같이 보유  시계열 모멘텀  시계열 모멘텀+변동성 맞춤   SPY
+2008 금융위기(08.01~09.02)      -20.8     -0.3             2.2 -48.2
+2020 코로나(20.02~03)           -7.8     -3.9            -2.9 -19.4
+2022 주식채권 동반 하락             -10.6     -2.3            -1.4 -18.2
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="n">matplotlib</span><span class="p">.</span><span class="n">use</span><span class="p">(</span><span class="s">"Agg"</span><span class="p">)</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s">"font.family"</span><span class="p">]</span> <span class="o">=</span> <span class="s">"NanumGothic"</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s">"axes.unicode_minus"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="p">[</span><span class="s">"#7f8c8d"</span><span class="p">,</span> <span class="s">"#c0392b"</span><span class="p">,</span> <span class="s">"#e67e22"</span><span class="p">,</span> <span class="s">"#1f4e78"</span><span class="p">]):</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">res</span><span class="p">[</span><span class="n">c</span><span class="p">]).</span><span class="n">cumprod</span><span class="p">(),</span> <span class="n">label</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">col</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s">"2008-01-01"</span><span class="p">),</span> <span class="n">pd</span><span class="p">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s">"2009-02-28"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s">"gray"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s">"시계열 모멘텀 간단 버전, ETF 6개 (</span><span class="si">{</span><span class="n">res</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="o">%</span><span class="n">Y</span><span class="p">.</span><span class="o">%</span><span class="n">m</span><span class="si">}</span><span class="s">~</span><span class="si">{</span><span class="n">res</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="o">%</span><span class="n">Y</span><span class="p">.</span><span class="o">%</span><span class="n">m</span><span class="si">}</span><span class="s">)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"upper left"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"tsmom_growth.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"자산별로 보유한 달의 비율:"</span><span class="p">,</span> <span class="n">hold</span><span class="p">[</span><span class="n">valid</span><span class="p">].</span><span class="n">mean</span><span class="p">().</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">to_dict</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>자산별로 보유한 달의 비율: {'SPY': 0.83, 'EFA': 0.64, 'IEF': 0.68, 'TLT': 0.61, 'GLD': 0.68, 'DBC': 0.53}
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-24-time-series-momentum/tsmom_growth.png" alt="시계열 모멘텀 ETF 6개 누적 수익" class="align-center"></p>
+
+<h2 id="결과-읽는-법">결과 읽는 법</h2>
+
+<p><strong>2008년 10월 신호.</strong> 주식(SPY, EFA), 금, 원자재는 마이너스라 피하고 중기채와 장기채만 들고 있었다. 위기 한가운데에서 이 규칙이 자동으로 “안전한 쪽”에 서 있었던 셈이다.</p>
+
+<p><strong>변동성 표.</strong> 같은 시점 선진국 주식의 연 변동성은 72%, 중기채는 11%였다. 그래서 다음 달 비중이 선진국 주식은 0.14, 중기채는 0.94가 됐다. 출렁이는 자산일수록 적게 담는다.</p>
+
+<p><strong>성과 표.</strong> 시계열 모멘텀은 CAGR이 5.1%로 그냥 보유(6.3%)보다 낮았다. 하지만 변동성은 9.0%에서 6.1%로, MDD는 -24.6%에서 -11.5%로 줄었다. 그래서 수익 대비 위험을 보는 샤프 지수는 0.72에서 0.85로 올랐다. 변동성까지 맞추면 MDD가 -6.8%로 더 얕아지지만 CAGR은 3.7%로 내려간다. 빚을 쓰지 않으니 평소에 현금이 많이 남기 때문이다.</p>
+
+<p><strong>위기 구간.</strong> 2008년 위기 구간에서 그냥 보유는 -20.8%, SPY는 -48.2%였지만 시계열 모멘텀은 -0.3%로 거의 잃지 않았다. 주식과 채권이 같이 떨어진 2022년에도 -10.6% 대신 -2.3%였다. 반면 2020년 코로나 폭락처럼 한두 달 만에 끝난 급락에서는 신호가 늦어 손실을 다 피하지 못했다.</p>
+
+<p><strong>그림.</strong> 회색 구간(2008년 위기)에서 파란 선(SPY)은 크게 꺾이고 회색 선도 내려가지만 빨간 선은 거의 평평하다. 반대로 2010년대 주식 강세장에서는 SPY가 훨씬 앞서 나간다. 이 전략은 “많이 버는” 전략이라기보다 “크게 잃지 않는” 전략에 가깝다.</p>
+
+<h2 id="논문-이후-이야기와-한계">논문 이후 이야기와 한계</h2>
+
+<ul>
+  <li>
+<strong>2010년대는 힘들었다.</strong> 추세 추종 펀드는 2009년 이후 오랫동안 부진했다는 평가를 받았다. 큰 추세 없이 오르내림이 잦으면 신호가 자주 뒤집혀 손해를 본다.</li>
+  <li>
+<strong>짧은 폭락에는 약하다.</strong> 12개월 신호는 느리다. 2020년 3월처럼 한 달 만의 폭락은 피하지 못한다.</li>
+  <li>
+<strong>거래 비용과 세금.</strong> 신호가 바뀔 때마다 사고판다. 이 글의 계산에는 비용이 없다.</li>
+  <li>
+<strong>과최적화 주의.</strong> 12개월, 3개월 변동성, 목표 10% 같은 숫자를 바꾸면 결과도 바뀐다. 여러 숫자를 시험해 가장 좋은 것만 고르면 과거에만 맞는 전략이 된다.</li>
+  <li>
+<strong>논문과의 차이.</strong> 논문은 선물 58개로 공매도까지 했다. 이 글은 ETF 6개로 “보유 또는 현금”만 했다. 결과의 크기를 논문과 직접 비교하면 안 된다.</li>
+</ul>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>논문</td>
+      <td>Moskowitz, Ooi &amp; Pedersen (2012), Journal of Financial Economics 104(2)</td>
+    </tr>
+    <tr>
+      <td>핵심</td>
+      <td>자기 자신의 지난 12개월이 플러스면 보유, 마이너스면 피한다</td>
+    </tr>
+    <tr>
+      <td>신호 코드</td>
+      <td>
+<code class="language-plaintext highlighter-rouge">(p / p.shift(12) - 1) &gt; 0</code>, 다음 달에 적용하려고 <code class="language-plaintext highlighter-rouge">shift(1)</code>
+</td>
+    </tr>
+    <tr>
+      <td>변동성 맞춤</td>
+      <td>비중 = <code class="language-plaintext highlighter-rouge">min(0.10 / 최근 변동성, 1)</code>
+</td>
+    </tr>
+    <tr>
+      <td>ETF 6개 결과</td>
+      <td>CAGR은 낮아지고 MDD와 변동성은 크게 줄었다</td>
+    </tr>
+    <tr>
+      <td>2008년 위기</td>
+      <td>그냥 보유 -20.8% vs 시계열 모멘텀 -0.3%</td>
+    </tr>
+    <tr>
+      <td>약점</td>
+      <td>짧은 폭락, 추세 없는 시장, 거래 비용</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>여러 자산을 섞어 리밸런싱하는 방법은 <a href="/quant/rebalancing-backtest/">리밸런싱 백테스트</a>에, 상대 모멘텀과 시계열 모멘텀을 합친 전략은 <a href="/quant/dual-momentum-backtest/">듀얼 모멘텀 백테스트</a>에 정리했다. 결과 표의 샤프 지수와 MDD는 <a href="/quant/sharpe-ratio/">변동성과 샤프 지수</a>, <a href="/quant/mdd-calc/">MDD 뜻과 계산법</a>에서 계산법을 볼 수 있다.</p>
+
+<p>이 글은 투자 권유가 아니며 과거 성과는 미래를 보장하지 않는다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>시계열 모멘텀이 뭔가?</h3>
+<p>어떤 자산의 지난 12개월 수익이 플러스면 사고 마이너스면 피하거나 파는 전략이다. 다른 자산과 순위를 비교하지 않고 자기 자신의 과거만 본다. 흔히 추세 추종(trend following)이라고도 부른다.</p>
+
+
+<h3>시계열 모멘텀과 일반 모멘텀은 무엇이 다른가?</h3>
+<p>일반(횡단면) 모멘텀은 여러 주식 가운데 상대적으로 많이 오른 것을 고른다. 시계열 모멘텀은 각 자산을 따로 보고 절대적으로 올랐는지만 본다. 그래서 모든 자산이 떨어지는 시기에는 전부 피할 수 있다.</p>
+
+
+<h3>시계열 모멘텀 논문은 무엇을 발견했나?</h3>
+<p>Moskowitz, Ooi, Pedersen의 2012년 Journal of Financial Economics 논문은 주가지수, 통화, 원자재, 국채 선물 58개에서 자기 과거 수익이 앞으로의 수익을 예측한다는 것을 25년 넘는 데이터로 보였다. 이 전략은 시장이 극단적으로 움직일 때 특히 성과가 좋았다.</p>
+
+
+<h3>2008년 금융위기 때 시계열 모멘텀은 어땠나?</h3>
+<p>이 글의 ETF 6개 간단 버전으로 2008년 1월~2009년 2월을 계산하면 6개 자산 똑같이 보유는 -20.8%, 시계열 모멘텀은 -0.3%, SPY는 -48.2%였다. 주식 신호가 일찍 마이너스로 바뀌어 채권만 들고 있었기 때문이다.</p>
+
+
+<h3>변동성 맞추기는 왜 하나?</h3>
+<p>원자재처럼 크게 출렁이는 자산과 중기채처럼 잔잔한 자산을 같은 금액으로 담으면 출렁이는 자산이 포트폴리오를 좌우한다. 각 자산 비중을 ‘목표 변동성 / 그 자산의 최근 변동성’으로 정하면 자산마다 위험이 비슷해진다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://doi.org/10.1016/j.jfineco.2011.11.003">https://doi.org/10.1016/j.jfineco.2011.11.003</a></li>
+<li><a href="https://econpapers.repec.org/RePEc:eee:jfinec:v:104:y:2012:i:2:p:228-250">https://econpapers.repec.org/RePEc:eee:jfinec<img class="emoji" title=":v:" alt=":v:" src="https://github.githubassets.com/images/icons/emoji/unicode/270c.png" height="20" width="20">104:y:2012:i:2:p:228-250</a></li>
+<li><a href="https://www.aqr.com/library/journal-articles/time-series-momentum">https://www.aqr.com/library/journal-articles/time-series-momentum</a></li>
+<li><a href="https://github.com/FinanceData/FinanceDataReader">https://github.com/FinanceData/FinanceDataReader</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle" style="display:block; border-bottom: initial;" data-ad-client="ca-pub-5083146661516357" data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%EC%8B%9C%EA%B3%84%EC%97%B4+%EB%AA%A8%EB%A9%98%ED%85%80%28%EC%B6%94%EC%84%B8+%EC%B6%94%EC%A2%85%29+%EC%89%BD%EA%B2%8C+%EC%9D%B4%ED%95%B4%ED%95%98%EA%B8%B0+-+%EC%A7%80%EB%82%9C+1%EB%85%84%EC%9D%B4+%ED%94%8C%EB%9F%AC%EC%8A%A4%EB%A9%B4+%EC%82%B0%EB%8B%A4+%28%EB%85%BC%EB%AC%B8%EA%B3%BC+%ED%8C%8C%EC%9D%B4%EC%8D%AC+ETF+%EB%B0%B1%ED%85%8C%EC%8A%A4%ED%8A%B8%29%20https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Ftime-series-momentum%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Ftime-series-momentum%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Ftime-series-momentum%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/correlation-diversification/" class="pagination--pager" title="상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성
+">이전</a>
+    
+    
+      <a href="/etc/gradio-chatbot/" class="pagination--pager" title="Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li>
+<a href="/quant/dual-momentum-backtest/">듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교</a><time datetime="2026-12-04T00:00:00+09:00">2026.12</time>
+</li>
+        
+          <li>
+<a href="/quant/volatility-managed-portfolio/">변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira &amp; Muir 2017, 파이썬)</a><time datetime="2026-12-02T00:00:00+09:00">2026.12</time>
+</li>
+        
+          <li>
+<a href="/quant/rebalancing-backtest/">리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</a><time datetime="2026-11-30T00:00:00+09:00">2026.11</time>
+</li>
+        
+          <li>
+<a href="/quant/halloween-effect/">핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&amp;P500으로 확인 (논문과 파이썬 t검정)</a><time datetime="2026-11-28T00:00:00+09:00">2026.11</time>
+</li>
+        
+          <li>
+<a href="/quant/correlation-diversification/">상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</a><time datetime="2026-11-23T00:00:00+09:00">2026.11</time>
+</li>
+        
+          <li>
+<a href="/quant/momentum-jegadeesh-titman/">모멘텀 전략 논문 쉽게 이해하기 - 오른 주식이 계속 오를까 (Jegadeesh &amp; Titman 1993, 파이썬)</a><time datetime="2026-11-19T00:00:00+09:00">2026.11</time>
+</li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap">
+<form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요...">
+  </form>
+  <div id="results" class="results"></div>
+</div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">© 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/quant/time-series-momentum/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/quant/time-series-momentum"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a>
+</noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

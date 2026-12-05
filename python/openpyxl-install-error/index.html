@@ -1,0 +1,950 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치 - 정우일 블로그</title>
+<meta name="description" content="openpyxl 설치는 pip install openpyxl 한 줄이면 된다. 설치했는데 No module named ‘openpyxl’이 날 때, pandas가 openpyxl을 요구할 때, 인터넷 없는 PC에 수동 설치할 때, 회사 프록시나 SSL 오류가 날 때 해결법을 실제 오류 메시지와 함께 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치">
+<meta property="og:url" content="https://wooiljeong.github.io/python/openpyxl-install-error/">
+
+
+  <meta property="og:description" content="openpyxl 설치는 pip install openpyxl 한 줄이면 된다. 설치했는데 No module named ‘openpyxl’이 날 때, pandas가 openpyxl을 요구할 때, 인터넷 없는 PC에 수동 설치할 때, 회사 프록시나 SSL 오류가 날 때 해결법을 실제 오류 메시지와 함께 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-21T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/openpyxl-install-error/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/openpyxl-install-error/"},
+    "headline": "openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치",
+    "description": "openpyxl 설치는 pip install openpyxl 한 줄이면 된다. 설치했는데 No module named ‘openpyxl’이 날 때, pandas가 openpyxl을 요구할 때, 인터넷 없는 PC에 수동 설치할 때, 회사 프록시나 SSL 오류가 날 때 해결법을 실제 오류 메시지와 함께 정리했다.",
+    
+    "datePublished": "2026-10-21T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "openpyxl은 어떻게 설치하나?", "acceptedAnswer": {"@type": "Answer", "text": "터미널에서 pip install openpyxl을 실행한다. 주피터 노트북 셀에서는 %pip install openpyxl, 아나콘다에서는 conda install openpyxl을 쓴다."}},
+      {"@type": "Question", "name": "pip install openpyxl을 했는데 No module named 'openpyxl' 오류가 난다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "pip가 설치한 파이썬과 코드를 실행하는 파이썬이 다르기 때문이다. 코드에서 sys.executable을 출력해 실행 중인 파이썬을 확인하고, 그 파이썬으로 python -m pip install openpyxl을 실행한다."}},
+      {"@type": "Question", "name": "pandas로 엑셀을 읽는데 openpyxl을 설치하라는 ImportError가 난다. 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "pandas는 xlsx 파일을 읽고 쓸 때 openpyxl을 내부에서 쓰지만 함께 설치하지는 않는다. pip install pandas openpyxl로 같이 설치하면 해결된다."}},
+      {"@type": "Question", "name": "인터넷이 안 되는 PC에 openpyxl을 설치하려면?", "acceptedAnswer": {"@type": "Answer", "text": "인터넷이 되는 PC에서 pip download openpyxl -d wheels로 설치 파일 두 개(openpyxl, et_xmlfile)를 받아 옮긴 뒤, pip install --no-index --find-links wheels openpyxl로 설치한다. 두 파일 모두 운영체제와 무관한 파일이라 윈도우에서 받아 리눅스에 깔아도 된다."}},
+      {"@type": "Question", "name": "회사에서 pip install이 SSL 오류나 연결 오류로 실패한다. 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "프록시가 있으면 --proxy http://주소:포트를 붙이고, 인증서 검사에서 막히면 --trusted-host pypi.org --trusted-host files.pythonhosted.org를 붙여 본다. 그래도 안 되면 오프라인 설치를 쓴다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치">
+    <meta itemprop="description" content="openpyxl은 터미널에서 pip install openpyxl 한 줄로 설치한다. 설치했는데도 No module named &#39;openpyxl&#39;이 나온다면 거의 언제나 “설치한 파이썬”과 “코드를 실행하는 파이썬”이 다른 경우다. 이 글은 설치 명령, 설치 확인, 자주 나오는 오류 세 가지, 인터넷이 없는 PC에 수동으로 설치하는 방법을 순서대로 정리한다. 설치한 뒤 엑셀 파일을 다루는 기본 사용법은 openpyxl 설치 및 사용법에 있다.">
+    <meta itemprop="datePublished" content="October 21, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">openpyxl 설치 방법과 오류 해결 - pip install openpyxl, No module named ‘openpyxl’, 오프라인 설치
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#openpyxl-설치하기-pip-install-openpyxl">openpyxl 설치하기 (pip install openpyxl)</a>
+    <ul>
+      <li><a href="#주피터-노트북에서-설치하기">주피터 노트북에서 설치하기</a></li>
+      <li><a href="#아나콘다conda에서-설치하기">아나콘다(conda)에서 설치하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#설치-확인하기-버전-보기">설치 확인하기 (버전 보기)</a></li>
+  <li><a href="#no-module-named-openpyxl-오류가-날-때">No module named ‘openpyxl’ 오류가 날 때</a>
+    <ul>
+      <li><a href="#코드를-실행하는-파이썬-확인하기">코드를 실행하는 파이썬 확인하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#pandas가-openpyxl을-설치하라고-할-때">pandas가 openpyxl을 설치하라고 할 때</a></li>
+  <li><a href="#인터넷-없는-pc에-openpyxl-수동-설치하기-오프라인-설치">인터넷 없는 PC에 openpyxl 수동 설치하기 (오프라인 설치)</a>
+    <ul>
+      <li><a href="#1단계-인터넷-되는-pc에서-휠-내려받기">1단계: 인터넷 되는 PC에서 휠 내려받기</a></li>
+      <li><a href="#2단계-오프라인-pc에서-설치하기">2단계: 오프라인 PC에서 설치하기</a></li>
+      <li><a href="#pandas까지-오프라인으로-옮길-때">pandas까지 오프라인으로 옮길 때</a></li>
+    </ul>
+  </li>
+  <li><a href="#회사-프록시-ssl-오류로-설치가-안-될-때">회사 프록시, SSL 오류로 설치가 안 될 때</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>openpyxl은 터미널에서 <code class="language-plaintext highlighter-rouge">pip install openpyxl</code> 한 줄로 설치한다. 설치했는데도 <code class="language-plaintext highlighter-rouge">No module named 'openpyxl'</code>이 나온다면 거의 언제나 “설치한 파이썬”과 “코드를 실행하는 파이썬”이 다른 경우다. 이 글은 설치 명령, 설치 확인, 자주 나오는 오류 세 가지, 인터넷이 없는 PC에 수동으로 설치하는 방법을 순서대로 정리한다. 설치한 뒤 엑셀 파일을 다루는 기본 사용법은 <a href="/python/openpyxl-tutorial/">openpyxl 설치 및 사용법</a>에 있다.</p>
+
+<p>이 글의 명령과 코드는 Python 3.12, pip 25.0.1, openpyxl 3.1.5, pandas 3.1.2에서 실행해 확인했고, 명령과 코드 아래의 결과는 실제 출력이다. 오류 메시지는 openpyxl이 없는 가상환경을 새로 만들어 재현했다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>명령</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>보통 설치</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install openpyxl</code></td>
+    </tr>
+    <tr>
+      <td>파이썬이 여러 개일 때</td>
+      <td><code class="language-plaintext highlighter-rouge">python -m pip install openpyxl</code> (윈도우는 <code class="language-plaintext highlighter-rouge">py -m pip install openpyxl</code>)</td>
+    </tr>
+    <tr>
+      <td>주피터 노트북 셀에서</td>
+      <td><code class="language-plaintext highlighter-rouge">%pip install openpyxl</code></td>
+    </tr>
+    <tr>
+      <td>아나콘다</td>
+      <td><code class="language-plaintext highlighter-rouge">conda install openpyxl</code></td>
+    </tr>
+    <tr>
+      <td>pandas로 엑셀을 읽고 쓸 때</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install pandas openpyxl</code></td>
+    </tr>
+    <tr>
+      <td>인터넷 없는 PC</td>
+      <td><code class="language-plaintext highlighter-rouge">pip download openpyxl -d wheels</code> → 옮긴 뒤 <code class="language-plaintext highlighter-rouge">pip install --no-index --find-links wheels openpyxl</code></td>
+    </tr>
+    <tr>
+      <td>회사 프록시</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install --proxy http://주소:포트 openpyxl</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="openpyxl-설치하기-pip-install-openpyxl">openpyxl 설치하기 (pip install openpyxl)</h2>
+
+<p>윈도우는 명령 프롬프트나 PowerShell, 맥과 리눅스는 터미널을 열고 다음 명령을 실행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>openpyxl
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Collecting openpyxl
+  Using cached openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+Collecting et-xmlfile (from openpyxl)
+  Using cached et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+Using cached openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+Using cached et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+Installing collected packages: et-xmlfile, openpyxl
+Successfully installed et-xmlfile-2.0.0 openpyxl-3.1.5
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Successfully installed</code>가 보이면 끝이다. openpyxl은 <code class="language-plaintext highlighter-rouge">et-xmlfile</code>이라는 작은 패키지 하나만 함께 설치한다. 엑셀 프로그램은 필요 없다. xlsx 파일을 직접 읽고 쓰기 때문에 엑셀이 없는 리눅스 서버에서도 동작한다.</p>
+
+<h3 id="주피터-노트북에서-설치하기">주피터 노트북에서 설치하기</h3>
+
+<p>주피터 노트북이나 JupyterLab에서는 셀에 <code class="language-plaintext highlighter-rouge">%pip</code>을 쓴다. <code class="language-plaintext highlighter-rouge">%pip</code>은 지금 노트북이 쓰는 커널(코드를 실제로 실행하는 파이썬)에 설치해 준다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="n">openpyxl</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">!pip install openpyxl</code>도 동작하는 경우가 많지만, <code class="language-plaintext highlighter-rouge">!</code>는 운영체제 명령을 그대로 실행하는 것이라 커널과 다른 파이썬에 설치될 수 있다. 설치한 뒤에도 import가 안 되면 커널을 재시작한다.</p>
+
+<h3 id="아나콘다conda에서-설치하기">아나콘다(conda)에서 설치하기</h3>
+
+<p>아나콘다 프롬프트에서 다음처럼 설치한다. 아나콘다 기본 설치본에는 openpyxl이 이미 들어 있는 경우가 많으니 먼저 import해 보는 것이 빠르다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conda <span class="nb">install </span>openpyxl
+</code></pre></div></div>
+
+<h2 id="설치-확인하기-버전-보기">설치 확인하기 (버전 보기)</h2>
+
+<p>파이썬에서 import한 뒤 버전을 출력해 본다. 오류 없이 숫자가 나오면 설치된 것이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">openpyxl</span>
+<span class="k">print</span><span class="p">(</span><span class="n">openpyxl</span><span class="p">.</span><span class="n">__version__</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3.1.5
+</code></pre></div></div>
+
+<p>터미널에서는 <code class="language-plaintext highlighter-rouge">pip show</code>로 버전과 설치 위치를 볼 수 있다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip show openpyxl
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Name: openpyxl
+Version: 3.1.5
+Summary: A Python library to read/write Excel 2010 xlsx/xlsm files
+Home-page: https://openpyxl.readthedocs.io
+Author: See AUTHORS
+Author-email: charlie.clark@clark-consulting.eu
+License: MIT
+Location: /tmp/v1/lib/python3.12/site-packages
+Requires: et-xmlfile
+Required-by: 
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Location</code>이 설치된 폴더다. 이 경로가 다음 절에서 확인할 “코드를 실행하는 파이썬”의 경로와 같은 곳을 가리켜야 한다.</p>
+
+<h2 id="no-module-named-openpyxl-오류가-날-때">No module named ‘openpyxl’ 오류가 날 때</h2>
+
+<p>openpyxl이 없는 파이썬에서 import하면 다음 오류가 난다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Traceback (most recent call last):
+  File "&lt;string&gt;", line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named 'openpyxl'
+</code></pre></div></div>
+
+<p>아직 설치하지 않았다면 설치하면 된다. 설치했는데도 이 오류가 나면 원인은 대부분 하나다. 컴퓨터에 파이썬이 여러 개 있고(시스템 파이썬, 아나콘다, 가상환경 등), <code class="language-plaintext highlighter-rouge">pip</code>이 그중 하나에 설치했는데 코드는 다른 파이썬이 실행하고 있는 것이다.</p>
+
+<h3 id="코드를-실행하는-파이썬-확인하기">코드를 실행하는 파이썬 확인하기</h3>
+
+<p>오류가 나는 바로 그 자리(스크립트, 주피터 셀)에서 다음을 실행한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">sys</span>
+<span class="k">print</span><span class="p">(</span><span class="n">sys</span><span class="p">.</span><span class="n">executable</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">sys</span><span class="p">.</span><span class="n">version</span><span class="p">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/usr/local/bin/python
+3.12.16
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">sys.executable</code>이 지금 코드를 실행하는 파이썬의 경로다. 이 경로의 파이썬으로 pip를 부르면 정확히 그 파이썬에 설치된다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 위에서 나온 경로를 그대로 쓴다</span>
+/usr/local/bin/python <span class="nt">-m</span> pip <span class="nb">install </span>openpyxl
+
+<span class="c"># 터미널의 python이 그 파이썬이라면 이것으로 충분하다</span>
+python <span class="nt">-m</span> pip <span class="nb">install </span>openpyxl
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">pip install</code> 대신 <code class="language-plaintext highlighter-rouge">python -m pip install</code>로 쓰는 습관을 들이면 이런 혼동이 줄어든다. 다른 경우도 정리해 둔다.</p>
+
+<ul>
+  <li>가상환경(venv)을 쓴다면 먼저 활성화(<code class="language-plaintext highlighter-rouge">source .venv/bin/activate</code>, 윈도우는 <code class="language-plaintext highlighter-rouge">.venv\Scripts\activate</code>)한 뒤 설치한다.</li>
+  <li>VS Code나 PyCharm은 화면 아래나 설정에서 고른 인터프리터로 실행한다. 그 인터프리터가 설치한 파이썬과 같은지 확인한다.</li>
+  <li>주피터에서는 커널마다 파이썬이 다르다. 셀에서 <code class="language-plaintext highlighter-rouge">%pip install openpyxl</code>을 쓰고 커널을 재시작한다. 커널을 직접 등록하는 방법은 <a href="/etc/jupyter-kernel/">주피터 노트북 커널 추가하기</a>에 있다.</li>
+  <li>파일 이름을 <code class="language-plaintext highlighter-rouge">openpyxl.py</code>로 저장했다면 import가 그 파일을 먼저 찾아 엉뚱한 오류가 난다. 파일 이름을 바꾼다.</li>
+</ul>
+
+<h2 id="pandas가-openpyxl을-설치하라고-할-때">pandas가 openpyxl을 설치하라고 할 때</h2>
+
+<p>pandas의 <code class="language-plaintext highlighter-rouge">read_excel()</code>과 <code class="language-plaintext highlighter-rouge">to_excel()</code>은 xlsx 파일을 다룰 때 내부에서 openpyxl을 쓴다. 그런데 pandas를 설치해도 openpyxl은 따라 설치되지 않는다. pandas만 있는 환경에서 엑셀 파일을 읽으면 다음 오류가 난다(pandas 3.1.2, 마지막 줄만).</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ImportError: `Import openpyxl` failed.  Use pip, conda, or your preferred package management tool to install the openpyxl package.
+</code></pre></div></div>
+
+<p>pandas 2.x에서는 같은 상황에서 문구가 조금 다르다(pandas 2.2.3).</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ImportError: Missing optional dependency 'openpyxl'.  Use pip or conda to install openpyxl.
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">to_excel()</code>로 저장할 때는 pandas 3.1.2에서 <code class="language-plaintext highlighter-rouge">ModuleNotFoundError: No module named 'openpyxl'</code>이 그대로 나온다. 어느 경우든 해결법은 같다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pandas openpyxl
+</code></pre></div></div>
+
+<p>openpyxl이 너무 오래된 버전이어도 오류가 난다. openpyxl 3.0.10이 깔린 환경에서 pandas 2.2.3으로 읽어 보면 다음과 같다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ImportError: Pandas requires version '3.1.0' or newer of 'openpyxl' (version '3.0.10' currently installed).
+</code></pre></div></div>
+
+<p>이때는 <code class="language-plaintext highlighter-rouge">pip install -U openpyxl</code>로 올린다. pandas로 엑셀을 읽는 옵션은 <a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리</a>에서 자세히 다룬다.</p>
+
+<h2 id="인터넷-없는-pc에-openpyxl-수동-설치하기-오프라인-설치">인터넷 없는 PC에 openpyxl 수동 설치하기 (오프라인 설치)</h2>
+
+<p>보안망 PC처럼 인터넷이 막힌 곳에서는 <code class="language-plaintext highlighter-rouge">pip install openpyxl</code>이 다음처럼 실패한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ERROR: Could not find a version that satisfies the requirement openpyxl (from versions: none)
+ERROR: No matching distribution found for openpyxl
+</code></pre></div></div>
+
+<p>이때는 인터넷이 되는 PC에서 설치 파일(휠, <code class="language-plaintext highlighter-rouge">.whl</code>)을 내려받아 옮긴 뒤 설치한다.</p>
+
+<h3 id="1단계-인터넷-되는-pc에서-휠-내려받기">1단계: 인터넷 되는 PC에서 휠 내려받기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">pip download</code>는 설치하지 않고 파일만 받는다. openpyxl이 필요로 하는 et_xmlfile까지 같이 받아 준다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip download openpyxl <span class="nt">-d</span> wheels
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Collecting openpyxl
+  Using cached openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+Collecting et-xmlfile (from openpyxl)
+  Using cached et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+Using cached openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+Using cached et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+Saved ./wheels/openpyxl-3.1.5-py2.py3-none-any.whl
+Saved ./wheels/et_xmlfile-2.0.0-py3-none-any.whl
+Successfully downloaded openpyxl et-xmlfile
+</code></pre></div></div>
+
+<p>파일 이름 끝의 <code class="language-plaintext highlighter-rouge">none-any</code>는 “운영체제, CPU와 상관없다”는 뜻이다. 그래서 맥이나 리눅스에서 받아 윈도우로 옮겨도 그대로 쓸 수 있다. pandas처럼 컴파일된 부분이 있는 패키지는 사정이 다르니 아래 주의점을 본다.</p>
+
+<h3 id="2단계-오프라인-pc에서-설치하기">2단계: 오프라인 PC에서 설치하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">wheels</code> 폴더를 USB 등으로 옮긴 뒤 그 폴더가 있는 곳에서 실행한다. <code class="language-plaintext highlighter-rouge">--no-index</code>는 인터넷 저장소를 찾지 말라는 뜻이고, <code class="language-plaintext highlighter-rouge">--find-links</code>는 설치 파일이 있는 폴더를 알려 준다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install</span> <span class="nt">--no-index</span> <span class="nt">--find-links</span> wheels openpyxl
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Looking in links: wheels
+Processing ./wheels/openpyxl-3.1.5-py2.py3-none-any.whl
+Processing ./wheels/et_xmlfile-2.0.0-py3-none-any.whl (from openpyxl)
+Installing collected packages: et-xmlfile, openpyxl
+Successfully installed et-xmlfile-2.0.0 openpyxl-3.1.5
+</code></pre></div></div>
+
+<p>PyPI 웹사이트(pypi.org/project/openpyxl)의 “Download files”에서 <code class="language-plaintext highlighter-rouge">.whl</code> 파일을 직접 받아도 된다. 이때는 et_xmlfile도 따로 받아 두 파일을 함께 옮긴다.</p>
+
+<h3 id="pandas까지-오프라인으로-옮길-때">pandas까지 오프라인으로 옮길 때</h3>
+
+<p>pandas, numpy는 운영체제와 파이썬 버전마다 파일이 다르다. 오프라인 PC와 다른 환경에서 받는다면 대상 환경을 지정해서 받는다. 예를 들어 64비트 윈도우의 파이썬 3.12용은 다음과 같다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip download pandas openpyxl <span class="nt">-d</span> wheels <span class="nt">--only-binary</span><span class="o">=</span>:all: <span class="nt">--platform</span> win_amd64 <span class="nt">--python-version</span> 3.12
+</code></pre></div></div>
+
+<p>실행하면 <code class="language-plaintext highlighter-rouge">wheels</code> 폴더에 다음 파일이 받아진다. 이름에 <code class="language-plaintext highlighter-rouge">win_amd64</code>가 붙은 것이 윈도우 전용 파일이다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>et_xmlfile-2.0.0-py3-none-any.whl
+numpy-2.5.5-cp312-cp312-win_amd64.whl
+openpyxl-3.1.5-py2.py3-none-any.whl
+pandas-3.1.2-cp312-cp312-win_amd64.whl
+python_dateutil-4.0.0-py3-none-any.whl
+tzdata-2026.6-py2.py3-none-any.whl
+</code></pre></div></div>
+
+<h2 id="회사-프록시-ssl-오류로-설치가-안-될-때">회사 프록시, SSL 오류로 설치가 안 될 때</h2>
+
+<p>회사망에서는 프록시 서버를 거쳐야 밖으로 나갈 수 있는 경우가 있다. 프록시를 거치지 못하면 연결 오류 뒤에 앞에서 본 <code class="language-plaintext highlighter-rouge">No matching distribution found</code>가 나온다. 접속할 수 없는 프록시를 일부러 지정해 재현한 출력이다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', NewConnectionError('&lt;pip._vendor.urllib3.connection.HTTPSConnection object at 0xe650a2d53e00&gt;: Failed to establish a new connection: [Errno 111] Connection refused'))': /simple/openpyxl/
+ERROR: Could not find a version that satisfies the requirement openpyxl (from versions: none)
+ERROR: No matching distribution found for openpyxl
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">No matching distribution found</code>는 “openpyxl이라는 패키지가 없다”는 뜻이 아니라 “저장소에서 목록을 받지 못했다”는 뜻인 경우가 많다. 위쪽 <code class="language-plaintext highlighter-rouge">WARNING</code> 줄에서 진짜 원인을 찾는다. 프록시 주소는 사내 IT 안내나 브라우저 설정에서 확인한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 프록시 지정</span>
+pip <span class="nb">install</span> <span class="nt">--proxy</span> http://프록시주소:포트 openpyxl
+
+<span class="c"># 회사 보안 장비가 인증서를 바꿔치기해서 CERTIFICATE_VERIFY_FAILED가 날 때</span>
+pip <span class="nb">install</span> <span class="nt">--trusted-host</span> pypi.org <span class="nt">--trusted-host</span> files.pythonhosted.org openpyxl
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--trusted-host</code>는 그 주소의 인증서 검사를 건너뛴다. 회사가 배포한 인증서 파일이 있다면 <code class="language-plaintext highlighter-rouge">pip install --cert 인증서.pem openpyxl</code>처럼 인증서를 지정하는 편이 안전하다. 두 방법 모두 막혀 있다면 앞의 오프라인 설치가 가장 확실하다.</p>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>원인</th>
+      <th>해결</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">No module named 'openpyxl'</code></td>
+      <td>설치 안 함, 또는 다른 파이썬에 설치</td>
+      <td><code class="language-plaintext highlighter-rouge">sys.executable</code> 확인 후 <code class="language-plaintext highlighter-rouge">python -m pip install openpyxl</code></td>
+    </tr>
+    <tr>
+      <td>주피터에서만 import 안 됨</td>
+      <td>커널의 파이썬이 다름</td>
+      <td>셀에서 <code class="language-plaintext highlighter-rouge">%pip install openpyxl</code> 후 커널 재시작</td>
+    </tr>
+    <tr>
+      <td>pandas <code class="language-plaintext highlighter-rouge">read_excel</code>에서 <code class="language-plaintext highlighter-rouge">ImportError</code></td>
+      <td>pandas는 openpyxl을 같이 깔지 않음</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install pandas openpyxl</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Pandas requires version '3.1.0' or newer</code></td>
+      <td>openpyxl이 오래됨</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install -U openpyxl</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">No matching distribution found</code></td>
+      <td>인터넷, 프록시, SSL 문제</td>
+      <td><code class="language-plaintext highlighter-rouge">--proxy</code>, <code class="language-plaintext highlighter-rouge">--trusted-host</code>, 오프라인 설치</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>설치가 끝났다면 <a href="/python/openpyxl-usage/">openpyxl 간단한 사용방법</a>으로 셀을 읽고 쓰는 것부터 해 보자. 엑셀에 수식을 넣고 계산 결과를 읽는 방법은 <a href="/python/openpyxl-formula/">openpyxl 수식 넣기와 계산 결과 읽기</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>openpyxl은 어떻게 설치하나?</h3>
+<p>터미널에서 <code class="language-plaintext highlighter-rouge">pip install openpyxl</code>을 실행한다. 주피터 노트북 셀에서는 <code class="language-plaintext highlighter-rouge">%pip install openpyxl</code>, 아나콘다에서는 <code class="language-plaintext highlighter-rouge">conda install openpyxl</code>을 쓴다.</p>
+
+
+<h3>pip install openpyxl을 했는데 No module named 'openpyxl' 오류가 난다. 왜 그런가?</h3>
+<p>pip가 설치한 파이썬과 코드를 실행하는 파이썬이 다르기 때문이다. 코드에서 <code class="language-plaintext highlighter-rouge">sys.executable</code>을 출력해 실행 중인 파이썬을 확인하고, 그 파이썬으로 <code class="language-plaintext highlighter-rouge">python -m pip install openpyxl</code>을 실행한다.</p>
+
+
+<h3>pandas로 엑셀을 읽는데 openpyxl을 설치하라는 ImportError가 난다. 어떻게 하나?</h3>
+<p>pandas는 xlsx 파일을 읽고 쓸 때 openpyxl을 내부에서 쓰지만 함께 설치하지는 않는다. <code class="language-plaintext highlighter-rouge">pip install pandas openpyxl</code>로 같이 설치하면 해결된다.</p>
+
+
+<h3>인터넷이 안 되는 PC에 openpyxl을 설치하려면?</h3>
+<p>인터넷이 되는 PC에서 <code class="language-plaintext highlighter-rouge">pip download openpyxl -d wheels</code>로 설치 파일 두 개(openpyxl, et_xmlfile)를 받아 옮긴 뒤, <code class="language-plaintext highlighter-rouge">pip install --no-index --find-links wheels openpyxl</code>로 설치한다. 두 파일 모두 운영체제와 무관한 파일이라 윈도우에서 받아 리눅스에 깔아도 된다.</p>
+
+
+<h3>회사에서 pip install이 SSL 오류나 연결 오류로 실패한다. 어떻게 하나?</h3>
+<p>프록시가 있으면 <code class="language-plaintext highlighter-rouge">--proxy http://주소:포트</code>를 붙이고, 인증서 검사에서 막히면 <code class="language-plaintext highlighter-rouge">--trusted-host pypi.org --trusted-host files.pythonhosted.org</code>를 붙여 본다. 그래도 안 되면 오프라인 설치를 쓴다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://openpyxl.readthedocs.io/en/stable/">https://openpyxl.readthedocs.io/en/stable/</a></li>
+<li><a href="https://pip.pypa.io/en/stable/cli/pip_install/">https://pip.pypa.io/en/stable/cli/pip_install/</a></li>
+<li><a href="https://pip.pypa.io/en/stable/cli/pip_download/">https://pip.pypa.io/en/stable/cli/pip_download/</a></li>
+<li><a href="https://pandas.pydata.org/docs/getting_started/install.html">https://pandas.pydata.org/docs/getting_started/install.html</a></li>
+<li><a href="https://ipython.readthedocs.io/en/stable/interactive/magics.html">https://ipython.readthedocs.io/en/stable/interactive/magics.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#openpyxl" class="page__taxonomy-item" rel="tag">openpyxl</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=openpyxl+%EC%84%A4%EC%B9%98+%EB%B0%A9%EB%B2%95%EA%B3%BC+%EC%98%A4%EB%A5%98+%ED%95%B4%EA%B2%B0+-+pip+install+openpyxl%2C+No+module+named+%27openpyxl%27%2C+%EC%98%A4%ED%94%84%EB%9D%BC%EC%9D%B8+%EC%84%A4%EC%B9%98%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fopenpyxl-install-error%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fopenpyxl-install-error%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fopenpyxl-install-error%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pdf-table-extract/" class="pagination--pager" title="Python으로 PDF 표 추출하기 - pdfplumber, PyMuPDF로 데이터프레임 만들기
+">이전</a>
+    
+    
+      <a href="/etc/claude-code-start/" class="pagination--pager" title="Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/openpyxl-install-error/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/openpyxl-install-error"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

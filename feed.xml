@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>정우일 블로그</title>
+    <description>파이썬 업무 자동화, 바로 복사해 쓰는 코드로 정리합니다.</description>
+    <link>https://wooiljeong.github.io/</link>
+    <atom:link href="https://wooiljeong.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <pubDate>Sat, 05 Dec 2026 20:53:42 +0900</pubDate>
+    <lastBuildDate>Sat, 05 Dec 2026 20:53:42 +0900</lastBuildDate>
+    <generator>Jekyll v3.10.0</generator>
+    
+      <item>
+        <title>큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</title>
+        <description>10만 행 엑셀 파일을 파이썬으로 읽고 쓰는 속도를 openpyxl 기본 모드, read_only, write_only, pandas read_excel의 openpyxl과 calamine 엔진, xlsxwriter, CSV로 직접 재서 비교했다. 큰 엑셀을 빠르게 다루는 방법과 메모리를 줄이는 방법을 실행 결과로 정리했다.</description>
+        <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/excel-large-fast/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/excel-large-fast/</guid>
+        
+        <category>openpyxl</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교</title>
+        <description>듀얼 모멘텀 전략을 파이썬으로 백테스트한다. 12개월 수익률로 미국 주식(SPY)과 선진국 주식(EFA) 중 하나를 고르고, 현금보다 못하면 채권(IEF)으로 피한다. 월말 리밸런싱, 거래 비용, 생존 편향을 다루고 매수 후 보유, 60:40, 이동평균 전략과 성과를 한 표로 비교한다.</description>
+        <pubDate>Fri, 04 Dec 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/dual-momentum-backtest/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/dual-momentum-backtest/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</title>
+        <description>파이썬에서 LibreOffice headless로 pptx를 PDF로 변환하고, PyMuPDF로 슬라이드마다 PNG 이미지로 저장하는 방법을 정리했다. 윈도우 PowerPoint로 변환하는 코드와 리눅스 서버에서 한글이 사라지는 문제의 해결법(글꼴 설치)도 담았다.</description>
+        <pubDate>Thu, 03 Dec 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/pptx-to-pdf-image/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/pptx-to-pdf-image/</guid>
+        
+        <category>pptx</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira &amp; Muir 2017, 파이썬)</title>
+        <description>변동성 관리 포트폴리오는 지난달 변동성이 크면 주식 비중을 줄이고 작으면 늘리는 전략이다. Moreira와 Muir(2017) 논문 내용과 French 일별 데이터 100년으로 샤프 지수, MDD, 알파를 비교하는 파이썬 코드, 레버리지 주의점을 정리했다.</description>
+        <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/volatility-managed-portfolio/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/volatility-managed-portfolio/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</title>
+        <description>파이썬 folium으로 지도에 마커와 팝업, 아이콘을 넣고, 점이 많을 때 MarkerCluster로 묶고, HeatMap과 원(Circle)을 그리고, 레이어를 켜고 끄고, HTML로 저장하는 방법을 실행 결과와 지도 화면으로 정리했다.</description>
+        <pubDate>Tue, 01 Dec 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/folium-marker-cluster/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/folium-marker-cluster/</guid>
+        
+        <category>Folium</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</title>
+        <description>주식 60%, 채권 40% 포트폴리오를 파이썬으로 백테스트해 리밸런싱 안 함, 월, 분기, 연 리밸런싱의 CAGR, 변동성, MDD, 매매량을 비교한다. 거래 비용 반영과 비중 표류(drift)를 실제 SPY, IEF 데이터로 그림과 표로 보여 준다.</description>
+        <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/rebalancing-backtest/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/rebalancing-backtest/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</title>
+        <description>pandas read_excel의 자주 쓰는 옵션을 예제 파일로 정리했다. sheet_name, header, skiprows, usecols, nrows, dtype으로 앞자리 0 지키기, na_values, 날짜 파싱, 병합 셀과 여러 줄 머리글 처리, engine 선택과 pip install pandas openpyxl 설치까지 실행 결과와 함께 담았다.</description>
+        <pubDate>Sun, 29 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/pandas-read-excel/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/pandas-read-excel/</guid>
+        
+        <category>pandas</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&amp;P500으로 확인 (논문과 파이썬 t검정)</title>
+        <description>핼러윈 효과는 11~4월 주식 수익이 5~10월보다 높다는 현상으로 &apos;5월에 팔고 떠나라&apos;로 알려져 있다. Bouman과 Jacobsen(2002) 논문 내용과 코스피, S&amp;P500 반기 수익률 비교, 쉬운 t검정, 전략으로 쓸 때의 성과를 파이썬으로 정리했다.</description>
+        <pubDate>Sat, 28 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/halloween-effect/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/halloween-effect/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</title>
+        <description>파이썬으로 PDF 안에 들어 있는 사진과 그림을 원본 파일 그대로 추출하는 방법을 PyMuPDF의 get_images, extract_image와 pypdf의 page.images로 정리했다. 작은 아이콘 거르기, 투명 배경(smask) 살리기, 중복 제거까지 실행 결과와 함께 담았다.</description>
+        <pubDate>Fri, 27 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/pdf-extract-images/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/pdf-extract-images/</guid>
+        
+        <category>pdf</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</title>
+        <description>Claude Code에 MCP 서버를 연결하는 claude mcp add 명령의 사용법(stdio, http), 범위 local, project, user와 .mcp.json 파일, 환경 변수 넘기기, 파이썬으로 만든 서버를 연결하는 예, 서버가 안 뜰 때 확인할 것을 정리했다.</description>
+        <pubDate>Thu, 26 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/etc/claude-code-mcp/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/etc/claude-code-mcp/</guid>
+        
+        <category>claude</category>
+        
+        
+        <category>etc</category>
+        
+      </item>
+    
+      <item>
+        <title>Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</title>
+        <description>Gradio ChatInterface로 파이썬 함수 하나를 챗봇 화면으로 만드는 방법을 정리했다. 대화 기록 형식, yield 스트리밍, 추가 입력, 예시 질문, Ollama와 OpenAI 호환 서버 연결까지 gradio_client로 실제 호출한 결과와 함께 본다.</description>
+        <pubDate>Wed, 25 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/etc/gradio-chatbot/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/etc/gradio-chatbot/</guid>
+        
+        <category>Gradio</category>
+        
+        
+        <category>etc</category>
+        
+      </item>
+    
+      <item>
+        <title>시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)</title>
+        <description>시계열 모멘텀은 다른 자산과 비교하지 않고 자기 자신의 지난 12개월 수익이 플러스면 보유하고 마이너스면 피하는 전략이다. Moskowitz, Ooi, Pedersen(2012) 논문 내용과 주식, 채권, 금, 원자재 ETF로 따라 한 파이썬 코드, 2008년 위기 성과를 정리했다.</description>
+        <pubDate>Tue, 24 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/time-series-momentum/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/time-series-momentum/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</title>
+        <description>pandas corr()로 주식과 채권 ETF의 상관계수 행렬을 구하고, 롤링 상관으로 시기별 변화를 보고, 두 자산의 비중을 바꿔 가며 변동성과 수익률을 계산한다. 상관이 낮을수록 포트폴리오 변동성이 줄어드는 것을 실제 데이터와 수치로 확인한다.</description>
+        <pubDate>Mon, 23 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/correlation-diversification/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/correlation-diversification/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</title>
+        <description>python-pptx로 PPT 템플릿 속 {{이름}} 같은 자리 표시를 실제 값으로 일괄 바꾸는 방법을 정리했다. run이 나뉘어 안 바뀌는 문제의 원인과 해결, 표와 그룹 도형 안 텍스트 처리, 서식 유지, 한 템플릿으로 여러 파일 만들기를 실행 결과와 함께 담았다.</description>
+        <pubDate>Sun, 22 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/pptx-template-replace/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/pptx-template-replace/</guid>
+        
+        <category>pptx</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교</title>
+        <description>위도 경도 두 지점의 거리를 파이썬으로 계산하는 방법을 하버사인 공식 직접 구현, pyproj Geod, geopy로 비교하고, 판다스로 여러 지점을 한 번에 계산해 가장 가까운 지점을 찾는 코드까지 실제 결과로 정리했다.</description>
+        <pubDate>Fri, 20 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/distance-latlon/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/distance-latlon/</guid>
+        
+        <category>pyproj</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>모멘텀 전략 논문 쉽게 이해하기 - 오른 주식이 계속 오를까 (Jegadeesh &amp; Titman 1993, 파이썬)</title>
+        <description>모멘텀은 지난 1년 동안 잘 오른 주식이 다음 몇 달도 더 오르는 경향이다. Jegadeesh와 Titman(1993) 논문 내용, French 데이터로 본 승자와 패자 100년 성과, 2009년 모멘텀 붕괴, 미국 섹터 ETF로 따라 하는 파이썬 코드를 정리했다.</description>
+        <pubDate>Thu, 19 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/momentum-jegadeesh-titman/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/momentum-jegadeesh-titman/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>openpyxl 수식 넣기와 계산 결과 읽기 - data_only=True가 None일 때 해결법</title>
+        <description>openpyxl로 엑셀 셀에 SUM 같은 수식을 넣고, 수식의 계산 결과를 읽는 방법을 정리했다. 수식이 문자열로 읽히는 이유, data_only=True가 None을 주는 이유와 LibreOffice로 다시 계산해 값을 읽는 해결법, 한국어 함수 이름과 새 함수 주의점, 수식 복사(Translator)까지 담았다.</description>
+        <pubDate>Wed, 18 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/openpyxl-formula/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/openpyxl-formula/</guid>
+        
+        <category>openpyxl</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)</title>
+        <description>공식 파이썬 SDK(mcp 패키지)로 엑셀과 CSV 파일을 읽어 요약해 주는 MCP 서버를 만들고, 같은 SDK의 클라이언트로 list_tools와 call_tool을 실행해 결과를 확인했다. FastMCP가 MCPServer로 바뀐 점과 디버그 방법도 담았다.</description>
+        <pubDate>Tue, 17 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/mcp-server-python/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/mcp-server-python/</guid>
+        
+        <category>mcp</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류</title>
+        <description>파이썬 pandas로 이동평균 골든크로스 전략을 KODEX 200 실제 데이터에 백테스트한다. 매매 신호 만들기, shift(1)로 다음 날 진입, 매수 후 보유와 비교, 거래 비용과 매매 횟수, shift를 빼면 수익률이 부풀려지는 look-ahead 오류를 실행 결과로 보여 준다.</description>
+        <pubDate>Mon, 16 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/moving-average-backtest/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/moving-average-backtest/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버</title>
+        <description>llama-cpp-python으로 GGUF 모델을 파이썬에서 실행하는 법. 설치와 빌드 시간, from_pretrained로 모델 받기, 채팅, 스트리밍, n_ctx와 n_threads, OpenAI 호환 서버, Ollama 비교를 실행 결과로 정리했다.</description>
+        <pubDate>Sun, 15 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/ml/llama-cpp-python/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/ml/llama-cpp-python/</guid>
+        
+        <category>llm</category>
+        
+        
+        <category>ml</category>
+        
+      </item>
+    
+      <item>
+        <title>Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기</title>
+        <description>파이썬 plotly 사용법을 Plotly Express 기준으로 정리했다. 선, 막대, 산점도, 히스토그램을 한 줄로 그리고 색 구분, 한글 글꼴, write_html로 HTML 저장, kaleido와 크롬으로 write_image PNG 저장까지 실제 결과와 그림으로 확인한다.</description>
+        <pubDate>Fri, 13 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/plotly-express/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/plotly-express/</guid>
+        
+        <category>Plotly</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>파마-프렌치 3요인 모형 쉽게 이해하기 - 작은 회사, 싼 회사가 더 벌었을까 (파이썬 확인)</title>
+        <description>파마-프렌치 3요인 모형은 주식 수익을 시장, 회사 크기(SMB), 싸고 비싼 정도(HML) 세 가지로 설명한다. Kenneth French 데이터로 100년 성과와 2010년 이후 변화를 확인하고, ETF를 3요인 회귀로 분석하는 파이썬 코드를 정리했다.</description>
+        <pubDate>Thu, 12 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/fama-french-3-factor/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/fama-french-3-factor/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)</title>
+        <description>폴더 안의 엑셀 파일 여러 개를 파이썬 pandas로 한 시트에 합치는 방법을 정리했다. pathlib으로 파일 목록을 만들고 read_excel과 concat으로 합치며, 파일명 열 추가, 시트 여러 개 합치기, 열 이름이 다를 때 맞추기, 결과 저장까지 실행 결과와 함께 담았다.</description>
+        <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/excel-merge-files/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/excel-merge-files/</guid>
+        
+        <category>pandas</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률</title>
+        <description>FinanceDataReader로 KODEX 200, 국고채 ETF, SPY 주가 데이터를 받아 pandas로 일간(pct_change), 누적, 로그, 월간(resample) 수익률을 계산하고 CAGR, 변동성, 샤프, MDD를 한 번에 구하는 perf() 함수를 만든다.</description>
+        <pubDate>Tue, 10 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/stock-returns-python/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/stock-returns-python/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>PDF 한글 추출 - 파이썬으로 PDF 글자가 깨지거나 순서가 뒤섞일 때 해결법</title>
+        <description>파이썬으로 PDF 한글 텍스트를 추출할 때 글자가 깨지는 원인(ToUnicode 없는 글꼴), 읽는 순서가 뒤섞이는 문제, 2단 편집, 줄바꿈과 띄어쓰기 정리, 스캔본 판별을 PyMuPDF 중심으로 실행 결과와 함께 정리했다.</description>
+        <pubDate>Mon, 09 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/pdf-korean-text/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/pdf-korean-text/</guid>
+        
+        <category>pdf</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</title>
+        <description>MCP(Model Context Protocol)는 AI 프로그램을 외부 데이터와 도구에 연결하는 공개 표준이다. 호스트, 클라이언트, 서버의 역할과 도구, 리소스, 프롬프트, 전송 방식(stdio, Streamable HTTP), 보안 주의점을 정리했다.</description>
+        <pubDate>Sun, 08 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/etc/mcp-meaning/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/etc/mcp-meaning/</guid>
+        
+        <category>mcp</category>
+        
+        
+        <category>etc</category>
+        
+      </item>
+    
+      <item>
+        <title>CAGR 뜻과 계산법 - 연평균 성장률 공식, 엑셀 RRI 함수, 파이썬 계산</title>
+        <description>CAGR(연평균 성장률)은 (끝 값 / 시작 값)^(1 / 년수) - 1로 구한다. CAGR 뜻과 공식, 손 계산 예, 엑셀 수식과 RRI 함수, 파이썬 코드, 날짜로 년수 구하는 법, 단순 평균 수익률과 다른 이유를 실제 계산 결과로 정리했다.</description>
+        <pubDate>Fri, 06 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/quant/cagr-calc/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/quant/cagr-calc/</guid>
+        
+        <category>quant</category>
+        
+        
+        <category>quant</category>
+        
+      </item>
+    
+      <item>
+        <title>Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기</title>
+        <description>Ollama로 내 컴퓨터에서 실행 중인 LLM을 파이썬에서 부르는 방법을 정리했다. ollama 라이브러리의 chat, generate, 스트리밍, 시스템 프롬프트, JSON 형식 출력과 requests로 REST API를 직접 부르는 방법을 실행 결과와 함께 담았다.</description>
+        <pubDate>Wed, 04 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/ml/ollama-python/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/ml/ollama-python/</guid>
+        
+        <category>llm</category>
+        
+        
+        <category>ml</category>
+        
+      </item>
+    
+      <item>
+        <title>python-pptx 표 넣기 - 셀 서식, 열 너비, 셀 병합, 데이터프레임을 PPT 표로</title>
+        <description>python-pptx로 파워포인트 슬라이드에 표를 넣고 셀 글자, 정렬, 글꼴 크기, 배경색, 열 너비, 셀 병합을 지정하는 방법과 판다스 데이터프레임을 PPT 표로 바꾸는 함수, 행이 많을 때 여러 슬라이드로 나누는 방법을 실행 결과와 함께 정리했다.</description>
+        <pubDate>Mon, 02 Nov 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/python-pptx-table/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/python-pptx-table/</guid>
+        
+        <category>pptx</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+      <item>
+        <title>Python으로 이미지 여러 장을 PDF 하나로 합치기 (Pillow, img2pdf, PyMuPDF)</title>
+        <description>JPG, PNG 이미지 여러 장을 파이썬으로 PDF 파일 하나로 합치는 방법을 Pillow, img2pdf, PyMuPDF 세 가지로 정리했다. 파일 이름 순서 맞추기, 투명한 PNG 처리, A4 용지에 맞추기까지 실행 결과와 함께 담았다.</description>
+        <pubDate>Fri, 30 Oct 2026 00:00:00 +0900</pubDate>
+        <link>https://wooiljeong.github.io/python/images-to-pdf/</link>
+        <guid isPermaLink="true">https://wooiljeong.github.io/python/images-to-pdf/</guid>
+        
+        <category>pdf</category>
+        
+        
+        <category>python</category>
+        
+      </item>
+    
+  </channel>
+</rss>
