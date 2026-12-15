@@ -1,0 +1,1053 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교 - 정우일 블로그</title>
+<meta name="description" content="10만 행 엑셀 파일을 파이썬으로 읽고 쓰는 속도를 openpyxl 기본 모드, read_only, write_only, pandas read_excel의 openpyxl과 calamine 엔진, xlsxwriter, CSV로 직접 재서 비교했다. 큰 엑셀을 빠르게 다루는 방법과 메모리를 줄이는 방법을 실행 결과로 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교">
+<meta property="og:url" content="https://wooiljeong.github.io/python/excel-large-fast/">
+
+
+  <meta property="og:description" content="10만 행 엑셀 파일을 파이썬으로 읽고 쓰는 속도를 openpyxl 기본 모드, read_only, write_only, pandas read_excel의 openpyxl과 calamine 엔진, xlsxwriter, CSV로 직접 재서 비교했다. 큰 엑셀을 빠르게 다루는 방법과 메모리를 줄이는 방법을 실행 결과로 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/excel-large-fast/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/excel-large-fast/"},
+    "headline": "큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교",
+    "description": "10만 행 엑셀 파일을 파이썬으로 읽고 쓰는 속도를 openpyxl 기본 모드, read_only, write_only, pandas read_excel의 openpyxl과 calamine 엔진, xlsxwriter, CSV로 직접 재서 비교했다. 큰 엑셀을 빠르게 다루는 방법과 메모리를 줄이는 방법을 실행 결과로 정리했다.",
+    
+    "datePublished": "2026-12-05T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "openpyxl로 큰 엑셀 파일을 읽으면 너무 느리다. 어떻게 빠르게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "load_workbook(파일, read_only=True)로 열고 ws.iter_rows(values_only=True)로 값만 꺼낸다. 이 글의 10만 행 파일에서 기본 모드보다 빠르고 메모리는 훨씬 적게 썼다. 다 읽은 뒤에는 wb.close()를 호출한다."}},
+      {"@type": "Question", "name": "pandas read_excel이 느리다. 더 빠른 방법이 있나?", "acceptedAnswer": {"@type": "Answer", "text": "pip install python-calamine 후 pd.read_excel(파일, engine=\"calamine\")을 쓴다. 이 글의 10만 행 측정에서 기본 엔진(openpyxl)보다 약 5배 빨랐다."}},
+      {"@type": "Question", "name": "openpyxl로 큰 엑셀 파일을 빨리 쓰려면?", "acceptedAnswer": {"@type": "Answer", "text": "Workbook(write_only=True)로 만들고 ws.append()로 한 행씩 쓴다. 셀을 주소로 고치거나 다시 읽을 수는 없지만 메모리를 적게 쓴다. pandas라면 to_excel(..., engine=\"xlsxwriter\")도 빠른 편이다."}},
+      {"@type": "Question", "name": "엑셀 대신 CSV로 바꾸면 얼마나 빨라지나?", "acceptedAnswer": {"@type": "Answer", "text": "이 글의 10만 행 측정에서 read_csv는 read_excel(openpyxl 엔진)보다 100배 넘게 빨랐다. 같은 데이터를 여러 번 읽는다면 한 번만 엑셀로 읽어 CSV나 parquet로 저장해 두고 그 파일을 쓰는 편이 낫다."}},
+      {"@type": "Question", "name": "read_only 모드에서 할 수 없는 것은?", "acceptedAnswer": {"@type": "Answer", "text": "셀 값을 고쳐 저장할 수 없고, ws[\"A1\"]처럼 주소로 하나씩 접근하면 오히려 느리다. 병합 셀 정보나 열 너비 같은 일부 정보도 얻을 수 없다. 읽기 전용으로 처음부터 끝까지 훑을 때만 쓴다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교">
+    <meta itemprop="description" content="큰 엑셀 파일을 파이썬으로 빠르게 읽으려면 openpyxl은 read_only=True와 iter_rows(values_only=True)를, pandas는 engine=&quot;calamine&quot;을 쓴다. 쓸 때는 메모리를 아끼는 openpyxl의 write_only=True나, pandas의 xlsxwriter 엔진을 쓴다. 그래도 엑셀 형식 자체가 느리기 때문에, 같은 데이터를 여러 번 읽는다면 CSV로 바꿔 두는 것이 가장 효과가 크다. 이 글은 10만 행 파일을 만들어 각 방법의 시간을 직접 재 본다. openpyxl의 기본 사용법은 openpyxl 설치 및 사용법에 있다.">
+    <meta itemprop="datePublished" content="December 05, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#결론부터">결론부터</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#10만-행-예제-데이터-만들기">10만 행 예제 데이터 만들기</a></li>
+  <li><a href="#큰-엑셀-파일-쓰기">큰 엑셀 파일 쓰기</a>
+    <ul>
+      <li><a href="#openpyxl-기본-모드">openpyxl 기본 모드</a></li>
+      <li><a href="#openpyxl-write_only-모드">openpyxl write_only 모드</a></li>
+      <li><a href="#pandas-to_excel-openpyxl-xlsxwriter-엔진">pandas to_excel (openpyxl, xlsxwriter 엔진)</a></li>
+      <li><a href="#쓰기-메모리-비교">쓰기 메모리 비교</a></li>
+    </ul>
+  </li>
+  <li><a href="#큰-엑셀-파일-읽기">큰 엑셀 파일 읽기</a>
+    <ul>
+      <li><a href="#openpyxl-기본-모드-1">openpyxl 기본 모드</a></li>
+      <li><a href="#openpyxl-read_only-모드와-iter_rowsvalues_onlytrue">openpyxl read_only 모드와 iter_rows(values_only=True)</a></li>
+      <li><a href="#메모리는-얼마나-차이-날까">메모리는 얼마나 차이 날까</a></li>
+      <li><a href="#pandas-read_excel-openpyxl과-calamine-엔진">pandas read_excel: openpyxl과 calamine 엔진</a></li>
+    </ul>
+  </li>
+  <li><a href="#파일-크기">파일 크기</a></li>
+  <li><a href="#측정-결과-정리">측정 결과 정리</a></li>
+  <li><a href="#빠르게-다루는-요령">빠르게 다루는 요령</a></li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>큰 엑셀 파일을 파이썬으로 빠르게 읽으려면 openpyxl은 <code class="language-plaintext highlighter-rouge">read_only=True</code>와 <code class="language-plaintext highlighter-rouge">iter_rows(values_only=True)</code>를, pandas는 <code class="language-plaintext highlighter-rouge">engine="calamine"</code>을 쓴다. 쓸 때는 메모리를 아끼는 openpyxl의 <code class="language-plaintext highlighter-rouge">write_only=True</code>나, pandas의 <code class="language-plaintext highlighter-rouge">xlsxwriter</code> 엔진을 쓴다. 그래도 엑셀 형식 자체가 느리기 때문에, 같은 데이터를 여러 번 읽는다면 CSV로 바꿔 두는 것이 가장 효과가 크다. 이 글은 10만 행 파일을 만들어 각 방법의 시간을 직접 재 본다. openpyxl의 기본 사용법은 <a href="/python/openpyxl-tutorial/">openpyxl 설치 및 사용법</a>에 있다.</p>
+
+<p>이 글의 코드는 Python 3.12, openpyxl 3.1.5, pandas 3.1.2, python-calamine 0.10.0, xlsxwriter 3.3.5에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 측정한 컴퓨터는 4코어 ARM(Neoverse-N1) 리눅스 클라우드 서버(메모리 24GB)다. 시간은 컴퓨터마다 다르므로 절대값보다 방법 사이의 차이를 보면 된다.</p>
+
+<h2 id="결론부터">결론부터</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>권하는 방법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>openpyxl로 읽기</td>
+      <td><code class="language-plaintext highlighter-rouge">load_workbook(f, read_only=True)</code> + <code class="language-plaintext highlighter-rouge">ws.iter_rows(values_only=True)</code></td>
+    </tr>
+    <tr>
+      <td>openpyxl로 쓰기</td>
+      <td><code class="language-plaintext highlighter-rouge">Workbook(write_only=True)</code> + <code class="language-plaintext highlighter-rouge">ws.append(row)</code></td>
+    </tr>
+    <tr>
+      <td>pandas로 읽기</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.read_excel(f, engine="calamine")</code></td>
+    </tr>
+    <tr>
+      <td>pandas로 쓰기</td>
+      <td><code class="language-plaintext highlighter-rouge">df.to_excel(f, engine="xlsxwriter")</code></td>
+    </tr>
+    <tr>
+      <td>같은 파일을 여러 번 읽기</td>
+      <td>한 번 읽어 CSV(또는 parquet)로 저장</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>실제로 잰 시간은 글 뒤쪽의 ‘측정 결과 정리’에 표로 모았다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>openpyxl pandas python-calamine xlsxwriter
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">python-calamine</code>은 pandas의 <code class="language-plaintext highlighter-rouge">calamine</code> 엔진, <code class="language-plaintext highlighter-rouge">xlsxwriter</code>는 빠른 쓰기 엔진이다. <code class="language-plaintext highlighter-rouge">lxml</code>이 설치돼 있으면 openpyxl이 쓰기에 lxml을 사용한다. 설치 오류는 <a href="/python/openpyxl-install-error/">openpyxl 설치 오류 해결</a>을 본다.</p>
+
+<h2 id="10만-행-예제-데이터-만들기">10만 행 예제 데이터 만들기</h2>
+
+<p>거래 내역처럼 날짜, 지점, 상품 코드, 수량, 단가, 금액 등 열 10개짜리 데이터 10만 행을 만든다. 시간을 재는 작은 도우미 함수도 함께 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">from</span> <span class="nn">datetime</span> <span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">N</span> <span class="o">=</span> <span class="mi">100_000</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"거래번호"</span><span class="p">:</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="s">"날짜"</span><span class="p">:</span> <span class="p">[</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">m</span><span class="p">))</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">rng</span><span class="p">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">300</span><span class="p">,</span> <span class="n">N</span><span class="p">)],</span>
+    <span class="s">"지점"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">choice</span><span class="p">([</span><span class="s">"강남"</span><span class="p">,</span> <span class="s">"홍대"</span><span class="p">,</span> <span class="s">"잠실"</span><span class="p">,</span> <span class="s">"판교"</span><span class="p">,</span> <span class="s">"분당"</span><span class="p">],</span> <span class="n">N</span><span class="p">),</span>
+    <span class="s">"상품코드"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s">"P</span><span class="si">{</span><span class="n">c</span><span class="si">:</span><span class="mi">05</span><span class="n">d</span><span class="si">}</span><span class="s">"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">rng</span><span class="p">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5000</span><span class="p">,</span> <span class="n">N</span><span class="p">)],</span>
+    <span class="s">"수량"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">N</span><span class="p">),</span>
+    <span class="s">"단가"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">100000</span><span class="p">,</span> <span class="n">N</span><span class="p">),</span>
+    <span class="s">"할인율"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">random</span><span class="p">(</span><span class="n">N</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
+    <span class="s">"결제"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">choice</span><span class="p">([</span><span class="s">"카드"</span><span class="p">,</span> <span class="s">"현금"</span><span class="p">,</span> <span class="s">"계좌"</span><span class="p">],</span> <span class="n">N</span><span class="p">),</span>
+    <span class="s">"담당자"</span><span class="p">:</span> <span class="n">rng</span><span class="p">.</span><span class="n">choice</span><span class="p">([</span><span class="s">"김"</span><span class="p">,</span> <span class="s">"이"</span><span class="p">,</span> <span class="s">"박"</span><span class="p">,</span> <span class="s">"최"</span><span class="p">,</span> <span class="s">"정"</span><span class="p">],</span> <span class="n">N</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="p">.</span><span class="n">choice</span><span class="p">([</span><span class="s">"민수"</span><span class="p">,</span> <span class="s">"지영"</span><span class="p">,</span> <span class="s">"서준"</span><span class="p">,</span> <span class="s">"하은"</span><span class="p">],</span> <span class="n">N</span><span class="p">),</span>
+<span class="p">})</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"금액"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"수량"</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="p">[</span><span class="s">"단가"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s">"할인율"</span><span class="p">])).</span><span class="nb">round</span><span class="p">()</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="n">header</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">def</span> <span class="nf">timed</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">func</span><span class="p">):</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">func</span><span class="p">()</span>
+    <span class="n">results</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">초"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(100000, 10)
+   거래번호                  날짜  지점    상품코드  수량     단가    할인율  결제  담당자        금액
+0     1 2026-09-13 04:29:00  잠실  P01197   9  86929  0.411  카드  박민수  460811.0
+1     2 2026-07-11 02:07:00  잠실  P03034   4  28086  0.947  현금  김서준    5954.0
+2     3 2026-06-03 08:10:00  강남  P03235   7  16357  0.309  현금  최하은   79119.0
+</code></pre></div></div>
+
+<h2 id="큰-엑셀-파일-쓰기">큰 엑셀 파일 쓰기</h2>
+
+<h3 id="openpyxl-기본-모드">openpyxl 기본 모드</h3>
+
+<p>보통 쓰는 방식이다. 모든 셀을 메모리에 셀 객체로 만들었다가 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl</span> <span class="kn">import</span> <span class="n">Workbook</span>
+
+<span class="k">def</span> <span class="nf">write_openpyxl</span><span class="p">():</span>
+    <span class="n">wb</span> <span class="o">=</span> <span class="n">Workbook</span><span class="p">()</span>
+    <span class="n">ws</span> <span class="o">=</span> <span class="n">wb</span><span class="p">.</span><span class="n">active</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+    <span class="n">wb</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"big_openpyxl.xlsx"</span><span class="p">)</span>
+
+<span class="n">timed</span><span class="p">(</span><span class="s">"openpyxl 기본 쓰기"</span><span class="p">,</span> <span class="n">write_openpyxl</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openpyxl 기본 쓰기: 14.34초
+</code></pre></div></div>
+
+<h3 id="openpyxl-write_only-모드">openpyxl write_only 모드</h3>
+
+<p><code class="language-plaintext highlighter-rouge">Workbook(write_only=True)</code>로 만들면 행을 추가하는 즉시 파일 쪽으로 흘려보내고 셀 객체를 메모리에 남기지 않는다. 대신 <code class="language-plaintext highlighter-rouge">ws.append()</code>로 위에서부터 차례로 쓰는 것만 된다. <code class="language-plaintext highlighter-rouge">ws["A1"] = ...</code>처럼 주소로 쓰거나 이미 쓴 셀을 다시 읽을 수 없다. 시트도 <code class="language-plaintext highlighter-rouge">wb.active</code>가 아니라 <code class="language-plaintext highlighter-rouge">create_sheet()</code>로 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">write_openpyxl_write_only</span><span class="p">():</span>
+    <span class="n">wb</span> <span class="o">=</span> <span class="n">Workbook</span><span class="p">(</span><span class="n">write_only</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">ws</span> <span class="o">=</span> <span class="n">wb</span><span class="p">.</span><span class="n">create_sheet</span><span class="p">(</span><span class="s">"data"</span><span class="p">)</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+    <span class="n">wb</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"big_write_only.xlsx"</span><span class="p">)</span>
+
+<span class="n">timed</span><span class="p">(</span><span class="s">"openpyxl write_only 쓰기"</span><span class="p">,</span> <span class="n">write_openpyxl_write_only</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openpyxl write_only 쓰기: 12.26초
+</code></pre></div></div>
+
+<h3 id="pandas-to_excel-openpyxl-xlsxwriter-엔진">pandas to_excel (openpyxl, xlsxwriter 엔진)</h3>
+
+<p>pandas의 <code class="language-plaintext highlighter-rouge">to_excel()</code>은 엔진을 고를 수 있다. xlsx의 기본 엔진은 openpyxl이고, xlsxwriter가 설치돼 있으면 <code class="language-plaintext highlighter-rouge">engine="xlsxwriter"</code>로 바꿀 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">timed</span><span class="p">(</span><span class="s">"pandas to_excel (openpyxl)"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">df</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s">"big_pd_openpyxl.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s">"openpyxl"</span><span class="p">))</span>
+<span class="n">timed</span><span class="p">(</span><span class="s">"pandas to_excel (xlsxwriter)"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">df</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s">"big_pd_xlsxwriter.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s">"xlsxwriter"</span><span class="p">))</span>
+<span class="n">timed</span><span class="p">(</span><span class="s">"pandas to_csv"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">df</span><span class="p">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s">"big.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8-sig"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pandas to_excel (openpyxl): 19.06초
+pandas to_excel (xlsxwriter): 13.86초
+pandas to_csv: 0.52초
+</code></pre></div></div>
+
+<p>CSV를 <code class="language-plaintext highlighter-rouge">encoding="utf-8-sig"</code>로 저장하면 엑셀에서 열어도 한글이 깨지지 않는다.</p>
+
+<h3 id="쓰기-메모리-비교">쓰기 메모리 비교</h3>
+
+<p>write_only의 진짜 장점은 메모리다. 파이썬 표준 라이브러리 <code class="language-plaintext highlighter-rouge">tracemalloc</code>으로 저장하는 동안 파이썬이 잡은 메모리의 최대치를 재 본다(데이터프레임과 <code class="language-plaintext highlighter-rouge">rows</code> 목록이 이미 차지한 메모리는 빼고 잰다).</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">tracemalloc</span>
+
+<span class="k">def</span> <span class="nf">peak_mb</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+    <span class="n">tracemalloc</span><span class="p">.</span><span class="n">start</span><span class="p">()</span>
+    <span class="n">func</span><span class="p">()</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="n">tracemalloc</span><span class="p">.</span><span class="n">get_traced_memory</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">tracemalloc</span><span class="p">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">peak</span> <span class="o">/</span> <span class="mi">1024</span> <span class="o">/</span> <span class="mi">1024</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"기본 모드 쓰기 최대 메모리: </span><span class="si">{</span><span class="n">peak_mb</span><span class="p">(</span><span class="n">write_openpyxl</span><span class="p">)</span><span class="si">:</span><span class="p">.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">MB"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"write_only 쓰기 최대 메모리: </span><span class="si">{</span><span class="n">peak_mb</span><span class="p">(</span><span class="n">write_openpyxl_write_only</span><span class="p">)</span><span class="si">:</span><span class="p">.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">MB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>기본 모드 쓰기 최대 메모리: 291MB
+write_only 쓰기 최대 메모리: 0MB
+</code></pre></div></div>
+
+<p>기본 모드는 셀 100만 개를 객체로 만들어 두느라 수백 MB를 잡았고, write_only는 1MB도 되지 않아 0으로 표시됐다. 행을 쓰는 즉시 파일로 내보내기 때문이다.</p>
+
+<h2 id="큰-엑셀-파일-읽기">큰 엑셀 파일 읽기</h2>
+
+<h3 id="openpyxl-기본-모드-1">openpyxl 기본 모드</h3>
+
+<p><code class="language-plaintext highlighter-rouge">load_workbook()</code>은 파일 전체를 읽어 모든 셀 객체를 메모리에 만든다. 그다음 값을 꺼낸다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl</span> <span class="kn">import</span> <span class="n">load_workbook</span>
+
+<span class="k">def</span> <span class="nf">read_openpyxl</span><span class="p">():</span>
+    <span class="n">wb</span> <span class="o">=</span> <span class="n">load_workbook</span><span class="p">(</span><span class="s">"big_pd_xlsxwriter.xlsx"</span><span class="p">)</span>
+    <span class="n">ws</span> <span class="o">=</span> <span class="n">wb</span><span class="p">.</span><span class="n">active</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">.</span><span class="n">iter_rows</span><span class="p">(</span><span class="n">min_row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">values_only</span><span class="o">=</span><span class="bp">True</span><span class="p">)]</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="s">"openpyxl 기본 읽기"</span><span class="p">,</span> <span class="n">read_openpyxl</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openpyxl 기본 읽기: 12.13초
+100000 (1, datetime.datetime(2026, 9, 13, 4, 29), '잠실', 'P01197', 9, 86929, 0.411, '카드', '박민수', 460811)
+</code></pre></div></div>
+
+<h3 id="openpyxl-read_only-모드와-iter_rowsvalues_onlytrue">openpyxl read_only 모드와 iter_rows(values_only=True)</h3>
+
+<p><code class="language-plaintext highlighter-rouge">read_only=True</code>로 열면 셀을 미리 만들지 않고, 행을 꺼낼 때마다 파일에서 조금씩 읽는다. <code class="language-plaintext highlighter-rouge">iter_rows(values_only=True)</code>는 셀 객체 대신 값 튜플만 돌려줘서 더 가볍다. read_only로 연 파일은 다 쓴 뒤 <code class="language-plaintext highlighter-rouge">wb.close()</code>로 닫아야 파일이 풀린다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">read_openpyxl_read_only</span><span class="p">():</span>
+    <span class="n">wb</span> <span class="o">=</span> <span class="n">load_workbook</span><span class="p">(</span><span class="s">"big_pd_xlsxwriter.xlsx"</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">ws</span> <span class="o">=</span> <span class="n">wb</span><span class="p">.</span><span class="n">active</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">.</span><span class="n">iter_rows</span><span class="p">(</span><span class="n">min_row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">values_only</span><span class="o">=</span><span class="bp">True</span><span class="p">)]</span>
+    <span class="n">wb</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="s">"openpyxl read_only 읽기"</span><span class="p">,</span> <span class="n">read_openpyxl_read_only</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openpyxl read_only 읽기: 5.81초
+100000 (1, datetime.datetime(2026, 9, 13, 4, 29), '잠실', 'P01197', 9, 86929, 0.411, '카드', '박민수', 460811)
+</code></pre></div></div>
+
+<p>read_only 모드에서 <code class="language-plaintext highlighter-rouge">ws["A1"]</code>이나 <code class="language-plaintext highlighter-rouge">ws.cell(row, col)</code>로 셀을 하나씩 집으면 매번 파일을 앞에서부터 다시 훑기 때문에 아주 느려진다. 반드시 <code class="language-plaintext highlighter-rouge">iter_rows()</code>로 위에서부터 차례로 읽는다. 열 범위를 줄이려면 <code class="language-plaintext highlighter-rouge">iter_rows(min_col=1, max_col=3)</code>을 쓴다.</p>
+
+<h3 id="메모리는-얼마나-차이-날까">메모리는 얼마나 차이 날까</h3>
+
+<p>읽기에서도 차이는 메모리에서 더 크게 난다. 앞에서 만든 <code class="language-plaintext highlighter-rouge">peak_mb()</code>로 파일을 열어 한 번 훑는 동안 파이썬이 잡은 메모리의 최대치를 재 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">scan</span><span class="p">(</span><span class="n">read_only</span><span class="p">):</span>
+    <span class="n">wb</span> <span class="o">=</span> <span class="n">load_workbook</span><span class="p">(</span><span class="s">"big_pd_xlsxwriter.xlsx"</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="n">read_only</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">wb</span><span class="p">.</span><span class="n">active</span><span class="p">.</span><span class="n">iter_rows</span><span class="p">(</span><span class="n">min_row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">values_only</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">row</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+    <span class="n">wb</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"기본 모드 최대 메모리: </span><span class="si">{</span><span class="n">peak_mb</span><span class="p">(</span><span class="k">lambda</span><span class="si">:</span> <span class="n">scan</span><span class="p">(</span><span class="bp">False</span><span class="p">))</span><span class="si">:</span><span class="p">.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">MB"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"read_only 최대 메모리: </span><span class="si">{</span><span class="n">peak_mb</span><span class="p">(</span><span class="k">lambda</span><span class="si">:</span> <span class="n">scan</span><span class="p">(</span><span class="bp">True</span><span class="p">))</span><span class="si">:</span><span class="p">.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">MB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>기본 모드 최대 메모리: 352MB
+read_only 최대 메모리: 8MB
+</code></pre></div></div>
+
+<p>기본 모드는 셀 100만 개를 모두 객체로 만들어 두지만, read_only는 한 번에 한 행 정도만 들고 있다. 행이 수십만 개를 넘어가면 기본 모드는 메모리가 모자라 멈출 수 있다.</p>
+
+<h3 id="pandas-read_excel-openpyxl과-calamine-엔진">pandas read_excel: openpyxl과 calamine 엔진</h3>
+
+<p>pandas의 <code class="language-plaintext highlighter-rouge">read_excel()</code>은 xlsx를 기본으로 openpyxl로 읽는다. <code class="language-plaintext highlighter-rouge">engine="calamine"</code>을 주면 러스트(Rust)로 만든 calamine이 읽는다. <code class="language-plaintext highlighter-rouge">python-calamine</code> 패키지가 있어야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">d1</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="s">"pandas read_excel (openpyxl)"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"big_pd_xlsxwriter.xlsx"</span><span class="p">))</span>
+<span class="n">d2</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="s">"pandas read_excel (calamine)"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"big_pd_xlsxwriter.xlsx"</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s">"calamine"</span><span class="p">))</span>
+<span class="n">d3</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="s">"pandas read_csv"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">"big.csv"</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s">"날짜"</span><span class="p">]))</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">d1</span><span class="p">.</span><span class="n">equals</span><span class="p">(</span><span class="n">d2</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">d2</span><span class="p">.</span><span class="n">dtypes</span><span class="p">.</span><span class="n">to_dict</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pandas read_excel (openpyxl): 7.55초
+pandas read_excel (calamine): 1.53초
+pandas read_csv: 0.06초
+True
+{'거래번호': dtype('int64'), '날짜': dtype('&lt;M8[us]'), '지점': &lt;StringDtype(storage='python', na_value=nan)&gt;, '상품코드': &lt;StringDtype(storage='python', na_value=nan)&gt;, '수량': dtype('int64'), '단가': dtype('int64'), '할인율': dtype('float64'), '결제': &lt;StringDtype(storage='python', na_value=nan)&gt;, '담당자': &lt;StringDtype(storage='python', na_value=nan)&gt;, '금액': dtype('int64')}
+</code></pre></div></div>
+
+<p>두 엔진이 같은 데이터프레임을 만들었다. 결과는 같고 시간만 다르다.</p>
+
+<h2 id="파일-크기">파일 크기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"big_openpyxl.xlsx"</span><span class="p">,</span> <span class="s">"big_write_only.xlsx"</span><span class="p">,</span> <span class="s">"big_pd_openpyxl.xlsx"</span><span class="p">,</span> <span class="s">"big_pd_xlsxwriter.xlsx"</span><span class="p">,</span> <span class="s">"big.csv"</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">f</span><span class="si">:</span><span class="mi">24</span><span class="n">s</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1024</span> <span class="o">/</span> <span class="mi">1024</span><span class="si">:</span><span class="mf">5.1</span><span class="n">f</span><span class="si">}</span><span class="s">MB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>big_openpyxl.xlsx          6.1MB
+big_write_only.xlsx        6.1MB
+big_pd_openpyxl.xlsx       6.1MB
+big_pd_xlsxwriter.xlsx     5.7MB
+big.csv                    7.6MB
+</code></pre></div></div>
+
+<p>xlsx는 내부가 압축된 파일이라 CSV보다 작다. 크기는 작아도 읽을 때 압축을 풀고 XML을 해석해야 해서 느리다.</p>
+
+<h2 id="측정-결과-정리">측정 결과 정리</h2>
+
+<p>위에서 잰 시간을 모아 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sec</span> <span class="ow">in</span> <span class="n">results</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="mi">32</span><span class="n">s</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">sec</span><span class="si">:</span><span class="mf">6.2</span><span class="n">f</span><span class="si">}</span><span class="s">초"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openpyxl 기본 쓰기                    14.34초
+openpyxl write_only 쓰기            12.26초
+pandas to_excel (openpyxl)        19.06초
+pandas to_excel (xlsxwriter)      13.86초
+pandas to_csv                      0.52초
+openpyxl 기본 읽기                    12.13초
+openpyxl read_only 읽기              5.81초
+pandas read_excel (openpyxl)       7.55초
+pandas read_excel (calamine)       1.53초
+pandas read_csv                    0.06초
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>방법</th>
+      <th>시간(초)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>쓰기</td>
+      <td>openpyxl 기본</td>
+      <td>14.34</td>
+    </tr>
+    <tr>
+      <td>쓰기</td>
+      <td>openpyxl <code class="language-plaintext highlighter-rouge">write_only=True</code></td>
+      <td>12.26</td>
+    </tr>
+    <tr>
+      <td>쓰기</td>
+      <td>pandas <code class="language-plaintext highlighter-rouge">to_excel</code> (openpyxl)</td>
+      <td>19.06</td>
+    </tr>
+    <tr>
+      <td>쓰기</td>
+      <td>pandas <code class="language-plaintext highlighter-rouge">to_excel</code> (xlsxwriter)</td>
+      <td>13.86</td>
+    </tr>
+    <tr>
+      <td>쓰기</td>
+      <td>pandas <code class="language-plaintext highlighter-rouge">to_csv</code></td>
+      <td>0.52</td>
+    </tr>
+    <tr>
+      <td>읽기</td>
+      <td>openpyxl 기본</td>
+      <td>12.13</td>
+    </tr>
+    <tr>
+      <td>읽기</td>
+      <td>openpyxl <code class="language-plaintext highlighter-rouge">read_only=True</code></td>
+      <td>5.81</td>
+    </tr>
+    <tr>
+      <td>읽기</td>
+      <td>pandas <code class="language-plaintext highlighter-rouge">read_excel</code> (openpyxl)</td>
+      <td>7.55</td>
+    </tr>
+    <tr>
+      <td>읽기</td>
+      <td>pandas <code class="language-plaintext highlighter-rouge">read_excel</code> (calamine)</td>
+      <td>1.53</td>
+    </tr>
+    <tr>
+      <td>읽기</td>
+      <td>pandas <code class="language-plaintext highlighter-rouge">read_csv</code></td>
+      <td>0.06</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>메모리(파이썬이 잡은 최대치)</th>
+      <th>기본 모드</th>
+      <th>최적화 모드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>openpyxl 쓰기</td>
+      <td>291MB</td>
+      <td>1MB 미만 (<code class="language-plaintext highlighter-rouge">write_only</code>)</td>
+    </tr>
+    <tr>
+      <td>openpyxl 읽기</td>
+      <td>352MB</td>
+      <td>8MB (<code class="language-plaintext highlighter-rouge">read_only</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>표에서 읽을 수 있는 것은 다음과 같다. 다른 작업이 함께 돌던 서버에서 한 번씩 잰 값이라 몇 초 안팎은 흔들릴 수 있다.</p>
+
+<ul>
+  <li><strong>읽기는 calamine이 가장 효과가 크다.</strong> pandas 기본 엔진(openpyxl)보다 약 5배 빨랐다. 코드는 <code class="language-plaintext highlighter-rouge">engine="calamine"</code> 한 단어만 바뀐다.</li>
+  <li><strong>openpyxl로 직접 읽는다면 read_only가 2배쯤 빠르고, 메모리는 40분의 1 수준이다.</strong></li>
+  <li><strong>쓰기는 방법 사이 속도 차이가 작다.</strong> write_only는 기본 모드보다 조금 빠른 정도였다. 대신 메모리를 거의 쓰지 않아서, 행이 수십만 개를 넘어 기본 모드가 메모리 부족으로 멈추는 상황에서 차이가 난다. pandas로 저장할 때는 xlsxwriter 엔진이 openpyxl 엔진보다 빨랐다.</li>
+  <li><strong>CSV는 차원이 다르다.</strong> <code class="language-plaintext highlighter-rouge">read_csv</code>는 <code class="language-plaintext highlighter-rouge">read_excel</code>(openpyxl)보다 100배 넘게 빨랐다. 같은 데이터를 여러 번 읽는다면 엑셀은 한 번만 읽고 CSV로 바꿔 두는 것이 가장 확실한 방법이다.</li>
+</ul>
+
+<h2 id="빠르게-다루는-요령">빠르게 다루는 요령</h2>
+
+<ul>
+  <li><strong>한 번 읽어 저장해 두기</strong>: 매일 같은 엑셀을 분석한다면 처음 한 번만 <code class="language-plaintext highlighter-rouge">read_excel</code>로 읽고 <code class="language-plaintext highlighter-rouge">to_csv()</code>나 <code class="language-plaintext highlighter-rouge">to_parquet()</code>로 저장해 둔다. 다음부터는 그 파일을 읽는다.</li>
+  <li><strong>필요한 열만 읽기</strong>: <code class="language-plaintext highlighter-rouge">pd.read_excel(f, usecols=["날짜", "금액"])</code>처럼 열을 줄이면 만드는 데이터프레임이 작아진다. 옵션은 <a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리</a>에 있다.</li>
+  <li><strong>서식은 나중에, 필요한 곳만</strong>: 셀마다 글꼴과 테두리를 넣으면 쓰기가 크게 느려진다. 머리글 행이나 열 단위로만 서식을 넣는다. 방법은 <a href="/python/openpyxl-style/">openpyxl 셀 서식 지정하기</a>에 있다.</li>
+  <li><strong>수식 대신 값</strong>: 10만 행에 수식을 넣으면 엑셀에서 열 때마다 다시 계산한다. 파이썬에서 계산한 값을 넣는 편이 가볍다. 수식이 꼭 필요하다면 <a href="/python/openpyxl-formula/">openpyxl 수식 넣기와 계산 결과 읽기</a>를 참고한다.</li>
+  <li><strong>엑셀 행 수 한계</strong>: 시트 하나에는 1,048,576행까지만 들어간다. 그보다 많으면 시트를 나누거나 CSV로 저장한다.</li>
+</ul>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<ul>
+  <li><strong>read_only에서 <code class="language-plaintext highlighter-rouge">ws.max_row</code>가 이상하다</strong>: 파일에 크기 정보가 잘못 적혀 있으면 read_only 모드는 그 값을 그대로 믿는다. <code class="language-plaintext highlighter-rouge">ws.reset_dimensions()</code>를 호출한 뒤 <code class="language-plaintext highlighter-rouge">iter_rows()</code>로 끝까지 읽어 센다.</li>
+  <li><strong>write_only에서 <code class="language-plaintext highlighter-rouge">ws["A1"]</code>이 오류가 난다</strong>: write_only 시트는 주소로 접근할 수 없다. 모든 값을 <code class="language-plaintext highlighter-rouge">append()</code>로 위에서부터 쓴다.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">engine="calamine"</code>에서 <code class="language-plaintext highlighter-rouge">ImportError</code></strong>: <code class="language-plaintext highlighter-rouge">pip install python-calamine</code>이 필요하다. pandas 2.2 이상에서 쓸 수 있다.</li>
+</ul>
+
+<p>여러 개의 큰 엑셀 파일을 한꺼번에 합쳐야 한다면 <a href="/python/excel-merge-files/">파이썬으로 엑셀 파일 여러 개 합치기</a>의 반복문에 <code class="language-plaintext highlighter-rouge">engine="calamine"</code>을 넣으면 된다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>openpyxl로 큰 엑셀 파일을 읽으면 너무 느리다. 어떻게 빠르게 하나?</h3>
+<p><code class="language-plaintext highlighter-rouge">load_workbook(파일, read_only=True)</code>로 열고 <code class="language-plaintext highlighter-rouge">ws.iter_rows(values_only=True)</code>로 값만 꺼낸다. 이 글의 10만 행 파일에서 기본 모드보다 빠르고 메모리는 훨씬 적게 썼다. 다 읽은 뒤에는 <code class="language-plaintext highlighter-rouge">wb.close()</code>를 호출한다.</p>
+
+
+<h3>pandas read_excel이 느리다. 더 빠른 방법이 있나?</h3>
+<p><code class="language-plaintext highlighter-rouge">pip install python-calamine</code> 후 <code class="language-plaintext highlighter-rouge">pd.read_excel(파일, engine="calamine")</code>을 쓴다. 이 글의 10만 행 측정에서 기본 엔진(openpyxl)보다 약 5배 빨랐다.</p>
+
+
+<h3>openpyxl로 큰 엑셀 파일을 빨리 쓰려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">Workbook(write_only=True)</code>로 만들고 <code class="language-plaintext highlighter-rouge">ws.append()</code>로 한 행씩 쓴다. 셀을 주소로 고치거나 다시 읽을 수는 없지만 메모리를 적게 쓴다. pandas라면 <code class="language-plaintext highlighter-rouge">to_excel(..., engine="xlsxwriter")</code>도 빠른 편이다.</p>
+
+
+<h3>엑셀 대신 CSV로 바꾸면 얼마나 빨라지나?</h3>
+<p>이 글의 10만 행 측정에서 <code class="language-plaintext highlighter-rouge">read_csv</code>는 <code class="language-plaintext highlighter-rouge">read_excel</code>(openpyxl 엔진)보다 100배 넘게 빨랐다. 같은 데이터를 여러 번 읽는다면 한 번만 엑셀로 읽어 CSV나 parquet로 저장해 두고 그 파일을 쓰는 편이 낫다.</p>
+
+
+<h3>read_only 모드에서 할 수 없는 것은?</h3>
+<p>셀 값을 고쳐 저장할 수 없고, <code class="language-plaintext highlighter-rouge">ws["A1"]</code>처럼 주소로 하나씩 접근하면 오히려 느리다. 병합 셀 정보나 열 너비 같은 일부 정보도 얻을 수 없다. 읽기 전용으로 처음부터 끝까지 훑을 때만 쓴다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://openpyxl.readthedocs.io/en/stable/optimized.html">https://openpyxl.readthedocs.io/en/stable/optimized.html</a></li>
+<li><a href="https://openpyxl.readthedocs.io/en/stable/performance.html">https://openpyxl.readthedocs.io/en/stable/performance.html</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html">https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html</a></li>
+<li><a href="https://github.com/dimastbk/python-calamine">https://github.com/dimastbk/python-calamine</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#openpyxl" class="page__taxonomy-item" rel="tag">openpyxl</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%81%B0+%EC%97%91%EC%85%80+%ED%8C%8C%EC%9D%BC+%EB%B9%A0%EB%A5%B4%EA%B2%8C+%EC%9D%BD%EA%B3%A0+%EC%93%B0%EA%B8%B0+-+openpyxl+read_only%2C+write_only%2C+pandas+calamine+%EC%86%8D%EB%8F%84+%EB%B9%84%EA%B5%90%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fexcel-large-fast%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fexcel-large-fast%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fexcel-large-fast%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/dual-momentum-backtest/" class="pagination--pager" title="듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교
+">이전</a>
+    
+    
+      <a href="#" class="pagination--pager disabled">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/distance-latlon/">위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교</a><time datetime="2026-11-20T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/excel-large-fast/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/excel-large-fast"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

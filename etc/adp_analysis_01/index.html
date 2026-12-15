@@ -1,0 +1,1288 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>ADP필기 - R 데이터 분석 (R기초) 01 - 정우일 블로그</title>
+<meta name="description" content="  제1장 : R 기초와 데이터 마트">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="ADP필기 - R 데이터 분석 (R기초) 01">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/adp_analysis_01/">
+
+
+  <meta property="og:description" content="  제1장 : R 기초와 데이터 마트">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2019-09-28T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/adp_analysis_01/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/adp_analysis_01/"},
+    "headline": "ADP필기 - R 데이터 분석 (R기초) 01",
+    "description": "  제1장 : R 기초와 데이터 마트",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2019-09-28T00:00:00+09:00",
+    "dateModified": "2019-09-28T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "ADP필기 - R 데이터 분석 (R기초) 01"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/etc/">etc</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        ADP필기 - R 데이터 분석 (R기초) 01
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2019-09-28T00:00:00+09:00">2019년 9월 28일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="ADP필기 - R 데이터 분석 (R기초) 01">
+    <meta itemprop="description" content="  제1장 : R 기초와 데이터 마트">
+    <meta itemprop="datePublished" content="September 28, 2019">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#제1장--r-기초와-데이터-마트">제1장 : R 기초와 데이터 마트</a></li>
+  <li><a href="#제1절-r-기초">제1절 R 기초</a></li>
+  <li><a href="#reference">Reference</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h2 id="제1장--r-기초와-데이터-마트">제1장 : R 기초와 데이터 마트</h2>
+</blockquote>
+
+<p>먼저 데이터 분석을 수행할 환경의 경로를 설정합니다.</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">setwd</span><span class="p">(</span><span class="s1">'C:/Users/wooil/Documents/GitHub/ADP'</span><span class="p">)</span><span class="w">
+</span><span class="n">getwd</span><span class="p">()</span><span class="w">
+</span></code></pre></div></div>
+
+<p>‘C:/Users/wooil/Documents/GitHub/ADP’</p>
+
+<blockquote>
+  <h2 id="제1절-r-기초">제1절 R 기초</h2>
+</blockquote>
+
+<p><strong>R의 데이터 구조</strong></p>
+
+<p>1) 벡터</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">10</span><span class="p">,</span><span class="w"> </span><span class="m">24</span><span class="p">,</span><span class="w"> </span><span class="m">40</span><span class="p">)</span><span class="w">                </span><span class="c1"># 숫자형 벡터</span><span class="w">
+</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"사과"</span><span class="p">,</span><span class="w"> </span><span class="s2">"바나나"</span><span class="p">,</span><span class="w"> </span><span class="s2">"오렌지"</span><span class="p">)</span><span class="w">   </span><span class="c1"># 문자형 벡터</span><span class="w">
+</span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">            </span><span class="c1"># 논리 연산자 벡터</span><span class="w">
+
+</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">10</span><span class="p">,</span><span class="w"> </span><span class="m">24</span><span class="p">,</span><span class="w"> </span><span class="m">40</span><span class="p">)</span><span class="w">                </span><span class="c1"># 숫자형 벡터</span><span class="w">
+</span><span class="n">y</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"사과"</span><span class="p">,</span><span class="w"> </span><span class="s2">"바나나"</span><span class="p">,</span><span class="w"> </span><span class="s2">"오렌지"</span><span class="p">)</span><span class="w">   </span><span class="c1"># 문자형 벡터</span><span class="w">
+</span><span class="n">z</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">            </span><span class="c1"># 논리 연산자 벡터</span><span class="w">
+
+</span><span class="c1"># (참고) '=', '&lt;-' : 우측 값을 좌측 변수에 할당</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">z</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1]  1 10 24 40
+[1] "사과"   "바나나" "오렌지"
+[1]  TRUE FALSE  TRUE
+</code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">xy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span><span class="w">        </span><span class="c1"># 벡터와 벡터 결합하여 새로운 벡터 생성</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] "1"      "10"     "24"     "40"     "사과"   "바나나" "오렌지"
+</code></pre></div></div>
+
+<p>2) 행렬</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matrix</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="m">2</span><span class="p">,</span><span class="m">3</span><span class="p">,</span><span class="m">4</span><span class="p">,</span><span class="m">5</span><span class="p">,</span><span class="m">6</span><span class="p">),</span><span class="w"> </span><span class="n">ncol</span><span class="o">=</span><span class="m">2</span><span class="p">)</span><span class="w">                 </span><span class="c1"># 컬럼이 3개인 행렬(디폴트 열기준)</span><span class="w">
+</span><span class="n">mx2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matrix</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="m">2</span><span class="p">,</span><span class="m">3</span><span class="p">,</span><span class="m">4</span><span class="p">,</span><span class="m">5</span><span class="p">,</span><span class="m">6</span><span class="p">),</span><span class="w"> </span><span class="n">ncol</span><span class="o">=</span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="n">byrow</span><span class="o">=</span><span class="kc">TRUE</span><span class="p">)</span><span class="w">    </span><span class="c1"># 컬럼이 3개인 행렬(행기준)</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">mx</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">mx2</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>     [,1] [,2]
+[1,]    1    4
+[2,]    2    5
+[3,]    3    6
+     [,1] [,2]
+[1,]    1    2
+[2,]    3    4
+[3,]    5    6
+</code></pre></div></div>
+
+<p>rbind : 행 추가, cbind : 열 추가</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">r1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">10</span><span class="p">,</span><span class="w"> </span><span class="m">10</span><span class="p">)</span><span class="w">
+</span><span class="n">c1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">20</span><span class="p">,</span><span class="w"> </span><span class="m">20</span><span class="p">,</span><span class="w"> </span><span class="m">20</span><span class="p">)</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">rbind</span><span class="p">(</span><span class="n">mx</span><span class="p">,</span><span class="w"> </span><span class="n">r1</span><span class="p">))</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">cbind</span><span class="p">(</span><span class="n">mx2</span><span class="p">,</span><span class="w"> </span><span class="n">c1</span><span class="p">))</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   [,1] [,2]
+      1    4
+      2    5
+      3    6
+r1   10   10
+         c1
+[1,] 1 2 20
+[2,] 3 4 20
+[3,] 5 6 20
+</code></pre></div></div>
+
+<p>3) 데이터프레임</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">income</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">100</span><span class="p">,</span><span class="w"> </span><span class="m">200</span><span class="p">,</span><span class="w"> </span><span class="m">150</span><span class="p">,</span><span class="w"> </span><span class="m">300</span><span class="p">,</span><span class="w"> </span><span class="m">900</span><span class="p">)</span><span class="w">
+</span><span class="n">car</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"kia"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hyundai"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kia"</span><span class="p">,</span><span class="w"> </span><span class="s2">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s2">"lexus"</span><span class="p">)</span><span class="w">
+</span><span class="n">marriage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">
+
+</span><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data.frame</span><span class="p">(</span><span class="n">income</span><span class="p">,</span><span class="w"> </span><span class="n">car</span><span class="p">,</span><span class="w"> </span><span class="n">marriage</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  income     car marriage
+1    100     kia    FALSE
+2    200 hyundai    FALSE
+3    150     kia    FALSE
+4    300  toyota     TRUE
+5    900   lexus     TRUE
+</code></pre></div></div>
+
+<p><strong>외부 데이터 불러오기</strong></p>
+
+<p>1) CSV파일 불러오기</p>
+
+<p><code class="language-plaintext highlighter-rouge">dataset.csv</code> : 엑셀 등으로 임의로 만든 데이터 파일</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">data1</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">read.table</span><span class="p">(</span><span class="s2">"dataset.csv"</span><span class="p">,</span><span class="w"> </span><span class="n">header</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">","</span><span class="p">)</span><span class="w">
+</span><span class="n">data2</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">read.csv</span><span class="p">(</span><span class="s2">"dataset.csv"</span><span class="p">,</span><span class="w"> </span><span class="n">header</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">print</span><span class="p">(</span><span class="n">data1</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   no   income
+1   1 50000000
+2   2 45000000
+3   3 40000000
+4   4 35000000
+5   5 30000000
+6   6 25000000
+7   7 20000000
+8   8 15000000
+9   9 10000000
+10 10  5000000
+</code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">print</span><span class="p">(</span><span class="n">data2</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   no   income
+1   1 50000000
+2   2 45000000
+3   3 40000000
+4   4 35000000
+5   5 30000000
+6   6 25000000
+7   7 20000000
+8   8 15000000
+9   9 10000000
+10 10  5000000
+</code></pre></div></div>
+
+<p><strong>R의 기초 함수</strong></p>
+
+<p>1) 수열 생성하기</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 1을 3회 반복</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="nf">rep</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">))</span><span class="w">
+
+</span><span class="c1"># 1에서 3까지 연속된 수</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">seq</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">))</span><span class="w">
+
+</span><span class="c1"># 1에서 3까지 연속된 수</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># 1에서 11까지 공차가 2인 등차수열</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">seq</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">11</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="o">=</span><span class="m">2</span><span class="p">))</span><span class="w">
+
+</span><span class="c1"># 1에서 11까지 항이 6개인 등차수열</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">seq</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">11</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="o">=</span><span class="m">6</span><span class="p">))</span><span class="w">
+
+</span><span class="c1"># 1에서 11까지 항이 8개인 등차수열</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">seq</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">11</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="o">=</span><span class="m">8</span><span class="p">))</span><span class="w">
+
+</span><span class="c1"># 2에서 5까지 연속된 수를 각 3회 반복</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="nf">rep</span><span class="p">(</span><span class="m">2</span><span class="o">:</span><span class="m">5</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">))</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] 1 1 1
+[1] 1 2 3
+[1] 1 2 3
+[1]  1  3  5  7  9 11
+[1]  1  3  5  7  9 11
+[1]  1.000000  2.428571  3.857143  5.285714  6.714286  8.142857  9.571429
+[8] 11.000000
+ [1] 2 3 4 5 2 3 4 5 2 3 4 5
+</code></pre></div></div>
+
+<p>2) 기초적인 수치 계산</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">10</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code> [1]  1  2  3  4  5  6  7  8  9 10
+ [1]  2  4  6  8 10 12 14 16 18 20
+ [1] 0 0 0 0 0 0 0 0 0 0
+ [1]   1   4   9  16  25  36  49  64  81 100
+ [1] 1 1 1 1 1 1 1 1 1 1
+</code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">2</span><span class="p">,</span><span class="m">7</span><span class="p">,</span><span class="m">3</span><span class="p">)</span><span class="w">    </span><span class="c1"># 열벡터</span><span class="w">
+</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">        </span><span class="c1"># 행벡터</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] 2 7 3
+     [,1] [,2] [,3]
+[1,]    2    7    3
+</code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="w">           </span><span class="c1"># 스칼라 곱</span><span class="w">
+</span><span class="n">a</span><span class="w"> </span><span class="o">%*%</span><span class="w"> </span><span class="n">b</span><span class="w">         </span><span class="c1"># 행렬 곱</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+<tbody>
+	<tr><td>4 </td><td>49</td><td>9 </td></tr>
+</tbody>
+</table>
+
+<table>
+<tbody>
+	<tr><td> 4</td><td>14</td><td> 6</td></tr>
+	<tr><td>14</td><td>49</td><td>21</td></tr>
+	<tr><td> 6</td><td>21</td><td> 9</td></tr>
+</tbody>
+</table>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matrix</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="m">2</span><span class="p">,</span><span class="m">3</span><span class="p">,</span><span class="m">4</span><span class="p">),</span><span class="w"> </span><span class="n">ncol</span><span class="o">=</span><span class="m">2</span><span class="p">)</span><span class="w">
+</span><span class="n">mx_inv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">solve</span><span class="p">(</span><span class="n">mx</span><span class="p">)</span><span class="w">              </span><span class="c1"># mx의 역행렬</span><span class="w">
+
+</span><span class="n">mx</span><span class="w">
+</span><span class="n">mx_inv</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+<tbody>
+	<tr><td>1</td><td>3</td></tr>
+	<tr><td>2</td><td>4</td></tr>
+</tbody>
+</table>
+
+<table>
+<tbody>
+	<tr><td>-2  </td><td> 1.5</td></tr>
+	<tr><td> 1  </td><td>-0.5</td></tr>
+</tbody>
+</table>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mx</span><span class="w"> </span><span class="o">%*%</span><span class="w"> </span><span class="n">mx_inv</span><span class="w">                   </span><span class="c1"># 결과 : 단위행렬</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+<tbody>
+	<tr><td>1</td><td>0</td></tr>
+	<tr><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">10</span><span class="w">
+
+</span><span class="c1"># a의 평균</span><span class="w">
+</span><span class="n">mean</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># a의 분산</span><span class="w">
+</span><span class="n">var</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># a의 표준편차</span><span class="w">
+</span><span class="n">sd</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># a의 합</span><span class="w">
+</span><span class="nf">sum</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># a의 중앙값</span><span class="w">
+</span><span class="n">median</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># a의 로그값</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="nf">log</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w">
+
+</span><span class="c1"># a와 a의 공분산</span><span class="w">
+</span><span class="n">cov</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># a와 log(a)의 공분산</span><span class="w">
+</span><span class="n">cov</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w">
+
+</span><span class="c1"># a와 a의 상관계수</span><span class="w">
+</span><span class="n">cor</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w">
+
+</span><span class="c1"># a와 log(a)의 상관계수</span><span class="w">
+</span><span class="n">cor</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w">
+</span></code></pre></div></div>
+
+<p>5.5</p>
+
+<p>9.16666666666667</p>
+
+<p>3.02765035409749</p>
+
+<p>55</p>
+
+<p>5.5</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code> [1] 0.0000000 0.6931472 1.0986123 1.3862944 1.6094379 1.7917595 1.9459101
+ [8] 2.0794415 2.1972246 2.3025851
+</code></pre></div></div>
+
+<p>9.16666666666667</p>
+
+<p>2.11206237777995</p>
+
+<p>1</p>
+
+<p>0.951662390427133</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># a의 요약 통계량 (최솟값/1사분위수/중앙값/평균값/3사분위수/최댓값)</span><span class="w">
+</span><span class="n">summary</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+   1.00    3.25    5.50    5.50    7.75   10.00
+</code></pre></div></div>
+
+<p><strong>R 데이터 핸들링</strong></p>
+
+<p>1) 벡터형 변수</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b"</span><span class="p">,</span><span class="w"> </span><span class="s2">"c"</span><span class="p">,</span><span class="w"> </span><span class="s2">"d"</span><span class="p">,</span><span class="w"> </span><span class="s2">"e"</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="m">1</span><span class="p">])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="m">-2</span><span class="p">])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="nf">c</span><span class="p">(</span><span class="m">-2</span><span class="p">,</span><span class="m">-3</span><span class="p">)])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="nf">c</span><span class="p">(</span><span class="m">2</span><span class="p">,</span><span class="m">3</span><span class="p">)])</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] "a"
+[1] "a" "c" "d" "e"
+[1] "a" "d" "e"
+[1] "b" "c"
+</code></pre></div></div>
+
+<p>2) 행렬/데이터 프레임 형태의 변수</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">income</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">100</span><span class="p">,</span><span class="w"> </span><span class="m">200</span><span class="p">,</span><span class="w"> </span><span class="m">150</span><span class="p">,</span><span class="w"> </span><span class="m">300</span><span class="p">,</span><span class="w"> </span><span class="m">900</span><span class="p">)</span><span class="w">
+</span><span class="n">car</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"kia"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hyundai"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kia"</span><span class="p">,</span><span class="w"> </span><span class="s2">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s2">"lexus"</span><span class="p">)</span><span class="w">
+</span><span class="n">marriage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">
+
+</span><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data.frame</span><span class="p">(</span><span class="n">income</span><span class="p">,</span><span class="w"> </span><span class="n">car</span><span class="p">,</span><span class="w"> </span><span class="n">marriage</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  income     car marriage
+1    100     kia    FALSE
+2    200 hyundai    FALSE
+3    150     kia    FALSE
+4    300  toyota     TRUE
+5    900   lexus     TRUE
+</code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="m">2</span><span class="p">,</span><span class="m">2</span><span class="p">])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="m">-1</span><span class="p">])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="m">-2</span><span class="p">])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="m">-1</span><span class="p">,</span><span class="m">-1</span><span class="p">])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="m">2</span><span class="p">,])</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">[,</span><span class="m">2</span><span class="p">])</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] hyundai
+Levels: hyundai kia lexus toyota
+      car marriage
+1     kia    FALSE
+2 hyundai    FALSE
+3     kia    FALSE
+4  toyota     TRUE
+5   lexus     TRUE
+  income marriage
+1    100    FALSE
+2    200    FALSE
+3    150    FALSE
+4    300     TRUE
+5    900     TRUE
+      car marriage
+2 hyundai    FALSE
+3     kia    FALSE
+4  toyota     TRUE
+5   lexus     TRUE
+  income     car marriage
+2    200 hyundai    FALSE
+[1] kia     hyundai kia     toyota  lexus  
+Levels: hyundai kia lexus toyota
+</code></pre></div></div>
+
+<p><strong>반복 구문과 조건문</strong></p>
+
+<p>1) for 반복 구문</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">()</span><span class="w">
+</span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">9</span><span class="p">){</span><span class="w">
+  </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="w">
+</span><span class="p">}</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1]  1  4  9 16 25 36 49 64 81
+</code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">isum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="w">
+</span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">100</span><span class="p">){</span><span class="w">
+  </span><span class="n">isum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span><span class="n">cat</span><span class="p">(</span><span class="s2">"1부터 100까지의 합 ="</span><span class="p">,</span><span class="w"> </span><span class="n">isum</span><span class="p">,</span><span class="w"> </span><span class="s2">"입니다."</span><span class="p">,</span><span class="w"> </span><span class="s2">"\n"</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1부터 100까지의 합 = 5050 입니다.
+</code></pre></div></div>
+
+<p>2) while 반복 구문</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span><span class="o">=</span><span class="m">0</span><span class="w">
+</span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="o">&lt;</span><span class="m">5</span><span class="p">){</span><span class="w">
+  </span><span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="m">+1</span><span class="w">
+  </span><span class="n">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] 1
+[1] 2
+[1] 3
+[1] 4
+[1] 5
+</code></pre></div></div>
+
+<p>3) if~else 조건문</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">StatScore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">88</span><span class="p">,</span><span class="w"> </span><span class="m">90</span><span class="p">,</span><span class="w"> </span><span class="m">87</span><span class="p">,</span><span class="w"> </span><span class="m">92</span><span class="p">,</span><span class="w"> </span><span class="m">75</span><span class="p">,</span><span class="w"> </span><span class="m">65</span><span class="p">,</span><span class="w"> </span><span class="m">93</span><span class="p">,</span><span class="w"> </span><span class="m">54</span><span class="p">,</span><span class="w"> </span><span class="m">85</span><span class="p">,</span><span class="w"> </span><span class="m">90</span><span class="p">)</span><span class="w">
+</span><span class="n">over90</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">rep</span><span class="p">(</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="nf">length</span><span class="p">(</span><span class="n">StatScore</span><span class="p">))</span><span class="w">
+
+</span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="nf">length</span><span class="p">(</span><span class="n">StatScore</span><span class="p">)){</span><span class="w">
+
+  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">StatScore</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">90</span><span class="p">)</span><span class="w"> </span><span class="n">over90</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w">
+  </span><span class="k">else</span><span class="w"> </span><span class="n">over90</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="w">
+
+</span><span class="p">}</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">over90</span><span class="p">)</span><span class="w">
+</span><span class="n">cat</span><span class="p">(</span><span class="s2">"90점을 넘은 사람의 수는 "</span><span class="p">,</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">over90</span><span class="p">),</span><span class="w"> </span><span class="s2">"명 입니다."</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code> [1] 0 1 0 1 0 0 1 0 0 1
+90점을 넘은 사람의 수는 4명 입니다.
+</code></pre></div></div>
+
+<p><strong>사용자 정의 함수</strong></p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">addto</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">function</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+
+  </span><span class="n">isum</span><span class="o">=</span><span class="m">0</span><span class="w">
+  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="n">a</span><span class="p">){</span><span class="w">
+    </span><span class="n">isum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+  </span><span class="n">print</span><span class="p">(</span><span class="n">isum</span><span class="p">)</span><span class="w">
+</span><span class="p">}</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">addto</span><span class="p">(</span><span class="m">10</span><span class="p">))</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">addto</span><span class="p">(</span><span class="m">100</span><span class="p">))</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] 55
+[1] 55
+[1] 5050
+[1] 5050
+</code></pre></div></div>
+
+<p><strong>기타 유용한 기능들</strong></p>
+
+<p>1) paste</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">10</span><span class="w">
+</span><span class="n">alphabet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b"</span><span class="p">,</span><span class="w"> </span><span class="s2">"c"</span><span class="p">)</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">paste</span><span class="p">(</span><span class="n">number</span><span class="p">,</span><span class="w"> </span><span class="n">alphabet</span><span class="p">))</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">paste</span><span class="p">(</span><span class="n">number</span><span class="p">,</span><span class="w"> </span><span class="n">alphabet</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="o">=</span><span class="s2">" to the "</span><span class="p">))</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code> [1] "1 a"  "2 b"  "3 c"  "4 a"  "5 b"  "6 c"  "7 a"  "8 b"  "9 c"  "10 a"
+ [1] "1 to the a"  "2 to the b"  "3 to the c"  "4 to the a"  "5 to the b"
+ [6] "6 to the c"  "7 to the a"  "8 to the b"  "9 to the c"  "10 to the a"
+</code></pre></div></div>
+
+<p>2) substr</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">substr</span><span class="p">(</span><span class="s2">"BigDataAnalysis"</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">4</span><span class="p">)</span><span class="w">
+
+</span><span class="n">country</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"Korea"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Japan"</span><span class="p">,</span><span class="w"> </span><span class="s2">"China"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Singapore"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Russia"</span><span class="p">)</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">substr</span><span class="p">(</span><span class="n">country</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">))</span><span class="w">
+</span></code></pre></div></div>
+
+<p>‘BigD’</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] "Kor" "Jap" "Chi" "Sin" "Rus"
+</code></pre></div></div>
+
+<p>3) 자료형 데이터 구조 변환</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matrix</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="m">2</span><span class="p">,</span><span class="m">3</span><span class="p">,</span><span class="m">4</span><span class="p">,</span><span class="m">5</span><span class="p">,</span><span class="m">6</span><span class="p">),</span><span class="w"> </span><span class="n">ncol</span><span class="o">=</span><span class="m">2</span><span class="p">)</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.data.frame</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w">  </span><span class="c1"># 데이터프레임</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.list</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w">        </span><span class="c1"># 리스트</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.matrix</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w">      </span><span class="c1"># 행렬</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.vector</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w">      </span><span class="c1"># 벡터</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.factor</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w">      </span><span class="c1"># 팩터</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  V1 V2
+1  1  4
+2  2  5
+3  3  6
+[[1]]
+[1] 1
+
+[[2]]
+[1] 2
+
+[[3]]
+[1] 3
+
+[[4]]
+[1] 4
+
+[[5]]
+[1] 5
+
+[[6]]
+[1] 6
+
+     [,1] [,2]
+[1,]    1    4
+[2,]    2    5
+[3,]    3    6
+[1] 1 2 3 4 5 6
+[1] 1 2 3 4 5 6
+Levels: 1 2 3 4 5 6
+</code></pre></div></div>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">as.integer</span><span class="p">(</span><span class="m">3.14</span><span class="p">)</span><span class="w">
+</span><span class="nf">as.numeric</span><span class="p">(</span><span class="s1">'foo'</span><span class="p">)</span><span class="w">
+</span><span class="nf">as.character</span><span class="p">(</span><span class="m">101</span><span class="p">)</span><span class="w">
+</span><span class="nf">as.numeric</span><span class="p">(</span><span class="kc">FALSE</span><span class="p">)</span><span class="w">
+</span><span class="nf">as.logical</span><span class="p">(</span><span class="m">0.35</span><span class="p">)</span><span class="w">
+</span><span class="nf">as.logical</span><span class="p">(</span><span class="m">0</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<p>3</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Warning message in eval(expr, envir, enclos):
+"강제형변환에 의해 생성된 NA 입니다"
+</code></pre></div></div>
+
+<p>&lt;NA&gt;</p>
+
+<p>‘101’</p>
+
+<p>0</p>
+
+<p>TRUE</p>
+
+<p>FALSE</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">income</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">100</span><span class="p">,</span><span class="w"> </span><span class="m">200</span><span class="p">,</span><span class="w"> </span><span class="m">150</span><span class="p">,</span><span class="w"> </span><span class="m">300</span><span class="p">,</span><span class="w"> </span><span class="m">900</span><span class="p">)</span><span class="w">
+</span><span class="n">car</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"kia"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hyundai"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kia"</span><span class="p">,</span><span class="w"> </span><span class="s2">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s2">"lexus"</span><span class="p">)</span><span class="w">
+</span><span class="n">marriage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">
+
+</span><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data.frame</span><span class="p">(</span><span class="n">income</span><span class="p">,</span><span class="w"> </span><span class="n">car</span><span class="p">,</span><span class="w"> </span><span class="n">marriage</span><span class="p">)</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="w">              </span><span class="c1"># income 숫자형 벡터, car 문자형 벡터, marriage 논리형 벡터</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.matrix</span><span class="p">(</span><span class="n">df</span><span class="p">))</span><span class="w">   </span><span class="c1"># matrix 변환 후 모든 컬럼 문자형 벡터화</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  income     car marriage
+1    100     kia    FALSE
+2    200 hyundai    FALSE
+3    150     kia    FALSE
+4    300  toyota     TRUE
+5    900   lexus     TRUE
+     income car       marriage
+[1,] "100"  "kia"     "FALSE"
+[2,] "200"  "hyundai" "FALSE"
+[3,] "150"  "kia"     "FALSE"
+[4,] "300"  "toyota"  "TRUE"  
+[5,] "900"  "lexus"   "TRUE"  
+</code></pre></div></div>
+
+<p>4) 문자열을 날짜로 변환</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">print</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">())</span><span class="w">     </span><span class="c1"># 오늘 날짜</span><span class="w">
+
+</span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'2019-07-08'</span><span class="w">
+</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'07/08/2019'</span><span class="w">
+
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.Date</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w">
+</span><span class="n">print</span><span class="p">(</span><span class="n">as.Date</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"%m/%d/%Y"</span><span class="p">))</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[1] "2019-09-28"
+[1] "2019-07-08"
+[1] "2019-07-08"
+</code></pre></div></div>
+
+<p>5) 날짜를 문자열로 변환</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">())</span><span class="w">
+</span><span class="nf">as.character</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">())</span><span class="w">
+</span><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">(),</span><span class="w"> </span><span class="n">format</span><span class="o">=</span><span class="s2">"%m/%d/%Y"</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<p>‘2019-09-28’</p>
+
+<p>‘2019-09-28’</p>
+
+<p>‘09/28/2019’</p>
+
+<p><strong>format 함수로 날자 정보 추출</strong></p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">(),</span><span class="w"> </span><span class="s1">'%a'</span><span class="p">)</span><span class="w">             </span><span class="c1"># 요일</span><span class="w">
+</span><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">(),</span><span class="w"> </span><span class="s1">'%b'</span><span class="p">)</span><span class="w">             </span><span class="c1"># 월</span><span class="w">
+</span><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">(),</span><span class="w"> </span><span class="s1">'%m'</span><span class="p">)</span><span class="w">             </span><span class="c1"># 두자리 숫자로 월</span><span class="w">
+</span><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">(),</span><span class="w"> </span><span class="s1">'%d'</span><span class="p">)</span><span class="w">             </span><span class="c1"># 두자리 숫자로 일</span><span class="w">
+</span><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">(),</span><span class="w"> </span><span class="s1">'%y'</span><span class="p">)</span><span class="w">             </span><span class="c1"># 두자리 숫자로 연도</span><span class="w">
+</span><span class="n">format</span><span class="p">(</span><span class="n">Sys.Date</span><span class="p">(),</span><span class="w"> </span><span class="s1">'%Y'</span><span class="p">)</span><span class="w">             </span><span class="c1"># 네자리 숫자로 연도</span><span class="w">
+</span></code></pre></div></div>
+
+<p>‘토’</p>
+
+<p>‘9’</p>
+
+<p>‘09’</p>
+
+<p>‘28’</p>
+
+<p>‘19’</p>
+
+<p>‘2019’</p>
+
+<p><strong>R 그래픽 기능</strong></p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iris</span><span class="w">            </span><span class="c1"># iris 샘플 데이터 (Sepal:꽃받침, Petal:꽃잎)</span><span class="w">
+</span></code></pre></div></div>
+
+<p>1) 산점도 그래프(Scatter Plot)</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">plot</span><span class="p">(</span><span class="n">df</span><span class="o">$</span><span class="n">Sepal.Length</span><span class="p">,</span><span class="w"> </span><span class="n">df</span><span class="o">$</span><span class="n">Sepal.Width</span><span class="p">)</span><span class="w">  </span><span class="c1"># 꽃받침 길이와 꽃받침 너비 산점도</span><span class="w">
+</span><span class="n">plot</span><span class="p">(</span><span class="n">df</span><span class="o">$</span><span class="n">Sepal.Length</span><span class="p">,</span><span class="w"> </span><span class="n">df</span><span class="o">$</span><span class="n">Petal.Length</span><span class="p">)</span><span class="w"> </span><span class="c1"># 꽃받침 길이와 꽃잎 길이 산점도</span><span class="w">
+</span></code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2019-09-28-adp_analysis_01/output_58_0.png" alt="png" /></p>
+
+<p><img src="/assets/img/post_img/2019-09-28-adp_analysis_01/output_58_1.png" alt="png" /></p>
+
+<p>2) 산점도 행렬(Scatter Plot Matrix)</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pairs</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="m">1</span><span class="o">:</span><span class="m">4</span><span class="p">],</span><span class="w">
+      </span><span class="n">main</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Anderson's Iris Data -- 3 species"</span><span class="p">,</span><span class="w">
+      </span><span class="n">pch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">21</span><span class="p">,</span><span class="w">
+      </span><span class="n">bg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s2">"red"</span><span class="p">,</span><span class="w"> </span><span class="s2">"green3"</span><span class="p">,</span><span class="w"> </span><span class="s2">"blue"</span><span class="p">)[</span><span class="nf">unclass</span><span class="p">(</span><span class="n">df</span><span class="o">$</span><span class="n">Species</span><span class="p">)])</span><span class="w">
+</span></code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2019-09-28-adp_analysis_01/output_60_0.png" alt="png" /></p>
+
+<p>3) 히스토그램과 상자그림(Histogram and Box-Plot)</p>
+
+<div class="language-R highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">StatScore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">88</span><span class="p">,</span><span class="w"> </span><span class="m">90</span><span class="p">,</span><span class="w"> </span><span class="m">87</span><span class="p">,</span><span class="w"> </span><span class="m">92</span><span class="p">,</span><span class="w"> </span><span class="m">75</span><span class="p">,</span><span class="w"> </span><span class="m">65</span><span class="p">,</span><span class="w"> </span><span class="m">93</span><span class="p">,</span><span class="w"> </span><span class="m">54</span><span class="p">,</span><span class="w"> </span><span class="m">85</span><span class="p">,</span><span class="w"> </span><span class="m">90</span><span class="p">)</span><span class="w">
+</span><span class="n">hist</span><span class="p">(</span><span class="n">StatScore</span><span class="p">,</span><span class="w"> </span><span class="n">prob</span><span class="o">=</span><span class="nb">T</span><span class="p">)</span><span class="w">
+</span><span class="n">boxplot</span><span class="p">(</span><span class="n">StatScore</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2019-09-28-adp_analysis_01/output_62_0.png" alt="png" /></p>
+
+<p><img src="/assets/img/post_img/2019-09-28-adp_analysis_01/output_62_1.png" alt="png" /></p>
+
+<h2 id="reference">Reference</h2>
+
+<p><a href="https://www.yes24.com/Product/Goods/29430751">데이터 분석 전문가 가이드</a></p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#adp" class="page__taxonomy-item" rel="tag">ADP</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2019-09-28T00:00:00+09:00">2019년 9월 28일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=ADP%ED%95%84%EA%B8%B0+-+R+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EB%B6%84%EC%84%9D+%28R%EA%B8%B0%EC%B4%88%29+01%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fadp_analysis_01%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fadp_analysis_01%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fadp_analysis_01%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/coding_on_ipad_02/" class="pagination--pager" title="아이패드로 주피터 노트북 사용하기 02
+">이전</a>
+    
+    
+      <a href="/etc/adp_analysis_02/" class="pagination--pager" title="ADP필기 - R 데이터 분석 (데이터 마트) 02
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/claude-code-mcp/">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리</a><time datetime="2026-11-26T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/mcp-meaning/">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</a><time datetime="2026-11-08T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호</a><time datetime="2026-10-24T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/claude-code-start/">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리</a><time datetime="2026-10-22T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/jupyter-kernel-venv-uv/">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)</a><time datetime="2026-10-08T00:00:00+09:00">2026.10</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/adp_analysis_01/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/adp_analysis_01"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

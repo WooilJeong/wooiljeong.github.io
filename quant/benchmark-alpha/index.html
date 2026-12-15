@@ -1,0 +1,763 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>퀀트용어 - Benchmark(벤치마크)와 Alpha(알파) - 정우일 블로그</title>
+<meta name="description" content="벤치마크는 퀀트 전략을 이용해 만든 모델의 수익률이 좋은지 나쁜지를 비교할 기준이라고 보면 된다. 2001년 ~ 2021년 동안 코스피 200에 투자하는 것을 벤치마크로 설정해보자.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="퀀트용어 - Benchmark(벤치마크)와 Alpha(알파)">
+<meta property="og:url" content="https://wooiljeong.github.io/quant/benchmark-alpha/">
+
+
+  <meta property="og:description" content="벤치마크는 퀀트 전략을 이용해 만든 모델의 수익률이 좋은지 나쁜지를 비교할 기준이라고 보면 된다. 2001년 ~ 2021년 동안 코스피 200에 투자하는 것을 벤치마크로 설정해보자.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-08-02T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/quant/benchmark-alpha/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/quant/benchmark-alpha/"},
+    "headline": "퀀트용어 - Benchmark(벤치마크)와 Alpha(알파)",
+    "description": "벤치마크는 퀀트 전략을 이용해 만든 모델의 수익률이 좋은지 나쁜지를 비교할 기준이라고 보면 된다. 2001년 ~ 2021년 동안 코스피 200에 투자하는 것을 벤치마크로 설정해보자.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-08-02T00:00:00+09:00",
+    "dateModified": "2022-08-02T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "quant", "item": "https://wooiljeong.github.io/quant/"},
+      {"@type": "ListItem", "position": 3, "name": "퀀트용어 - Benchmark(벤치마크)와 Alpha(알파)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/quant/">quant</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        퀀트용어 - Benchmark(벤치마크)와 Alpha(알파)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-08-02T00:00:00+09:00">2022년 8월 2일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="퀀트용어 - Benchmark(벤치마크)와 Alpha(알파)">
+    <meta itemprop="description" content="Benchmark, Alpha">
+    <meta itemprop="datePublished" content="August 02, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#benchmark-alpha">Benchmark, Alpha</a></li>
+  <li><a href="#benchmark">Benchmark</a></li>
+  <li><a href="#alpha-α">Alpha, α</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <h2 id="benchmark-alpha">Benchmark, Alpha</h2>
+
+<h2 id="benchmark">Benchmark</h2>
+
+<p>벤치마크는 퀀트 전략을 이용해 만든 모델의 수익률이 좋은지 나쁜지를 비교할 기준이라고 보면 된다. 2001년 ~ 2021년 동안 코스피 200에 투자하는 것을 벤치마크로 설정해보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+<span class="kn">import</span> <span class="nn">FinanceDataReader</span> <span class="k">as</span> <span class="n">fdr</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="c1"># 코스피200
+</span><span class="n">df</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"KS200"</span><span class="p">,</span> <span class="s">"2010"</span><span class="p">,</span> <span class="s">"2022"</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"코스피 200 (2010~2021년)"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'Close'</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">'KOSPI 200'</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s">"년도"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"가격"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-08-02-benchmark-alpha/1.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<p>벤치마크의 CAGR은 4.84%이고, MDD는 41.19%이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">CAGR</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">total_profit</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">'Close'</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s">'Close'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">cagr</span> <span class="o">=</span> <span class="p">(</span><span class="n">total_profit</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">n</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">cagr</span>
+
+<span class="k">def</span> <span class="nf">MDD</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'Close'</span><span class="p">])</span>
+    <span class="n">peak_lower</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">maximum</span><span class="p">.</span><span class="n">accumulate</span><span class="p">(</span><span class="n">price</span><span class="p">)</span> <span class="o">-</span> <span class="n">price</span><span class="p">)</span>
+    <span class="n">peak_upper</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">price</span><span class="p">[:</span><span class="n">peak_lower</span><span class="p">])</span>
+    <span class="n">mdd</span> <span class="o">=</span> <span class="p">((</span><span class="n">price</span><span class="p">[</span><span class="n">peak_upper</span><span class="p">]</span> <span class="o">-</span> <span class="n">price</span><span class="p">[</span><span class="n">peak_lower</span><span class="p">])</span> <span class="o">/</span> <span class="n">price</span><span class="p">[</span><span class="n">peak_upper</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">peak_lower</span><span class="p">,</span> <span class="n">peak_upper</span><span class="p">,</span> <span class="n">mdd</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># CAGR 계산
+</span><span class="n">cagr</span> <span class="o">=</span> <span class="n">CAGR</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+
+<span class="c1"># MDD 계산
+</span><span class="n">peak_lower</span><span class="p">,</span> <span class="n">peak_upper</span><span class="p">,</span> <span class="n">mdd</span> <span class="o">=</span> <span class="n">MDD</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"""
+CAGR: </span><span class="si">{</span><span class="n">cagr</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%
+MDD: </span><span class="si">{</span><span class="n">mdd</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%
+"""</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CAGR: 4.84%
+MDD: 41.19%
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p>다시 차트를 살펴보면, 17년 11월 ~ 20년 3월 까지 최대 낙폭 즉, MDD가 41.19% 인 것을 확인할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s">"코스피 200 (2010~2021년) - CAGR: </span><span class="si">{</span><span class="n">cagr</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%, MDD: </span><span class="si">{</span><span class="n">mdd</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'Close'</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">'KOSPI 200'</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">peak_lower</span><span class="p">],</span> <span class="n">df</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">peak_upper</span><span class="p">],</span> <span class="n">facecolor</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">annotate</span><span class="p">(</span><span class="s">''</span><span class="p">,</span>
+             <span class="n">xy</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">peak_lower</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">'Close'</span><span class="p">][</span><span class="n">peak_lower</span><span class="p">]),</span> 
+             <span class="n">xytext</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">peak_upper</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">'Close'</span><span class="p">][</span><span class="n">peak_upper</span><span class="p">]),</span> 
+             <span class="n">arrowprops</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">facecolor</span><span class="o">=</span><span class="s">"grey"</span><span class="p">))</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s">"년도"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"가격"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-08-02-benchmark-alpha/2.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="alpha-α">Alpha, α</h2>
+
+<p>알파는 벤치마크보다 높은 초과수익을 의미한다. 예를 들어, 벤치마크의 수익률이 9%인데, 퀀트 전략을 이용해 만든 모델의 수익율이 12%였다면, 3%의 알파를 창출했다고 볼 수 있다. 위에서 정한 벤치마크인 코스피 200의 수익율과 미국 주식, 장기 국채, 단기 국채 그리고 금에 동일 비중으로 투자한 포트폴리오의 수익율을 비교해보자. 투자 기간은 2010~2021년이라고 가정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">FinanceDataReader</span> <span class="k">as</span> <span class="n">fdr</span>
+
+<span class="c1"># 투자기간(년)
+</span><span class="n">n</span> <span class="o">=</span> <span class="mi">12</span>
+
+<span class="c1"># 코스피200
+</span><span class="n">ks200</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"KS200"</span><span class="p">,</span> <span class="s">"2010"</span><span class="p">,</span> <span class="s">"2022"</span><span class="p">)</span>
+<span class="n">ks200</span><span class="p">[</span><span class="s">'Close'</span><span class="p">]</span> <span class="o">=</span> <span class="n">ks200</span><span class="p">[</span><span class="s">'Close'</span><span class="p">]</span> <span class="o">/</span> <span class="n">ks200</span><span class="p">[</span><span class="s">'Close'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">ks200_cagr</span> <span class="o">=</span> <span class="n">CAGR</span><span class="p">(</span><span class="n">ks200</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">ks200_low_idx</span><span class="p">,</span> <span class="n">ks200_upper_idx</span><span class="p">,</span> <span class="n">ks200_mdd</span> <span class="o">=</span> <span class="n">MDD</span><span class="p">(</span><span class="n">ks200</span><span class="p">)</span>
+
+<span class="c1"># 미국 전체 주식 - Vanguard Total Stock Market
+</span><span class="n">VTI</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"VTI"</span><span class="p">,</span> <span class="s">"2010"</span><span class="p">,</span> <span class="s">"2022"</span><span class="p">)</span>
+<span class="c1"># 만기 20년 이상 미국 장기 국채 - iShares 20+ Year Treasury Bond
+</span><span class="n">TLT</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"VTI"</span><span class="p">,</span> <span class="s">"2010"</span><span class="p">,</span> <span class="s">"2022"</span><span class="p">)</span>
+<span class="c1"># 미국 초단기 채권 - SPDR Blmbg Barclays 1-3 Mth T-Bill
+</span><span class="n">BIL</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"VTI"</span><span class="p">,</span> <span class="s">"2010"</span><span class="p">,</span> <span class="s">"2022"</span><span class="p">)</span>
+<span class="c1"># 금 현물 - SPDR Gold Trust
+</span><span class="n">GLD</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="s">"VTI"</span><span class="p">,</span> <span class="s">"2010"</span><span class="p">,</span> <span class="s">"2022"</span><span class="p">)</span>
+
+<span class="c1"># 포트폴리오
+</span><span class="n">port</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">VTI</span><span class="p">[</span><span class="s">'Close'</span><span class="p">]</span> <span class="o">+</span> <span class="n">TLT</span><span class="p">[</span><span class="s">'Close'</span><span class="p">]</span> <span class="o">+</span> <span class="n">BIL</span><span class="p">[</span><span class="s">'Close'</span><span class="p">]</span> <span class="o">+</span> <span class="n">GLD</span><span class="p">[</span><span class="s">'Close'</span><span class="p">])</span>
+<span class="n">port</span><span class="p">[</span><span class="s">'Close'</span><span class="p">]</span> <span class="o">=</span> <span class="n">port</span><span class="p">[</span><span class="s">'Close'</span><span class="p">]</span> <span class="o">/</span> <span class="n">port</span><span class="p">[</span><span class="s">'Close'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">port_cagr</span> <span class="o">=</span> <span class="n">CAGR</span><span class="p">(</span><span class="n">port</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">port_low_idx</span><span class="p">,</span> <span class="n">port_upper_idx</span><span class="p">,</span> <span class="n">port_mdd</span> <span class="o">=</span> <span class="n">MDD</span><span class="p">(</span><span class="n">port</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"""
+KS200
+&gt; CAGR: </span><span class="si">{</span><span class="n">ks200_cagr</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%
+&gt; MDD: </span><span class="si">{</span><span class="n">ks200_mdd</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%
+
+포트폴리오
+&gt; CAGR: </span><span class="si">{</span><span class="n">port_cagr</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%
+&gt; MDD: </span><span class="si">{</span><span class="n">port_mdd</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%
+
+Alpha = </span><span class="si">{</span><span class="p">(</span><span class="n">port_cagr</span><span class="o">-</span><span class="n">ks200_cagr</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%
+"""</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>KS200
+&gt; CAGR: 4.84%
+&gt; MDD: 41.19%
+
+포트폴리오
+&gt; CAGR: 12.73%
+&gt; MDD: 35.00%
+
+Alpha = 7.89%
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p>벤치마크에 비해 포트폴리오가 CAGR이 더 높아 알파가 존재하는 것을 확인할 수 있다. MDD 역시 KS200 보다 작고, 낙폭을 기록하는 기간도 더 짧았다. 이 경우는 리밸런싱을 적용하지 않은 결과인데도 불구하고 성과가 매우 좋아 보인다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s">"코스피 200 vs 포트폴리오(2010~2021년) - Alpha: </span><span class="si">{</span><span class="p">(</span><span class="n">port_cagr</span><span class="o">-</span><span class="n">ks200_cagr</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ks200</span><span class="p">[</span><span class="s">'Close'</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">'KOSPI 200'</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">ks200</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">ks200_low_idx</span><span class="p">],</span> <span class="n">ks200</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">ks200_upper_idx</span><span class="p">],</span> <span class="n">facecolor</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">port</span><span class="p">[</span><span class="s">'Close'</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s">'dodgerblue'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">'portfolio'</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">port</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">port_low_idx</span><span class="p">],</span> <span class="n">port</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="n">port_upper_idx</span><span class="p">],</span> <span class="n">facecolor</span><span class="o">=</span><span class="s">'dodgerblue'</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s">"년도"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"가격지수"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-08-02-benchmark-alpha/3.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<p><strong>이어서 읽기</strong> <a href="/quant/sharpe-ratio/">변동성과 샤프 지수, 파이썬으로 계산하기</a>, <a href="/quant/fama-french-3-factor/">논문으로 배우는 퀀트 1편: 파마-프렌치 3요인</a></p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-08-02T00:00:00+09:00">2022년 8월 2일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%80%80%ED%8A%B8%EC%9A%A9%EC%96%B4+-+Benchmark%28%EB%B2%A4%EC%B9%98%EB%A7%88%ED%81%AC%29%EC%99%80+Alpha%28%EC%95%8C%ED%8C%8C%29%20https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fbenchmark-alpha%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fbenchmark-alpha%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fbenchmark-alpha%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/shp-to-csv/" class="pagination--pager" title="Geopandas - shp 파일을 csv 파일로 컨버팅하기
+">이전</a>
+    
+    
+      <a href="/python/google-elevation-api/" class="pagination--pager" title="Google API - 위경도 좌표로 해발고도 구하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/quant/dual-momentum-backtest/">듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교</a><time datetime="2026-12-04T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/volatility-managed-portfolio/">변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira & Muir 2017, 파이썬)</a><time datetime="2026-12-02T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/rebalancing-backtest/">리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</a><time datetime="2026-11-30T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/halloween-effect/">핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&P500으로 확인 (논문과 파이썬 t검정)</a><time datetime="2026-11-28T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/time-series-momentum/">시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)</a><time datetime="2026-11-24T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/correlation-diversification/">상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</a><time datetime="2026-11-23T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/quant/benchmark-alpha/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/quant/benchmark-alpha"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

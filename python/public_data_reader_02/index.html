@@ -1,0 +1,1997 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PublicDataReader - 상가업소 데이터 조회하기 - 정우일 블로그</title>
+<meta name="description" content="파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 소상공인진흥공단 상가업소 데이터를 쉽게 조회할 수 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PublicDataReader - 상가업소 데이터 조회하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/public_data_reader_02/">
+
+
+  <meta property="og:description" content="파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 소상공인진흥공단 상가업소 데이터를 쉽게 조회할 수 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-09-05T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/public_data_reader_02/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/public_data_reader_02/"},
+    "headline": "PublicDataReader - 상가업소 데이터 조회하기",
+    "description": "파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 소상공인진흥공단 상가업소 데이터를 쉽게 조회할 수 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg",
+    "datePublished": "2021-09-05T00:00:00+09:00",
+    "dateModified": "2021-09-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PublicDataReader - 상가업소 데이터 조회하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PublicDataReader - 상가업소 데이터 조회하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">소상공인진흥공단 상가업소 데이터 조회하기
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-09-05T00:00:00+09:00">2021년 9월 5일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PublicDataReader - 상가업소 데이터 조회하기">
+    <meta itemprop="description" content="소상공인진흥공단 상가업소 데이터 조회하기">
+    <meta itemprop="datePublished" content="September 05, 2021">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#publicdatareader">PublicDataReader</a>
+    <ul>
+      <li><a href="#소상공인-상가업소-정보-조회-서비스">소상공인 상가업소 정보 조회 서비스</a></li>
+    </ul>
+  </li>
+  <li><a href="#publicdatareader-설치하기">PublicDataReader 설치하기</a></li>
+  <li><a href="#오픈-api-서비스-키-입력하기">오픈 API 서비스 키 입력하기</a></li>
+  <li><a href="#데이터-조회-세션-만들기">데이터 조회 세션 만들기</a></li>
+  <li><a href="#데이터-조회하기">데이터 조회하기</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><br /></p>
+
+<p><img src="https://github.com/WooilJeong/PublicDataReader/blob/main/assets/img/logo.png?raw=true" alt="PNG" /></p>
+
+<p>파이썬 <a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader</a> 라이브러리를 이용하면 <strong>공공데이터포털</strong>에서 제공하는 <strong>소상공인진흥공단 상가업소</strong> 데이터를 쉽게 조회할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="publicdatareader">PublicDataReader</h2>
+
+<p>PublicDataReader는 공공 데이터를 자동으로 조회할 수 있는 파이썬 라이브러리입니다. 이 라이브러리로 공공데이터포털과 국가통계포털(KOSIS)과 같이 오픈 API 서비스로 제공하는 공공 데이터를 쉽게 조회할 수 있습니다. 인증키가 필요한 공공 데이터는 인증키를 사용하여 조회할 수 있고, 인증키가 필요하지 않은 데이터는 별도의 인증 절차 없이 조회할 수 있습니다. PublicDataReader를 이용하면 일반적인 공공 데이터 조회 과정에서 필요한 API 명세 찾기, 요청 작성, 반환된 데이터 정리 과정을 자동으로 처리할 수 있고, 웹에 공개된 데이터를 조회할 때도 데이터 수집과 가공 과정을 자동화할 수 있습니다. 이를 통해 코드 작성이 간결해지고 공공 데이터 조회 작업이 편리해집니다.</p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+<p><br /></p>
+
+<h3 id="소상공인-상가업소-정보-조회-서비스">소상공인 상가업소 정보 조회 서비스</h3>
+
+<p>PublicDataReader를 통해 공공데이터포털에서 제공하는 Open API 서비스를 정상적으로 이용하려면 아래 서비스 신청 페이지 링크에 접속 후 서비스 이용 신청을 해야 합니다. 서비스 신청을 완료하면 Open API를 사용할 수 있는 서비스 키가 발급됩니다. 서비스 제공 기관에 따라 서비스 키 발급 후 약 1~2일이 지난 후 접근 권한이 부여될 수 있습니다. 충분한 시간이 지난 후에도 접근 권한이 부여되지 않는다면 서비스 제공처에 문의하는 것을 권장합니다.</p>
+
+<ul>
+  <li><a href="https://www.data.go.kr/tcs/dss/selectApiDataDetailView.do?publicDataPk=15012005">소상공인 상가업소 정보 조회 서비스 신청 페이지</a></li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th><strong>서비스명</strong></th>
+      <th><strong>카테고리명</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>지정 상권조회</td>
+      <td>지정상권</td>
+    </tr>
+    <tr>
+      <td>반경내 상권조회</td>
+      <td>반경상권</td>
+    </tr>
+    <tr>
+      <td>사각형내 상권조회</td>
+      <td>사각형상권</td>
+    </tr>
+    <tr>
+      <td>행정구역 단위 상권조회</td>
+      <td>행정구역상권</td>
+    </tr>
+    <tr>
+      <td>단일 상가업소 조회</td>
+      <td>단일상가</td>
+    </tr>
+    <tr>
+      <td>건물단위 상가업소 조회</td>
+      <td>건물상가</td>
+    </tr>
+    <tr>
+      <td>지번단위 상가업소 조회</td>
+      <td>지번상가</td>
+    </tr>
+    <tr>
+      <td>행정동 단위 상가업소 조회</td>
+      <td>행정동상가</td>
+    </tr>
+    <tr>
+      <td>상권내 상가업소 조회</td>
+      <td>상권상가</td>
+    </tr>
+    <tr>
+      <td>반경내 상가업소 조회</td>
+      <td>반경상가</td>
+    </tr>
+    <tr>
+      <td>사각형내 상가업소 조회</td>
+      <td>사각형상가</td>
+    </tr>
+    <tr>
+      <td>다각형내 상가업소 조회</td>
+      <td>다각형상가</td>
+    </tr>
+    <tr>
+      <td>업종별 상가업소 조회</td>
+      <td>업종별상가</td>
+    </tr>
+    <tr>
+      <td>수정일자기준 상가업소 조회</td>
+      <td>수정일자상가</td>
+    </tr>
+    <tr>
+      <td>상권정보 업종 대분류 조회</td>
+      <td>업종대분류</td>
+    </tr>
+    <tr>
+      <td>상권정보 업종 중분류 조회</td>
+      <td>업종중분류</td>
+    </tr>
+    <tr>
+      <td>상권정보 업종 소분류 조회</td>
+      <td>업종소분류</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="publicdatareader-설치하기">PublicDataReader 설치하기</h2>
+
+<ol>
+  <li>운영체제(OS)에 따라 아래 중 하나를 선택합니다.</li>
+</ol>
+
+<ul>
+  <li>Windows: CMD(명령 프롬프트) 실행</li>
+  <li>Mac: Terminal(터미널) 실행</li>
+</ul>
+
+<ol>
+  <li>아래 Shell 명령어를 입력 후 실행합니다.</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>PublicDataReader <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="오픈-api-서비스-키-입력하기">오픈 API 서비스 키 입력하기</h2>
+
+<p><strong>공공데이터포털</strong>에서 발급받은 <strong>서비스 키</strong>를 복사하여 다음과 같이 <code class="language-plaintext highlighter-rouge">serviceKey</code> 변수에 할당합니다. 오픈 API 서비스 키 발급 방법에 대해 궁금하신 분들은 구글에 ‘<strong>공공데이터포털 오픈 API 사용법</strong>‘을 검색하시면 여러 문서들을 참조할 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공데이터포털에서 발급받은 서비스 키"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="데이터-조회-세션-만들기">데이터 조회 세션 만들기</h2>
+
+<p>다음과 같이 발급받은 <code class="language-plaintext highlighter-rouge">serviceKey</code> 값을 이용해 부동산 실거래가 데이터를 조회할 <code class="language-plaintext highlighter-rouge">si</code> 세션을 만들어줍니다. 본 라이브러리를 정상적으로 이용하기 위해서는 소상공인 상가업소 정보 조회 서비스에 대한 OpenAPI 활용신청을 반드시 완료해야합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 상가업소 정보 조회 클래스 임포트하기
+</span><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">SmallShop</span>
+
+<span class="c1"># 데이터 조회 API 인스턴스 만들기
+</span><span class="n">api</span> <span class="o">=</span> <span class="n">SmallShop</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="데이터-조회하기">데이터 조회하기</h2>
+
+<ul>
+  <li>지정 상권조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"지정상권"</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">"9301"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상권번호</th>
+      <th>상권명</th>
+      <th>시도코드</th>
+      <th>시도명</th>
+      <th>시군구코드</th>
+      <th>시군구명</th>
+      <th>면적</th>
+      <th>좌표개수</th>
+      <th>좌표값</th>
+      <th>데이터기준일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>9301</td>
+      <td>압구정 로데오거리_1</td>
+      <td>11</td>
+      <td>서울특별시</td>
+      <td>11680</td>
+      <td>강남구</td>
+      <td>193739</td>
+      <td>19</td>
+      <td>MULTIPOLYGON (((127.04700219001 37.52446081421...</td>
+      <td>2021-06-30</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<ul>
+  <li>반경내 상권조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"반경상권"</span><span class="p">,</span>
+    <span class="n">cx</span> <span class="o">=</span> <span class="mf">127.042325940821</span><span class="p">,</span>
+    <span class="n">cy</span> <span class="o">=</span> <span class="mf">37.5272105674053</span><span class="p">,</span>
+    <span class="n">radius</span> <span class="o">=</span> <span class="mi">500</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상권번호</th>
+      <th>상권명</th>
+      <th>시도코드</th>
+      <th>시도명</th>
+      <th>시군구코드</th>
+      <th>시군구명</th>
+      <th>면적</th>
+      <th>좌표개수</th>
+      <th>좌표값</th>
+      <th>데이터기준일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2</th>
+      <td>9316</td>
+      <td>청담사거리_1</td>
+      <td>11</td>
+      <td>서울특별시</td>
+      <td>11680</td>
+      <td>강남구</td>
+      <td>20169</td>
+      <td>21</td>
+      <td>MULTIPOLYGON (((127.045624467128 37.5237563085...</td>
+      <td>2021-06-30</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<ul>
+  <li>사각형내 상권조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"사각형상권"</span><span class="p">,</span>
+    <span class="n">minx</span> <span class="o">=</span> <span class="mf">127.0327683531071</span><span class="p">,</span>
+    <span class="n">miny</span> <span class="o">=</span> <span class="mf">37.495967935149146</span><span class="p">,</span>
+    <span class="n">maxx</span> <span class="o">=</span> <span class="mf">127.04268179746694</span><span class="p">,</span>
+    <span class="n">maxy</span> <span class="o">=</span> <span class="mf">37.502402894207286</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상권번호</th>
+      <th>상권명</th>
+      <th>시도코드</th>
+      <th>시도명</th>
+      <th>시군구코드</th>
+      <th>시군구명</th>
+      <th>면적</th>
+      <th>좌표개수</th>
+      <th>좌표값</th>
+      <th>데이터기준일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2</th>
+      <td>9308</td>
+      <td>역삼역_2</td>
+      <td>11</td>
+      <td>서울특별시</td>
+      <td>11680</td>
+      <td>강남구</td>
+      <td>51935</td>
+      <td>32</td>
+      <td>MULTIPOLYGON (((127.042493260333 37.5022663760...</td>
+      <td>2021-06-30</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<ul>
+  <li>행정구역 단위 상권조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"행정구역상권"</span><span class="p">,</span>
+    <span class="n">divId</span> <span class="o">=</span> <span class="s">'adongCd'</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'1168058000'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상권번호</th>
+      <th>상권명</th>
+      <th>시도코드</th>
+      <th>시도명</th>
+      <th>시군구코드</th>
+      <th>시군구명</th>
+      <th>면적</th>
+      <th>좌표개수</th>
+      <th>좌표값</th>
+      <th>데이터기준일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2</th>
+      <td>9323</td>
+      <td>포스코사거리_2</td>
+      <td>11</td>
+      <td>서울특별시</td>
+      <td>11680</td>
+      <td>강남구</td>
+      <td>79514</td>
+      <td>34</td>
+      <td>MULTIPOLYGON (((127.053620405866 37.5128036692...</td>
+      <td>2021-06-30</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<ul>
+  <li>단일 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"단일상가"</span><span class="p">,</span>
+    <span class="n">divId</span> <span class="o">=</span> <span class="s">'adongCd'</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'11757465'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>11757465</td>
+      <td>스타벅스</td>
+      <td>방배점</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q12</td>
+      <td>커피점/카페</td>
+      <td>Q12A01</td>
+      <td>커피전문점/카페/다방</td>
+      <td>I56220</td>
+      <td>...</td>
+      <td>1165010100108120002009897</td>
+      <td>None</td>
+      <td>서울특별시 서초구 방배로 211, (방배동)</td>
+      <td>137832</td>
+      <td>06562</td>
+      <td>None</td>
+      <td>1</td>
+      <td>None</td>
+      <td>126.99050928001</td>
+      <td>37.4919441682448</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>건물단위 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"건물상가"</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'1168011000104940000004966'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>82</th>
+      <td>28508108</td>
+      <td>아모레퍼시픽백화점갤러리아압구정</td>
+      <td>None</td>
+      <td>D</td>
+      <td>소매</td>
+      <td>D16</td>
+      <td>화장품소매</td>
+      <td>D16A01</td>
+      <td>화장품판매점</td>
+      <td>G47813</td>
+      <td>...</td>
+      <td>1168011000104940000004966</td>
+      <td>갤러리아백화점</td>
+      <td>서울특별시 강남구 압구정로 343, (압구정동)</td>
+      <td>135902</td>
+      <td>06008</td>
+      <td>None</td>
+      <td>1</td>
+      <td>None</td>
+      <td>127.04008070443</td>
+      <td>37.5284986430328</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>지번단위 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"지번상가"</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'1165010100108120002'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>17875647</td>
+      <td>키무브필라테스스튜디오</td>
+      <td>None</td>
+      <td>N</td>
+      <td>관광/여가/오락</td>
+      <td>N05</td>
+      <td>요가/단전/마사지</td>
+      <td>N05A01</td>
+      <td>요가/단식</td>
+      <td>S96129</td>
+      <td>...</td>
+      <td>1165010100108120002009897</td>
+      <td>None</td>
+      <td>서울특별시 서초구 방배로 211, (방배동)</td>
+      <td>137832</td>
+      <td>06562</td>
+      <td>None</td>
+      <td>5</td>
+      <td>None</td>
+      <td>126.990621865291</td>
+      <td>37.4919811723816</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>행정동 단위 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"행정동상가"</span><span class="p">,</span>
+    <span class="n">divId</span> <span class="o">=</span> <span class="s">'adongCd'</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'1168064000'</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>999</th>
+      <td>17078682</td>
+      <td>투썸플레이스</td>
+      <td>강남역KR타워점</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q12</td>
+      <td>커피점/카페</td>
+      <td>Q12A01</td>
+      <td>커피전문점/카페/다방</td>
+      <td>I56220</td>
+      <td>...</td>
+      <td>1168010100108250026024506</td>
+      <td>None</td>
+      <td>서울특별시 강남구 강남대로84길 13, (역삼동)</td>
+      <td>135934</td>
+      <td>06232</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>127.029572455617</td>
+      <td>37.4968668925481</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>상권내 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"상권상가"</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'9368'</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>188</th>
+      <td>9136408</td>
+      <td>KFC역삼점</td>
+      <td>역삼점</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q05</td>
+      <td>닭/오리요리</td>
+      <td>Q05A08</td>
+      <td>후라이드/양념치킨</td>
+      <td>I56193</td>
+      <td>...</td>
+      <td>1168010100106420010026120</td>
+      <td>송암II빌딩</td>
+      <td>서울특별시 강남구 논현로 509, (역삼동)</td>
+      <td>135910</td>
+      <td>06132</td>
+      <td>None</td>
+      <td>1</td>
+      <td>None</td>
+      <td>127.036078078957</td>
+      <td>37.5019210138113</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>반경내 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"반경상가"</span><span class="p">,</span>
+    <span class="n">radius</span> <span class="o">=</span> <span class="s">'500'</span><span class="p">,</span>
+    <span class="n">cx</span> <span class="o">=</span> <span class="mf">127.03641615737838</span><span class="p">,</span>
+    <span class="n">cy</span> <span class="o">=</span> <span class="mf">37.50059843782878</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>847</th>
+      <td>9136408</td>
+      <td>KFC역삼점</td>
+      <td>역삼점</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q05</td>
+      <td>닭/오리요리</td>
+      <td>Q05A08</td>
+      <td>후라이드/양념치킨</td>
+      <td>I56193</td>
+      <td>...</td>
+      <td>1168010100106420010026120</td>
+      <td>송암II빌딩</td>
+      <td>서울특별시 강남구 논현로 509, (역삼동)</td>
+      <td>135910</td>
+      <td>06132</td>
+      <td>None</td>
+      <td>1</td>
+      <td>None</td>
+      <td>127.036078078957</td>
+      <td>37.5019210138113</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>사각형내 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"사각형상가"</span><span class="p">,</span>
+    <span class="n">minx</span> <span class="o">=</span> <span class="mf">127.0327683531071</span><span class="p">,</span>
+    <span class="n">miny</span> <span class="o">=</span> <span class="mf">37.495967935149146</span><span class="p">,</span>
+    <span class="n">maxx</span> <span class="o">=</span> <span class="mf">127.04268179746694</span><span class="p">,</span>
+    <span class="n">maxy</span> <span class="o">=</span> <span class="mf">37.502402894207286</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>579</th>
+      <td>9136408</td>
+      <td>KFC역삼점</td>
+      <td>역삼점</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q05</td>
+      <td>닭/오리요리</td>
+      <td>Q05A08</td>
+      <td>후라이드/양념치킨</td>
+      <td>I56193</td>
+      <td>...</td>
+      <td>1168010100106420010026120</td>
+      <td>송암II빌딩</td>
+      <td>서울특별시 강남구 논현로 509, (역삼동)</td>
+      <td>135910</td>
+      <td>06132</td>
+      <td>None</td>
+      <td>1</td>
+      <td>None</td>
+      <td>127.036078078957</td>
+      <td>37.5019210138113</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>다각형내 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"다각형상가"</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'POLYGON((127.02355609555755 37.504264372557095, 127.02496157306963 37.50590702991155, 127.0270858825753 37.50486867039889, 127.02628121988377 37.503489842823114))'</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>47</th>
+      <td>26260692</td>
+      <td>신마포갈매기</td>
+      <td>신논현역점</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q01</td>
+      <td>한식</td>
+      <td>Q01A02</td>
+      <td>갈비/삼겹살</td>
+      <td>I56111</td>
+      <td>...</td>
+      <td>1168010100108100000022737</td>
+      <td>None</td>
+      <td>서울특별시 강남구 강남대로110길 12, (역삼동)</td>
+      <td>135931</td>
+      <td>06123</td>
+      <td>None</td>
+      <td>2</td>
+      <td>None</td>
+      <td>127.025806325949</td>
+      <td>37.5038461003511</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>업종별 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"업종별상가"</span><span class="p">,</span>
+    <span class="n">divId</span> <span class="o">=</span> <span class="s">'indsLclsCd'</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물관리번호</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>999</th>
+      <td>11181582</td>
+      <td>내수한우마을</td>
+      <td>None</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q01</td>
+      <td>한식</td>
+      <td>Q01A01</td>
+      <td>한식/백반/한정식</td>
+      <td>I56111</td>
+      <td>...</td>
+      <td>4371025041001700005054390</td>
+      <td>None</td>
+      <td>충청북도 청주시 청원구 내수읍 청암로 111, (학평리)</td>
+      <td>363934</td>
+      <td>28146</td>
+      <td>None</td>
+      <td>1</td>
+      <td>None</td>
+      <td>127.542578061469</td>
+      <td>36.7252477746175</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 39 columns</p>
+</div>
+
+<ul>
+  <li>수정일자기준 상가업소 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"수정일자상가"</span><span class="p">,</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="s">'20200101'</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상가업소번호</th>
+      <th>상호명</th>
+      <th>지점명</th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>표준산업분류코드</th>
+      <th>...</th>
+      <th>건물명</th>
+      <th>도로명주소</th>
+      <th>구우편번호</th>
+      <th>신우편번호</th>
+      <th>동정보</th>
+      <th>층정보</th>
+      <th>호정보</th>
+      <th>경도</th>
+      <th>위도</th>
+      <th>chgGb</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2</th>
+      <td>25852182</td>
+      <td>그랜드테이블</td>
+      <td>None</td>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q06</td>
+      <td>양식</td>
+      <td>Q06A05</td>
+      <td>패밀리레스토랑</td>
+      <td>I56114</td>
+      <td>...</td>
+      <td>해운대그랜드호텔</td>
+      <td>부산광역시 해운대구 해운대해변로 217, (우동)</td>
+      <td>612821</td>
+      <td>48093</td>
+      <td>None</td>
+      <td>1</td>
+      <td>None</td>
+      <td>129.155174224526</td>
+      <td>35.1591175731937</td>
+      <td>U</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 40 columns</p>
+</div>
+
+<ul>
+  <li>상권정보업종 대분류 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"업종대분류"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>데이터기준일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>41</th>
+      <td>R</td>
+      <td>학문/교육</td>
+      <td>2015-12-17</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<ul>
+  <li>상권정보업종 중분류 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"업종중분류"</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>데이터기준일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>31</th>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q01</td>
+      <td>한식</td>
+      <td>2015-12-17</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<ul>
+  <li>상권정보업종 소분류 조회</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_name</span> <span class="o">=</span> <span class="s">"업종소분류"</span><span class="p">,</span>
+    <span class="n">indsLclsCd</span> <span class="o">=</span> <span class="s">'Q'</span><span class="p">,</span>
+    <span class="n">indsMclsCd</span> <span class="o">=</span> <span class="s">'Q01'</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>상권업종대분류코드</th>
+      <th>상권업종대분류명</th>
+      <th>상권업종중분류코드</th>
+      <th>상권업종중분류명</th>
+      <th>상권업종소분류코드</th>
+      <th>상권업종소분류명</th>
+      <th>데이터기준일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>20</th>
+      <td>Q</td>
+      <td>음식</td>
+      <td>Q01</td>
+      <td>한식</td>
+      <td>Q01A18</td>
+      <td>황태전문</td>
+      <td>2015-12-17</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#publicdatareader" class="page__taxonomy-item" rel="tag">PublicDataReader</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2021-09-05T00:00:00+09:00">2021년 9월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PublicDataReader+-+%EC%83%81%EA%B0%80%EC%97%85%EC%86%8C+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%A1%B0%ED%9A%8C%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpublic_data_reader_02%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpublic_data_reader_02%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpublic_data_reader_02%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/public_data_reader_01/" class="pagination--pager" title="PublicDataReader - 부동산 실거래가 조회하기
+">이전</a>
+    
+    
+      <a href="/python/public_data_reader_03/" class="pagination--pager" title="PublicDataReader - 건축물대장 데이터 조회하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/public_data_reader_02/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/public_data_reader_02"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

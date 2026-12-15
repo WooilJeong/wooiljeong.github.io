@@ -1,0 +1,1024 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer) - 정우일 블로그</title>
+<meta name="description" content="공식 파이썬 SDK(mcp 패키지)로 엑셀과 CSV 파일을 읽어 요약해 주는 MCP 서버를 만들고, 같은 SDK의 클라이언트로 list_tools와 call_tool을 실행해 결과를 확인했다. FastMCP가 MCPServer로 바뀐 점과 디버그 방법도 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/mcp-server-python/">
+
+
+  <meta property="og:description" content="공식 파이썬 SDK(mcp 패키지)로 엑셀과 CSV 파일을 읽어 요약해 주는 MCP 서버를 만들고, 같은 SDK의 클라이언트로 list_tools와 call_tool을 실행해 결과를 확인했다. FastMCP가 MCPServer로 바뀐 점과 디버그 방법도 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-17T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/mcp-server-python/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/mcp-server-python/"},
+    "headline": "파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)",
+    "description": "공식 파이썬 SDK(mcp 패키지)로 엑셀과 CSV 파일을 읽어 요약해 주는 MCP 서버를 만들고, 같은 SDK의 클라이언트로 list_tools와 call_tool을 실행해 결과를 확인했다. FastMCP가 MCPServer로 바뀐 점과 디버그 방법도 담았다.",
+    
+    "datePublished": "2026-11-17T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "파이썬으로 MCP 서버를 만들려면 무엇을 설치하나?", "acceptedAnswer": {"@type": "Answer", "text": "공식 SDK인 mcp 패키지를 설치한다. pip install \"mcp[cli]\" 또는 uv add \"mcp[cli]\"이고, 파이썬 3.11 이상이 필요하다. [cli]를 붙이면 mcp dev 같은 개발용 명령이 함께 깔린다."}},
+      {"@type": "Question", "name": "from mcp.server.fastmcp import FastMCP에서 ModuleNotFoundError가 난다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "mcp 2.x에서 FastMCP가 MCPServer로 이름이 바뀌었기 때문이다. from mcp.server import MCPServer로 고친다. 예전 코드를 그대로 써야 하면 pip install \"mcp&lt;2\"로 1.x를 설치한다."}},
+      {"@type": "Question", "name": "MCP 도구의 설명은 어디에 쓰나?", "acceptedAnswer": {"@type": "Answer", "text": "함수의 docstring이 도구 설명이 되고, 타입 힌트가 입력 스키마가 된다. AI는 이 설명과 스키마만 보고 도구를 언제, 어떤 값으로 부를지 정하므로 짧고 분명하게 쓴다. 인자별 설명은 Annotated[str, Field(description=...)]로 붙인다."}},
+      {"@type": "Question", "name": "MCP 서버에서 print를 쓰면 안 되나?", "acceptedAnswer": {"@type": "Answer", "text": "stdio 방식에서는 표준 출력이 클라이언트와 주고받는 통로라서 print가 메시지를 깨뜨릴 수 있다. 기록은 logging으로 표준 오류(stderr)에 남긴다."}},
+      {"@type": "Question", "name": "만든 MCP 서버를 어떻게 시험하나?", "acceptedAnswer": {"@type": "Answer", "text": "같은 SDK의 Client로 서버를 띄워 list_tools(), call_tool()을 불러 보면 된다. 화면으로 보려면 mcp dev 서버파일.py로 MCP Inspector를 띄운다(Node.js의 npx가 필요하다)."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)">
+    <meta itemprop="description" content="파이썬으로 MCP 서버를 만들려면 공식 SDK인 mcp 패키지를 설치하고, 함수에 @mcp.tool()을 붙인 다음 mcp.run()으로 실행하면 된다. 이렇게 만든 서버는 Claude Code 같은 AI 프로그램이 “도구”로 불러 쓸 수 있다. 이번에는 엑셀과 CSV 파일을 읽어 요약해 주는 서버를 만들고, 같은 SDK의 클라이언트로 실제로 불러 결과를 확인한다. MCP가 무엇인지는 MCP 뜻과 구조에 따로 정리했다.">
+    <meta itemprop="datePublished" content="November 17, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">파이썬으로 MCP 서버 만들기 - 엑셀, CSV 요약 도구를 공식 SDK로 (FastMCP, MCPServer)
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#설치">설치</a>
+    <ul>
+      <li><a href="#fastmcp-import-오류가-날-때">FastMCP import 오류가 날 때</a></li>
+    </ul>
+  </li>
+  <li><a href="#예제-엑셀-csv-만들기">예제 엑셀, CSV 만들기</a></li>
+  <li><a href="#mcp-서버-코드-작성하기">MCP 서버 코드 작성하기</a></li>
+  <li><a href="#클라이언트로-서버-시험하기">클라이언트로 서버 시험하기</a>
+    <ul>
+      <li><a href="#도구-목록-보기-list_tools">도구 목록 보기 (list_tools)</a></li>
+      <li><a href="#도구-실행하기-call_tool">도구 실행하기 (call_tool)</a></li>
+      <li><a href="#오류는-어떻게-전달되나">오류는 어떻게 전달되나</a></li>
+    </ul>
+  </li>
+  <li><a href="#도구-설명과-타입-힌트를-잘-쓰는-법">도구 설명과 타입 힌트를 잘 쓰는 법</a></li>
+  <li><a href="#디버그하는-법">디버그하는 법</a>
+    <ul>
+      <li><a href="#mcp-inspector로-화면에서-확인하기">MCP Inspector로 화면에서 확인하기</a></li>
+      <li><a href="#print-대신-logging">print 대신 logging</a></li>
+      <li><a href="#자주-겪는-문제">자주 겪는 문제</a></li>
+    </ul>
+  </li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>파이썬으로 MCP 서버를 만들려면 공식 SDK인 <code class="language-plaintext highlighter-rouge">mcp</code> 패키지를 설치하고, 함수에 <code class="language-plaintext highlighter-rouge">@mcp.tool()</code>을 붙인 다음 <code class="language-plaintext highlighter-rouge">mcp.run()</code>으로 실행하면 된다. 이렇게 만든 서버는 Claude Code 같은 AI 프로그램이 “도구”로 불러 쓸 수 있다. 이번에는 엑셀과 CSV 파일을 읽어 요약해 주는 서버를 만들고, 같은 SDK의 클라이언트로 실제로 불러 결과를 확인한다. MCP가 무엇인지는 <a href="/etc/mcp-meaning/">MCP 뜻과 구조</a>에 따로 정리했다.</p>
+
+<p>이 글의 코드는 Python 3.12, mcp 2.3.0, pandas 3.1.2, openpyxl 3.1.5에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>할 일</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>설치</td>
+      <td><code class="language-plaintext highlighter-rouge">pip install "mcp[cli]" pandas openpyxl</code></td>
+    </tr>
+    <tr>
+      <td>서버 객체</td>
+      <td><code class="language-plaintext highlighter-rouge">mcp = MCPServer("이름")</code> (예전 이름은 <code class="language-plaintext highlighter-rouge">FastMCP</code>)</td>
+    </tr>
+    <tr>
+      <td>도구 등록</td>
+      <td>함수 위에 <code class="language-plaintext highlighter-rouge">@mcp.tool()</code>, 설명은 docstring, 입력은 타입 힌트</td>
+    </tr>
+    <tr>
+      <td>실행</td>
+      <td><code class="language-plaintext highlighter-rouge">mcp.run()</code> (기본 전송 방식은 stdio)</td>
+    </tr>
+    <tr>
+      <td>시험</td>
+      <td><code class="language-plaintext highlighter-rouge">Client(StdioServerParameters(...))</code>로 <code class="language-plaintext highlighter-rouge">list_tools()</code>, <code class="language-plaintext highlighter-rouge">call_tool()</code></td>
+    </tr>
+    <tr>
+      <td>화면으로 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">mcp dev 서버파일.py</code> (MCP Inspector)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install</span> <span class="s2">"mcp[cli]"</span> pandas openpyxl
+</code></pre></div></div>
+
+<p>uv를 쓰는 프로젝트라면 다음과 같다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>uv add <span class="s2">"mcp[cli]"</span> pandas openpyxl
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">mcp</code> 패키지는 파이썬 3.11 이상이 필요하다. <code class="language-plaintext highlighter-rouge">[cli]</code>는 <code class="language-plaintext highlighter-rouge">mcp dev</code>, <code class="language-plaintext highlighter-rouge">mcp run</code> 같은 개발용 명령을 함께 설치한다.</p>
+
+<h3 id="fastmcp-import-오류가-날-때">FastMCP import 오류가 날 때</h3>
+
+<p>인터넷에 있는 예제 상당수는 <code class="language-plaintext highlighter-rouge">from mcp.server.fastmcp import FastMCP</code>로 시작한다. mcp 2.x에서는 이 줄에서 오류가 난다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ModuleNotFoundError: No module named 'mcp.server.fastmcp'. This is mcp 2.x, where FastMCP was renamed to MCPServer (from mcp.server.mcpserver import MCPServer) and other APIs changed; ...
+</code></pre></div></div>
+
+<p>FastMCP가 <code class="language-plaintext highlighter-rouge">MCPServer</code>로 이름이 바뀌었기 때문이다. <code class="language-plaintext highlighter-rouge">from mcp.server import MCPServer</code>로 고치면 된다. 예전 코드를 그대로 돌려야 한다면 <code class="language-plaintext highlighter-rouge">pip install "mcp&lt;2"</code>로 1.x를 설치한다.</p>
+
+<h2 id="예제-엑셀-csv-만들기">예제 엑셀, CSV 만들기</h2>
+
+<p>지점별 월 매출이 들어 있는 엑셀 파일과 같은 내용의 CSV 파일을 만든다. 엑셀에는 시트를 두 개 넣는다. 판다스로 엑셀을 읽는 방법은 <a href="/python/pandas-read-excel/">pandas read_excel 사용법</a>에 정리했다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">sales</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"월"</span><span class="p">:</span> <span class="p">[</span><span class="s">"1월"</span><span class="p">,</span> <span class="s">"1월"</span><span class="p">,</span> <span class="s">"1월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">],</span>
+    <span class="s">"지점"</span><span class="p">:</span> <span class="p">[</span><span class="s">"강남"</span><span class="p">,</span> <span class="s">"홍대"</span><span class="p">,</span> <span class="s">"잠실"</span><span class="p">,</span> <span class="s">"강남"</span><span class="p">,</span> <span class="s">"홍대"</span><span class="p">,</span> <span class="s">"잠실"</span><span class="p">],</span>
+    <span class="s">"매출"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1250000</span><span class="p">,</span> <span class="mi">870000</span><span class="p">,</span> <span class="mi">1430000</span><span class="p">,</span> <span class="mi">1380000</span><span class="p">,</span> <span class="mi">910000</span><span class="p">,</span> <span class="mi">1205000</span><span class="p">],</span>
+    <span class="s">"방문객"</span><span class="p">:</span> <span class="p">[</span><span class="mi">410</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">505</span><span class="p">,</span> <span class="mi">433</span><span class="p">,</span> <span class="mi">298</span><span class="p">,</span> <span class="mi">470</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="n">managers</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"지점"</span><span class="p">:</span> <span class="p">[</span><span class="s">"강남"</span><span class="p">,</span> <span class="s">"홍대"</span><span class="p">,</span> <span class="s">"잠실"</span><span class="p">],</span> <span class="s">"점장"</span><span class="p">:</span> <span class="p">[</span><span class="s">"김민수"</span><span class="p">,</span> <span class="s">"이서연"</span><span class="p">,</span> <span class="s">"박지훈"</span><span class="p">]})</span>
+
+<span class="k">with</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelWriter</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">sales</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"매출"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+    <span class="n">managers</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"지점"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">sales</span><span class="p">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s">"sales.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">ExcelFile</span><span class="p">(</span><span class="s">"sales.xlsx"</span><span class="p">).</span><span class="n">sheet_names</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['매출', '지점']
+</code></pre></div></div>
+
+<h2 id="mcp-서버-코드-작성하기">MCP 서버 코드 작성하기</h2>
+
+<p>아래 코드를 <code class="language-plaintext highlighter-rouge">excel_server.py</code>로 저장한다. 도구는 세 개다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">list_sheets</code>: 엑셀 파일의 시트 이름 목록</li>
+  <li><code class="language-plaintext highlighter-rouge">summarize_table</code>: 행 수, 열 이름, 숫자 열의 합계와 평균</li>
+  <li><code class="language-plaintext highlighter-rouge">group_sum</code>: 한 열로 묶어 다른 열의 합계 (예: 지점별 매출)</li>
+</ul>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># excel_server.py
+</span><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">Annotated</span>
+
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">Field</span>
+<span class="kn">from</span> <span class="nn">mcp.server</span> <span class="kn">import</span> <span class="n">MCPServer</span>
+<span class="kn">from</span> <span class="nn">mcp.server.mcpserver.exceptions</span> <span class="kn">import</span> <span class="n">ToolError</span>
+
+<span class="n">mcp</span> <span class="o">=</span> <span class="n">MCPServer</span><span class="p">(</span><span class="s">"excel-summary"</span><span class="p">)</span>
+
+<span class="n">FilePath</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s">"읽을 .xlsx 또는 .csv 파일의 경로"</span><span class="p">)]</span>
+<span class="n">SheetName</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="bp">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s">"엑셀 시트 이름. 비우면 첫 시트를 읽는다"</span><span class="p">)]</span>
+
+
+<span class="k">def</span> <span class="nf">read_table</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">sheet</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">).</span><span class="n">expanduser</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="p">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="n">ToolError</span><span class="p">(</span><span class="sa">f</span><span class="s">"파일이 없다: </span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">p</span><span class="p">.</span><span class="n">suffix</span><span class="p">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s">".csv"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="n">sheet</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+
+
+<span class="o">@</span><span class="n">mcp</span><span class="p">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">def</span> <span class="nf">list_sheets</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">FilePath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="s">"""엑셀 파일(.xlsx)의 시트 이름 목록을 돌려준다."""</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelFile</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">).</span><span class="n">expanduser</span><span class="p">()).</span><span class="n">sheet_names</span>
+
+
+<span class="o">@</span><span class="n">mcp</span><span class="p">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">def</span> <span class="nf">summarize_table</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">FilePath</span><span class="p">,</span> <span class="n">sheet</span><span class="p">:</span> <span class="n">SheetName</span> <span class="o">=</span> <span class="bp">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="s">"""엑셀이나 CSV 파일을 읽어 행 수, 열 이름, 숫자 열의 합계와 평균을 요약한다."""</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">read_table</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">sheet</span><span class="p">)</span>
+    <span class="n">numeric</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="s">"number"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s">"rows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">),</span>
+        <span class="s">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">],</span>
+        <span class="s">"sum"</span><span class="p">:</span> <span class="n">numeric</span><span class="p">.</span><span class="nb">sum</span><span class="p">().</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">to_dict</span><span class="p">(),</span>
+        <span class="s">"mean"</span><span class="p">:</span> <span class="n">numeric</span><span class="p">.</span><span class="n">mean</span><span class="p">().</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">to_dict</span><span class="p">(),</span>
+    <span class="p">}</span>
+
+
+<span class="o">@</span><span class="n">mcp</span><span class="p">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">def</span> <span class="nf">group_sum</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">FilePath</span><span class="p">,</span>
+    <span class="n">by</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s">"묶을 기준 열 이름. 예: 지점"</span><span class="p">)],</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s">"합계를 낼 숫자 열 이름. 예: 매출"</span><span class="p">)],</span>
+    <span class="n">sheet</span><span class="p">:</span> <span class="n">SheetName</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="s">"""by 열로 묶어 value 열의 합계를 큰 순서로 돌려준다. 예: 지점별 매출 합계."""</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">read_table</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">sheet</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="n">by</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ToolError</span><span class="p">(</span><span class="sa">f</span><span class="s">"'</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s">' 열이 없다. 있는 열: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="p">)[</span><span class="n">value</span><span class="p">].</span><span class="nb">sum</span><span class="p">().</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="bp">False</span><span class="p">).</span><span class="n">to_dict</span><span class="p">()</span>
+
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">"__main__"</span><span class="p">:</span>
+    <span class="n">mcp</span><span class="p">.</span><span class="n">run</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>코드에서 볼 점은 세 가지다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">@mcp.tool()</code>을 붙인 함수가 도구가 된다. 함수 이름이 도구 이름, docstring이 도구 설명이다.</li>
+  <li>타입 힌트가 입력 스키마(어떤 값을 어떤 형식으로 넣어야 하는지 적은 JSON 형식의 명세)가 된다. <code class="language-plaintext highlighter-rouge">Annotated[..., Field(description=...)]</code>로 인자마다 설명을 붙일 수 있다.</li>
+  <li>예상한 실패는 <code class="language-plaintext highlighter-rouge">ToolError</code>로 알린다. 메시지가 그대로 AI에게 전달돼서, 열 이름을 잘못 넣었을 때 스스로 고쳐 다시 부를 수 있다.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">mcp.run()</code>은 인자가 없으면 stdio 방식(표준 입력과 출력으로 메시지를 주고받는 방식)으로 서버를 띄운다. 터미널에서 <code class="language-plaintext highlighter-rouge">python excel_server.py</code>를 실행하면 아무것도 출력하지 않고 기다리는데, 클라이언트의 메시지를 기다리는 정상 상태다. <code class="language-plaintext highlighter-rouge">Ctrl+C</code>로 끈다.</p>
+
+<h2 id="클라이언트로-서버-시험하기">클라이언트로 서버 시험하기</h2>
+
+<p>서버는 혼자서는 할 일이 없다. AI 프로그램(MCP 호스트) 안의 클라이언트가 서버를 띄우고 도구를 불러야 한다. 같은 SDK에 클라이언트가 들어 있으니, Claude Code에 연결하기 전에 파이썬으로 먼저 시험해 본다.</p>
+
+<h3 id="도구-목록-보기-list_tools">도구 목록 보기 (list_tools)</h3>
+
+<p><code class="language-plaintext highlighter-rouge">StdioServerParameters</code>에 서버를 띄울 명령을 적고 <code class="language-plaintext highlighter-rouge">Client</code>에 넘기면, <code class="language-plaintext highlighter-rouge">async with</code> 블록이 서버 프로세스를 켜고 끝날 때 정리한다. 노트북이 아닌 일반 스크립트에서는 <code class="language-plaintext highlighter-rouge">asyncio.run()</code>으로 실행한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">asyncio</span>
+<span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">sys</span>
+
+<span class="kn">from</span> <span class="nn">mcp</span> <span class="kn">import</span> <span class="n">Client</span><span class="p">,</span> <span class="n">StdioServerParameters</span>
+
+<span class="n">server</span> <span class="o">=</span> <span class="n">StdioServerParameters</span><span class="p">(</span><span class="n">command</span><span class="o">=</span><span class="n">sys</span><span class="p">.</span><span class="n">executable</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="s">"excel_server.py"</span><span class="p">])</span>
+
+<span class="k">async</span> <span class="k">def</span> <span class="nf">show_tools</span><span class="p">():</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">Client</span><span class="p">(</span><span class="n">server</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">list_tools</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">tool</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">tools</span><span class="p">:</span>
+            <span class="k">print</span><span class="p">(</span><span class="n">tool</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="s">"-"</span><span class="p">,</span> <span class="n">tool</span><span class="p">.</span><span class="n">description</span><span class="p">)</span>
+
+<span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">show_tools</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>list_sheets - 엑셀 파일(.xlsx)의 시트 이름 목록을 돌려준다.
+summarize_table - 엑셀이나 CSV 파일을 읽어 행 수, 열 이름, 숫자 열의 합계와 평균을 요약한다.
+group_sum - by 열로 묶어 value 열의 합계를 큰 순서로 돌려준다. 예: 지점별 매출 합계.
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">command=sys.executable</code>은 지금 실행 중인 파이썬으로 서버를 띄우라는 뜻이다. 가상환경을 쓴다면 그 가상환경의 파이썬이어야 <code class="language-plaintext highlighter-rouge">mcp</code>, <code class="language-plaintext highlighter-rouge">pandas</code>를 찾는다.</p>
+
+<p>도구마다 AI에게 전달되는 입력 스키마도 볼 수 있다. <code class="language-plaintext highlighter-rouge">group_sum</code>의 스키마다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">async</span> <span class="k">def</span> <span class="nf">show_schema</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">Client</span><span class="p">(</span><span class="n">server</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">list_tools</span><span class="p">()</span>
+        <span class="n">tool</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">tools</span> <span class="k">if</span> <span class="n">t</span><span class="p">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">name</span><span class="p">)</span>
+        <span class="n">schema</span> <span class="o">=</span> <span class="n">tool</span><span class="p">.</span><span class="n">input_schema</span>
+        <span class="k">for</span> <span class="n">arg</span><span class="p">,</span> <span class="n">prop</span> <span class="ow">in</span> <span class="n">schema</span><span class="p">[</span><span class="s">"properties"</span><span class="p">].</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">print</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="n">json</span><span class="p">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">prop</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"required:"</span><span class="p">,</span> <span class="n">schema</span><span class="p">[</span><span class="s">"required"</span><span class="p">])</span>
+
+<span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">show_schema</span><span class="p">(</span><span class="s">"group_sum"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>path {"description": "읽을 .xlsx 또는 .csv 파일의 경로", "title": "Path", "type": "string"}
+by {"description": "묶을 기준 열 이름. 예: 지점", "title": "By", "type": "string"}
+value {"description": "합계를 낼 숫자 열 이름. 예: 매출", "title": "Value", "type": "string"}
+sheet {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "description": "엑셀 시트 이름. 비우면 첫 시트를 읽는다", "title": "Sheet"}
+required: ['path', 'by', 'value']
+</code></pre></div></div>
+
+<p>타입 힌트 <code class="language-plaintext highlighter-rouge">str</code>은 <code class="language-plaintext highlighter-rouge">"type": "string"</code>이 되고, 기본값이 <code class="language-plaintext highlighter-rouge">None</code>인 <code class="language-plaintext highlighter-rouge">sheet</code>는 <code class="language-plaintext highlighter-rouge">required</code>에서 빠졌다. <code class="language-plaintext highlighter-rouge">Field</code>에 적은 설명은 <code class="language-plaintext highlighter-rouge">description</code>으로 들어갔다. AI는 이 스키마와 도구 설명만 보고 어떤 도구를 어떤 값으로 부를지 정한다. 설명이 없거나 모호하면 엉뚱한 도구를 부르거나 인자를 잘못 넣는다.</p>
+
+<h3 id="도구-실행하기-call_tool">도구 실행하기 (call_tool)</h3>
+
+<p><code class="language-plaintext highlighter-rouge">call_tool(도구 이름, 인자 딕셔너리)</code>로 실행한다. 결과의 <code class="language-plaintext highlighter-rouge">content</code>에 AI가 읽을 텍스트가 들어 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">async</span> <span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">Client</span><span class="p">(</span><span class="n">server</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="p">.</span><span class="n">call_tool</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"is_error:"</span><span class="p">,</span> <span class="n">result</span><span class="p">.</span><span class="n">is_error</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">content</span><span class="p">:</span>
+            <span class="k">print</span><span class="p">(</span><span class="n">block</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+
+<span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">call</span><span class="p">(</span><span class="s">"list_sheets"</span><span class="p">,</span> <span class="p">{</span><span class="s">"path"</span><span class="p">:</span> <span class="s">"sales.xlsx"</span><span class="p">}))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>is_error: False
+매출
+지점
+</code></pre></div></div>
+
+<p>목록(<code class="language-plaintext highlighter-rouge">list[str]</code>)을 돌려준 도구는 항목마다 텍스트 블록 하나씩으로 나뉘어 왔다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">call</span><span class="p">(</span><span class="s">"summarize_table"</span><span class="p">,</span> <span class="p">{</span><span class="s">"path"</span><span class="p">:</span> <span class="s">"sales.xlsx"</span><span class="p">,</span> <span class="s">"sheet"</span><span class="p">:</span> <span class="s">"매출"</span><span class="p">}))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>is_error: False
+{
+  "rows": 6,
+  "columns": [
+    "월",
+    "지점",
+    "매출",
+    "방문객"
+  ],
+  "sum": {
+    "매출": 7045000,
+    "방문객": 2436
+  },
+  "mean": {
+    "매출": 1174166.67,
+    "방문객": 406.0
+  }
+}
+</code></pre></div></div>
+
+<p>딕셔너리를 돌려준 도구는 JSON 텍스트로 바뀌어 전달됐다. CSV도 같은 도구로 읽는다. 지점별 매출 합계를 구해 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">call</span><span class="p">(</span><span class="s">"group_sum"</span><span class="p">,</span> <span class="p">{</span><span class="s">"path"</span><span class="p">:</span> <span class="s">"sales.csv"</span><span class="p">,</span> <span class="s">"by"</span><span class="p">:</span> <span class="s">"지점"</span><span class="p">,</span> <span class="s">"value"</span><span class="p">:</span> <span class="s">"매출"</span><span class="p">}))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>is_error: False
+{
+  "잠실": 2635000,
+  "강남": 2630000,
+  "홍대": 1780000
+}
+</code></pre></div></div>
+
+<h3 id="오류는-어떻게-전달되나">오류는 어떻게 전달되나</h3>
+
+<p>없는 열 이름을 넣어 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">call</span><span class="p">(</span><span class="s">"group_sum"</span><span class="p">,</span> <span class="p">{</span><span class="s">"path"</span><span class="p">:</span> <span class="s">"sales.csv"</span><span class="p">,</span> <span class="s">"by"</span><span class="p">:</span> <span class="s">"부서"</span><span class="p">,</span> <span class="s">"value"</span><span class="p">:</span> <span class="s">"매출"</span><span class="p">}))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>is_error: True
+Error executing tool group_sum: '부서' 열이 없다. 있는 열: ['월', '지점', '매출', '방문객']
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ToolError</code>로 알린 메시지는 <code class="language-plaintext highlighter-rouge">is_error: True</code>와 함께 그대로 전달된다. 반대로 <code class="language-plaintext highlighter-rouge">ToolError</code>가 아닌 예외(예상하지 못한 오류)는 내용을 감추고 도구 이름만 알린다. 서버 내부 정보가 새지 않게 하려는 SDK의 설계다. AI에게 알려야 할 실패라면 <code class="language-plaintext highlighter-rouge">ToolError</code>로 감싸 메시지를 직접 정한다. 이때 서버 쪽 표준 오류(stderr)에도 <code class="language-plaintext highlighter-rouge">Tool 'group_sum' failed: ...</code>라는 INFO 기록이 남는다.</p>
+
+<h2 id="도구-설명과-타입-힌트를-잘-쓰는-법">도구 설명과 타입 힌트를 잘 쓰는 법</h2>
+
+<p>AI는 서버의 코드를 보지 못한다. 보는 것은 도구 이름, 설명, 입력 스키마뿐이다.</p>
+
+<ul>
+  <li>도구 이름은 하는 일을 드러내게 짓는다. <code class="language-plaintext highlighter-rouge">run</code>, <code class="language-plaintext highlighter-rouge">do_it</code> 같은 이름은 피한다.</li>
+  <li>docstring 첫 줄에 무엇을 돌려주는지와 예를 적는다. 예: “지점별 매출 합계”.</li>
+  <li>타입 힌트를 빼지 않는다. 힌트가 없으면 AI가 숫자를 문자열로 넣는 식의 실수를 한다.</li>
+  <li>인자 설명은 <code class="language-plaintext highlighter-rouge">Annotated[str, Field(description="...")]</code>로 붙인다. 이 버전에서는 docstring의 <code class="language-plaintext highlighter-rouge">Args:</code> 절이 인자별 설명으로 나뉘지 않고 도구 설명에 통째로 들어간다.</li>
+  <li>결과는 짧게 돌려준다. 엑셀 전체를 그대로 돌려주면 AI가 읽어야 할 양만 늘어난다. 요약, 상위 몇 행처럼 줄여서 돌려준다.</li>
+</ul>
+
+<h2 id="디버그하는-법">디버그하는 법</h2>
+
+<h3 id="mcp-inspector로-화면에서-확인하기">MCP Inspector로 화면에서 확인하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">mcp dev</code>는 서버를 MCP Inspector(서버의 도구를 웹 화면에서 직접 불러 볼 수 있는 공식 개발 도구) 아래에서 실행한다. Inspector는 Node.js 프로그램이라 <code class="language-plaintext highlighter-rouge">npx</code>가 PATH에 있어야 한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mcp dev excel_server.py
+</code></pre></div></div>
+
+<p>uv 프로젝트라면 <code class="language-plaintext highlighter-rouge">uv run mcp dev excel_server.py</code>로 실행한다.</p>
+
+<h3 id="print-대신-logging">print 대신 logging</h3>
+
+<p>stdio 방식에서는 표준 출력이 클라이언트와 메시지를 주고받는 통로다. 도구 안에서 <code class="language-plaintext highlighter-rouge">print()</code>로 찍은 내용이 메시지 사이에 끼면 통신이 깨질 수 있다. 기록이 필요하면 <code class="language-plaintext highlighter-rouge">logging</code>을 쓴다. <code class="language-plaintext highlighter-rouge">logging</code>의 기본 출력은 표준 오류(stderr)라서 통로를 건드리지 않는다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">logging</span>
+
+<span class="n">logging</span><span class="p">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="p">.</span><span class="n">INFO</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="p">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">__name__</span><span class="p">)</span>
+
+<span class="o">@</span><span class="n">mcp</span><span class="p">.</span><span class="n">tool</span><span class="p">()</span>
+<span class="k">def</span> <span class="nf">list_sheets</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">FilePath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="s">"""엑셀 파일(.xlsx)의 시트 이름 목록을 돌려준다."""</span>
+    <span class="n">logger</span><span class="p">.</span><span class="n">info</span><span class="p">(</span><span class="s">"list_sheets: %s"</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelFile</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">).</span><span class="n">expanduser</span><span class="p">()).</span><span class="n">sheet_names</span>
+</code></pre></div></div>
+
+<h3 id="자주-겪는-문제">자주 겪는 문제</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>확인할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">No module named 'mcp.server.fastmcp'</code></td>
+      <td>mcp 2.x다. <code class="language-plaintext highlighter-rouge">from mcp.server import MCPServer</code>로 고친다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">No module named 'pandas'</code> (서버 쪽)</td>
+      <td>서버를 띄운 파이썬이 패키지를 설치한 파이썬과 다르다. 가상환경의 파이썬 경로를 직접 적는다</td>
+    </tr>
+    <tr>
+      <td>서버가 바로 꺼진다</td>
+      <td>터미널에서 <code class="language-plaintext highlighter-rouge">python excel_server.py</code>를 직접 실행해 오류가 나는지 본다</td>
+    </tr>
+    <tr>
+      <td>파일을 못 찾는다</td>
+      <td>서버가 어느 폴더에서 실행되는지는 클라이언트 설정에 따라 다르다. 파일 경로는 절대 경로로 넘긴다</td>
+    </tr>
+    <tr>
+      <td>결과 대신 <code class="language-plaintext highlighter-rouge">Error executing tool ...</code>만 나온다</td>
+      <td>예상하지 못한 예외다. 서버의 stderr 기록에서 원래 오류를 본다</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="정리">정리</h2>
+
+<p><code class="language-plaintext highlighter-rouge">MCPServer</code>로 서버를 만들고 함수에 <code class="language-plaintext highlighter-rouge">@mcp.tool()</code>을 붙이면, 파이썬 함수가 AI가 부를 수 있는 도구가 된다. 엑셀을 읽는 부분은 평소 쓰던 판다스, openpyxl 코드 그대로다. openpyxl로 엑셀을 다루는 기본은 <a href="/python/openpyxl-tutorial/">openpyxl 사용법</a>을 보면 된다.</p>
+
+<p>이렇게 만든 서버를 Claude Code에 연결해 대화 중에 쓰는 방법은 <a href="/etc/claude-code-mcp/">Claude Code에 MCP 서버 연결하기</a>에서 이어서 다룬다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>파이썬으로 MCP 서버를 만들려면 무엇을 설치하나?</h3>
+<p>공식 SDK인 <code class="language-plaintext highlighter-rouge">mcp</code> 패키지를 설치한다. <code class="language-plaintext highlighter-rouge">pip install "mcp[cli]"</code> 또는 <code class="language-plaintext highlighter-rouge">uv add "mcp[cli]"</code>이고, 파이썬 3.11 이상이 필요하다. <code class="language-plaintext highlighter-rouge">[cli]</code>를 붙이면 <code class="language-plaintext highlighter-rouge">mcp dev</code> 같은 개발용 명령이 함께 깔린다.</p>
+
+
+<h3>from mcp.server.fastmcp import FastMCP에서 ModuleNotFoundError가 난다. 왜 그런가?</h3>
+<p>mcp 2.x에서 FastMCP가 MCPServer로 이름이 바뀌었기 때문이다. <code class="language-plaintext highlighter-rouge">from mcp.server import MCPServer</code>로 고친다. 예전 코드를 그대로 써야 하면 <code class="language-plaintext highlighter-rouge">pip install "mcp&lt;2"</code>로 1.x를 설치한다.</p>
+
+
+<h3>MCP 도구의 설명은 어디에 쓰나?</h3>
+<p>함수의 docstring이 도구 설명이 되고, 타입 힌트가 입력 스키마가 된다. AI는 이 설명과 스키마만 보고 도구를 언제, 어떤 값으로 부를지 정하므로 짧고 분명하게 쓴다. 인자별 설명은 <code class="language-plaintext highlighter-rouge">Annotated[str, Field(description=...)]</code>로 붙인다.</p>
+
+
+<h3>MCP 서버에서 print를 쓰면 안 되나?</h3>
+<p>stdio 방식에서는 표준 출력이 클라이언트와 주고받는 통로라서 print가 메시지를 깨뜨릴 수 있다. 기록은 <code class="language-plaintext highlighter-rouge">logging</code>으로 표준 오류(stderr)에 남긴다.</p>
+
+
+<h3>만든 MCP 서버를 어떻게 시험하나?</h3>
+<p>같은 SDK의 <code class="language-plaintext highlighter-rouge">Client</code>로 서버를 띄워 <code class="language-plaintext highlighter-rouge">list_tools()</code>, <code class="language-plaintext highlighter-rouge">call_tool()</code>을 불러 보면 된다. 화면으로 보려면 <code class="language-plaintext highlighter-rouge">mcp dev 서버파일.py</code>로 MCP Inspector를 띄운다(Node.js의 npx가 필요하다).</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://github.com/modelcontextprotocol/python-sdk">https://github.com/modelcontextprotocol/python-sdk</a></li>
+<li><a href="https://py.sdk.modelcontextprotocol.io/v2/">https://py.sdk.modelcontextprotocol.io/v2/</a></li>
+<li><a href="https://py.sdk.modelcontextprotocol.io/v2/migration/">https://py.sdk.modelcontextprotocol.io/v2/migration/</a></li>
+<li><a href="https://py.sdk.modelcontextprotocol.io/v2/run/">https://py.sdk.modelcontextprotocol.io/v2/run/</a></li>
+<li><a href="https://py.sdk.modelcontextprotocol.io/v2/client/transports/">https://py.sdk.modelcontextprotocol.io/v2/client/transports/</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">https://modelcontextprotocol.io/docs/learn/architecture</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#mcp" class="page__taxonomy-item" rel="tag">mcp</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%9C%BC%EB%A1%9C+MCP+%EC%84%9C%EB%B2%84+%EB%A7%8C%EB%93%A4%EA%B8%B0+-+%EC%97%91%EC%85%80%2C+CSV+%EC%9A%94%EC%95%BD+%EB%8F%84%EA%B5%AC%EB%A5%BC+%EA%B3%B5%EC%8B%9D+SDK%EB%A1%9C+%28FastMCP%2C+MCPServer%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fmcp-server-python%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fmcp-server-python%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fmcp-server-python%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/moving-average-backtest/" class="pagination--pager" title="이동평균 골든크로스 백테스트 파이썬 코드 - 매매 신호, shift(1), 거래 비용, look-ahead 오류
+">이전</a>
+    
+    
+      <a href="/python/openpyxl-formula/" class="pagination--pager" title="openpyxl 수식 넣기와 계산 결과 읽기 - data_only=True가 None일 때 해결법
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/mcp-server-python/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/mcp-server-python"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

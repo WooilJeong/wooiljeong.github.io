@@ -1,0 +1,983 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기 - 정우일 블로그</title>
+<meta name="description" content="파이썬 plotly 사용법을 Plotly Express 기준으로 정리했다. 선, 막대, 산점도, 히스토그램을 한 줄로 그리고 색 구분, 한글 글꼴, write_html로 HTML 저장, kaleido와 크롬으로 write_image PNG 저장까지 실제 결과와 그림으로 확인한다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/plotly-express/">
+
+
+  <meta property="og:description" content="파이썬 plotly 사용법을 Plotly Express 기준으로 정리했다. 선, 막대, 산점도, 히스토그램을 한 줄로 그리고 색 구분, 한글 글꼴, write_html로 HTML 저장, kaleido와 크롬으로 write_image PNG 저장까지 실제 결과와 그림으로 확인한다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-13T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/plotly-express/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/plotly-express/"},
+    "headline": "Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기",
+    "description": "파이썬 plotly 사용법을 Plotly Express 기준으로 정리했다. 선, 막대, 산점도, 히스토그램을 한 줄로 그리고 색 구분, 한글 글꼴, write_html로 HTML 저장, kaleido와 크롬으로 write_image PNG 저장까지 실제 결과와 그림으로 확인한다.",
+    
+    "datePublished": "2026-11-13T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Plotly Express는 plotly와 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "Plotly Express(plotly.express, 보통 px)는 plotly에 들어 있는 간편 함수 모음이다. 데이터프레임과 열 이름만 넘기면 px.line(df, x=\"year\", y=\"value\")처럼 한 줄로 그래프가 나온다. 세밀한 조정은 결과로 받은 fig에 update_layout() 등으로 한다."}},
+      {"@type": "Question", "name": "plotly 그래프를 이미지(PNG)로 저장하려면?", "acceptedAnswer": {"@type": "Answer", "text": "pip install kaleido 후 fig.write_image(\"chart.png\")를 쓴다. kaleido 1.0부터는 크롬이 들어 있지 않아서 컴퓨터에 크롬이나 크로미움이 있어야 하고, 없으면 plotly_get_chrome 명령으로 받는다."}},
+      {"@type": "Question", "name": "plotly 그래프를 HTML 파일로 저장하려면?", "acceptedAnswer": {"@type": "Answer", "text": "fig.write_html(\"chart.html\")을 쓴다. 기본은 plotly.js 전체가 파일에 들어가 수 MB가 되고, include_plotlyjs=\"cdn\"을 주면 수 KB로 줄어드는 대신 열 때 인터넷이 필요하다."}},
+      {"@type": "Question", "name": "plotly에서 한글이 깨지면 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "브라우저에서 보는 그래프는 보통 깨지지 않는다. write_image로 저장할 때 깨지면 그 컴퓨터에 한글 글꼴이 없는 것이니 나눔고딕 등을 설치하고 fig.update_layout(font_family=\"NanumGothic\")으로 지정한다."}},
+      {"@type": "Question", "name": "plotly 그래프 색을 그룹별로 나누려면?", "acceptedAnswer": {"@type": "Answer", "text": "color=\"열 이름\"을 주면 그 열의 값마다 색이 달라지고 범례가 생긴다. 색 순서는 color_discrete_sequence, 값별 색은 color_discrete_map으로 정한다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기">
+    <meta itemprop="description" content="파이썬 plotly로 그래프를 그릴 때는 Plotly Express(import plotly.express as px)부터 쓰면 된다. 데이터프레임과 열 이름을 넘기면 px.line(), px.bar(), px.scatter(), px.histogram()이 한 줄로 확대, 이동, 마우스 오버가 되는 그래프를 만든다. 저장은 fig.write_html()로 HTML, fig.write_image()로 PNG를 만든다. 예전에 플로틀리 기본 사용법과 산점도 그리기를 다뤘는데, 이 글은 지금 버전 기준으로 자주 쓰는 것만 다시 정리한다.">
+    <meta itemprop="datePublished" content="November 13, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Python plotly 사용법 - Plotly Express로 선, 막대, 산점도, 히스토그램 그리기
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-데이터">예제 데이터</a></li>
+  <li><a href="#선-그래프-그리기-pxline">선 그래프 그리기 (px.line)</a></li>
+  <li><a href="#막대-그래프-그리기-pxbar">막대 그래프 그리기 (px.bar)</a>
+    <ul>
+      <li><a href="#그룹-막대와-누적-막대">그룹 막대와 누적 막대</a></li>
+    </ul>
+  </li>
+  <li><a href="#산점도-그리기-pxscatter">산점도 그리기 (px.scatter)</a></li>
+  <li><a href="#히스토그램-그리기-pxhistogram">히스토그램 그리기 (px.histogram)</a></li>
+  <li><a href="#색-직접-정하기">색 직접 정하기</a></li>
+  <li><a href="#한글-글꼴-지정하기">한글 글꼴 지정하기</a></li>
+  <li><a href="#html로-저장하기-write_html">HTML로 저장하기 (write_html)</a></li>
+  <li><a href="#이미지로-저장하기-write_image-kaleido">이미지로 저장하기 (write_image, kaleido)</a></li>
+  <li><a href="#잘-안-될-때">잘 안 될 때</a>
+    <ul>
+      <li><a href="#write_image에서-크롬을-못-찾는다는-오류">write_image에서 크롬을 못 찾는다는 오류</a></li>
+      <li><a href="#figshow를-했는데-아무것도-안-나온다">fig.show()를 했는데 아무것도 안 나온다</a></li>
+      <li><a href="#숫자-열인데-색이-그룹으로-안-나뉜다">숫자 열인데 색이 그룹으로 안 나뉜다</a></li>
+      <li><a href="#선이-지그재그로-엉킨다">선이 지그재그로 엉킨다</a></li>
+    </ul>
+  </li>
+  <li><a href="#plotly-express와-graph-objects">Plotly Express와 Graph Objects</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>파이썬 plotly로 그래프를 그릴 때는 Plotly Express(<code class="language-plaintext highlighter-rouge">import plotly.express as px</code>)부터 쓰면 된다. 데이터프레임과 열 이름을 넘기면 <code class="language-plaintext highlighter-rouge">px.line()</code>, <code class="language-plaintext highlighter-rouge">px.bar()</code>, <code class="language-plaintext highlighter-rouge">px.scatter()</code>, <code class="language-plaintext highlighter-rouge">px.histogram()</code>이 한 줄로 확대, 이동, 마우스 오버가 되는 그래프를 만든다. 저장은 <code class="language-plaintext highlighter-rouge">fig.write_html()</code>로 HTML, <code class="language-plaintext highlighter-rouge">fig.write_image()</code>로 PNG를 만든다. 예전에 <a href="/python/python_plotly/">플로틀리 기본 사용법</a>과 <a href="/python/plotly_01/">산점도 그리기</a>를 다뤘는데, 이 글은 지금 버전 기준으로 자주 쓰는 것만 다시 정리한다.</p>
+
+<p>이 글의 코드는 Python 3.12, plotly 7.2.0, kaleido 1.5.2, pandas 2.2에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 그림은 각 코드의 <code class="language-plaintext highlighter-rouge">write_image()</code>로 저장한 파일이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>그래프</th>
+      <th>함수</th>
+      <th>핵심 인자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>선</td>
+      <td><code class="language-plaintext highlighter-rouge">px.line(df, x, y, color)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">markers=True</code></td>
+    </tr>
+    <tr>
+      <td>막대</td>
+      <td><code class="language-plaintext highlighter-rouge">px.bar(df, x, y, color)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">barmode="group"</code>, <code class="language-plaintext highlighter-rouge">text_auto=True</code></td>
+    </tr>
+    <tr>
+      <td>산점도</td>
+      <td><code class="language-plaintext highlighter-rouge">px.scatter(df, x, y, color, size)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">log_x=True</code>, <code class="language-plaintext highlighter-rouge">hover_name</code></td>
+    </tr>
+    <tr>
+      <td>히스토그램</td>
+      <td><code class="language-plaintext highlighter-rouge">px.histogram(df, x, color)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">nbins</code>, <code class="language-plaintext highlighter-rouge">barmode="overlay"</code></td>
+    </tr>
+    <tr>
+      <td>제목, 축 이름</td>
+      <td><code class="language-plaintext highlighter-rouge">title=</code>, <code class="language-plaintext highlighter-rouge">labels={"열": "표시 이름"}</code></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>HTML 저장</td>
+      <td><code class="language-plaintext highlighter-rouge">fig.write_html("a.html")</code></td>
+      <td><code class="language-plaintext highlighter-rouge">include_plotlyjs="cdn"</code></td>
+    </tr>
+    <tr>
+      <td>PNG 저장</td>
+      <td><code class="language-plaintext highlighter-rouge">fig.write_image("a.png")</code></td>
+      <td>kaleido + 크롬 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>plotly pandas
+pip <span class="nb">install </span>kaleido   <span class="c"># PNG, PDF로 저장할 때만</span>
+</code></pre></div></div>
+
+<h2 id="예제-데이터">예제 데이터</h2>
+
+<p>plotly에 들어 있는 <code class="language-plaintext highlighter-rouge">px.data.gapminder()</code>를 쓴다. 나라별, 5년 간격의 기대수명, 인구, 1인당 GDP 자료다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly</span>
+<span class="kn">import</span> <span class="nn">plotly.express</span> <span class="k">as</span> <span class="n">px</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">plotly</span><span class="p">.</span><span class="n">__version__</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">gapminder</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">to_string</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>7.2.0
+(1704, 8)
+       country continent  year  lifeExp       pop   gdpPercap iso_alpha  iso_num
+0  Afghanistan      Asia  1952   28.801   8425333  779.445314       AFG        4
+1  Afghanistan      Asia  1957   30.332   9240934  820.853030       AFG        4
+2  Afghanistan      Asia  1962   31.997  10267083  853.100710       AFG        4
+</code></pre></div></div>
+
+<h2 id="선-그래프-그리기-pxline">선 그래프 그리기 (px.line)</h2>
+
+<p>한국, 일본, 중국의 기대수명 변화를 그린다. <code class="language-plaintext highlighter-rouge">color</code>에 나라 열을 주면 나라마다 선 색이 달라지고 범례가 생긴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">asia3</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">"country"</span><span class="p">].</span><span class="n">isin</span><span class="p">([</span><span class="s">"Korea, Rep."</span><span class="p">,</span> <span class="s">"Japan"</span><span class="p">,</span> <span class="s">"China"</span><span class="p">])]</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">line</span><span class="p">(</span>
+    <span class="n">asia3</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"year"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"lifeExp"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"country"</span><span class="p">,</span> <span class="n">markers</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s">"한국, 일본, 중국의 기대수명"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s">"year"</span><span class="p">:</span> <span class="s">"연도"</span><span class="p">,</span> <span class="s">"lifeExp"</span><span class="p">:</span> <span class="s">"기대수명(세)"</span><span class="p">,</span> <span class="s">"country"</span><span class="p">:</span> <span class="s">"나라"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">450</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"line.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-13-plotly-express/line.png" alt="plotly express 선 그래프" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">labels</code>는 열 이름을 축 제목과 범례 제목에 어떻게 보일지 정한다. 데이터프레임의 열 이름을 바꾸지 않아도 된다. 주피터에서는 <code class="language-plaintext highlighter-rouge">fig.show()</code>나 셀 마지막 줄의 <code class="language-plaintext highlighter-rouge">fig</code>로 바로 볼 수 있다.</p>
+
+<h2 id="막대-그래프-그리기-pxbar">막대 그래프 그리기 (px.bar)</h2>
+
+<p>2007년 아시아에서 1인당 GDP가 높은 10개 나라를 그린다. <code class="language-plaintext highlighter-rouge">text_auto</code>는 막대 위에 값을 적는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">top10</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[(</span><span class="n">df</span><span class="p">[</span><span class="s">"year"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2007</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"continent"</span><span class="p">]</span> <span class="o">==</span> <span class="s">"Asia"</span><span class="p">)]</span>
+         <span class="p">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="s">"gdpPercap"</span><span class="p">))</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span>
+    <span class="n">top10</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"country"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"gdpPercap"</span><span class="p">,</span> <span class="n">text_auto</span><span class="o">=</span><span class="s">",.0f"</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s">"2007년 아시아 1인당 GDP 상위 10개국"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s">"country"</span><span class="p">:</span> <span class="s">""</span><span class="p">,</span> <span class="s">"gdpPercap"</span><span class="p">:</span> <span class="s">"1인당 GDP(달러)"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">450</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"bar.png"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">top10</span><span class="p">[[</span><span class="s">"country"</span><span class="p">,</span> <span class="s">"gdpPercap"</span><span class="p">]].</span><span class="nb">round</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>         country  gdpPercap
+          Kuwait    47307.0
+       Singapore    47143.0
+Hong Kong, China    39725.0
+           Japan    31656.0
+         Bahrain    29796.0
+          Taiwan    28718.0
+          Israel    25523.0
+     Korea, Rep.    23348.0
+            Oman    22316.0
+    Saudi Arabia    21655.0
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-13-plotly-express/bar.png" alt="plotly express 막대 그래프" class="align-center" /></p>
+
+<h3 id="그룹-막대와-누적-막대">그룹 막대와 누적 막대</h3>
+
+<p><code class="language-plaintext highlighter-rouge">color</code>를 주면 기본은 누적 막대(<code class="language-plaintext highlighter-rouge">barmode="relative"</code>)다. 나란히 놓으려면 <code class="language-plaintext highlighter-rouge">barmode="group"</code>을 준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">years</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">"country"</span><span class="p">].</span><span class="n">isin</span><span class="p">([</span><span class="s">"Korea, Rep."</span><span class="p">,</span> <span class="s">"Japan"</span><span class="p">,</span> <span class="s">"China"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">df</span><span class="p">[</span><span class="s">"year"</span><span class="p">].</span><span class="n">isin</span><span class="p">([</span><span class="mi">1967</span><span class="p">,</span> <span class="mi">1987</span><span class="p">,</span> <span class="mi">2007</span><span class="p">])]</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span>
+    <span class="n">years</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"country"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"lifeExp"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">years</span><span class="p">[</span><span class="s">"year"</span><span class="p">].</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span> <span class="n">barmode</span><span class="o">=</span><span class="s">"group"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s">"country"</span><span class="p">:</span> <span class="s">""</span><span class="p">,</span> <span class="s">"lifeExp"</span><span class="p">:</span> <span class="s">"기대수명(세)"</span><span class="p">,</span> <span class="s">"color"</span><span class="p">:</span> <span class="s">"연도"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">420</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"bar_group.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-13-plotly-express/bar_group.png" alt="plotly express 그룹 막대 그래프" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">color</code>에 숫자 열(year)을 그대로 넣으면 연속 색상 막대가 되어 그룹으로 나뉘지 않는다. 그래서 <code class="language-plaintext highlighter-rouge">astype(str)</code>로 문자열로 바꿔 넣었다.</p>
+
+<h2 id="산점도-그리기-pxscatter">산점도 그리기 (px.scatter)</h2>
+
+<p>2007년 나라별 1인당 GDP와 기대수명의 관계다. 대륙별로 색을 나누고, 점 크기는 인구로 한다. GDP는 나라 간 차이가 커서 <code class="language-plaintext highlighter-rouge">log_x=True</code>로 로그 축을 쓴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">d2007</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">"year"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2007</span><span class="p">]</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">d2007</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"gdpPercap"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"lifeExp"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"continent"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="s">"pop"</span><span class="p">,</span>
+    <span class="n">hover_name</span><span class="o">=</span><span class="s">"country"</span><span class="p">,</span> <span class="n">log_x</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">size_max</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s">"2007년 1인당 GDP와 기대수명"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s">"gdpPercap"</span><span class="p">:</span> <span class="s">"1인당 GDP(달러, 로그 축)"</span><span class="p">,</span> <span class="s">"lifeExp"</span><span class="p">:</span> <span class="s">"기대수명(세)"</span><span class="p">,</span> <span class="s">"continent"</span><span class="p">:</span> <span class="s">"대륙"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"scatter.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-13-plotly-express/scatter.png" alt="plotly express 산점도" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">hover_name</code>은 마우스를 올렸을 때 맨 위에 굵게 나올 값이다. HTML로 저장해서 보면 점마다 나라 이름이 뜬다. 산점도를 더 자세히 꾸미는 방법은 <a href="/python/plotly_02/">Plotly 산점도 그리기 02</a>에 있다.</p>
+
+<h2 id="히스토그램-그리기-pxhistogram">히스토그램 그리기 (px.histogram)</h2>
+
+<p>값의 분포를 볼 때 쓴다. <code class="language-plaintext highlighter-rouge">px.data.tips()</code>(식당 계산서 자료)의 금액 분포를 점심과 저녁으로 나눠 겹쳐 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">tips</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">tips</span><span class="p">()</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">histogram</span><span class="p">(</span>
+    <span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"time"</span><span class="p">,</span> <span class="n">nbins</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">barmode</span><span class="o">=</span><span class="s">"overlay"</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s">"계산 금액 분포"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s">"total_bill"</span><span class="p">:</span> <span class="s">"계산 금액(달러)"</span><span class="p">,</span> <span class="s">"time"</span><span class="p">:</span> <span class="s">"시간대"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">420</span><span class="p">,</span> <span class="n">yaxis_title</span><span class="o">=</span><span class="s">"건수"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"hist.png"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">tips</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"time"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="bp">True</span><span class="p">)[</span><span class="s">"total_bill"</span><span class="p">].</span><span class="n">describe</span><span class="p">().</span><span class="nb">round</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">to_string</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>        count  mean  std  min   25%   50%   75%   max
+time
+Dinner  176.0  20.8  9.1  3.1  14.4  18.4  25.3  50.8
+Lunch    68.0  17.2  7.7  7.5  12.2  16.0  19.5  43.1
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-13-plotly-express/hist.png" alt="plotly express 히스토그램" class="align-center" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">nbins</code>는 막대 개수다. <code class="language-plaintext highlighter-rouge">histnorm="percent"</code>를 주면 건수 대신 비율로 그린다.</p>
+
+<h2 id="색-직접-정하기">색 직접 정하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">color_discrete_sequence</code>는 색 순서를, <code class="language-plaintext highlighter-rouge">color_discrete_map</code>은 값마다 색을 정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">line</span><span class="p">(</span>
+    <span class="n">asia3</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"year"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"lifeExp"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"country"</span><span class="p">,</span>
+    <span class="n">color_discrete_map</span><span class="o">=</span><span class="p">{</span><span class="s">"Korea, Rep."</span><span class="p">:</span> <span class="s">"#1f4e79"</span><span class="p">,</span> <span class="s">"Japan"</span><span class="p">:</span> <span class="s">"#c00000"</span><span class="p">,</span> <span class="s">"China"</span><span class="p">:</span> <span class="s">"#999999"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">([(</span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="n">t</span><span class="p">.</span><span class="n">line</span><span class="p">.</span><span class="n">color</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">fig</span><span class="p">.</span><span class="n">data</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[('China', '#999999'), ('Japan', '#c00000'), ('Korea, Rep.', '#1f4e79')]
+</code></pre></div></div>
+
+<h2 id="한글-글꼴-지정하기">한글 글꼴 지정하기</h2>
+
+<p>브라우저에서 보는 그래프는 브라우저가 가진 글꼴로 한글을 그리므로 대개 문제가 없다. <code class="language-plaintext highlighter-rouge">write_image()</code>로 저장할 때는 저장하는 컴퓨터의 글꼴을 쓴다. 그래서 글꼴을 지정해 두는 편이 안전하다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">)</span>        <span class="c1"># 나눔고딕 (리눅스)
+</span><span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"Malgun Gothic"</span><span class="p">)</span>      <span class="c1"># 맑은 고딕 (윈도우)
+</span><span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">font_family</span><span class="o">=</span><span class="s">"AppleGothic"</span><span class="p">)</span>        <span class="c1"># 맥
+</span></code></pre></div></div>
+
+<p>이 글의 그림은 나눔 글꼴이 설치된 리눅스에서 <code class="language-plaintext highlighter-rouge">font_family="NanumGothic"</code>으로 저장했고, 위 그림처럼 한글 제목과 축 이름이 제대로 나왔다. 한글 글꼴이 전혀 없는 서버라면 지정과 관계없이 네모로 나오므로 글꼴부터 설치한다(우분투는 <code class="language-plaintext highlighter-rouge">sudo apt install fonts-nanum</code>).</p>
+
+<h2 id="html로-저장하기-write_html">HTML로 저장하기 (write_html)</h2>
+
+<p>HTML로 저장하면 받는 사람이 파이썬 없이 브라우저에서 확대, 이동, 마우스 오버를 그대로 쓸 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">d2007</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"gdpPercap"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"lifeExp"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"continent"</span><span class="p">,</span> <span class="n">hover_name</span><span class="o">=</span><span class="s">"country"</span><span class="p">,</span> <span class="n">log_x</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">.</span><span class="n">write_html</span><span class="p">(</span><span class="s">"scatter_full.html"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_html</span><span class="p">(</span><span class="s">"scatter_cdn.html"</span><span class="p">,</span> <span class="n">include_plotlyjs</span><span class="o">=</span><span class="s">"cdn"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"scatter_full.html"</span><span class="p">,</span> <span class="s">"scatter_cdn.html"</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1024</span><span class="si">:</span><span class="p">,.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s"> KB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>scatter_full.html 4,717 KB
+scatter_cdn.html 14 KB
+</code></pre></div></div>
+
+<p>기본값은 plotly.js 라이브러리 전체를 파일에 넣어서 수 MB가 된다. 대신 인터넷이 없어도 열린다. <code class="language-plaintext highlighter-rouge">include_plotlyjs="cdn"</code>은 라이브러리를 인터넷에서 받아 오게 해서 파일이 작다. 사내망처럼 인터넷이 막힌 곳에 보낼 파일은 기본값으로 저장한다.</p>
+
+<h2 id="이미지로-저장하기-write_image-kaleido">이미지로 저장하기 (write_image, kaleido)</h2>
+
+<p><code class="language-plaintext highlighter-rouge">write_image()</code>는 kaleido 패키지가 크롬을 화면 없이(헤드리스) 띄워 그래프를 그린 뒤 이미지로 찍는 방식이다. kaleido 1.0부터는 크롬이 패키지에 들어 있지 않아서, 컴퓨터에 설치된 크롬이나 크로미움을 찾아 쓴다. 이 글은 크로미움이 설치된 리눅스에서 실행했고 별도 설정 없이 저장됐다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">import</span> <span class="nn">kaleido</span>
+
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"scatter.webp"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"scatter_2x.png"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"scatter.svg"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">write_image</span><span class="p">(</span><span class="s">"scatter.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">time</span><span class="p">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="n">f</span><span class="si">}</span><span class="s">초"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"scatter.webp"</span><span class="p">,</span> <span class="s">"scatter_2x.png"</span><span class="p">,</span> <span class="s">"scatter.svg"</span><span class="p">,</span> <span class="s">"scatter.pdf"</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1024</span><span class="si">:</span><span class="p">,.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s"> KB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.8초
+scatter.webp 15 KB
+scatter_2x.png 129 KB
+scatter.svg 39 KB
+scatter.pdf 15 KB
+</code></pre></div></div>
+
+<p>네 파일을 저장하는 데 10초 남짓 걸렸다. 크롬을 띄워 그리는 방식이라 HTML 저장보다 훨씬 느리다. 그림 수십 장을 만들 때는 이 시간을 감안한다.</p>
+
+<ul>
+  <li>파일 확장자로 형식이 정해진다. PNG, JPEG, WebP, SVG, PDF를 쓸 수 있다.</li>
+  <li><code class="language-plaintext highlighter-rouge">width</code>, <code class="language-plaintext highlighter-rouge">height</code>는 픽셀 크기, <code class="language-plaintext highlighter-rouge">scale=2</code>는 같은 배치로 해상도만 두 배로 만든다.</li>
+  <li>보고서나 PPT에 넣을 그림은 PNG(<code class="language-plaintext highlighter-rouge">scale=2</code>), 문서 인쇄용은 SVG나 PDF가 깔끔하다.</li>
+</ul>
+
+<p>크롬이 없는 컴퓨터에서는 다음 중 하나로 받는다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>plotly_get_chrome
+</code></pre></div></div>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly.io</span> <span class="k">as</span> <span class="n">pio</span>
+<span class="n">pio</span><span class="p">.</span><span class="n">get_chrome</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="잘-안-될-때">잘 안 될 때</h2>
+
+<h3 id="write_image에서-크롬을-못-찾는다는-오류">write_image에서 크롬을 못 찾는다는 오류</h3>
+
+<p>kaleido 1.0 이상은 크롬이 필요하다. 위의 <code class="language-plaintext highlighter-rouge">plotly_get_chrome</code>으로 받거나 크롬을 설치한다. 예전 글에 나오는 <code class="language-plaintext highlighter-rouge">kaleido==0.2.1</code> 고정이나 <code class="language-plaintext highlighter-rouge">orca</code> 설정은 지금 plotly에서는 쓰지 않는다.</p>
+
+<h3 id="figshow를-했는데-아무것도-안-나온다">fig.show()를 했는데 아무것도 안 나온다</h3>
+
+<p>주피터가 아닌 일반 스크립트에서는 <code class="language-plaintext highlighter-rouge">fig.show()</code>가 기본 브라우저를 연다. 서버처럼 브라우저가 없는 곳이면 <code class="language-plaintext highlighter-rouge">write_html()</code>로 저장해서 내려받아 연다. VS Code 노트북에서 빈 칸이 나오면 <code class="language-plaintext highlighter-rouge">import plotly.io as pio; pio.renderers.default = "notebook"</code>을 시도한다.</p>
+
+<h3 id="숫자-열인데-색이-그룹으로-안-나뉜다">숫자 열인데 색이 그룹으로 안 나뉜다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">color</code>에 숫자 열을 주면 연속 색상(그라데이션)이 된다. 그룹으로 나누려면 <code class="language-plaintext highlighter-rouge">astype(str)</code>로 문자열로 바꾼다.</p>
+
+<h3 id="선이-지그재그로-엉킨다">선이 지그재그로 엉킨다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">px.line()</code>은 데이터 순서대로 점을 잇는다. x 열 기준으로 <code class="language-plaintext highlighter-rouge">df.sort_values("year")</code>처럼 먼저 정렬한다.</p>
+
+<h2 id="plotly-express와-graph-objects">Plotly Express와 Graph Objects</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Plotly Express (<code class="language-plaintext highlighter-rouge">px</code>)</th>
+      <th>Graph Objects (<code class="language-plaintext highlighter-rouge">go</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>코드 양</td>
+      <td>한 줄</td>
+      <td>길다</td>
+    </tr>
+    <tr>
+      <td>입력</td>
+      <td>데이터프레임 + 열 이름</td>
+      <td>리스트, 배열을 직접</td>
+    </tr>
+    <tr>
+      <td>용도</td>
+      <td>대부분의 탐색, 보고서</td>
+      <td>특수한 그래프, 세세한 조정</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">px</code>로 만든 <code class="language-plaintext highlighter-rouge">fig</code>도 <code class="language-plaintext highlighter-rouge">go.Figure</code>라서 <code class="language-plaintext highlighter-rouge">fig.add_trace(go.Scatter(...))</code>처럼 섞어 쓸 수 있다. Graph Objects로 선 그래프를 그리는 예는 <a href="/python/plotly_03/">Plotly 선 그래프 그리기</a>에, 처음 plotly를 다룬 글은 <a href="/python/python_plotly/">플로틀리 기본 사용법</a>에 있다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>Plotly Express는 plotly와 무엇이 다른가?</h3>
+<p>Plotly Express(<code class="language-plaintext highlighter-rouge">plotly.express</code>, 보통 <code class="language-plaintext highlighter-rouge">px</code>)는 plotly에 들어 있는 간편 함수 모음이다. 데이터프레임과 열 이름만 넘기면 <code class="language-plaintext highlighter-rouge">px.line(df, x="year", y="value")</code>처럼 한 줄로 그래프가 나온다. 세밀한 조정은 결과로 받은 <code class="language-plaintext highlighter-rouge">fig</code>에 <code class="language-plaintext highlighter-rouge">update_layout()</code> 등으로 한다.</p>
+
+
+<h3>plotly 그래프를 이미지(PNG)로 저장하려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">pip install kaleido</code> 후 <code class="language-plaintext highlighter-rouge">fig.write_image("chart.png")</code>를 쓴다. kaleido 1.0부터는 크롬이 들어 있지 않아서 컴퓨터에 크롬이나 크로미움이 있어야 하고, 없으면 <code class="language-plaintext highlighter-rouge">plotly_get_chrome</code> 명령으로 받는다.</p>
+
+
+<h3>plotly 그래프를 HTML 파일로 저장하려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">fig.write_html("chart.html")</code>을 쓴다. 기본은 plotly.js 전체가 파일에 들어가 수 MB가 되고, <code class="language-plaintext highlighter-rouge">include_plotlyjs="cdn"</code>을 주면 수 KB로 줄어드는 대신 열 때 인터넷이 필요하다.</p>
+
+
+<h3>plotly에서 한글이 깨지면 어떻게 하나?</h3>
+<p>브라우저에서 보는 그래프는 보통 깨지지 않는다. <code class="language-plaintext highlighter-rouge">write_image</code>로 저장할 때 깨지면 그 컴퓨터에 한글 글꼴이 없는 것이니 나눔고딕 등을 설치하고 <code class="language-plaintext highlighter-rouge">fig.update_layout(font_family="NanumGothic")</code>으로 지정한다.</p>
+
+
+<h3>plotly 그래프 색을 그룹별로 나누려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">color="열 이름"</code>을 주면 그 열의 값마다 색이 달라지고 범례가 생긴다. 색 순서는 <code class="language-plaintext highlighter-rouge">color_discrete_sequence</code>, 값별 색은 <code class="language-plaintext highlighter-rouge">color_discrete_map</code>으로 정한다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://plotly.com/python/plotly-express/">https://plotly.com/python/plotly-express/</a></li>
+<li><a href="https://plotly.com/python/static-image-export/">https://plotly.com/python/static-image-export/</a></li>
+<li><a href="https://plotly.com/python/interactive-html-export/">https://plotly.com/python/interactive-html-export/</a></li>
+<li><a href="https://plotly.com/python-api-reference/plotly.express.html">https://plotly.com/python-api-reference/plotly.express.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#plotly" class="page__taxonomy-item" rel="tag">Plotly</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python+plotly+%EC%82%AC%EC%9A%A9%EB%B2%95+-+Plotly+Express%EB%A1%9C+%EC%84%A0%2C+%EB%A7%89%EB%8C%80%2C+%EC%82%B0%EC%A0%90%EB%8F%84%2C+%ED%9E%88%EC%8A%A4%ED%86%A0%EA%B7%B8%EB%9E%A8+%EA%B7%B8%EB%A6%AC%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fplotly-express%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fplotly-express%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fplotly-express%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/fama-french-3-factor/" class="pagination--pager" title="파마-프렌치 3요인 모형 쉽게 이해하기 - 작은 회사, 싼 회사가 더 벌었을까 (파이썬 확인)
+">이전</a>
+    
+    
+      <a href="/ml/llama-cpp-python/" class="pagination--pager" title="llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/plotly-express/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/plotly-express"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

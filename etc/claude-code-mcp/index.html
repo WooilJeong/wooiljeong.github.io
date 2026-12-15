@@ -1,0 +1,1009 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리 - 정우일 블로그</title>
+<meta name="description" content="Claude Code에 MCP 서버를 연결하는 claude mcp add 명령의 사용법(stdio, http), 범위 local, project, user와 .mcp.json 파일, 환경 변수 넘기기, 파이썬으로 만든 서버를 연결하는 예, 서버가 안 뜰 때 확인할 것을 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리">
+<meta property="og:url" content="https://wooiljeong.github.io/etc/claude-code-mcp/">
+
+
+  <meta property="og:description" content="Claude Code에 MCP 서버를 연결하는 claude mcp add 명령의 사용법(stdio, http), 범위 local, project, user와 .mcp.json 파일, 환경 변수 넘기기, 파이썬으로 만든 서버를 연결하는 예, 서버가 안 뜰 때 확인할 것을 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-26T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/etc/claude-code-mcp/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/etc/claude-code-mcp/"},
+    "headline": "Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리",
+    "description": "Claude Code에 MCP 서버를 연결하는 claude mcp add 명령의 사용법(stdio, http), 범위 local, project, user와 .mcp.json 파일, 환경 변수 넘기기, 파이썬으로 만든 서버를 연결하는 예, 서버가 안 뜰 때 확인할 것을 정리했다.",
+    
+    "datePublished": "2026-11-26T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Claude Code에 MCP 서버를 추가하는 명령은?", "acceptedAnswer": {"@type": "Answer", "text": "내 컴퓨터에서 도는 서버는 claude mcp add 이름 -- 실행명령 인자, 원격 서버는 claude mcp add --transport http 이름 URL이다. 옵션은 서버 이름 앞에 쓰고, -- 뒤에는 서버를 실행할 명령만 쓴다."}},
+      {"@type": "Question", "name": "MCP 서버 설정은 어디에 저장되나?", "acceptedAnswer": {"@type": "Answer", "text": "범위(scope)에 따라 다르다. 기본값인 local과 user는 ~/.claude.json에, project는 프로젝트 루트의 .mcp.json에 저장된다. project 범위는 git으로 팀과 공유할 수 있다."}},
+      {"@type": "Question", "name": ".mcp.json에 API 키를 넣어도 되나?", "acceptedAnswer": {"@type": "Answer", "text": "넣지 않는다. .mcp.json은 팀과 공유하는 파일이다. \"env\": {\"API_KEY\": \"${API_KEY}\"}처럼 환경 변수를 가리키게 적고 실제 값은 각자의 환경 변수로 둔다."}},
+      {"@type": "Question", "name": "claude mcp list에 Pending approval이 뜬다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": ".mcp.json에 적힌 project 범위 서버는 보안 때문에 처음 한 번 승인을 받아야 연결된다. claude를 대화형으로 실행하면 승인 창이 뜬다. 승인 선택을 되돌리려면 claude mcp reset-project-choices를 실행한다."}},
+      {"@type": "Question", "name": "MCP 서버가 연결되지 않을 때는 무엇부터 보나?", "acceptedAnswer": {"@type": "Answer", "text": "먼저 등록한 명령을 터미널에서 그대로 실행해 오류가 나는지 본다. 경로는 절대 경로로 적고, 가상환경의 파이썬을 직접 가리키게 한다. 서버가 늦게 뜨면 MCP_TIMEOUT 환경 변수로 시작 대기 시간을 늘린다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "etc", "item": "https://wooiljeong.github.io/etc/"},
+      {"@type": "ListItem", "position": 3, "name": "Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리">
+    <meta itemprop="description" content="Claude Code에 MCP 서버를 연결하려면 터미널에서 claude mcp add 명령을 쓴다. 내 컴퓨터에서 도는 서버는 claude mcp add 이름 -- 실행명령, 원격 서버는 claude mcp add --transport http 이름 URL이다. 연결하면 대화 중에 Claude가 그 서버의 도구를 골라 쓴다. MCP가 무엇인지는 MCP 뜻과 구조에, 이 글에서 연결할 파이썬 서버는 파이썬으로 MCP 서버 만들기에 정리했다.">
+    <meta itemprop="datePublished" content="November 26, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#claude-mcp-명령-살펴보기">claude mcp 명령 살펴보기</a></li>
+  <li><a href="#내-컴퓨터의-서버-추가하기-stdio">내 컴퓨터의 서버 추가하기 (stdio)</a>
+    <ul>
+      <li><a href="#환경-변수-넘기기">환경 변수 넘기기</a></li>
+    </ul>
+  </li>
+  <li><a href="#원격-서버-추가하기-http">원격 서버 추가하기 (HTTP)</a></li>
+  <li><a href="#범위scope-local-project-user">범위(scope): local, project, user</a></li>
+  <li><a href="#mcpjson-파일-형식">.mcp.json 파일 형식</a>
+    <ul>
+      <li><a href="#비밀-값은-환경-변수로">비밀 값은 환경 변수로</a></li>
+      <li><a href="#처음에는-승인이-필요하다">처음에는 승인이 필요하다</a></li>
+    </ul>
+  </li>
+  <li><a href="#파이썬-mcp-서버-연결하기">파이썬 MCP 서버 연결하기</a>
+    <ul>
+      <li><a href="#가상환경의-파이썬으로-등록하기">가상환경의 파이썬으로 등록하기</a></li>
+      <li><a href="#연결-확인하기">연결 확인하기</a></li>
+      <li><a href="#수정하고-삭제하기">수정하고 삭제하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#mcp-서버가-연결되지-않을-때">MCP 서버가 연결되지 않을 때</a>
+    <ul>
+      <li><a href="#1-등록한-명령을-터미널에서-직접-실행한다">1. 등록한 명령을 터미널에서 직접 실행한다</a></li>
+      <li><a href="#2-상대-경로와-작업-폴더를-확인한다">2. 상대 경로와 작업 폴더를 확인한다</a></li>
+      <li><a href="#3-디버그-기록을-본다">3. 디버그 기록을 본다</a></li>
+      <li><a href="#4-시간-제한을-늘린다">4. 시간 제한을 늘린다</a></li>
+      <li><a href="#5-승인-대기-신뢰하지-않은-폴더">5. 승인 대기, 신뢰하지 않은 폴더</a></li>
+    </ul>
+  </li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>Claude Code에 MCP 서버를 연결하려면 터미널에서 <code class="language-plaintext highlighter-rouge">claude mcp add</code> 명령을 쓴다. 내 컴퓨터에서 도는 서버는 <code class="language-plaintext highlighter-rouge">claude mcp add 이름 -- 실행명령</code>, 원격 서버는 <code class="language-plaintext highlighter-rouge">claude mcp add --transport http 이름 URL</code>이다. 연결하면 대화 중에 Claude가 그 서버의 도구를 골라 쓴다. MCP가 무엇인지는 <a href="/etc/mcp-meaning/">MCP 뜻과 구조</a>에, 이 글에서 연결할 파이썬 서버는 <a href="/python/mcp-server-python/">파이썬으로 MCP 서버 만들기</a>에 정리했다.</p>
+
+<p>이 글의 명령은 macOS의 Claude Code 2.1.337에서 확인했고, 명령 아래의 결과는 실제 출력이다. 설정 파일 형식과 범위는 공식 문서를 기준으로 적었다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>할 일</th>
+      <th>명령</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>내 컴퓨터의 서버(stdio) 추가</td>
+      <td><code class="language-plaintext highlighter-rouge">claude mcp add 이름 -- 명령 인자...</code></td>
+    </tr>
+    <tr>
+      <td>원격 서버(HTTP) 추가</td>
+      <td><code class="language-plaintext highlighter-rouge">claude mcp add --transport http 이름 URL</code></td>
+    </tr>
+    <tr>
+      <td>환경 변수 넘기기</td>
+      <td><code class="language-plaintext highlighter-rouge">claude mcp add --env KEY=값 --transport stdio 이름 -- 명령</code></td>
+    </tr>
+    <tr>
+      <td>팀과 공유(.mcp.json에 저장)</td>
+      <td><code class="language-plaintext highlighter-rouge">--scope project</code></td>
+    </tr>
+    <tr>
+      <td>모든 프로젝트에서 쓰기</td>
+      <td><code class="language-plaintext highlighter-rouge">--scope user</code></td>
+    </tr>
+    <tr>
+      <td>목록, 상태 보기</td>
+      <td><code class="language-plaintext highlighter-rouge">claude mcp list</code>, <code class="language-plaintext highlighter-rouge">claude mcp get 이름</code></td>
+    </tr>
+    <tr>
+      <td>삭제</td>
+      <td><code class="language-plaintext highlighter-rouge">claude mcp remove 이름</code></td>
+    </tr>
+    <tr>
+      <td>대화 중 상태 보기</td>
+      <td><code class="language-plaintext highlighter-rouge">/mcp</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="claude-mcp-명령-살펴보기">claude mcp 명령 살펴보기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">claude mcp --help</code>로 하위 명령을 본다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp <span class="nt">--help</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usage: claude mcp [options] [command]
+
+Configure and manage MCP servers
+
+Options:
+  -h, --help                            Display help for command
+
+Commands:
+  add [options] &lt;name&gt; &lt;commandOrUrl&gt; [args...]
+      Add an MCP server
+  add-from-claude-desktop [options]     Import MCP servers from Claude Desktop
+                                        (Mac and WSL only)
+  add-json [options] &lt;name&gt; &lt;json&gt;      Add an MCP server (stdio, SSE, HTTP, or
+                                        WebSocket) with a JSON string, or - to
+                                        read it from stdin
+  get &lt;name&gt;                            Get details about an MCP server.
+                                        ...
+  list                                  List configured MCP servers.
+                                        ...
+  login [options] &lt;name&gt;                Authenticate with an MCP server (HTTP,
+                                        SSE, or claude.ai connector)
+  logout &lt;name&gt;                         Clear stored OAuth credentials for an
+                                        MCP server
+  remove [options] &lt;name&gt;               Remove an MCP server
+  reset-project-choices                 Reset all approved and rejected
+                                        project-scoped (.mcp.json) servers
+                                        within this project
+  serve [options]                       Start the Claude Code MCP server
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">get</code>과 <code class="language-plaintext highlighter-rouge">list</code>의 긴 설명은 <code class="language-plaintext highlighter-rouge">...</code>로 줄였다. 가장 많이 쓰는 <code class="language-plaintext highlighter-rouge">add</code>의 옵션은 다음과 같다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add <span class="nt">--help</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Options:
+  --callback-port &lt;port&gt;       Fixed port for OAuth callback (for servers
+                               requiring pre-registered redirect URIs)
+  --client-id &lt;clientId&gt;       OAuth client ID for HTTP/SSE servers
+  --client-secret              Prompt for OAuth client secret (or set
+                               MCP_CLIENT_SECRET env var)
+  -e, --env &lt;env...&gt;           Set environment variables (e.g. -e KEY=value)
+  -H, --header &lt;header...&gt;     Set headers for HTTP/SSE servers, repeat for more
+                               (e.g. -H "X-Api-Key: abc123")
+  -h, --help                   Display help for command
+  -s, --scope &lt;scope&gt;          Configuration scope (local, user, or project)
+                               (default: "local")
+  -t, --transport &lt;transport&gt;  Transport type (stdio, sse, http). Defaults to
+                               stdio.
+  --web                        Add the server to claude.ai as a connector, not
+                               to your Claude Code config (needs a claude.ai
+                               sign-in on a paid plan)
+</code></pre></div></div>
+
+<p>전송 방식(<code class="language-plaintext highlighter-rouge">--transport</code>)을 적지 않으면 stdio, 범위(<code class="language-plaintext highlighter-rouge">--scope</code>)를 적지 않으면 local이다.</p>
+
+<h2 id="내-컴퓨터의-서버-추가하기-stdio">내 컴퓨터의 서버 추가하기 (stdio)</h2>
+
+<p>내 컴퓨터에서 프로그램으로 실행하는 서버는 stdio 방식이다. Claude Code가 서버를 자식 프로세스로 띄우고 표준 입력, 출력으로 메시지를 주고받는다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add <span class="o">[</span>옵션] &lt;이름&gt; <span class="nt">--</span> &lt;명령&gt; <span class="o">[</span>인자...]
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--</code>(대시 두 개)가 중요하다. <code class="language-plaintext highlighter-rouge">--</code> 앞은 Claude Code의 옵션이고, 뒤는 서버를 실행하는 명령과 인자다. <code class="language-plaintext highlighter-rouge">--</code> 뒤의 내용은 손대지 않고 그대로 서버 명령에 넘어간다. <code class="language-plaintext highlighter-rouge">--</code>가 없으면 서버 명령의 <code class="language-plaintext highlighter-rouge">--port</code> 같은 옵션을 Claude Code가 자기 옵션으로 읽으려 한다.</p>
+
+<h3 id="환경-변수-넘기기">환경 변수 넘기기</h3>
+
+<p>서버에 API 키 같은 값을 넘길 때는 <code class="language-plaintext highlighter-rouge">--env</code>(줄여서 <code class="language-plaintext highlighter-rouge">-e</code>)를 쓴다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add <span class="nt">--env</span> <span class="nv">DATA_GO_KR_KEY</span><span class="o">=</span>내키 <span class="nt">--transport</span> stdio public-data <span class="nt">--</span> python /절대경로/server.py
+</code></pre></div></div>
+
+<p>공식 문서에 따르면 <code class="language-plaintext highlighter-rouge">--env</code>는 <code class="language-plaintext highlighter-rouge">KEY=값</code>을 여러 개 받을 수 있어서, 바로 뒤에 서버 이름이 오면 그것도 <code class="language-plaintext highlighter-rouge">KEY=값</code>으로 읽으려다 거부한다. 위처럼 <code class="language-plaintext highlighter-rouge">--env</code>와 서버 이름 사이에 <code class="language-plaintext highlighter-rouge">--transport stdio</code> 같은 다른 옵션을 하나 끼워 둔다.</p>
+
+<h2 id="원격-서버-추가하기-http">원격 서버 추가하기 (HTTP)</h2>
+
+<p>인터넷 너머에서 도는 서버는 Streamable HTTP 방식으로 연결한다. <code class="language-plaintext highlighter-rouge">--transport http</code>를 붙이고 서버 이름 다음에 URL을 쓴다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add <span class="nt">--transport</span> http 이름 https://example.com/mcp
+</code></pre></div></div>
+
+<p>인증 헤더가 필요하면 <code class="language-plaintext highlighter-rouge">--header</code>(<code class="language-plaintext highlighter-rouge">-H</code>)를 붙인다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add <span class="nt">--transport</span> http my-api https://example.com/mcp <span class="nt">--header</span> <span class="s2">"Authorization: Bearer 토큰"</span>
+</code></pre></div></div>
+
+<p>OAuth 로그인이 필요한 서버는 추가한 다음 대화 중에 <code class="language-plaintext highlighter-rouge">/mcp</code>에서 로그인한다. 예전 방식인 SSE(<code class="language-plaintext highlighter-rouge">--transport sse</code>)는 사용 중단 예정이라, 서버가 HTTP를 지원하면 HTTP를 쓰라고 공식 문서가 안내한다.</p>
+
+<h2 id="범위scope-local-project-user">범위(scope): local, project, user</h2>
+
+<p>같은 서버를 어디에 저장하고 누구와 쓸지 정하는 것이 범위다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>범위</th>
+      <th>어디서 쓰나</th>
+      <th>팀과 공유</th>
+      <th>저장 위치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">local</code> (기본값)</td>
+      <td>지금 프로젝트에서만</td>
+      <td>아니요</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.claude.json</code> (프로젝트 경로 아래)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">project</code></td>
+      <td>지금 프로젝트에서만</td>
+      <td>예, git으로</td>
+      <td>프로젝트 루트의 <code class="language-plaintext highlighter-rouge">.mcp.json</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">user</code></td>
+      <td>내 모든 프로젝트</td>
+      <td>아니요</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.claude.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add <span class="nt">--scope</span> user 이름 <span class="nt">--</span> 명령          <span class="c"># 모든 프로젝트에서</span>
+claude mcp add <span class="nt">--scope</span> project 이름 <span class="nt">--</span> 명령       <span class="c"># .mcp.json에 저장</span>
+</code></pre></div></div>
+
+<p>같은 이름의 서버가 여러 범위에 있으면 local, project, user 순으로 앞선 것 하나만 쓴다. 항목이 섞이지 않고 우선하는 쪽의 설정 전체가 쓰인다.</p>
+
+<h2 id="mcpjson-파일-형식">.mcp.json 파일 형식</h2>
+
+<p><code class="language-plaintext highlighter-rouge">--scope project</code>로 추가하면 Claude Code가 프로젝트 루트에 <code class="language-plaintext highlighter-rouge">.mcp.json</code>을 만들거나 고친다. 직접 써도 된다. 서버마다 <code class="language-plaintext highlighter-rouge">mcpServers</code> 아래에 이름을 키로 적는다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"excel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/Users/me/work/mcp-excel/.venv/bin/python"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/Users/me/work/mcp-excel/excel_server.py"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"shared-api"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://example.com/mcp"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="비밀-값은-환경-변수로">비밀 값은 환경 변수로</h3>
+
+<p><code class="language-plaintext highlighter-rouge">.mcp.json</code>은 git으로 공유하는 파일이라 API 키를 그대로 적으면 안 된다. <code class="language-plaintext highlighter-rouge">command</code>, <code class="language-plaintext highlighter-rouge">args</code>, <code class="language-plaintext highlighter-rouge">env</code>, <code class="language-plaintext highlighter-rouge">url</code>, <code class="language-plaintext highlighter-rouge">headers</code> 값에는 환경 변수를 넣을 수 있다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">${VAR}</code>: 환경 변수 <code class="language-plaintext highlighter-rouge">VAR</code>의 값</li>
+  <li><code class="language-plaintext highlighter-rouge">${VAR:-기본값}</code>: <code class="language-plaintext highlighter-rouge">VAR</code>가 있으면 그 값, 없으면 기본값</li>
+</ul>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"public-data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"${PUBLIC_DATA_DIR}/.venv/bin/python"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"${PUBLIC_DATA_DIR}/server.py"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"DATA_GO_KR_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"${DATA_GO_KR_KEY}"</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>이렇게 두면 팀원마다 <code class="language-plaintext highlighter-rouge">PUBLIC_DATA_DIR</code>(서버 폴더)와 <code class="language-plaintext highlighter-rouge">DATA_GO_KR_KEY</code>(공공데이터 인증키)를 자기 환경 변수로 정해 두고 같은 파일을 쓴다.</p>
+
+<h3 id="처음에는-승인이-필요하다">처음에는 승인이 필요하다</h3>
+
+<p>남이 커밋한 <code class="language-plaintext highlighter-rouge">.mcp.json</code>의 서버가 몰래 실행되지 않도록, Claude Code는 project 범위 서버를 쓰기 전에 대화형 세션에서 승인을 묻는다. 승인하기 전에는 <code class="language-plaintext highlighter-rouge">claude mcp list</code>에 <code class="language-plaintext highlighter-rouge">⏸ Pending approval</code>로 나온다. 승인, 거부한 선택을 처음으로 되돌리려면 다음을 실행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp reset-project-choices
+</code></pre></div></div>
+
+<h2 id="파이썬-mcp-서버-연결하기">파이썬 MCP 서버 연결하기</h2>
+
+<p><a href="/python/mcp-server-python/">파이썬으로 MCP 서버 만들기</a>에서 만든 <code class="language-plaintext highlighter-rouge">excel_server.py</code>(엑셀, CSV 요약 도구 3개)를 연결해 본다. 폴더 구조는 다음과 같다고 하자.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/Users/me/work/mcp-excel/
+├── .venv/              # mcp, pandas, openpyxl을 설치한 가상환경
+├── excel_server.py
+└── data/sales.xlsx
+</code></pre></div></div>
+
+<h3 id="가상환경의-파이썬으로-등록하기">가상환경의 파이썬으로 등록하기</h3>
+
+<p>서버를 띄우는 파이썬은 <code class="language-plaintext highlighter-rouge">mcp</code>, <code class="language-plaintext highlighter-rouge">pandas</code>를 설치한 가상환경의 파이썬이어야 한다. 그냥 <code class="language-plaintext highlighter-rouge">python</code>이라고 쓰면 시스템 파이썬이 잡혀 <code class="language-plaintext highlighter-rouge">ModuleNotFoundError</code>로 서버가 뜨지 않을 수 있다. 경로는 모두 절대 경로로 쓴다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add excel <span class="nt">--</span> /Users/me/work/mcp-excel/.venv/bin/python /Users/me/work/mcp-excel/excel_server.py
+</code></pre></div></div>
+
+<p>윈도우라면 가상환경의 파이썬이 <code class="language-plaintext highlighter-rouge">.venv\Scripts\python.exe</code>에 있다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add excel <span class="nt">--</span> C:<span class="se">\w</span>ork<span class="se">\m</span>cp-excel<span class="se">\.</span>venv<span class="se">\S</span>cripts<span class="se">\p</span>ython.exe C:<span class="se">\w</span>ork<span class="se">\m</span>cp-excel<span class="se">\e</span>xcel_server.py
+</code></pre></div></div>
+
+<p>uv로 만든 프로젝트라면 <code class="language-plaintext highlighter-rouge">uv run --directory</code>로 프로젝트 폴더를 지정해 실행할 수 있다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp add excel <span class="nt">--</span> uv run <span class="nt">--directory</span> /Users/me/work/mcp-excel python excel_server.py
+</code></pre></div></div>
+
+<p>팀과 함께 쓰려면 <code class="language-plaintext highlighter-rouge">--scope project</code>를 붙이거나 위의 <code class="language-plaintext highlighter-rouge">.mcp.json</code> 예시처럼 직접 적는다. 이때 내 컴퓨터에만 있는 절대 경로가 들어가지 않게, 경로 부분을 환경 변수로 바꿔 두면 좋다.</p>
+
+<h3 id="연결-확인하기">연결 확인하기</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp list
+claude mcp get excel
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">list</code>와 <code class="language-plaintext highlighter-rouge">get</code>은 설정을 보여 주면서 서버에 실제로 연결해 상태를 점검한다. 대화 중에는 <code class="language-plaintext highlighter-rouge">/mcp</code>를 입력하면 연결 상태와 서버가 내준 도구 목록을 볼 수 있다. 도구는 <code class="language-plaintext highlighter-rouge">mcp__excel__summarize_table</code>처럼 <code class="language-plaintext highlighter-rouge">mcp__서버이름__도구이름</code> 형식의 이름으로 Claude에게 전달된다.</p>
+
+<p>이제 대화에서 이렇게 요청하면 Claude가 <code class="language-plaintext highlighter-rouge">summarize_table</code>, <code class="language-plaintext highlighter-rouge">group_sum</code> 도구를 골라 부른다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/Users/me/work/mcp-excel/data/sales.xlsx 파일의 매출 시트를 요약하고, 지점별 매출 합계가 큰 순서로 알려 줘
+</code></pre></div></div>
+
+<p>MCP 도구도 다른 도구처럼 권한 확인을 거친다. 처음 부를 때 승인을 묻는다면 무엇을 어떤 인자로 부르는지 읽고 승인한다.</p>
+
+<h3 id="수정하고-삭제하기">수정하고 삭제하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">claude mcp add</code>에는 고치는 명령이 없다. 지우고 다시 추가한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude mcp remove excel
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">remove</code>에 <code class="language-plaintext highlighter-rouge">--scope</code>를 주지 않으면 그 이름이 있는 범위에서 찾아 지운다. 대화 중에 잠시 끄거나 다시 연결하려면 <code class="language-plaintext highlighter-rouge">/mcp disable excel</code>, <code class="language-plaintext highlighter-rouge">/mcp enable excel</code>, <code class="language-plaintext highlighter-rouge">/mcp reconnect excel</code>을 쓴다.</p>
+
+<h2 id="mcp-서버가-연결되지-않을-때">MCP 서버가 연결되지 않을 때</h2>
+
+<h3 id="1-등록한-명령을-터미널에서-직접-실행한다">1. 등록한 명령을 터미널에서 직접 실행한다</h3>
+
+<p>가장 먼저 할 일이다. <code class="language-plaintext highlighter-rouge">--</code> 뒤에 적은 명령을 그대로 복사해 터미널에서 실행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/Users/me/work/mcp-excel/.venv/bin/python /Users/me/work/mcp-excel/excel_server.py
+</code></pre></div></div>
+
+<p>stdio 서버는 정상이라면 아무것도 출력하지 않고 입력을 기다린다(<code class="language-plaintext highlighter-rouge">Ctrl+C</code>로 끈다). 바로 오류를 내고 끝난다면 그 오류가 원인이다. <code class="language-plaintext highlighter-rouge">ModuleNotFoundError</code>면 파이썬 경로가, <code class="language-plaintext highlighter-rouge">No such file</code>이면 파일 경로가 틀린 것이다.</p>
+
+<h3 id="2-상대-경로와-작업-폴더를-확인한다">2. 상대 경로와 작업 폴더를 확인한다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">python excel_server.py</code>처럼 상대 경로로 등록하면, Claude Code를 다른 폴더에서 실행했을 때 파일을 찾지 못한다. 명령, 서버 파일, 서버가 읽을 데이터 파일 모두 절대 경로로 쓴다.</p>
+
+<h3 id="3-디버그-기록을-본다">3. 디버그 기록을 본다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">--debug</code>에 <code class="language-plaintext highlighter-rouge">mcp</code>를 주면 MCP 관련 기록만 걸러 볼 수 있다. 기록을 파일로 남기려면 <code class="language-plaintext highlighter-rouge">--debug-file 경로</code>를 쓴다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>claude <span class="nt">--debug</span><span class="o">=</span>mcp
+</code></pre></div></div>
+
+<p>서버 코드 안에서 <code class="language-plaintext highlighter-rouge">print()</code>를 쓰면 stdio 통로가 깨질 수 있다. 서버 쪽 기록은 <code class="language-plaintext highlighter-rouge">logging</code>으로 표준 오류(stderr)에 남긴다.</p>
+
+<h3 id="4-시간-제한을-늘린다">4. 시간 제한을 늘린다</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>설정</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>서버가 뜨는 데 오래 걸린다</td>
+      <td><code class="language-plaintext highlighter-rouge">MCP_TIMEOUT=10000 claude</code> (서버 시작 대기, 밀리초)</td>
+    </tr>
+    <tr>
+      <td>도구 실행이 오래 걸린다</td>
+      <td>환경 변수 <code class="language-plaintext highlighter-rouge">MCP_TOOL_TIMEOUT</code>, 또는 <code class="language-plaintext highlighter-rouge">.mcp.json</code>의 서버 항목에 <code class="language-plaintext highlighter-rouge">"timeout": 600000</code></td>
+    </tr>
+    <tr>
+      <td>도구 결과가 너무 길다</td>
+      <td>환경 변수 <code class="language-plaintext highlighter-rouge">MAX_MCP_OUTPUT_TOKENS</code> (기본 25,000 토큰)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>엑셀 전체를 그대로 돌려주는 도구는 결과 한도에 걸리기 쉽다. 시간이나 한도를 늘리기 전에, 요약이나 상위 몇 행만 돌려주도록 도구를 고치는 것이 근본적인 해결책이다.</p>
+
+<h3 id="5-승인-대기-신뢰하지-않은-폴더">5. 승인 대기, 신뢰하지 않은 폴더</h3>
+
+<p><code class="language-plaintext highlighter-rouge">.mcp.json</code>에 적은 서버가 <code class="language-plaintext highlighter-rouge">⏸ Pending approval</code>이면 <code class="language-plaintext highlighter-rouge">claude</code>를 대화형으로 실행해 승인한다. 공식 도움말에 따르면 신뢰하지 않은 폴더에서는 user, plugin 범위 등의 stdio 서버를 띄우지 않고 <code class="language-plaintext highlighter-rouge">Not checked</code>로 표시한다. 처음 여는 폴더라면 <code class="language-plaintext highlighter-rouge">claude</code>를 실행해 폴더를 신뢰한다고 답한 뒤 다시 확인한다.</p>
+
+<h2 id="정리">정리</h2>
+
+<p><code class="language-plaintext highlighter-rouge">claude mcp add 이름 -- 명령</code>으로 내 서버를, <code class="language-plaintext highlighter-rouge">--transport http</code>로 원격 서버를 연결한다. 혼자 쓰면 기본값 local, 팀과 나누면 <code class="language-plaintext highlighter-rouge">--scope project</code>와 <code class="language-plaintext highlighter-rouge">.mcp.json</code>, 어디서나 쓰려면 <code class="language-plaintext highlighter-rouge">--scope user</code>다. 서버가 뜨지 않으면 등록한 명령을 터미널에서 직접 돌려 보는 것이 가장 빠르다.</p>
+
+<p>Claude Code 설치와 기본 사용법은 <a href="/etc/claude-code-start/">Claude Code 설치와 시작하기</a>에, 연결할 서버를 직접 만드는 방법은 <a href="/python/mcp-server-python/">파이썬으로 MCP 서버 만들기</a>에 있다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>Claude Code에 MCP 서버를 추가하는 명령은?</h3>
+<p>내 컴퓨터에서 도는 서버는 <code class="language-plaintext highlighter-rouge">claude mcp add 이름 -- 실행명령 인자</code>, 원격 서버는 <code class="language-plaintext highlighter-rouge">claude mcp add --transport http 이름 URL</code>이다. 옵션은 서버 이름 앞에 쓰고, <code class="language-plaintext highlighter-rouge">--</code> 뒤에는 서버를 실행할 명령만 쓴다.</p>
+
+
+<h3>MCP 서버 설정은 어디에 저장되나?</h3>
+<p>범위(scope)에 따라 다르다. 기본값인 local과 user는 <code class="language-plaintext highlighter-rouge">~/.claude.json</code>에, project는 프로젝트 루트의 <code class="language-plaintext highlighter-rouge">.mcp.json</code>에 저장된다. project 범위는 git으로 팀과 공유할 수 있다.</p>
+
+
+<h3>.mcp.json에 API 키를 넣어도 되나?</h3>
+<p>넣지 않는다. <code class="language-plaintext highlighter-rouge">.mcp.json</code>은 팀과 공유하는 파일이다. <code class="language-plaintext highlighter-rouge">"env": {"API_KEY": "${API_KEY}"}</code>처럼 환경 변수를 가리키게 적고 실제 값은 각자의 환경 변수로 둔다.</p>
+
+
+<h3>claude mcp list에 Pending approval이 뜬다. 왜 그런가?</h3>
+<p><code class="language-plaintext highlighter-rouge">.mcp.json</code>에 적힌 project 범위 서버는 보안 때문에 처음 한 번 승인을 받아야 연결된다. <code class="language-plaintext highlighter-rouge">claude</code>를 대화형으로 실행하면 승인 창이 뜬다. 승인 선택을 되돌리려면 <code class="language-plaintext highlighter-rouge">claude mcp reset-project-choices</code>를 실행한다.</p>
+
+
+<h3>MCP 서버가 연결되지 않을 때는 무엇부터 보나?</h3>
+<p>먼저 등록한 명령을 터미널에서 그대로 실행해 오류가 나는지 본다. 경로는 절대 경로로 적고, 가상환경의 파이썬을 직접 가리키게 한다. 서버가 늦게 뜨면 <code class="language-plaintext highlighter-rouge">MCP_TIMEOUT</code> 환경 변수로 시작 대기 시간을 늘린다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/mcp">https://code.claude.com/docs/en/mcp</a></li>
+<li><a href="https://code.claude.com/docs/en/commands">https://code.claude.com/docs/en/commands</a></li>
+<li><a href="https://code.claude.com/docs/en/cli-reference">https://code.claude.com/docs/en/cli-reference</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">https://modelcontextprotocol.io/docs/learn/architecture</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#claude" class="page__taxonomy-item" rel="tag">claude</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#etc" class="page__taxonomy-item" rel="tag">etc</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Claude+Code+MCP+%EC%84%9C%EB%B2%84+%EC%B6%94%EA%B0%80%ED%95%98%EA%B8%B0+-+claude+mcp+add+%EC%82%AC%EC%9A%A9%EB%B2%95%2C+.mcp.json%2C+%EB%B2%94%EC%9C%84%28scope%29+%EC%A0%95%EB%A6%AC%20https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fclaude-code-mcp%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fclaude-code-mcp%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fetc%2Fclaude-code-mcp%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/gradio-chatbot/" class="pagination--pager" title="Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결
+">이전</a>
+    
+    
+      <a href="/python/pdf-extract-images/" class="pagination--pager" title="PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/etc/gradio-chatbot/">Gradio 챗봇 만들기 - ChatInterface 사용법, 스트리밍, Ollama 연결</a><time datetime="2026-11-25T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/mcp-meaning/">MCP 뜻과 구조 - Model Context Protocol의 호스트, 클라이언트, 서버와 도구, 리소스, 프롬프트</a><time datetime="2026-11-08T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/etc/gradio-port-share/">Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호</a><time datetime="2026-10-24T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/claude-code-start/">Claude Code 설치와 사용법 - 시작하기, CLAUDE.md, 권한 모드, 슬래시 명령 정리</a><time datetime="2026-10-22T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/jupyter-kernel-venv-uv/">venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)</a><time datetime="2026-10-08T00:00:00+09:00">2026.10</time></li>
+        
+          <li><a href="/etc/adsense-kakao-bank/">애드센스 카카오뱅크 결제수단 등록방법 (SWIFT코드변경)</a><time datetime="2023-04-06T00:00:00+09:00">2023.04</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/etc/claude-code-mcp/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/etc/claude-code-mcp"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

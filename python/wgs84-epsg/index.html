@@ -1,0 +1,993 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174 - 정우일 블로그</title>
+<meta name="description" content="WGS84 좌표계의 뜻과 EPSG:4326, 3857, 5179, 5186, 5181, 5174가 어떻게 다른지, 좌표 숫자만 보고 좌표계를 짐작하는 법, pyproj로 WGS84 좌표 변환할 때 위도와 경도 순서 함정까지 실제 결과로 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174">
+<meta property="og:url" content="https://wooiljeong.github.io/python/wgs84-epsg/">
+
+
+  <meta property="og:description" content="WGS84 좌표계의 뜻과 EPSG:4326, 3857, 5179, 5186, 5181, 5174가 어떻게 다른지, 좌표 숫자만 보고 좌표계를 짐작하는 법, pyproj로 WGS84 좌표 변환할 때 위도와 경도 순서 함정까지 실제 결과로 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-28T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/wgs84-epsg/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/wgs84-epsg/"},
+    "headline": "WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174",
+    "description": "WGS84 좌표계의 뜻과 EPSG:4326, 3857, 5179, 5186, 5181, 5174가 어떻게 다른지, 좌표 숫자만 보고 좌표계를 짐작하는 법, pyproj로 WGS84 좌표 변환할 때 위도와 경도 순서 함정까지 실제 결과로 정리했다.",
+    
+    "datePublished": "2026-10-28T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "WGS84는 무슨 뜻인가?", "acceptedAnswer": {"@type": "Answer", "text": "World Geodetic System 1984의 줄임말로, GPS가 쓰는 지구 모양(타원체)과 기준점의 약속이다. 흔히 WGS84 좌표라고 하면 위도와 경도를 도(°)로 쓴 EPSG:4326을 뜻한다."}},
+      {"@type": "Question", "name": "EPSG:4326과 EPSG:3857은 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "4326은 위도와 경도를 도 단위로 쓰고, 3857은 같은 WGS84를 웹 지도용 평면에 펼쳐 미터 단위 x, y로 쓴다. 서울시청이 4326에서는 (126.978, 37.567), 3857에서는 (14135126, 4518367) 근처로 나온다."}},
+      {"@type": "Question", "name": "좌표가 200000, 450000 같은 숫자면 어떤 좌표계인가?", "acceptedAnswer": {"@type": "Answer", "text": "서울 근처에서 x가 20만 안팎이고 y가 45만 안팎이면 중부원점 계열인 EPSG:5181이나 EPSG:5174일 가능성이 높다. y가 55만 안팎이면 EPSG:5186, x가 95만, y가 195만 안팎이면 UTM-K인 EPSG:5179를 먼저 의심한다."}},
+      {"@type": "Question", "name": "pyproj로 변환했더니 inf가 나오거나 x, y가 뒤바뀐다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "EPSG:4326은 공식 축 순서가 위도, 경도이고 한국 TM 좌표계는 북쪽 값이 먼저다. Transformer.from_crs(4326, 5186, always_xy=True)로 만들면 언제나 경도(x), 위도(y) 순서로 넣고 받을 수 있다."}},
+      {"@type": "Question", "name": "네이버 지도와 카카오 지도는 어떤 좌표계를 쓰나?", "acceptedAnswer": {"@type": "Answer", "text": "네이버 지도 API는 EPSG:4326, EPSG:3857, NHN:2048(UTM-K)을 받는다. 카카오 로컬 API는 EPSG 번호 대신 WGS84, WTM, TM, WCONGNAMUL, CONGNAMUL 같은 이름을 쓰고 기본값은 WGS84다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174">
+    <meta itemprop="description" content="WGS84는 GPS가 쓰는 세계 공통 측지 기준이고, 흔히 “WGS84 좌표”라고 하면 위도와 경도를 도(°) 단위로 쓴 EPSG:4326을 말한다. 한국 공공데이터와 지도 서비스는 여기에 더해 미터 단위 평면 좌표인 EPSG:5179(UTM-K), 5186(중부원점 2010), 5181, 5174 등을 섞어 쓴다. 이 글은 각 코드의 뜻과 구별법, pyproj로 서로 바꿀 때 생기는 위도와 경도 순서 문제를 정리한다. 데이터프레임 전체를 바꾸는 기본 코드는 Python으로 좌표계 변환하기에 있다.">
+    <meta itemprop="datePublished" content="October 28, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#한눈에-보기">한눈에 보기</a></li>
+  <li><a href="#wgs84-뜻-좌표계와-측지계">WGS84 뜻: 좌표계와 측지계</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#epsg-코드로-좌표계-정보-확인하기">EPSG 코드로 좌표계 정보 확인하기</a></li>
+  <li><a href="#서울시청-좌표를-각-좌표계로-바꾼-결과">서울시청 좌표를 각 좌표계로 바꾼 결과</a></li>
+  <li><a href="#좌표-숫자만-보고-좌표계-짐작하는-법">좌표 숫자만 보고 좌표계 짐작하는 법</a></li>
+  <li><a href="#위도와-경도-순서-함정-always_xy">위도와 경도 순서 함정 (always_xy)</a></li>
+  <li><a href="#지도-서비스와-공공데이터가-쓰는-좌표계">지도 서비스와 공공데이터가 쓰는 좌표계</a></li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a>
+    <ul>
+      <li><a href="#변환-결과가-수백-m-어긋날-때">변환 결과가 수백 m 어긋날 때</a></li>
+      <li><a href="#변환-결과가-inf일-때">변환 결과가 inf일 때</a></li>
+      <li><a href="#많은-점을-바꿀-때-느릴-때">많은 점을 바꿀 때 느릴 때</a></li>
+    </ul>
+  </li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>WGS84는 GPS가 쓰는 세계 공통 측지 기준이고, 흔히 “WGS84 좌표”라고 하면 위도와 경도를 도(°) 단위로 쓴 EPSG:4326을 말한다. 한국 공공데이터와 지도 서비스는 여기에 더해 미터 단위 평면 좌표인 EPSG:5179(UTM-K), 5186(중부원점 2010), 5181, 5174 등을 섞어 쓴다. 이 글은 각 코드의 뜻과 구별법, pyproj로 서로 바꿀 때 생기는 위도와 경도 순서 문제를 정리한다. 데이터프레임 전체를 바꾸는 기본 코드는 <a href="/python/transform_coord/">Python으로 좌표계 변환하기</a>에 있다.</p>
+
+<p>이 글의 코드는 Python 3.12, pyproj 3.8.0(PROJ 9.8.1)에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="한눈에-보기">한눈에 보기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>EPSG</th>
+      <th>이름</th>
+      <th>단위</th>
+      <th>서울시청 근처 값 (x, y)</th>
+      <th>주로 보는 곳</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>4326</td>
+      <td>WGS 84 경위도</td>
+      <td>도</td>
+      <td>126.978, 37.567</td>
+      <td>GPS, 대부분 지도 API의 기본값</td>
+    </tr>
+    <tr>
+      <td>3857</td>
+      <td>웹 메르카토르</td>
+      <td>미터</td>
+      <td>14135126, 4518367</td>
+      <td>웹 지도 타일(구글, OSM, 네이버 API의 “구글 맵”)</td>
+    </tr>
+    <tr>
+      <td>5179</td>
+      <td>UTM-K (KGD2002 / Unified CS)</td>
+      <td>미터</td>
+      <td>953901, 1952032</td>
+      <td>네이버 API의 UTM-K, 전국 단위 공간 데이터</td>
+    </tr>
+    <tr>
+      <td>5186</td>
+      <td>중부원점 2010 (KGD2002 / Central Belt 2010)</td>
+      <td>미터</td>
+      <td>198056, 551885</td>
+      <td>지적도 등 국가 공간 데이터</td>
+    </tr>
+    <tr>
+      <td>5181</td>
+      <td>중부원점 (KGD2002 / Central Belt)</td>
+      <td>미터</td>
+      <td>198056, 451885</td>
+      <td>5186과 y만 10만 차이</td>
+    </tr>
+    <tr>
+      <td>5174</td>
+      <td>보정된 중부원점 (Korean 1985, 베셀)</td>
+      <td>미터</td>
+      <td>197987, 451580</td>
+      <td>옛 데이터, 옛 지적 자료</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>위 숫자는 아래에서 pyproj로 실제 변환한 값이다. 표의 x는 동쪽 방향, y는 북쪽 방향 값이다.</p>
+
+<h2 id="wgs84-뜻-좌표계와-측지계">WGS84 뜻: 좌표계와 측지계</h2>
+
+<p>좌표 하나를 정하려면 두 가지 약속이 필요하다.</p>
+
+<ul>
+  <li><strong>측지계(datum)</strong>: 지구를 어떤 크기의 타원체로 보고, 어디에 붙여 놓을지에 대한 약속이다. WGS84, GRS80, 베셀(Bessel 1841)이 여기에 해당한다.</li>
+  <li><strong>투영(projection)</strong>: 둥근 지구 위의 위도와 경도를 평평한 종이 위의 x, y 미터로 펼치는 방법이다. 메르카토르, TM(횡메르카토르)이 여기에 해당한다.</li>
+</ul>
+
+<p>WGS84는 측지계 이름이면서, 투영 없이 위도와 경도만 쓰는 좌표계(EPSG:4326)를 부르는 이름으로도 쓰인다. 한국의 공식 측지계는 GRS80 타원체를 쓰는 KGD2002(한국측지계 2002)다. WGS84와 GRS80은 타원체 모양이 거의 같아서 일반적인 지도 작업에서는 같은 것으로 봐도 된다.</p>
+
+<p>EPSG 코드는 이런 약속 묶음에 붙인 번호다. 번호 하나로 측지계, 투영, 원점, 단위, 축 순서가 모두 정해진다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pyproj
+</code></pre></div></div>
+
+<h2 id="epsg-코드로-좌표계-정보-확인하기">EPSG 코드로 좌표계 정보 확인하기</h2>
+
+<p>pyproj의 <code class="language-plaintext highlighter-rouge">CRS</code>(좌표 참조 체계, Coordinate Reference System)에 EPSG 번호를 넣으면 이름, 측지계, 타원체, 축 순서를 볼 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pyproj</span> <span class="kn">import</span> <span class="n">CRS</span>
+
+<span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">4326</span><span class="p">,</span> <span class="mi">3857</span><span class="p">,</span> <span class="mi">5179</span><span class="p">,</span> <span class="mi">5186</span><span class="p">,</span> <span class="mi">5181</span><span class="p">,</span> <span class="mi">5174</span><span class="p">]:</span>
+    <span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">.</span><span class="n">from_epsg</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+    <span class="n">axes</span> <span class="o">=</span> <span class="s">", "</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">direction</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">crs</span><span class="p">.</span><span class="n">axis_info</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s"> | </span><span class="si">{</span><span class="n">crs</span><span class="p">.</span><span class="n">name</span><span class="si">}</span><span class="s"> | </span><span class="si">{</span><span class="n">crs</span><span class="p">.</span><span class="n">ellipsoid</span><span class="p">.</span><span class="n">name</span><span class="si">}</span><span class="s"> | 축: </span><span class="si">{</span><span class="n">axes</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>4326 | WGS 84 | WGS 84 | 축: north, east
+3857 | WGS 84 / Pseudo-Mercator | WGS 84 | 축: east, north
+5179 | KGD2002 / Unified CS | GRS 1980 | 축: north, east
+5186 | KGD2002 / Central Belt 2010 | GRS 1980 | 축: north, east
+5181 | KGD2002 / Central Belt | GRS 1980 | 축: north, east
+5174 | Korean 1985 / Modified Central Belt | Bessel 1841 | 축: north, east
+</code></pre></div></div>
+
+<p>여기서 두 가지를 알 수 있다.</p>
+
+<ul>
+  <li>5179, 5186, 5181의 이름이 예전 자료에 나오는 “Korea 2000”이 아니라 “KGD2002”로 나온다. EPSG 데이터베이스에서 이름이 바뀐 것이고 번호와 내용은 같다.</li>
+  <li>4326의 축 순서는 북쪽(위도)이 먼저고, 한국 TM 좌표계들도 북쪽 값이 먼저다. 이 점이 뒤에서 설명할 순서 함정의 원인이다.</li>
+</ul>
+
+<p>EPSG 데이터베이스에 적힌 용도와 적용 범위도 확인할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">3857</span><span class="p">,</span> <span class="mi">5179</span><span class="p">,</span> <span class="mi">5186</span><span class="p">,</span> <span class="mi">5174</span><span class="p">]:</span>
+    <span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">.</span><span class="n">from_epsg</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="s">"|"</span><span class="p">,</span> <span class="n">crs</span><span class="p">.</span><span class="n">scope</span><span class="p">,</span> <span class="s">"|"</span><span class="p">,</span> <span class="n">crs</span><span class="p">.</span><span class="n">area_of_use</span><span class="p">.</span><span class="n">name</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3857 | Web mapping and visualisation. | World between 85.06°S and 85.06°N.
+5179 | Topographic mapping (small scale). | Republic of Korea (South Korea) - onshore and offshore.
+5186 | Cadastre, topographic mapping. | Republic of Korea (South Korea) - onshore between 126°E and 128°E.
+5174 | Cadastre, engineering survey, topographic mapping (large and medium scale). | Republic of Korea (South Korea) - between 126°E and 128°E - mainland and nearshore.
+</code></pre></div></div>
+
+<p>5186과 5174는 지적(cadastre) 용도가 적혀 있고, 5179는 소축척 지형도, 3857은 웹 지도용이다. 중부원점 계열은 동경 126~128도 사이에만 맞게 설계돼 있다.</p>
+
+<h2 id="서울시청-좌표를-각-좌표계로-바꾼-결과">서울시청 좌표를 각 좌표계로 바꾼 결과</h2>
+
+<p>서울시청 근처 한 점(위도 37.5665, 경도 126.9780)을 여러 좌표계로 바꿔 본다. <code class="language-plaintext highlighter-rouge">always_xy=True</code>를 주면 넣을 때도 받을 때도 경도(x), 위도(y) 순서다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">from</span> <span class="nn">pyproj</span> <span class="kn">import</span> <span class="n">Transformer</span>
+
+<span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="mf">37.5665</span><span class="p">,</span> <span class="mf">126.9780</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">4326</span><span class="p">,</span> <span class="mi">3857</span><span class="p">,</span> <span class="mi">5179</span><span class="p">,</span> <span class="mi">5186</span><span class="p">,</span> <span class="mi">5181</span><span class="p">,</span> <span class="mi">5174</span><span class="p">]:</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">Transformer</span><span class="p">.</span><span class="n">from_crs</span><span class="p">(</span><span class="s">"EPSG:4326"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"EPSG:</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">t</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">.</span><span class="n">append</span><span class="p">({</span><span class="s">"EPSG"</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span> <span class="s">"x(동쪽)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s">"y(북쪽)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">3</span><span class="p">)})</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code> EPSG        x(동쪽)       y(북쪽)
+ 4326      126.978      37.566
+ 3857 14135126.302 4518366.510
+ 5179   953901.165 1952032.081
+ 5186   198056.367  551885.031
+ 5181   198056.367  451885.031
+ 5174   197986.746  451579.851
+</code></pre></div></div>
+
+<p>5186과 5181은 x가 같고 y만 정확히 10만 m 차이 난다. 두 좌표계는 원점 위치는 같고, y에 더해 주는 값(가산 수치)이 60만과 50만으로 다르기 때문이다. 5174는 측지계가 베셀이라 5181과 x, y가 수십~수백 m 어긋난다.</p>
+
+<p>반대로 TM 좌표를 위도와 경도로 되돌릴 때는 순서만 바꾸면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">back</span> <span class="o">=</span> <span class="n">Transformer</span><span class="p">.</span><span class="n">from_crs</span><span class="p">(</span><span class="s">"EPSG:5186"</span><span class="p">,</span> <span class="s">"EPSG:4326"</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">back</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="mf">198056.367</span><span class="p">,</span> <span class="mf">551885.031</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(126.97800000297549, 37.56650000370621)
+</code></pre></div></div>
+
+<h2 id="좌표-숫자만-보고-좌표계-짐작하는-법">좌표 숫자만 보고 좌표계 짐작하는 법</h2>
+
+<p>파일에 좌표계가 안 적혀 있을 때가 많다. 이때는 한 점의 숫자 크기를 보고 짐작한 다음, 변환해서 지도에 찍어 확인한다. 남한의 주요 도시 다섯 곳을 각 좌표계로 바꿔 숫자가 어느 범위에 나오는지 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cities</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"서울"</span><span class="p">:</span> <span class="p">(</span><span class="mf">126.9780</span><span class="p">,</span> <span class="mf">37.5665</span><span class="p">),</span>
+    <span class="s">"부산"</span><span class="p">:</span> <span class="p">(</span><span class="mf">129.0756</span><span class="p">,</span> <span class="mf">35.1796</span><span class="p">),</span>
+    <span class="s">"광주"</span><span class="p">:</span> <span class="p">(</span><span class="mf">126.8526</span><span class="p">,</span> <span class="mf">35.1595</span><span class="p">),</span>
+    <span class="s">"강릉"</span><span class="p">:</span> <span class="p">(</span><span class="mf">128.8761</span><span class="p">,</span> <span class="mf">37.7519</span><span class="p">),</span>
+    <span class="s">"제주"</span><span class="p">:</span> <span class="p">(</span><span class="mf">126.5312</span><span class="p">,</span> <span class="mf">33.4996</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">table</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">3857</span><span class="p">,</span> <span class="mi">5179</span><span class="p">,</span> <span class="mi">5186</span><span class="p">,</span> <span class="mi">5181</span><span class="p">]:</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">Transformer</span><span class="p">.</span><span class="n">from_crs</span><span class="p">(</span><span class="s">"EPSG:4326"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"EPSG:</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">table</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">t</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="p">,.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">, </span><span class="si">{</span><span class="n">t</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="p">,.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">"</span>
+                   <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span> <span class="ow">in</span> <span class="n">cities</span><span class="p">.</span><span class="n">items</span><span class="p">()}</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">table</span><span class="p">).</span><span class="n">to_string</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                     3857                  5179              5186              5181
+서울  14,135,126, 4,518,367    953,901, 1,952,032  198,056, 551,885  198,056, 451,885
+부산  14,368,630, 4,188,315  1,143,467, 1,688,282  389,077, 288,994  389,077, 188,994
+광주  14,121,167, 4,185,578    941,038, 1,685,108  186,570, 284,800  186,570, 184,800
+강릉  14,346,422, 4,544,437  1,121,227, 1,973,365  365,344, 574,120  365,344, 474,120
+제주  14,085,389, 3,961,807    910,011, 1,501,280  156,438, 100,758      156,438, 758
+</code></pre></div></div>
+
+<p>중부원점 계열(5186, 5181)은 부산, 강릉처럼 원래 동부원점(5187)을 써야 하는 지역도 계산은 된다. 정밀도는 떨어지지만 숫자 모양을 보는 데는 충분하다. 제주는 5181에서 y가 758밖에 안 된다. 원점에서 너무 남쪽이라 그렇고, 그래서 제주는 y에 55만을 더하는 제주원점(5182)을 따로 둔다. 위 결과를 바탕으로 정리하면 다음과 같다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>숫자 모양 (남한 안 점)</th>
+      <th>먼저 의심할 좌표계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>124~132와 33~39 사이의 소수</td>
+      <td>EPSG:4326 (경도, 위도)</td>
+    </tr>
+    <tr>
+      <td>첫 값이 33~39, 둘째 값이 124~132</td>
+      <td>EPSG:4326인데 위도, 경도 순서로 적힌 것</td>
+    </tr>
+    <tr>
+      <td>x가 1,400만 안팎, y가 390만~460만</td>
+      <td>EPSG:3857</td>
+    </tr>
+    <tr>
+      <td>x가 90만~120만, y가 150만~200만</td>
+      <td>EPSG:5179 (UTM-K)</td>
+    </tr>
+    <tr>
+      <td>x가 15만~40만, y가 0~60만</td>
+      <td>5186, 5181 같은 TM 계열. 같은 점이 5186에서 5181보다 y가 10만 크다</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>5181과 5174처럼 숫자 범위가 겹치는 좌표계는 숫자만으로 가를 수 없다. 둘 다로 변환해 보고, 알고 있는 건물 위치와 비교해 수백 m 어긋나지 않는 쪽을 고른다. 아래 함수는 후보 좌표계로 바꿔서 위도와 경도를 나란히 보여 준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">guess</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">candidates</span><span class="o">=</span><span class="p">(</span><span class="mi">5179</span><span class="p">,</span> <span class="mi">5186</span><span class="p">,</span> <span class="mi">5181</span><span class="p">,</span> <span class="mi">5174</span><span class="p">,</span> <span class="mi">3857</span><span class="p">)):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">Transformer</span><span class="p">.</span><span class="n">from_crs</span><span class="p">(</span><span class="sa">f</span><span class="s">"EPSG:</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="s">"EPSG:4326"</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+        <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="o">=</span> <span class="n">t</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+        <span class="n">inside</span> <span class="o">=</span> <span class="mi">124</span> <span class="o">&lt;=</span> <span class="n">lon</span> <span class="o">&lt;=</span> <span class="mi">132</span> <span class="ow">and</span> <span class="mi">33</span> <span class="o">&lt;=</span> <span class="n">lat</span> <span class="o">&lt;=</span> <span class="mi">39</span>
+        <span class="n">out</span><span class="p">.</span><span class="n">append</span><span class="p">({</span><span class="s">"EPSG"</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span> <span class="s">"경도"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="s">"위도"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="s">"남한 안"</span><span class="p">:</span> <span class="n">inside</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">guess</span><span class="p">(</span><span class="mf">198056.367</span><span class="p">,</span> <span class="mf">451885.031</span><span class="p">).</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code> EPSG        경도       위도  남한 안
+ 5179 119.64252 23.82985 False
+ 5186 126.97826 36.66544  True
+ 5181 126.97800 37.56650  True
+ 5174 126.97879 37.56925  True
+ 3857   1.77917  4.05596 False
+</code></pre></div></div>
+
+<p>5181로 풀면 서울시청이 나오고, 5186으로 풀면 위도가 약 0.9도(약 100km) 남쪽으로 내려간다. 둘 다 남한 안이라서 “남한 안” 여부만으로는 부족하고, 실제 위치를 알고 있는 점 하나로 대조해야 한다.</p>
+
+<h2 id="위도와-경도-순서-함정-always_xy">위도와 경도 순서 함정 (always_xy)</h2>
+
+<p>pyproj 2 이후로 <code class="language-plaintext highlighter-rouge">Transformer.from_crs()</code>는 기본적으로 EPSG에 적힌 공식 축 순서를 따른다. EPSG:4326의 공식 순서는 위도, 경도다. 그래서 <code class="language-plaintext highlighter-rouge">always_xy</code>를 빼면 위도를 먼저 넣어야 하고, 결과도 5186의 공식 순서(북쪽, 동쪽)로 나온다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">t_default</span> <span class="o">=</span> <span class="n">Transformer</span><span class="p">.</span><span class="n">from_crs</span><span class="p">(</span><span class="s">"EPSG:4326"</span><span class="p">,</span> <span class="s">"EPSG:5186"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"위도, 경도 순서로 넣음:"</span><span class="p">,</span> <span class="n">t_default</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="mf">37.5665</span><span class="p">,</span> <span class="mf">126.9780</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"경도, 위도 순서로 넣음:"</span><span class="p">,</span> <span class="n">t_default</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="mf">126.9780</span><span class="p">,</span> <span class="mf">37.5665</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>위도, 경도 순서로 넣음: (551885.0305887164, 198056.36673702704)
+경도, 위도 순서로 넣음: (inf, inf)
+</code></pre></div></div>
+
+<p>순서를 바꿔 넣으면 오류 없이 <code class="language-plaintext highlighter-rouge">inf</code>가 나온다. 결과가 맞게 나온 첫 줄도 북쪽 값 551885가 먼저 나와서, x, y로 알고 그대로 쓰면 지도에서 엉뚱한 곳에 찍힌다. pandas, shapely, GeoJSON, folium의 <code class="language-plaintext highlighter-rouge">[위도, 경도]</code>처럼 라이브러리마다 순서가 다르므로, 변환은 늘 <code class="language-plaintext highlighter-rouge">always_xy=True</code>로 만들고 경도를 x로 다루는 습관이 안전하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">t</span> <span class="o">=</span> <span class="n">Transformer</span><span class="p">.</span><span class="n">from_crs</span><span class="p">(</span><span class="s">"EPSG:4326"</span><span class="p">,</span> <span class="s">"EPSG:5186"</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="mf">126.9780</span><span class="p">,</span> <span class="mf">37.5665</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(198056.36673702704, 551885.0305887164)
+</code></pre></div></div>
+
+<h2 id="지도-서비스와-공공데이터가-쓰는-좌표계">지도 서비스와 공공데이터가 쓰는 좌표계</h2>
+
+<p>공식 문서에서 확인한 내용만 적었다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>서비스</th>
+      <th>지원 좌표계</th>
+      <th>확인한 문서</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>네이버 지도 API (Reverse Geocoding)</td>
+      <td><code class="language-plaintext highlighter-rouge">EPSG:4326</code>(기본), <code class="language-plaintext highlighter-rouge">EPSG:3857</code>(“구글 맵”), <code class="language-plaintext highlighter-rouge">NHN:2048</code>(UTM-K)</td>
+      <td>네이버 클라우드 API 문서</td>
+    </tr>
+    <tr>
+      <td>카카오 로컬 API</td>
+      <td><code class="language-plaintext highlighter-rouge">WGS84</code>(기본), <code class="language-plaintext highlighter-rouge">WCONGNAMUL</code>, <code class="language-plaintext highlighter-rouge">CONGNAMUL</code>, <code class="language-plaintext highlighter-rouge">WTM</code>, <code class="language-plaintext highlighter-rouge">TM</code> 등 고유 이름</td>
+      <td>카카오 디벨로퍼스 로컬 API</td>
+    </tr>
+    <tr>
+      <td>V월드 2D 데이터 API</td>
+      <td><code class="language-plaintext highlighter-rouge">EPSG:4326</code>(기본), 4019, 3857, 900913, 5179, 5180~5188</td>
+      <td>V월드 개발자센터</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>몇 가지 덧붙인다.</p>
+
+<ul>
+  <li>네이버의 <code class="language-plaintext highlighter-rouge">NHN:2048</code>은 EPSG 번호가 아니라 네이버가 붙인 이름이다. 문서에 적힌 정의(GRS80, 중앙 경선 127.5도, 원점 위도 38도, 축척 0.9996)는 EPSG:5179와 같은 UTM-K다.</li>
+  <li>카카오는 EPSG 번호를 쓰지 않는다. <code class="language-plaintext highlighter-rouge">WCONGNAMUL</code> 같은 좌표를 받았다면 pyproj로 풀기보다 카카오의 좌표계 변환 API(<code class="language-plaintext highlighter-rouge">transcoord</code>)에 <code class="language-plaintext highlighter-rouge">output_coord=WGS84</code>로 바꿔 달라고 하는 편이 정확하다.</li>
+  <li>V월드는 50만 가산 계열(5180~5184)과 60만 가산 계열(5185~5188)을 모두 지원한다. 그래서 같은 중부원점 데이터라도 y가 10만 차이 나는 두 가지가 돌아다닌다.</li>
+  <li>예전 글에서 다룬 지방행정 인허가 데이터는 EPSG:2097(베셀 기반 중부원점)로 제공됐다. 5174와 함께 베셀 타원체를 쓰는 옛 좌표계다.</li>
+</ul>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<h3 id="변환-결과가-수백-m-어긋날-때">변환 결과가 수백 m 어긋날 때</h3>
+
+<p>측지계가 다른 좌표계를 같은 것으로 착각했을 가능성이 높다. 5174, 2097처럼 베셀 기반 좌표를 5181로 풀면 서울에서 수백 m 차이가 난다. 앞의 <code class="language-plaintext highlighter-rouge">guess()</code>처럼 후보를 모두 풀어 보고 실제 위치와 맞는 것을 고른다.</p>
+
+<h3 id="변환-결과가-inf일-때">변환 결과가 inf일 때</h3>
+
+<p>입력 순서가 좌표계의 축 순서와 맞지 않거나, 좌표계의 적용 범위를 크게 벗어난 값이다. <code class="language-plaintext highlighter-rouge">always_xy=True</code>를 넣고, 경도와 위도를 바꿔 넣지 않았는지 확인한다.</p>
+
+<h3 id="많은-점을-바꿀-때-느릴-때">많은 점을 바꿀 때 느릴 때</h3>
+
+<p><code class="language-plaintext highlighter-rouge">Transformer</code>는 한 번만 만들고, <code class="language-plaintext highlighter-rouge">transform()</code>에 리스트나 넘파이 배열, 판다스 열을 통째로 넣는다. 점마다 <code class="language-plaintext highlighter-rouge">Transformer.from_crs()</code>를 새로 부르면 매우 느려진다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"lon"</span><span class="p">:</span> <span class="p">[</span><span class="mf">126.9780</span><span class="p">,</span> <span class="mf">129.0756</span><span class="p">,</span> <span class="mf">126.7052</span><span class="p">],</span> <span class="s">"lat"</span><span class="p">:</span> <span class="p">[</span><span class="mf">37.5665</span><span class="p">,</span> <span class="mf">35.1796</span><span class="p">,</span> <span class="mf">37.4563</span><span class="p">]})</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">Transformer</span><span class="p">.</span><span class="n">from_crs</span><span class="p">(</span><span class="s">"EPSG:4326"</span><span class="p">,</span> <span class="s">"EPSG:5179"</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"x"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">"y"</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span><span class="p">.</span><span class="n">transform</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"lon"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">df</span><span class="p">[</span><span class="s">"lat"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="n">df</span><span class="p">.</span><span class="nb">round</span><span class="p">({</span><span class="s">"x"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s">"y"</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>        lon      lat          x          y
+0  126.9780  37.5665   953901.2  1952032.1
+1  129.0756  35.1796  1143467.4  1688282.0
+2  126.7052  37.4563   929706.1  1939974.7
+</code></pre></div></div>
+
+<h2 id="정리">정리</h2>
+
+<ul>
+  <li>WGS84 좌표 = 위도와 경도 = EPSG:4326. 웹 지도 타일은 같은 WGS84를 펼친 EPSG:3857이다.</li>
+  <li>한국 미터 좌표는 전국 하나짜리 UTM-K(5179)와 지역별 TM(중부원점 5186, 5181 등)으로 나뉜다. 5186과 5181은 y만 10만 차이다.</li>
+  <li>5174, 2097은 베셀 기반 옛 좌표계라 GRS80 계열과 수백 m 어긋난다.</li>
+  <li>pyproj는 <code class="language-plaintext highlighter-rouge">Transformer.from_crs(..., always_xy=True)</code>로 만들고 경도를 먼저 넣는다.</li>
+</ul>
+
+<p>위도와 경도로 두 지점의 거리를 구하는 방법은 <a href="/python/distance-latlon/">위도 경도로 거리 계산하기</a>에, 주소를 좌표로 바꾸는 방법은 <a href="/python/geocoding/">지오코딩</a>에 정리했다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>WGS84는 무슨 뜻인가?</h3>
+<p>World Geodetic System 1984의 줄임말로, GPS가 쓰는 지구 모양(타원체)과 기준점의 약속이다. 흔히 WGS84 좌표라고 하면 위도와 경도를 도(°)로 쓴 EPSG:4326을 뜻한다.</p>
+
+
+<h3>EPSG:4326과 EPSG:3857은 무엇이 다른가?</h3>
+<p>4326은 위도와 경도를 도 단위로 쓰고, 3857은 같은 WGS84를 웹 지도용 평면에 펼쳐 미터 단위 x, y로 쓴다. 서울시청이 4326에서는 (126.978, 37.567), 3857에서는 (14135126, 4518367) 근처로 나온다.</p>
+
+
+<h3>좌표가 200000, 450000 같은 숫자면 어떤 좌표계인가?</h3>
+<p>서울 근처에서 x가 20만 안팎이고 y가 45만 안팎이면 중부원점 계열인 EPSG:5181이나 EPSG:5174일 가능성이 높다. y가 55만 안팎이면 EPSG:5186, x가 95만, y가 195만 안팎이면 UTM-K인 EPSG:5179를 먼저 의심한다.</p>
+
+
+<h3>pyproj로 변환했더니 inf가 나오거나 x, y가 뒤바뀐다. 왜 그런가?</h3>
+<p>EPSG:4326은 공식 축 순서가 위도, 경도이고 한국 TM 좌표계는 북쪽 값이 먼저다. <code class="language-plaintext highlighter-rouge">Transformer.from_crs(4326, 5186, always_xy=True)</code>로 만들면 언제나 경도(x), 위도(y) 순서로 넣고 받을 수 있다.</p>
+
+
+<h3>네이버 지도와 카카오 지도는 어떤 좌표계를 쓰나?</h3>
+<p>네이버 지도 API는 <code class="language-plaintext highlighter-rouge">EPSG:4326</code>, <code class="language-plaintext highlighter-rouge">EPSG:3857</code>, <code class="language-plaintext highlighter-rouge">NHN:2048</code>(UTM-K)을 받는다. 카카오 로컬 API는 EPSG 번호 대신 <code class="language-plaintext highlighter-rouge">WGS84</code>, <code class="language-plaintext highlighter-rouge">WTM</code>, <code class="language-plaintext highlighter-rouge">TM</code>, <code class="language-plaintext highlighter-rouge">WCONGNAMUL</code>, <code class="language-plaintext highlighter-rouge">CONGNAMUL</code> 같은 이름을 쓰고 기본값은 WGS84다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pyproj4.github.io/pyproj/stable/api/transformer.html">https://pyproj4.github.io/pyproj/stable/api/transformer.html</a></li>
+<li><a href="https://pyproj4.github.io/pyproj/stable/gotchas.html">https://pyproj4.github.io/pyproj/stable/gotchas.html</a></li>
+<li><a href="https://api.ncloud-docs.com/docs/ko/ai-naver-mapsreversegeocoding-gc">https://api.ncloud-docs.com/docs/ko/ai-naver-mapsreversegeocoding-gc</a></li>
+<li><a href="https://developers.kakao.com/docs/latest/ko/local/dev-guide">https://developers.kakao.com/docs/latest/ko/local/dev-guide</a></li>
+<li><a href="https://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=adsido">https://www.vworld.kr/dev/v4dv_2ddataguide2_s002.do?svcIde=adsido</a></li>
+<li><a href="https://epsg.io/4326">https://epsg.io/4326</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pyproj" class="page__taxonomy-item" rel="tag">pyproj</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=WGS84+%EC%A2%8C%ED%91%9C%EA%B3%84%EB%9E%80%3F+%ED%95%9C%EA%B5%AD%EC%97%90%EC%84%9C+%EC%93%B0%EB%8A%94+EPSG+%EC%BD%94%EB%93%9C+%EC%A0%95%EB%A6%AC+-+4326%2C+3857%2C+5179%2C+5186%2C+5181%2C+5174%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fwgs84-epsg%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fwgs84-epsg%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fwgs84-epsg%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/openpyxl-chart/" class="pagination--pager" title="Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프
+">이전</a>
+    
+    
+      <a href="/python/images-to-pdf/" class="pagination--pager" title="Python으로 이미지 여러 장을 PDF 하나로 합치기 (Pillow, img2pdf, PyMuPDF)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/wgs84-epsg/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/wgs84-epsg"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

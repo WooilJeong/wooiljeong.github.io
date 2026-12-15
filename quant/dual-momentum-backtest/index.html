@@ -1,0 +1,1037 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교 - 정우일 블로그</title>
+<meta name="description" content="듀얼 모멘텀 전략을 파이썬으로 백테스트한다. 12개월 수익률로 미국 주식(SPY)과 선진국 주식(EFA) 중 하나를 고르고, 현금보다 못하면 채권(IEF)으로 피한다. 월말 리밸런싱, 거래 비용, 생존 편향을 다루고 매수 후 보유, 60:40, 이동평균 전략과 성과를 한 표로 비교한다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교">
+<meta property="og:url" content="https://wooiljeong.github.io/quant/dual-momentum-backtest/">
+
+
+  <meta property="og:description" content="듀얼 모멘텀 전략을 파이썬으로 백테스트한다. 12개월 수익률로 미국 주식(SPY)과 선진국 주식(EFA) 중 하나를 고르고, 현금보다 못하면 채권(IEF)으로 피한다. 월말 리밸런싱, 거래 비용, 생존 편향을 다루고 매수 후 보유, 60:40, 이동평균 전략과 성과를 한 표로 비교한다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-12-04T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/quant/dual-momentum-backtest/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/quant/dual-momentum-backtest/"},
+    "headline": "듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교",
+    "description": "듀얼 모멘텀 전략을 파이썬으로 백테스트한다. 12개월 수익률로 미국 주식(SPY)과 선진국 주식(EFA) 중 하나를 고르고, 현금보다 못하면 채권(IEF)으로 피한다. 월말 리밸런싱, 거래 비용, 생존 편향을 다루고 매수 후 보유, 60:40, 이동평균 전략과 성과를 한 표로 비교한다.",
+    
+    "datePublished": "2026-12-04T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "듀얼 모멘텀이란?", "acceptedAnswer": {"@type": "Answer", "text": "상대 모멘텀과 절대 모멘텀을 함께 쓰는 전략이다. 상대 모멘텀으로 여러 주식 자산 중 최근 12개월 수익률이 가장 높은 것을 고르고, 절대 모멘텀으로 그 수익률이 현금(단기 국채)보다 낮으면 주식 대신 채권으로 피한다. 게리 안토나치(Gary Antonacci)가 알린 방법이다."}},
+      {"@type": "Question", "name": "상대 모멘텀과 절대 모멘텀의 차이는?", "acceptedAnswer": {"@type": "Answer", "text": "상대 모멘텀은 자산끼리 비교해 더 강한 쪽을 고르는 것이고, 절대 모멘텀은 자산 자신의 수익률이 현금보다 나은지를 보는 것이다. 상대 모멘텀만 쓰면 하락장에서도 덜 떨어진 주식을 들게 되고, 절대 모멘텀이 이것을 막는다."}},
+      {"@type": "Question", "name": "12개월 수익률은 파이썬으로 어떻게 구하나?", "acceptedAnswer": {"@type": "Answer", "text": "월말 가격을 뽑은 뒤 monthly.pct_change(12)로 12개월 전 대비 수익률을 구한다. 월말은 resample(\"ME\")의 달력 날짜가 아니라 실제 마지막 거래일로 잡는 편이 안전하다."}},
+      {"@type": "Question", "name": "듀얼 모멘텀은 매수 후 보유보다 나은가?", "acceptedAnswer": {"@type": "Answer", "text": "이 글의 2003~2025년 미국 ETF 백테스트에서는 듀얼 모멘텀의 MDD가 SPY 매수 후 보유보다 훨씬 얕았지만 CAGR은 더 낮았다. 추세가 자주 바뀌는 해에는 늦게 갈아타 손해를 본다. 기간과 자산에 따라 결과가 달라진다."}},
+      {"@type": "Question", "name": "생존 편향이란?", "acceptedAnswer": {"@type": "Answer", "text": "지금까지 살아남은 종목만으로 과거를 테스트해 성과가 좋게 나오는 오류다. 상장폐지된 종목이 데이터에서 빠지면 그 손실도 빠진다. 개별 종목 전략을 백테스트할 때는 상장폐지 종목까지 포함한 데이터가 필요하다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "quant", "item": "https://wooiljeong.github.io/quant/"},
+      {"@type": "ListItem", "position": 3, "name": "듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교">
+    <meta itemprop="description" content="            파이썬 퀀트 백테스트 기초 5편 / 5편      이전 글: 정기 리밸런싱 포트폴리오 백테스트      ">
+    <meta itemprop="datePublished" content="December 04, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#결론부터">결론부터</a></li>
+  <li><a href="#데이터-받기와-perf-함수">데이터 받기와 perf() 함수</a></li>
+  <li><a href="#12개월-모멘텀-계산하기">12개월 모멘텀 계산하기</a></li>
+  <li><a href="#상대-모멘텀-절대-모멘텀으로-자산-고르기">상대 모멘텀, 절대 모멘텀으로 자산 고르기</a></li>
+  <li><a href="#월말-리밸런싱-백테스트-함수">월말 리밸런싱 백테스트 함수</a></li>
+  <li><a href="#앞의-전략들과-같은-기간으로-비교하기">앞의 전략들과 같은 기간으로 비교하기</a></li>
+  <li><a href="#연도별로-보면">연도별로 보면</a></li>
+  <li><a href="#그림으로-보기">그림으로 보기</a></li>
+  <li><a href="#생존-편향---살아남은-자산만-고른-것은-아닌가">생존 편향 - 살아남은 자산만 고른 것은 아닌가</a></li>
+  <li><a href="#듀얼-모멘텀-백테스트에서-주의할-점">듀얼 모멘텀 백테스트에서 주의할 점</a></li>
+  <li><a href="#연재를-마치며---다음에-공부할-것">연재를 마치며 - 다음에 공부할 것</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <table>
+  <tbody>
+    <tr>
+      <td><strong>파이썬 퀀트 백테스트 기초</strong> 5편 / 5편</td>
+      <td>이전 글: <a href="/quant/rebalancing-backtest/">정기 리밸런싱 포트폴리오 백테스트</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>듀얼 모멘텀(dual momentum)은 매달 말 최근 12개월 수익률을 보고 자산을 하나 고르는 전략이다. 먼저 미국 주식(SPY)과 미국 밖 선진국 주식(EFA) 가운데 12개월 수익률이 높은 쪽을 고르고(상대 모멘텀), 미국 주식의 12개월 수익률이 현금(단기 국채)보다 낮으면 주식 대신 채권으로 피한다(절대 모멘텀). 이 글에서는 이 규칙을 파이썬으로 백테스트하고, 1편부터 다룬 매수 후 보유, 이동평균, 60:40 리밸런싱과 <code class="language-plaintext highlighter-rouge">perf()</code>로 한 표에 비교하며 연재를 마무리한다.</p>
+
+<p>이 글의 코드는 pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, FinanceDataReader 0.9.202에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="결론부터">결론부터</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>규칙</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. 월말 가격</td>
+      <td>달마다 마지막 거래일 종가</td>
+      <td><code class="language-plaintext highlighter-rouge">prices.loc[period_ends(...)]</code></td>
+    </tr>
+    <tr>
+      <td>2. 모멘텀</td>
+      <td>12개월 수익률</td>
+      <td><code class="language-plaintext highlighter-rouge">monthly.pct_change(12)</code></td>
+    </tr>
+    <tr>
+      <td>3. 상대 모멘텀</td>
+      <td>SPY와 EFA 중 높은 쪽</td>
+      <td><code class="language-plaintext highlighter-rouge">np.where(mom.SPY &gt;= mom.EFA, ...)</code></td>
+    </tr>
+    <tr>
+      <td>4. 절대 모멘텀</td>
+      <td>SPY가 현금(SHY)보다 낮으면 채권(IEF)</td>
+      <td><code class="language-plaintext highlighter-rouge">np.where(mom.SPY &gt; mom.SHY, ...)</code></td>
+    </tr>
+    <tr>
+      <td>5. 매매</td>
+      <td>월말 종가에 갈아타고 다음 날부터 수익률</td>
+      <td>아래 <code class="language-plaintext highlighter-rouge">run()</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="데이터-받기와-perf-함수">데이터 받기와 perf() 함수</h2>
+
+<p><a href="/quant/stock-returns-python/">1편</a>의 <code class="language-plaintext highlighter-rouge">perf()</code>와 <a href="/quant/rebalancing-backtest/">4편</a>의 <code class="language-plaintext highlighter-rouge">period_ends()</code>를 다시 정의한다. 자산은 네 개다. SHY(1~3년 국채)는 현금 대신 쓰고, IEF(7~10년 국채)는 주식에서 빠져나올 때 피할 곳이다. 2편의 이동평균 전략이 현금으로 있을 때를 나타내려고 가격이 늘 1인 <code class="language-plaintext highlighter-rouge">현금</code> 열도 하나 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">FinanceDataReader</span> <span class="k">as</span> <span class="n">fdr</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="k">def</span> <span class="nf">perf</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">rf</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+    <span class="s">"""일간 수익률을 받아 CAGR, 연 변동성, 샤프 지수, MDD를 돌려준다."""</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">).</span><span class="n">cumprod</span><span class="p">()</span>
+    <span class="n">years</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">r</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]).</span><span class="n">days</span> <span class="o">/</span> <span class="mf">365.25</span>
+    <span class="n">cagr</span> <span class="o">=</span> <span class="n">value</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">vol</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>
+    <span class="n">sharpe</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">252</span> <span class="o">-</span> <span class="n">rf</span><span class="p">)</span> <span class="o">/</span> <span class="n">vol</span>
+    <span class="n">mdd</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">/</span> <span class="n">value</span><span class="p">.</span><span class="n">cummax</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">).</span><span class="nb">min</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">({</span><span class="s">"CAGR"</span><span class="p">:</span> <span class="n">cagr</span><span class="p">,</span> <span class="s">"연 변동성"</span><span class="p">:</span> <span class="n">vol</span><span class="p">,</span> <span class="s">"샤프"</span><span class="p">:</span> <span class="n">sharpe</span><span class="p">,</span> <span class="s">"MDD"</span><span class="p">:</span> <span class="n">mdd</span><span class="p">})</span>
+
+<span class="k">def</span> <span class="nf">period_ends</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">freq</span><span class="p">):</span>
+    <span class="s">"""freq("M", "Q", "Y")마다 마지막 거래일을 돌려준다."""</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">index</span><span class="p">.</span><span class="n">to_series</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">index</span><span class="p">.</span><span class="n">to_period</span><span class="p">(</span><span class="n">freq</span><span class="p">)).</span><span class="nb">max</span><span class="p">())</span>
+
+<span class="n">tickers</span> <span class="o">=</span> <span class="p">[</span><span class="s">"SPY"</span><span class="p">,</span> <span class="s">"EFA"</span><span class="p">,</span> <span class="s">"IEF"</span><span class="p">,</span> <span class="s">"SHY"</span><span class="p">]</span>
+<span class="n">prices</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">t</span><span class="p">:</span> <span class="n">fdr</span><span class="p">.</span><span class="n">DataReader</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s">"2002-01-01"</span><span class="p">,</span> <span class="s">"2025-12-31"</span><span class="p">)[</span><span class="s">"Adj Close"</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tickers</span><span class="p">})</span>
+<span class="n">prices</span><span class="p">[</span><span class="s">"현금"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"받은 기간:"</span><span class="p">,</span> <span class="n">prices</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">prices</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="sa">f</span><span class="s">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span><span class="si">}</span><span class="s">거래일)"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>받은 기간: 2002-01-02 ~ 2025-12-30 (6038거래일)
+</code></pre></div></div>
+
+<p>2002년 1월부터 달라고 했지만 IEF와 SHY가 2002년 7월 말에 상장해 그날부터 시작한다.</p>
+
+<h2 id="12개월-모멘텀-계산하기">12개월 모멘텀 계산하기</h2>
+
+<p>월말 가격을 뽑고 12개월 전 대비 수익률을 구한다. 처음 12개월은 계산할 수 없으므로 첫 신호는 2003년 7월 말에 나온다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ends</span> <span class="o">=</span> <span class="n">period_ends</span><span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="n">index</span><span class="p">,</span> <span class="s">"M"</span><span class="p">)</span>
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">prices</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ends</span><span class="p">,</span> <span class="n">tickers</span><span class="p">]</span>
+<span class="n">mom</span> <span class="o">=</span> <span class="n">monthly</span><span class="p">.</span><span class="n">pct_change</span><span class="p">(</span><span class="mi">12</span><span class="p">).</span><span class="n">dropna</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"첫 신호:"</span><span class="p">,</span> <span class="n">mom</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="s">"/ 마지막 신호:"</span><span class="p">,</span> <span class="n">mom</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">(),</span> <span class="sa">f</span><span class="s">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mom</span><span class="p">)</span><span class="si">}</span><span class="s">개월)"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">mom</span><span class="p">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>첫 신호: 2003-07-31 / 마지막 신호: 2025-12-30 (270개월)
+             SPY   EFA  IEF  SHY
+2025-10-31  21.4  23.0  6.4  4.8
+2025-11-28  14.8  24.3  6.4  4.9
+2025-12-30  18.6  32.1  8.4  5.0
+</code></pre></div></div>
+
+<h2 id="상대-모멘텀-절대-모멘텀으로-자산-고르기">상대 모멘텀, 절대 모멘텀으로 자산 고르기</h2>
+
+<p>세 가지 규칙을 같이 만든다. 상대 모멘텀만 쓰는 규칙, 절대 모멘텀만 쓰는 규칙, 둘을 합친 듀얼 모멘텀이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">relative</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="n">mom</span><span class="p">[</span><span class="s">"SPY"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">mom</span><span class="p">[</span><span class="s">"EFA"</span><span class="p">],</span> <span class="s">"SPY"</span><span class="p">,</span> <span class="s">"EFA"</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">mom</span><span class="p">.</span><span class="n">index</span><span class="p">)</span>
+<span class="n">risk_on</span> <span class="o">=</span> <span class="n">mom</span><span class="p">[</span><span class="s">"SPY"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">mom</span><span class="p">[</span><span class="s">"SHY"</span><span class="p">]</span>
+
+<span class="n">choices</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"상대 모멘텀"</span><span class="p">:</span> <span class="n">relative</span><span class="p">,</span>
+    <span class="s">"절대 모멘텀"</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="n">risk_on</span><span class="p">,</span> <span class="s">"SPY"</span><span class="p">,</span> <span class="s">"IEF"</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">mom</span><span class="p">.</span><span class="n">index</span><span class="p">),</span>
+    <span class="s">"듀얼 모멘텀"</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="n">risk_on</span><span class="p">,</span> <span class="n">relative</span><span class="p">,</span> <span class="s">"IEF"</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">mom</span><span class="p">.</span><span class="n">index</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="k">print</span><span class="p">(</span><span class="n">choices</span><span class="p">[</span><span class="s">"듀얼 모멘텀"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">().</span><span class="n">to_string</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"갈아탄 횟수:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">choices</span><span class="p">[</span><span class="s">"듀얼 모멘텀"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">choices</span><span class="p">[</span><span class="s">"듀얼 모멘텀"</span><span class="p">].</span><span class="n">shift</span><span class="p">()).</span><span class="nb">sum</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">dual</span> <span class="o">=</span> <span class="n">choices</span><span class="p">[</span><span class="s">"듀얼 모멘텀"</span><span class="p">]</span>
+<span class="n">switch</span> <span class="o">=</span> <span class="n">dual</span><span class="p">[</span><span class="n">dual</span> <span class="o">!=</span> <span class="n">dual</span><span class="p">.</span><span class="n">shift</span><span class="p">()]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">switch</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="s">"2007-01"</span><span class="p">:</span><span class="s">"2010-12"</span><span class="p">].</span><span class="n">to_string</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SPY    139
+EFA     87
+IEF     44
+갈아탄 횟수: 38
+2007-12-31    IEF
+2009-10-30    EFA
+2010-04-30    SPY
+</code></pre></div></div>
+
+<p>270개월 가운데 SPY를 139개월, EFA를 87개월, 채권(IEF)을 44개월 들었다. 금융위기 무렵을 보면 2007년 12월 말에 채권으로 피했고, 22개월 뒤인 2009년 10월 말에야 EFA로 돌아왔다. 주가가 바닥을 친 2009년 3월보다 한참 늦다. 12개월 수익률을 보는 규칙이라 회복도 늦게 알아챈다.</p>
+
+<h2 id="월말-리밸런싱-백테스트-함수">월말 리밸런싱 백테스트 함수</h2>
+
+<p>리밸런싱 날(월말)마다 목표 비중을 받아, 그날 종가에 맞추고 다음 날부터 수익률을 받는다. 사고판 금액에 비용률을 곱해 뺀다. SPY를 팔고 IEF를 사면 판 금액과 산 금액에 모두 비용이 붙고, 현금으로 바꿀 때는 판 쪽에만 붙는다. 4편의 함수와 같은 원리인데, 비중을 날짜마다 다르게 줄 수 있게 바꿨다. 첫날 사는 비용도 넣었다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">fee</span><span class="o">=</span><span class="mf">0.001</span><span class="p">):</span>
+    <span class="s">"""weights: 리밸런싱 날마다 자산별 목표 비중을 적은 데이터프레임."""</span>
+    <span class="n">rets</span> <span class="o">=</span> <span class="n">prices</span><span class="p">.</span><span class="n">pct_change</span><span class="p">().</span><span class="n">fillna</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">hold</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">prices</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="n">total</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">day</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rets</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">weights</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]:].</span><span class="n">iterrows</span><span class="p">():</span>
+        <span class="n">hold</span> <span class="o">=</span> <span class="n">hold</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">hold</span><span class="p">.</span><span class="nb">sum</span><span class="p">()</span> <span class="k">if</span> <span class="n">hold</span><span class="p">.</span><span class="nb">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">total</span>
+        <span class="k">if</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">weights</span><span class="p">.</span><span class="n">index</span><span class="p">:</span>
+            <span class="n">target</span> <span class="o">=</span> <span class="n">weights</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">day</span><span class="p">].</span><span class="n">reindex</span><span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">total</span>
+            <span class="n">total</span> <span class="o">-=</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">hold</span><span class="p">).</span><span class="n">drop</span><span class="p">(</span><span class="s">"현금"</span><span class="p">).</span><span class="nb">abs</span><span class="p">().</span><span class="nb">sum</span><span class="p">()</span> <span class="o">*</span> <span class="n">fee</span>   <span class="c1"># 현금은 비용 없음
+</span>            <span class="n">hold</span> <span class="o">=</span> <span class="n">weights</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">day</span><span class="p">].</span><span class="n">reindex</span><span class="p">(</span><span class="n">prices</span><span class="p">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">total</span>
+        <span class="n">values</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">total</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">rets</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">weights</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]:].</span><span class="n">index</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">one_hot</span><span class="p">(</span><span class="n">choice</span><span class="p">):</span>
+    <span class="s">"""고른 자산 이름을 비중 1로 바꾼다."""</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">get_dummies</span><span class="p">(</span><span class="n">choice</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+
+<span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">run</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">one_hot</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">choices</span><span class="p">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">mom</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"백테스트 시작:"</span><span class="p">,</span> <span class="n">start</span><span class="p">.</span><span class="n">date</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>백테스트 시작: 2003-07-31
+</code></pre></div></div>
+
+<h2 id="앞의-전략들과-같은-기간으로-비교하기">앞의 전략들과 같은 기간으로 비교하기</h2>
+
+<p>같은 시작일, 같은 비용(0.1%)으로 이 연재에서 다룬 전략을 모두 돌린다.</p>
+
+<ul>
+  <li>SPY 매수 후 보유: 처음에 사서 끝까지</li>
+  <li>골든크로스(2편): SPY 20일선이 60일선 위면 SPY, 아니면 현금. 날마다 신호를 보고 다음 날부터 반영</li>
+  <li>60:40 월 리밸런싱(4편): SPY 60%, IEF 40%</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">spy</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="s">"SPY"</span><span class="p">]</span>
+<span class="n">signal</span> <span class="o">=</span> <span class="p">(</span><span class="n">spy</span><span class="p">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">20</span><span class="p">).</span><span class="n">mean</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">spy</span><span class="p">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">60</span><span class="p">).</span><span class="n">mean</span><span class="p">()).</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">).</span><span class="n">loc</span><span class="p">[</span><span class="n">start</span><span class="p">:]</span>
+<span class="n">golden</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"SPY"</span><span class="p">:</span> <span class="n">signal</span><span class="p">,</span> <span class="s">"현금"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">signal</span><span class="p">})</span>
+<span class="n">golden</span> <span class="o">=</span> <span class="n">golden</span><span class="p">[</span><span class="n">golden</span><span class="p">.</span><span class="n">ne</span><span class="p">(</span><span class="n">golden</span><span class="p">.</span><span class="n">shift</span><span class="p">()).</span><span class="nb">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>          <span class="c1"># 신호가 바뀐 날만 매매
+</span>
+<span class="n">month_ends</span> <span class="o">=</span> <span class="n">ends</span><span class="p">[</span><span class="n">ends</span> <span class="o">&gt;=</span> <span class="n">start</span><span class="p">]</span>
+<span class="n">values</span><span class="p">[</span><span class="s">"SPY 매수 후 보유"</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"SPY"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="n">start</span><span class="p">]))</span>
+<span class="n">values</span><span class="p">[</span><span class="s">"골든크로스 20/60"</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">golden</span><span class="p">)</span>
+<span class="n">values</span><span class="p">[</span><span class="s">"60:40 월 리밸런싱"</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"SPY"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s">"IEF"</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">month_ends</span><span class="p">))</span>
+
+<span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="s">"SPY 매수 후 보유"</span><span class="p">,</span> <span class="s">"60:40 월 리밸런싱"</span><span class="p">,</span> <span class="s">"골든크로스 20/60"</span><span class="p">,</span> <span class="s">"상대 모멘텀"</span><span class="p">,</span> <span class="s">"절대 모멘텀"</span><span class="p">,</span> <span class="s">"듀얼 모멘텀"</span><span class="p">]</span>
+<span class="n">compare</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">perf</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">name</span><span class="p">].</span><span class="n">pct_change</span><span class="p">())</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">order</span><span class="p">}).</span><span class="n">T</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"비교 기간:"</span><span class="p">,</span> <span class="n">start</span><span class="p">.</span><span class="n">date</span><span class="p">(),</span> <span class="s">"~"</span><span class="p">,</span> <span class="n">prices</span><span class="p">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">date</span><span class="p">())</span>
+<span class="n">compare</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>비교 기간: 2003-07-31 ~ 2025-12-30
+               CAGR  연 변동성     샤프    MDD
+SPY 매수 후 보유   0.110  0.187  0.656 -0.552
+60:40 월 리밸런싱  0.083  0.105  0.815 -0.326
+골든크로스 20/60   0.064  0.117  0.593 -0.271
+상대 모멘텀        0.106  0.193  0.621 -0.562
+절대 모멘텀        0.096  0.148  0.690 -0.337
+듀얼 모멘텀        0.089  0.156  0.628 -0.337
+</code></pre></div></div>
+
+<p>골든크로스는 신호가 0에서 1로 바뀐 날 종가에 사서 다음 날부터 수익률을 받으므로, 2편의 <code class="language-plaintext highlighter-rouge">shift(1)</code>과 같은 방식이다.</p>
+
+<p>결과를 정리하면 다음과 같다.</p>
+
+<ul>
+  <li><strong>CAGR은 SPY 매수 후 보유(11.0%)가 가장 높았다.</strong> 2003년 이후 미국 주식이 워낙 강했던 기간이라 어떤 규칙도 그냥 들고 있는 것을 이기지 못했다.</li>
+  <li><strong>듀얼 모멘텀은 MDD를 -55.2%에서 -33.7%로 줄였다.</strong> 대신 CAGR은 8.9%로 낮아졌고, 샤프 지수(0.628)도 매수 후 보유(0.656)보다 조금 낮다.</li>
+  <li><strong>절대 모멘텀만 쓴 쪽(9.6%)이 듀얼 모멘텀(8.9%)보다 나았다.</strong> 이 기간에는 EFA로 갈아탄 달들이 SPY를 그대로 든 것보다 못했다는 뜻이다. 상대 모멘텀만 쓴 규칙도 SPY 매수 후 보유보다 CAGR이 낮고 MDD는 더 깊었다.</li>
+  <li><strong>위험 대비 성과(샤프)는 60:40 월 리밸런싱(0.815)이 가장 좋았다.</strong> 가장 단순한 규칙이 가장 안정적이었다.</li>
+  <li><strong>골든크로스는 MDD가 -27.1%로 가장 얕았지만</strong> CAGR이 6.4%로 가장 낮았다.</li>
+</ul>
+
+<h2 id="연도별로-보면">연도별로 보면</h2>
+
+<p>평균 성과만 보면 가려지는 것이 있다. 몇몇 해를 골라 연도별 수익률을 비교한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">yearly</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">name</span><span class="p">].</span><span class="n">resample</span><span class="p">(</span><span class="s">"YE"</span><span class="p">).</span><span class="n">last</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">order</span><span class="p">}).</span><span class="n">pct_change</span><span class="p">()</span>
+<span class="n">yearly</span><span class="p">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">yearly</span><span class="p">.</span><span class="n">index</span><span class="p">.</span><span class="n">year</span>
+<span class="p">(</span><span class="n">yearly</span><span class="p">.</span><span class="n">loc</span><span class="p">[[</span><span class="mi">2008</span><span class="p">,</span> <span class="mi">2009</span><span class="p">,</span> <span class="mi">2013</span><span class="p">,</span> <span class="mi">2018</span><span class="p">,</span> <span class="mi">2020</span><span class="p">,</span> <span class="mi">2022</span><span class="p">,</span> <span class="mi">2025</span><span class="p">]]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>      SPY 매수 후 보유  60:40 월 리밸런싱  골든크로스 20/60  상대 모멘텀  절대 모멘텀  듀얼 모멘텀
+2008        -36.8         -18.0         -3.1   -38.0    17.9    17.9
+2009         26.4          12.6         21.0    21.5     3.4     0.0
+2013         32.3          15.6         30.8    16.2    32.3    16.2
+2018         -4.6          -2.0          3.1    -7.8    -4.8    -8.0
+2020         18.3          16.0         23.6    18.3     0.4     0.4
+2022        -18.2         -16.7        -23.7   -14.9   -24.2   -24.2
+2025         18.6          14.6         11.4    14.0    18.6    14.0
+</code></pre></div></div>
+
+<p>모멘텀 전략의 성격이 연도별 숫자에 그대로 보인다. 2008년처럼 하락이 1년 넘게 이어지면 절대 모멘텀이 채권으로 피해 +17.9%를 냈다. 반대로 2020년처럼 한두 달 만에 폭락하고 바로 회복하면 늦게 빠지고 늦게 들어와 0.4%에 그쳤다. 2022년에는 주식과 채권이 함께 떨어져서 채권으로 피한 것이 오히려 손해가 됐고(-24.2%), SPY(-18.2%)보다 더 잃었다. 3편에서 본 주식과 채권의 상관 변화가 여기서도 영향을 준다.</p>
+
+<h2 id="그림으로-보기">그림으로 보기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="n">matplotlib</span><span class="p">.</span><span class="n">use</span><span class="p">(</span><span class="s">"Agg"</span><span class="p">)</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">rc</span><span class="p">(</span><span class="s">"font"</span><span class="p">,</span> <span class="n">family</span><span class="o">=</span><span class="s">"NanumGothic"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rc</span><span class="p">(</span><span class="s">"axes"</span><span class="p">,</span> <span class="n">unicode_minus</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">colors</span> <span class="o">=</span> <span class="p">{</span><span class="s">"SPY 매수 후 보유"</span><span class="p">:</span> <span class="s">"#999999"</span><span class="p">,</span> <span class="s">"60:40 월 리밸런싱"</span><span class="p">:</span> <span class="s">"#e09f3e"</span><span class="p">,</span>
+          <span class="s">"골든크로스 20/60"</span><span class="p">:</span> <span class="s">"#5c7aa6"</span><span class="p">,</span> <span class="s">"듀얼 모멘텀"</span><span class="p">:</span> <span class="s">"#c8553d"</span><span class="p">}</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">height_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">colors</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">plot</span><span class="p">((</span><span class="n">v</span> <span class="o">/</span> <span class="n">v</span><span class="p">.</span><span class="n">cummax</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"1원이 불어난 값 (비용 0.1% 반영)"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"left"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"고점 대비 하락폭 (%)"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"left"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">spines</span><span class="p">[[</span><span class="s">"top"</span><span class="p">,</span> <span class="s">"right"</span><span class="p">]].</span><span class="n">set_visible</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"dual_momentum.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-12-04-dual-momentum-backtest/dual_momentum.png" alt="듀얼 모멘텀, SPY 매수 후 보유, 60:40, 골든크로스 전략의 자산 가치와 하락폭" class="align-center" /></p>
+
+<p>그림으로 보면 듀얼 모멘텀은 2008년 하락을 피한 덕에 2020년 무렵까지 SPY 매수 후 보유보다 앞서 있었다. 2020년 폭락과 2022년 하락에서 늦게 움직이며 손실을 본 뒤로 뒤처졌다. 아래쪽 하락폭 그림에서 2008년의 SPY(-55%)와 나머지 전략의 차이가 가장 크게 보인다.</p>
+
+<h2 id="생존-편향---살아남은-자산만-고른-것은-아닌가">생존 편향 - 살아남은 자산만 고른 것은 아닌가</h2>
+
+<p>이 글의 네 ETF는 지금도 거래되는 대표 상품이다. 처음부터 살아남을 것을 알고 고른 셈이다. 개별 종목으로 백테스트하면 이 문제가 훨씬 커진다. 지금 상장된 종목 목록으로 과거를 테스트하면 그사이 상장폐지된 종목의 손실이 통째로 빠진다. 한국거래소에서 상장폐지된 종목이 얼마나 되는지 확인해 본다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">delisted</span> <span class="o">=</span> <span class="n">fdr</span><span class="p">.</span><span class="n">StockListing</span><span class="p">(</span><span class="s">"KRX-DELISTING"</span><span class="p">)</span>
+<span class="n">delisted</span><span class="p">[</span><span class="s">"DelistingDate"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">delisted</span><span class="p">[</span><span class="s">"DelistingDate"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+<span class="n">stocks</span> <span class="o">=</span> <span class="n">delisted</span><span class="p">[</span><span class="n">delisted</span><span class="p">[</span><span class="s">"SecuGroup"</span><span class="p">]</span> <span class="o">==</span> <span class="s">"주권"</span><span class="p">]</span>          <span class="c1"># 주식만 (펀드, 신주인수권 등 제외)
+</span><span class="n">recent</span> <span class="o">=</span> <span class="n">stocks</span><span class="p">[</span><span class="n">stocks</span><span class="p">[</span><span class="s">"DelistingDate"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="s">"2003-01-01"</span><span class="p">]</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"상장폐지 기록 전체:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">delisted</span><span class="p">),</span> <span class="s">"/ 그중 주식:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">stocks</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"2003년 이후 상장폐지된 주식:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">recent</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">recent</span><span class="p">[</span><span class="s">"Reason"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">().</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">).</span><span class="n">to_string</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>상장폐지 기록 전체: 4231 / 그중 주식: 2120
+2003년 이후 상장폐지된 주식: 1333
+Reason
+피흡수합병                                        86
+해산 사유 발생                                     83
+감사의견 의견거절                                    60
+자본전액잠식                                       60
+상장예비심사 청구서 미제출로 관리종목 지정 후 1개월 이내 동 사유 미해소    57
+</code></pre></div></div>
+
+<p>2003년 이후에만 주식 1,333개가 상장폐지됐다. 합병처럼 손실과 무관한 이유도 있지만, 감사의견 거절이나 자본 전액 잠식처럼 주가가 0에 가까워진 뒤 사라진 경우도 많다. 오늘의 종목 목록에서 “12개월 수익률 상위 종목”을 고르는 백테스트는 이런 종목을 처음부터 볼 수 없으므로 성과가 부풀려진다. 개별 종목 전략을 테스트하려면 그 시점에 상장돼 있던 종목 전체를 담은 데이터가 필요하다.</p>
+
+<h2 id="듀얼-모멘텀-백테스트에서-주의할-점">듀얼 모멘텀 백테스트에서 주의할 점</h2>
+
+<ul>
+  <li><strong>월말 날짜</strong>: <code class="language-plaintext highlighter-rouge">resample("ME")</code>의 달력 월말을 그대로 쓰면 실제 거래일과 어긋나고, 신호를 하루 미루는 <code class="language-plaintext highlighter-rouge">shift(1)</code>과 섞이면 한 달 치 신호가 밀리거나 미리 쓰일 수 있다. 실제 마지막 거래일로 잡는다.</li>
+  <li><strong>look-ahead</strong>: 이번 달 말에 계산한 신호는 다음 날부터 반영한다. 이 글의 <code class="language-plaintext highlighter-rouge">run()</code>은 월말 종가에 갈아타고 다음 날부터 수익률을 받는다.</li>
+  <li><strong>규칙의 세부 사항</strong>: 12개월 대신 6개월, SHY 대신 다른 현금 대용, IEF 대신 종합 채권을 쓰면 결과가 꽤 달라진다. 여러 조합을 돌려 가장 좋은 것만 보고하면 과최적화가 된다.</li>
+  <li><strong>수정 종가의 가정</strong>: 배당 재투자와 세금 없는 계좌를 가정한 결과다.</li>
+</ul>
+
+<h2 id="연재를-마치며---다음에-공부할-것">연재를 마치며 - 다음에 공부할 것</h2>
+
+<p>다섯 편에서 데이터 받기, 수익률과 성과 지표, 매매 신호와 <code class="language-plaintext highlighter-rouge">shift(1)</code>, 거래 비용, 상관과 분산, 리밸런싱, 모멘텀까지 백테스트의 기본 재료를 모두 다뤘다. 다음 단계로는 이런 주제가 있다.</p>
+
+<ul>
+  <li><strong>표본 외 검증(out-of-sample test)</strong>: 기간을 둘로 나눠 앞에서 규칙을 정하고 뒤에서만 성과를 확인한다.</li>
+  <li><strong>세금과 환율</strong>: 한국 투자자가 미국 ETF를 사면 환율 변동과 양도소득세가 성과를 바꾼다. FinanceDataReader로 <code class="language-plaintext highlighter-rouge">USD/KRW</code> 환율도 받을 수 있다.</li>
+  <li><strong>위험 기반 비중</strong>: 비중을 고정하지 않고 변동성에 반비례하게 정하는 리스크 패리티(risk parity) 방식.</li>
+  <li><strong>팩터 투자</strong>: 가치, 모멘텀, 퀄리티처럼 종목의 특성으로 종목을 고르는 전략. 생존 편향 없는 종목 데이터가 필요하다.</li>
+  <li><strong>백테스트 라이브러리</strong>: 직접 짠 코드로 원리를 이해했다면 <code class="language-plaintext highlighter-rouge">bt</code>, <code class="language-plaintext highlighter-rouge">backtrader</code>, <code class="language-plaintext highlighter-rouge">vectorbt</code> 같은 라이브러리로 더 복잡한 전략을 빠르게 시험해 볼 수 있다.</li>
+</ul>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>전략</th>
+      <th>연재</th>
+      <th>핵심</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>매수 후 보유</td>
+      <td>1편</td>
+      <td>비교의 기준</td>
+    </tr>
+    <tr>
+      <td>골든크로스</td>
+      <td>2편</td>
+      <td>추세가 꺾이면 현금, <code class="language-plaintext highlighter-rouge">shift(1)</code> 필수</td>
+    </tr>
+    <tr>
+      <td>분산투자</td>
+      <td>3편</td>
+      <td>상관이 낮을수록 변동성 감소</td>
+    </tr>
+    <tr>
+      <td>60:40 리밸런싱</td>
+      <td>4편</td>
+      <td>위험을 처음 정한 수준에 묶어 둠</td>
+    </tr>
+    <tr>
+      <td>듀얼 모멘텀</td>
+      <td>5편</td>
+      <td>강한 자산을 고르고, 약하면 채권으로</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>2003.7~2025.12, 비용 0.1%</th>
+      <th>CAGR</th>
+      <th>연 변동성</th>
+      <th>샤프</th>
+      <th>MDD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SPY 매수 후 보유</td>
+      <td>11.0%</td>
+      <td>18.7%</td>
+      <td>0.656</td>
+      <td>-55.2%</td>
+    </tr>
+    <tr>
+      <td>60:40 월 리밸런싱</td>
+      <td>8.3%</td>
+      <td>10.5%</td>
+      <td>0.815</td>
+      <td>-32.6%</td>
+    </tr>
+    <tr>
+      <td>골든크로스 20/60</td>
+      <td>6.4%</td>
+      <td>11.7%</td>
+      <td>0.593</td>
+      <td>-27.1%</td>
+    </tr>
+    <tr>
+      <td>듀얼 모멘텀</td>
+      <td>8.9%</td>
+      <td>15.6%</td>
+      <td>0.628</td>
+      <td>-33.7%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>연재 전체에서 쓴 성과 지표의 뜻은 <a href="/quant/cagr-calc/">CAGR 뜻과 계산법</a>, <a href="/quant/mdd-calc/">MDD 뜻과 계산법</a>, <a href="/quant/sharpe-ratio/">변동성과 샤프 지수</a>에, 시장과 견주는 법은 <a href="/quant/benchmark-alpha/">Benchmark와 Alpha</a>에 정리했다.</p>
+
+<p>이 글의 백테스트는 과거 데이터로 계산한 결과이며 투자 권유가 아니다. 과거 성과는 미래 수익을 보장하지 않는다.</p>
+
+<p>처음부터 다시 보기: <a href="/quant/stock-returns-python/">1편 파이썬 주가 데이터 받고 수익률 계산하기</a></p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>듀얼 모멘텀이란?</h3>
+<p>상대 모멘텀과 절대 모멘텀을 함께 쓰는 전략이다. 상대 모멘텀으로 여러 주식 자산 중 최근 12개월 수익률이 가장 높은 것을 고르고, 절대 모멘텀으로 그 수익률이 현금(단기 국채)보다 낮으면 주식 대신 채권으로 피한다. 게리 안토나치(Gary Antonacci)가 알린 방법이다.</p>
+
+
+<h3>상대 모멘텀과 절대 모멘텀의 차이는?</h3>
+<p>상대 모멘텀은 자산끼리 비교해 더 강한 쪽을 고르는 것이고, 절대 모멘텀은 자산 자신의 수익률이 현금보다 나은지를 보는 것이다. 상대 모멘텀만 쓰면 하락장에서도 덜 떨어진 주식을 들게 되고, 절대 모멘텀이 이것을 막는다.</p>
+
+
+<h3>12개월 수익률은 파이썬으로 어떻게 구하나?</h3>
+<p>월말 가격을 뽑은 뒤 <code class="language-plaintext highlighter-rouge">monthly.pct_change(12)</code>로 12개월 전 대비 수익률을 구한다. 월말은 <code class="language-plaintext highlighter-rouge">resample("ME")</code>의 달력 날짜가 아니라 실제 마지막 거래일로 잡는 편이 안전하다.</p>
+
+
+<h3>듀얼 모멘텀은 매수 후 보유보다 나은가?</h3>
+<p>이 글의 2003~2025년 미국 ETF 백테스트에서는 듀얼 모멘텀의 MDD가 SPY 매수 후 보유보다 훨씬 얕았지만 CAGR은 더 낮았다. 추세가 자주 바뀌는 해에는 늦게 갈아타 손해를 본다. 기간과 자산에 따라 결과가 달라진다.</p>
+
+
+<h3>생존 편향이란?</h3>
+<p>지금까지 살아남은 종목만으로 과거를 테스트해 성과가 좋게 나오는 오류다. 상장폐지된 종목이 데이터에서 빠지면 그 손실도 빠진다. 개별 종목 전략을 백테스트할 때는 상장폐지 종목까지 포함한 데이터가 필요하다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2042750">https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2042750</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.pct_change.html">https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.pct_change.html</a></li>
+<li><a href="https://github.com/FinanceData/FinanceDataReader">https://github.com/FinanceData/FinanceDataReader</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%EB%93%80%EC%96%BC+%EB%AA%A8%EB%A9%98%ED%85%80+%EB%B0%B1%ED%85%8C%EC%8A%A4%ED%8A%B8+%ED%8C%8C%EC%9D%B4%EC%8D%AC+%EC%BD%94%EB%93%9C+-+%EC%83%81%EB%8C%80+%EB%AA%A8%EB%A9%98%ED%85%80%2C+%EC%A0%88%EB%8C%80+%EB%AA%A8%EB%A9%98%ED%85%80%2C+%EC%9B%94%EB%A7%90+%EB%A6%AC%EB%B0%B8%EB%9F%B0%EC%8B%B1%2C+%EC%A0%84%EB%9E%B5+%EB%B9%84%EA%B5%90%20https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fdual-momentum-backtest%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fdual-momentum-backtest%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fdual-momentum-backtest%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pptx-to-pdf-image/" class="pagination--pager" title="PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로
+">이전</a>
+    
+    
+      <a href="/python/excel-large-fast/" class="pagination--pager" title="큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/quant/volatility-managed-portfolio/">변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira & Muir 2017, 파이썬)</a><time datetime="2026-12-02T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/rebalancing-backtest/">리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</a><time datetime="2026-11-30T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/halloween-effect/">핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&P500으로 확인 (논문과 파이썬 t검정)</a><time datetime="2026-11-28T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/time-series-momentum/">시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)</a><time datetime="2026-11-24T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/correlation-diversification/">상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</a><time datetime="2026-11-23T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/momentum-jegadeesh-titman/">모멘텀 전략 논문 쉽게 이해하기 - 오른 주식이 계속 오를까 (Jegadeesh & Titman 1993, 파이썬)</a><time datetime="2026-11-19T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/quant/dual-momentum-backtest/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/quant/dual-momentum-backtest"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

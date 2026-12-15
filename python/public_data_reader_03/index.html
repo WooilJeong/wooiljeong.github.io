@@ -1,0 +1,1083 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PublicDataReader - 건축물대장 데이터 조회하기 - 정우일 블로그</title>
+<meta name="description" content="파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축물대장정보 데이터를 쉽게 조회할 수 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PublicDataReader - 건축물대장 데이터 조회하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/public_data_reader_03/">
+
+
+  <meta property="og:description" content="파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축물대장정보 데이터를 쉽게 조회할 수 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-09-05T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/public_data_reader_03/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/public_data_reader_03/"},
+    "headline": "PublicDataReader - 건축물대장 데이터 조회하기",
+    "description": "파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축물대장정보 데이터를 쉽게 조회할 수 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg",
+    "datePublished": "2021-09-05T00:00:00+09:00",
+    "dateModified": "2021-09-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PublicDataReader - 건축물대장 데이터 조회하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PublicDataReader - 건축물대장 데이터 조회하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">국토교통부 건축물대장정보 데이터 조회하기
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-09-05T00:00:00+09:00">2021년 9월 5일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PublicDataReader - 건축물대장 데이터 조회하기">
+    <meta itemprop="description" content="국토교통부 건축물대장정보 데이터 조회하기">
+    <meta itemprop="datePublished" content="September 05, 2021">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#publicdatareader">PublicDataReader</a></li>
+  <li><a href="#국토교통부-건축물대장정보-서비스">국토교통부 건축물대장정보 서비스</a></li>
+  <li><a href="#국토교통부-건축소유자정보-서비스">국토교통부 건축소유자정보 서비스</a></li>
+  <li><a href="#테이블-관계도">테이블 관계도</a></li>
+  <li><a href="#테이블-설명">테이블 설명</a></li>
+  <li><a href="#publicdatareader-설치하기">PublicDataReader 설치하기</a></li>
+  <li><a href="#오픈-api-서비스-키-입력하기">오픈 API 서비스 키 입력하기</a></li>
+  <li><a href="#국토교통부-건축물대장정보-조회-api-인스턴스-정의하기">국토교통부 건축물대장정보 조회 API 인스턴스 정의하기</a></li>
+  <li><a href="#데이터-조회-시-필요한-입력-항목">데이터 조회 시 필요한 입력 항목</a></li>
+  <li><a href="#시군구코드와-법정동코드-조회하기">시군구코드와 법정동코드 조회하기</a></li>
+  <li><a href="#건축물대장-조회하기">건축물대장 조회하기</a></li>
+  <li><a href="#전체-코드-정리">전체 코드 정리</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><br /></p>
+
+<p><img src="https://github.com/WooilJeong/PublicDataReader/blob/main/assets/img/logo.png?raw=true" alt="PNG" /></p>
+
+<p>파이썬 <a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader</a> 라이브러리를 이용하면 <strong>공공데이터포털</strong>에서 제공하는 <strong>국토교통부 건축물대장정보</strong> 데이터를 쉽게 조회할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="publicdatareader">PublicDataReader</h2>
+
+<p>PublicDataReader는 공공 데이터를 자동으로 조회할 수 있는 파이썬 라이브러리입니다. 이 라이브러리로 공공데이터포털과 국가통계포털(KOSIS)과 같이 오픈 API 서비스로 제공하는 공공 데이터를 쉽게 조회할 수 있습니다. 인증키가 필요한 공공 데이터는 인증키를 사용하여 조회할 수 있고, 인증키가 필요하지 않은 데이터는 별도의 인증 절차 없이 조회할 수 있습니다. PublicDataReader를 이용하면 일반적인 공공 데이터 조회 과정에서 필요한 API 명세 찾기, 요청 작성, 반환된 데이터 정리 과정을 자동으로 처리할 수 있고, 웹에 공개된 데이터를 조회할 때도 데이터 수집과 가공 과정을 자동화할 수 있습니다. 이를 통해 코드 작성이 간결해지고 공공 데이터 조회 작업이 편리해집니다.</p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="국토교통부-건축물대장정보-서비스">국토교통부 건축물대장정보 서비스</h2>
+
+<p>PublicDataReader를 통해 공공데이터포털에서 제공하는 Open API 서비스를 정상적으로 이용하려면 아래 서비스 신청 페이지 링크에 접속 후 서비스 이용 신청을 해야 합니다. 서비스 신청을 완료하면 Open API를 사용할 수 있는 서비스 키가 발급됩니다. 서비스 제공 기관에 따라 서비스 키 발급 후 약 1~2일이 지난 후 접근 권한이 부여될 수 있습니다. 충분한 시간이 지난 후에도 접근 권한이 부여되지 않는다면 서비스 제공처에 문의하는 것을 권장합니다.</p>
+
+<ul>
+  <li><a href="https://www.data.go.kr/data/15044713/openapi.do">건축물대장정보 서비스 신청 페이지</a></li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th><strong>서비스명</strong></th>
+      <th><strong>대장 유형</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>건축물대장 기본개요 조회</td>
+      <td>기본개요</td>
+    </tr>
+    <tr>
+      <td>건축물대장 총괄표제부 조회</td>
+      <td>총괄표제부</td>
+    </tr>
+    <tr>
+      <td>건축물대장 표제부 조회</td>
+      <td>표제부</td>
+    </tr>
+    <tr>
+      <td>건축물대장 층별개요 조회</td>
+      <td>층별개요</td>
+    </tr>
+    <tr>
+      <td>건축물대장 부속지번 조회</td>
+      <td>부속지번</td>
+    </tr>
+    <tr>
+      <td>건축물대장 전유공용면적 조회</td>
+      <td>전유공용면적</td>
+    </tr>
+    <tr>
+      <td>건축물대장 오수정화시설 조회</td>
+      <td>오수정화시설</td>
+    </tr>
+    <tr>
+      <td>건축물대장 주택가격 조회</td>
+      <td>주택가격</td>
+    </tr>
+    <tr>
+      <td>건축물대장 전유부 조회</td>
+      <td>전유부</td>
+    </tr>
+    <tr>
+      <td>건축물대장 지역지구구역 조회</td>
+      <td>지역지구구역</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="국토교통부-건축소유자정보-서비스">국토교통부 건축소유자정보 서비스</h2>
+
+<ul>
+  <li><a href="https://www.data.go.kr/data/15021136/openapi.do">건축소유자정보 서비스 신청 페이지</a></li>
+</ul>
+
+<div align="center">
+
+| **서비스명**                 | **대장 유형** |
+| :---------------------------- | :-------------- |
+| 건축물소유정보 조회           | 소유자       |
+
+</div>
+
+<p><br /></p>
+
+<h2 id="테이블-관계도">테이블 관계도</h2>
+
+<p><img src="/assets/img/common/building_talbe_erd.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="테이블-설명">테이블 설명</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">구분</th>
+      <th style="text-align: left">설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">기본개요</td>
+      <td style="text-align: left">건축물대장 대장 종류별 관리</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">총괄표제부</td>
+      <td style="text-align: left">총괄표제부 관리</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">표제부</td>
+      <td style="text-align: left">건축물의 표제부를 관리</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층별개요</td>
+      <td style="text-align: left">건축물의 층별개요</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전유부</td>
+      <td style="text-align: left">건축물의 호별개요</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전유공용면적</td>
+      <td style="text-align: left">호별개요의 전유/공용부분</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">오수정화시설</td>
+      <td style="text-align: left">건축물의 오수정화시설</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역지구구역</td>
+      <td style="text-align: left">건축물의 총괄/동 단위 지역지구구역</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">부속지번</td>
+      <td style="text-align: left">건축물의 관련지번(대표지번 외의 지번)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주택가격</td>
+      <td style="text-align: left">건축물대장 공동주택가격 정보</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>※ 건축물 상위 : 총괄표제부 &gt; 표제부 &gt; 전유부</p>
+
+<p><br /></p>
+
+<h2 id="publicdatareader-설치하기">PublicDataReader 설치하기</h2>
+
+<ol>
+  <li>운영체제(OS)에 따라 아래 중 하나를 선택합니다.</li>
+</ol>
+
+<ul>
+  <li>Windows: CMD(명령 프롬프트) 실행</li>
+  <li>Mac: Terminal(터미널) 실행</li>
+</ul>
+
+<ol>
+  <li>아래 Shell 명령어를 입력 후 실행합니다.</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>PublicDataReader <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="오픈-api-서비스-키-입력하기">오픈 API 서비스 키 입력하기</h2>
+
+<p><strong>공공데이터포털</strong>에서 발급받은 <strong>서비스 키</strong>를 복사하여 다음과 같이 <code class="language-plaintext highlighter-rouge">service_key</code> 변수에 할당합니다. 오픈 API 서비스 키 발급 방법에 대해 궁금하신 분들은 구글에 ‘<strong>공공데이터포털 오픈 API 사용법</strong>‘을 검색하시면 여러 문서들을 참조할 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공데이터포털에서 발급받은 서비스 키"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="국토교통부-건축물대장정보-조회-api-인스턴스-정의하기">국토교통부 건축물대장정보 조회 API 인스턴스 정의하기</h2>
+
+<p>PublicDataReader 라이브러리에서 <code class="language-plaintext highlighter-rouge">BuildingLedger</code>라는 클래스를 가져와 <code class="language-plaintext highlighter-rouge">api</code> 라는 건축물대장정보 조회 API 인스턴스를 생성합니다. 이 때, <code class="language-plaintext highlighter-rouge">service_key</code> 값을 인자로 입력합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLedger</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLedger</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="데이터-조회-시-필요한-입력-항목">데이터 조회 시 필요한 입력 항목</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">이름</th>
+      <th style="text-align: left">설명</th>
+      <th style="text-align: left">데이터 타입</th>
+      <th style="text-align: left">샘플 데이터</th>
+      <th style="text-align: left">항목구분</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">ledger_type</td>
+      <td style="text-align: left">건축물대장 유형<br />(기본개요, 총괄표제부, 표제부, 층별개요, 부속지번, 전유공용면적, 오수정화시설, 주택가격, 전유부, 지역지구구역, 소유자)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">총괄표제부</td>
+      <td style="text-align: left">필수</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">sigungu_code</td>
+      <td style="text-align: left">시군구의 5자리 지역코드<br />(서울 서초구: 11650, 경기 성남 분당구: 41135)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">41135</td>
+      <td style="text-align: left">필수</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">bdong_code</td>
+      <td style="text-align: left">읍면동의 5자리 지역코드<br />(서울 서초구 잠원동: 10600, 경기 성남 분당구 백현동: 11000)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">11000</td>
+      <td style="text-align: left">필수</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">주소 번지의 본번<br />(350번지: 350)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">540</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">주소 번지의 부번<br />(350-20번지: 20)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">nan</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">translate</td>
+      <td style="text-align: left">컬럼명 한글 표시 여부<br />(한글 표시: True, 영문 표시: False)<br />※ 기본값: True</td>
+      <td style="text-align: left">Boolean</td>
+      <td style="text-align: left">True</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">verbose</td>
+      <td style="text-align: left">데이터 조회 진행 상황 메시지 출력 여부<br />(출력: True, 미출력: False)<br />※ 기본값: False</td>
+      <td style="text-align: left">Boolean</td>
+      <td style="text-align: left">False</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">wait_time</td>
+      <td style="text-align: left">API 추가 요청 시 대기 시간(초)<br />(30초: 30)<br />※ 기본값: 30</td>
+      <td style="text-align: left">Integer</td>
+      <td style="text-align: left">30</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="시군구코드와-법정동코드-조회하기">시군구코드와 법정동코드 조회하기</h2>
+
+<p>건축물대장정보를 조회하려면 조회할 건축물이 속해 있는 시군구와 법정동 정보를 알아야 합니다. 예를 들어, 경기도 성남시 분당구 백현동에 있는 건축물의 대장 정보를 조회한다고 가정하면, 분당구 백현동에 해당하는 시군구코드와 법정동코드 정보를 알아야 합니다. 아래 코드는 PublicDataReader 라이브러리를 사용하여 분당구 백현동과 일치하는 행을 찾는 작업을 수행합니다.</p>
+
+<ol>
+  <li>먼저 PublicDataReader 라이브러리를 가져와 pdr라는 별칭으로 사용 할 수 있도록 합니다.</li>
+  <li>‘sigungu_name = “분당구” bdong_name = “백현동” 이 부분에서 검색할 시군구와 읍면동을 변수에 저장합니다.</li>
+  <li>code = pdr.code_bdong() code라는 변수에 pdr의 code_bdong() 함수를 실행하여 그 결과값을 저장합니다. 이 함수는 시군구와 읍면동에 해당하는 코드를 포함하는 데이터프레임을 반환합니다.</li>
+  <li>code.loc[(code[‘시군구명’].str.contains(sigungu_name)) &amp; (code[‘읍면동명’]==bdong_name)] 이 부분에서는 시군구명열에서 ‘분당구’를 포함하는 행과 읍면동명열에서 ‘백현동’인 행을 검색하는 검색식을 작성합니다.</li>
+</ol>
+
+<p>조회 결과를 살펴보면 분당구에 해당하는 시군구코드는 41135이고, 백현동에 해당하는 법정동코드는 4113511000인 것을 알 수 있습니다. 법정동코드 10자리 중 처음 5자리는 시군구코드와 같고, 이후 5자리는 읍면동코드를 의미합니다. 건축물대장 조회 시 시군구코드와 법정동코드를 사용하는데, 이때 사용되는 법정동코드는 5자리 읍면동코드입니다. 즉, 건축물대장 조회 시 사용할 시군구코드는 41135이고, 법정동코드는 11000이 됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">PublicDataReader</span> <span class="k">as</span> <span class="n">pdr</span>
+<span class="n">sigungu_name</span> <span class="o">=</span> <span class="s">"분당구"</span>
+<span class="n">bdong_name</span> <span class="o">=</span> <span class="s">"백현동"</span>
+<span class="n">code</span> <span class="o">=</span> <span class="n">pdr</span><span class="p">.</span><span class="n">code_bdong</span><span class="p">()</span>
+<span class="n">code</span><span class="p">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">code</span><span class="p">[</span><span class="s">'시군구명'</span><span class="p">].</span><span class="nb">str</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="n">sigungu_name</span><span class="p">))</span> <span class="o">&amp;</span>
+         <span class="p">(</span><span class="n">code</span><span class="p">[</span><span class="s">'읍면동명'</span><span class="p">]</span><span class="o">==</span><span class="n">bdong_name</span><span class="p">)]</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>시도코드</th>
+      <th>시도명</th>
+      <th>시군구코드</th>
+      <th>시군구명</th>
+      <th>법정동코드</th>
+      <th>읍면동명</th>
+      <th>동리명</th>
+      <th>생성일자</th>
+      <th>말소일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>5162</th>
+      <td>41</td>
+      <td>경기도</td>
+      <td>41135</td>
+      <td>성남시 분당구</td>
+      <td>4113511000</td>
+      <td>백현동</td>
+      <td></td>
+      <td>19930115</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축물대장-조회하기">건축물대장 조회하기</h2>
+
+<p>‘건축물대장정보 서비스’ 신청을 완료했다고 가정하고, 건축물대장 총괄표제부를 조회합니다. api.get_data 메서드를 호출하여 데이터를 조회할 수 있습니다. 메서드의 인자들 중 ledger_type은 건축물대장 유형을 의미합니다. 여기에 ‘총괄표제부’라고 입력합니다. sigungu_code는 시군구코드를 의미합니다. 여기에 ‘41135’를 입력합니다. bdong_code는 법정동코드를 의미합니다. 여기에 ‘11000’을 입력합니다. bun과 ji는 선택 변수로 본번과 부번을 의미합니다. bun에 ‘540’을 입력합니다. 메서드 호출 결과를 df 변수에 할당합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 건축물대장 총괄표제부 조회하기
+</span><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">ledger_type</span><span class="o">=</span><span class="s">"총괄표제부"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">bun</span><span class="o">=</span><span class="s">"540"</span><span class="p">,</span> 
+    <span class="n">ji</span><span class="o">=</span><span class="s">""</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>건축면적</th>
+      <th>부속건축물면적</th>
+      <th>부속건축물수</th>
+      <th>건폐율</th>
+      <th>법정동코드</th>
+      <th>건물명</th>
+      <th>블록</th>
+      <th>번</th>
+      <th>외필지수</th>
+      <th>생성일자</th>
+      <th>...</th>
+      <th>대장종류코드명</th>
+      <th>순번</th>
+      <th>시군구코드</th>
+      <th>특수지명</th>
+      <th>착공일</th>
+      <th>연면적</th>
+      <th>총주차수</th>
+      <th>사용승인일</th>
+      <th>용적률</th>
+      <th>용적률산정연면적</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>7756.72</td>
+      <td>38963.39</td>
+      <td>3</td>
+      <td>71.94</td>
+      <td>11000</td>
+      <td>힐스테이트 판교역(7-1BL)</td>
+      <td>None</td>
+      <td>0540</td>
+      <td>0</td>
+      <td>20220825</td>
+      <td>...</td>
+      <td>총괄표제부</td>
+      <td>1</td>
+      <td>41135</td>
+      <td>None</td>
+      <td>20181121</td>
+      <td>122211.55</td>
+      <td>883</td>
+      <td>20220822</td>
+      <td>599.69</td>
+      <td>64655.84</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 65 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="전체-코드-정리">전체 코드 정리</h2>
+
+<p>전체 코드를 정리하면 다음과 같습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 서비스키 할당하기
+</span><span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공데이터포털에서 발급받은 서비스 키"</span>
+
+<span class="c1"># 데이터 조회 인스턴스 만들기
+</span><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLedger</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLedger</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="c1"># 시군구코드와 법정동코드 조회하기
+</span><span class="kn">import</span> <span class="nn">PublicDataReader</span> <span class="k">as</span> <span class="n">pdr</span>
+<span class="n">sigungu_name</span> <span class="o">=</span> <span class="s">"분당구"</span>
+<span class="n">bdong_name</span> <span class="o">=</span> <span class="s">"백현동"</span>
+<span class="n">code</span> <span class="o">=</span> <span class="n">pdr</span><span class="p">.</span><span class="n">code_bdong</span><span class="p">()</span>
+<span class="n">code</span><span class="p">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">code</span><span class="p">[</span><span class="s">'시군구명'</span><span class="p">].</span><span class="nb">str</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="n">sigungu_name</span><span class="p">))</span> <span class="o">&amp;</span>
+         <span class="p">(</span><span class="n">code</span><span class="p">[</span><span class="s">'읍면동명'</span><span class="p">]</span><span class="o">==</span><span class="n">bdong_name</span><span class="p">)]</span>
+
+<span class="c1"># 건축물대장 총괄표제부 조회하기
+</span><span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">ledger_type</span><span class="o">=</span><span class="s">"총괄표제부"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">bun</span><span class="o">=</span><span class="s">"540"</span><span class="p">,</span> 
+    <span class="n">ji</span><span class="o">=</span><span class="s">""</span><span class="p">,</span>
+    <span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#publicdatareader" class="page__taxonomy-item" rel="tag">PublicDataReader</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2021-09-05T00:00:00+09:00">2021년 9월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PublicDataReader+-+%EA%B1%B4%EC%B6%95%EB%AC%BC%EB%8C%80%EC%9E%A5+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%A1%B0%ED%9A%8C%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpublic_data_reader_03%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpublic_data_reader_03%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpublic_data_reader_03%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/public_data_reader_02/" class="pagination--pager" title="PublicDataReader - 상가업소 데이터 조회하기
+">이전</a>
+    
+    
+      <a href="/sql/mysql-query-01/" class="pagination--pager" title="MySQL - 문자열의 마지막 공백 이후 글자 지우기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/public_data_reader_03/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/public_data_reader_03"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

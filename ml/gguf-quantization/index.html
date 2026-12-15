@@ -1,0 +1,1081 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기 - 정우일 블로그</title>
+<meta name="description" content="GGUF는 llama.cpp용 LLM 모델 파일 형식이다. Q4_K_M, Q5_K_M, Q8_0, F16, IQ 양자화 이름 읽는 법, 파라미터 수 × 비트 ÷ 8로 필요한 메모리 계산, GGML과 GGUF 차이, GGUF 파일 위치와 메타데이터 확인법을 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기">
+<meta property="og:url" content="https://wooiljeong.github.io/ml/gguf-quantization/">
+
+
+  <meta property="og:description" content="GGUF는 llama.cpp용 LLM 모델 파일 형식이다. Q4_K_M, Q5_K_M, Q8_0, F16, IQ 양자화 이름 읽는 법, 파라미터 수 × 비트 ÷ 8로 필요한 메모리 계산, GGML과 GGUF 차이, GGUF 파일 위치와 메타데이터 확인법을 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-12T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/ml/gguf-quantization/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/ml/gguf-quantization/"},
+    "headline": "GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기",
+    "description": "GGUF는 llama.cpp용 LLM 모델 파일 형식이다. Q4_K_M, Q5_K_M, Q8_0, F16, IQ 양자화 이름 읽는 법, 파라미터 수 × 비트 ÷ 8로 필요한 메모리 계산, GGML과 GGUF 차이, GGUF 파일 위치와 메타데이터 확인법을 정리했다.",
+    
+    "datePublished": "2026-10-12T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "GGUF 뜻이 뭔가?", "acceptedAnswer": {"@type": "Answer", "text": "GGUF(GGML Universal File)는 llama.cpp 개발자가 만든 LLM 모델 파일 형식이다. 모델 가중치와 함께 구조, 토크나이저, 채팅 템플릿 같은 정보를 파일 하나에 담는다. llama.cpp, Ollama, LM Studio가 이 형식을 읽는다."}},
+      {"@type": "Question", "name": "Q4_K_M은 무슨 뜻인가?", "acceptedAnswer": {"@type": "Answer", "text": "Q4는 가중치를 약 4비트로 줄였다는 뜻, K는 블록 단위로 나눠 정밀하게 줄이는 K-양자화 방식, M은 중요한 층을 조금 더 높은 비트로 남기는 중간(Medium) 크기 조합이라는 뜻이다. 크기와 품질의 균형이 좋아 가장 많이 쓴다."}},
+      {"@type": "Question", "name": "Q4_K_M과 Q5_K_M, Q8_0 중 무엇을 받아야 하나?", "acceptedAnswer": {"@type": "Answer", "text": "메모리가 넉넉하지 않으면 Q4_K_M, 여유가 있으면 Q5_K_M, 품질을 원본에 가깝게 유지하려면 Q8_0을 받는다. 파일 크기에 1~2GB를 더한 만큼의 RAM(또는 GPU 메모리)이 있어야 편하게 돌아간다."}},
+      {"@type": "Question", "name": "GGML과 GGUF는 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "GGML은 llama.cpp가 쓰는 텐서 계산 라이브러리이자 예전 모델 파일 형식의 이름이다. GGUF는 2023년 8월에 GGML 파일 형식을 대체한 새 형식으로, 메타데이터를 담을 수 있어 호환성이 좋다. 지금의 llama.cpp는 옛 GGML 파일(.bin)을 읽지 못한다."}},
+      {"@type": "Question", "name": "GGUF 파일은 어디에 저장되나?", "acceptedAnswer": {"@type": "Answer", "text": "huggingface_hub로 받으면 ~/.cache/huggingface/hub/models--조직--저장소/snapshots/&lt;커밋&gt;/ 아래에 저장된다. Ollama는 ~/.ollama/models/blobs에 sha256 이름의 파일로 저장한다. HF_HOME, OLLAMA_MODELS 환경 변수로 위치를 바꿀 수 있다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "ml", "item": "https://wooiljeong.github.io/ml/"},
+      {"@type": "ListItem", "position": 3, "name": "GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기">
+    <meta itemprop="description" content="">
+    <meta itemprop="datePublished" content="October 12, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#결론부터">결론부터</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#양자화-이름-읽는-법-q4_k_m-q5_k_m-q8_0-f16-iq">양자화 이름 읽는 법 (Q4_K_M, Q5_K_M, Q8_0, F16, IQ)</a></li>
+  <li><a href="#저장소의-gguf-파일-목록과-크기-조회하기">저장소의 GGUF 파일 목록과 크기 조회하기</a>
+    <ul>
+      <li><a href="#7b-모델로-실제-비트-수-계산하기">7B 모델로 실제 비트 수 계산하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#내-pc-메모리에-맞는-gguf-고르기">내 PC 메모리에 맞는 GGUF 고르기</a></li>
+  <li><a href="#gguf-파일-받기와-파일-위치">GGUF 파일 받기와 파일 위치</a></li>
+  <li><a href="#gguf-메타데이터-읽기---양자화-형식-확인">GGUF 메타데이터 읽기 - 양자화 형식 확인</a>
+    <ul>
+      <li><a href="#텐서마다-양자화-형식이-다르다">텐서마다 양자화 형식이 다르다</a></li>
+    </ul>
+  </li>
+  <li><a href="#ggml과-gguf-차이">GGML과 GGUF 차이</a></li>
+  <li><a href="#자주-묻는-문제">자주 묻는 문제</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        
+<p>GGUF(GGML Universal File)는 llama.cpp에서 쓰는 LLM 모델 파일 형식이다. 모델 가중치와 함께 모델 구조, 토크나이저, 채팅 템플릿을 파일 하나에 담아서, 이 파일 하나만 있으면 llama.cpp, Ollama, LM Studio에서 바로 모델을 돌릴 수 있다. 파일 이름 끝의 <code class="language-plaintext highlighter-rouge">Q4_K_M</code>, <code class="language-plaintext highlighter-rouge">Q8_0</code> 같은 글자는 가중치를 몇 비트로 줄였는지(양자화)를 나타내며, 내 PC 메모리에 맞는 파일을 고를 때 이 글자를 읽을 줄 알면 된다. GGUF 모델을 내려받아 쓰는 전체 흐름은 <a href="/ml/gguf-llm/">GGUF 파일로 로컬에서 LLM 실행하기</a>에 정리했다.</p>
+
+<p>이 글의 코드는 huggingface_hub 2.6.0, gguf 0.19.0, pandas 3.1.2에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="결론부터">결론부터</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>이름</th>
+      <th>실제 비트(가중치 1개당)</th>
+      <th>7B 모델 파일 크기</th>
+      <th>언제 쓰나</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>F16</td>
+      <td>16</td>
+      <td>약 15GB</td>
+      <td>원본 그대로. 다시 양자화할 재료</td>
+    </tr>
+    <tr>
+      <td>Q8_0</td>
+      <td>약 8.5</td>
+      <td>약 8GB</td>
+      <td>원본과 거의 같은 품질</td>
+    </tr>
+    <tr>
+      <td>Q6_K</td>
+      <td>약 6.6</td>
+      <td>약 6.3GB</td>
+      <td>메모리가 넉넉할 때</td>
+    </tr>
+    <tr>
+      <td>Q5_K_M</td>
+      <td>약 5.7</td>
+      <td>약 5.4GB</td>
+      <td>품질을 조금 더 챙길 때</td>
+    </tr>
+    <tr>
+      <td><strong>Q4_K_M</strong></td>
+      <td>약 4.9</td>
+      <td>약 4.7GB</td>
+      <td><strong>기본 추천. 크기와 품질의 균형</strong></td>
+    </tr>
+    <tr>
+      <td>IQ4_XS</td>
+      <td>약 4.4</td>
+      <td>약 4.2GB</td>
+      <td>Q4_K_M보다 조금 작게</td>
+    </tr>
+    <tr>
+      <td>Q3_K_M, IQ3_M</td>
+      <td>약 3.8~4</td>
+      <td>약 3.6~3.8GB</td>
+      <td>메모리가 빠듯할 때</td>
+    </tr>
+    <tr>
+      <td>Q2_K, IQ2_M</td>
+      <td>약 3</td>
+      <td>약 2.8~3GB</td>
+      <td>품질 손실이 커서 최후의 수단</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>7B 모델 크기와 실제 비트는 아래에서 Hugging Face에 있는 Qwen2.5-7B-Instruct GGUF 파일 크기로 직접 계산한 값이다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>huggingface_hub gguf pandas
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">gguf</code>는 llama.cpp 저장소에서 관리하는 파이썬 패키지로, GGUF 파일의 메타데이터와 텐서 정보를 읽을 수 있다.</p>
+
+<h2 id="양자화-이름-읽는-법-q4_k_m-q5_k_m-q8_0-f16-iq">양자화 이름 읽는 법 (Q4_K_M, Q5_K_M, Q8_0, F16, IQ)</h2>
+
+<p>양자화(Quantization)는 모델 가중치의 숫자를 더 적은 비트로 줄여 저장하는 것이다. 16비트 숫자를 4비트로 줄이면 파일과 메모리가 약 4분의 1이 되는 대신 정확도가 조금 떨어진다. 이름은 다음처럼 읽는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>글자</th>
+      <th>뜻</th>
+      <th>예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">F16</code>, <code class="language-plaintext highlighter-rouge">BF16</code>, <code class="language-plaintext highlighter-rouge">F32</code></td>
+      <td>양자화하지 않은 부동소수점</td>
+      <td><code class="language-plaintext highlighter-rouge">F16</code> = 16비트 원본</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Q</code> 뒤 숫자</td>
+      <td>가중치 하나에 쓰는 대략의 비트 수</td>
+      <td><code class="language-plaintext highlighter-rouge">Q4</code> = 약 4비트</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_0</code>, <code class="language-plaintext highlighter-rouge">_1</code></td>
+      <td>예전(legacy) 방식. 32개씩 묶어 배율만(<code class="language-plaintext highlighter-rouge">_0</code>) 또는 배율과 최솟값(<code class="language-plaintext highlighter-rouge">_1</code>)을 저장</td>
+      <td><code class="language-plaintext highlighter-rouge">Q8_0</code>, <code class="language-plaintext highlighter-rouge">Q4_0</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_K</code></td>
+      <td>K-양자화. 256개를 슈퍼 블록으로 묶어 더 정밀하게 줄이는 방식</td>
+      <td><code class="language-plaintext highlighter-rouge">Q4_K</code>, <code class="language-plaintext highlighter-rouge">Q6_K</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_S</code>, <code class="language-plaintext highlighter-rouge">_M</code>, <code class="language-plaintext highlighter-rouge">_L</code></td>
+      <td>층마다 다른 비트를 섞는 정도. 작은(S), 중간(M), 큰(L) 조합</td>
+      <td><code class="language-plaintext highlighter-rouge">Q4_K_M</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IQ</code></td>
+      <td>i-양자화. 중요도 행렬(importance matrix)을 써서 낮은 비트에서도 품질을 지키는 방식</td>
+      <td><code class="language-plaintext highlighter-rouge">IQ4_XS</code>, <code class="language-plaintext highlighter-rouge">IQ2_M</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">Q4_K_M</code>을 풀어 쓰면 “K-양자화로 약 4비트까지 줄이되, 결과에 영향이 큰 일부 층은 더 높은 비트(Q6_K 등)로 남긴 중간 크기 조합”이다. 그래서 같은 4비트라도 <code class="language-plaintext highlighter-rouge">Q4_K_S</code>보다 조금 크고, <code class="language-plaintext highlighter-rouge">Q4_K_L</code>보다 조금 작다.</p>
+
+<h2 id="저장소의-gguf-파일-목록과-크기-조회하기">저장소의 GGUF 파일 목록과 크기 조회하기</h2>
+
+<p>Hugging Face의 GGUF 저장소에는 보통 양자화 종류별로 파일이 하나씩 있다. <code class="language-plaintext highlighter-rouge">HfApi().model_info()</code>로 내려받지 않고 목록과 크기만 볼 수 있다. 작은 모델인 <code class="language-plaintext highlighter-rouge">Qwen/Qwen2.5-0.5B-Instruct-GGUF</code>를 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">huggingface_hub</span> <span class="kn">import</span> <span class="n">HfApi</span>
+
+<span class="n">api</span> <span class="o">=</span> <span class="n">HfApi</span><span class="p">()</span>
+<span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">model_info</span><span class="p">(</span><span class="s">"Qwen/Qwen2.5-0.5B-Instruct-GGUF"</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">info</span><span class="p">.</span><span class="n">siblings</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">f</span><span class="p">.</span><span class="n">rfilename</span><span class="p">.</span><span class="n">endswith</span><span class="p">(</span><span class="s">".gguf"</span><span class="p">):</span>
+        <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">f</span><span class="p">.</span><span class="n">rfilename</span><span class="si">:</span><span class="o">&lt;</span><span class="mi">38</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">f</span><span class="p">.</span><span class="n">size</span> <span class="o">/</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="mf">8.1</span><span class="n">f</span><span class="si">}</span><span class="s"> MB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>qwen2.5-0.5b-instruct-fp16.gguf          1207.8 MB
+qwen2.5-0.5b-instruct-q2_k.gguf           395.9 MB
+qwen2.5-0.5b-instruct-q3_k_m.gguf         412.0 MB
+qwen2.5-0.5b-instruct-q4_0.gguf           408.9 MB
+qwen2.5-0.5b-instruct-q4_k_m.gguf         468.6 MB
+qwen2.5-0.5b-instruct-q5_0.gguf           467.8 MB
+qwen2.5-0.5b-instruct-q5_k_m.gguf         498.0 MB
+qwen2.5-0.5b-instruct-q6_k.gguf           620.2 MB
+qwen2.5-0.5b-instruct-q8_0.gguf           644.4 MB
+</code></pre></div></div>
+
+<p>여기서 이상한 점이 보인다. F16이 1,208MB인데 Q2_K가 396MB, Q4_K_M이 469MB로, 비트 수가 줄어든 만큼 작아지지 않는다. 이 이유는 뒤에서 파일 안을 열어 보며 확인한다.</p>
+
+<h3 id="7b-모델로-실제-비트-수-계산하기">7B 모델로 실제 비트 수 계산하기</h3>
+
+<p>이번에는 많이 쓰는 7B 모델이다. 원본 모델(safetensors)의 파라미터 수를 가져와, 파일 크기를 비트로 바꾼 값을 파라미터 수로 나누면 가중치 하나에 실제로 몇 비트를 썼는지 나온다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">n_params</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">model_info</span><span class="p">(</span><span class="s">"Qwen/Qwen2.5-7B-Instruct"</span><span class="p">).</span><span class="n">safetensors</span><span class="p">.</span><span class="n">total</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"파라미터 수: </span><span class="si">{</span><span class="n">n_params</span><span class="si">:</span><span class="p">,</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+
+<span class="n">repo</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">model_info</span><span class="p">(</span><span class="s">"bartowski/Qwen2.5-7B-Instruct-GGUF"</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">repo</span><span class="p">.</span><span class="n">siblings</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">f</span><span class="p">.</span><span class="n">rfilename</span><span class="p">.</span><span class="n">endswith</span><span class="p">(</span><span class="s">".gguf"</span><span class="p">):</span>
+        <span class="n">quant</span> <span class="o">=</span> <span class="n">f</span><span class="p">.</span><span class="n">rfilename</span><span class="p">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s">"Qwen2.5-7B-Instruct-"</span><span class="p">).</span><span class="n">removesuffix</span><span class="p">(</span><span class="s">".gguf"</span><span class="p">)</span>
+        <span class="n">rows</span><span class="p">.</span><span class="n">append</span><span class="p">({</span><span class="s">"양자화"</span><span class="p">:</span> <span class="n">quant</span><span class="p">,</span> <span class="s">"GB"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">size</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+                     <span class="s">"비트/가중치"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">size</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">/</span> <span class="n">n_params</span><span class="p">,</span> <span class="mi">2</span><span class="p">)})</span>
+
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">).</span><span class="n">sort_values</span><span class="p">(</span><span class="s">"GB"</span><span class="p">).</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>파라미터 수: 7,615,616,512
+     양자화    GB  비트/가중치
+   IQ2_M  2.78    2.92
+    Q2_K  3.02    3.17
+  IQ3_XS  3.35    3.52
+  Q3_K_S  3.49    3.67
+  Q2_K_L  3.55    3.73
+   IQ3_M  3.57    3.75
+  Q3_K_M  3.81    4.00
+  Q3_K_L  4.09    4.29
+  IQ4_XS  4.22    4.43
+Q4_0_8_8  4.43    4.66
+Q4_0_4_8  4.43    4.66
+Q4_0_4_4  4.43    4.66
+    Q4_0  4.44    4.67
+  Q4_K_S  4.46    4.68
+ Q3_K_XL  4.57    4.80
+  Q4_K_M  4.68    4.92
+  Q4_K_L  5.09    5.34
+  Q5_K_S  5.32    5.58
+  Q5_K_M  5.44    5.72
+  Q5_K_L  5.78    6.07
+    Q6_K  6.25    6.57
+  Q6_K_L  6.52    6.85
+    Q8_0  8.10    8.51
+     f16 15.24   16.01
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Q4_K_M</code>은 이름은 4비트지만 실제로는 가중치 하나에 약 4.9비트를 쓴다. 블록마다 배율(scale) 같은 부가 정보가 붙고, 일부 층을 더 높은 비트로 남기기 때문이다. <code class="language-plaintext highlighter-rouge">Q8_0</code>도 8비트가 아니라 약 8.5비트다. 이 값을 쓰면 다른 크기의 모델도 파일 크기를 미리 짐작할 수 있다.</p>
+
+<h2 id="내-pc-메모리에-맞는-gguf-고르기">내 PC 메모리에 맞는 GGUF 고르기</h2>
+
+<p>필요한 메모리는 대략 다음과 같이 계산한다.</p>
+
+\[{모델\ 크기(GB)} \approx \frac{파라미터\ 수(십억) \times 비트}{8}\]
+
+<p>7B 모델을 Q4_K_M(약 4.9비트)으로 받으면 7.6 × 4.9 ÷ 8 ≈ 4.7GB다. 실제로 돌리려면 여기에 대화 길이만큼 쌓이는 KV 캐시(앞 내용을 기억해 두는 메모리)와 프로그램 자체가 쓰는 메모리가 더해지므로 1~2GB 이상 여유를 둔다. 위에서 구한 실제 비트로 모델 크기별 표를 만들어 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">bits</span> <span class="o">=</span> <span class="n">table</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">"양자화"</span><span class="p">)[</span><span class="s">"비트/가중치"</span><span class="p">]</span>
+<span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">70</span><span class="p">]</span>
+
+<span class="n">guide</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="n">q</span><span class="p">:</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">bits</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">/</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">sizes</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"Q4_K_M"</span><span class="p">,</span> <span class="s">"Q5_K_M"</span><span class="p">,</span> <span class="s">"Q8_0"</span><span class="p">,</span> <span class="s">"f16"</span><span class="p">]</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s">B"</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">sizes</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"모델 크기 추정(GB)"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">guide</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>모델 크기 추정(GB)
+      Q4_K_M  Q5_K_M  Q8_0    f16
+1.5B     0.9     1.1   1.6    3.0
+3B       1.8     2.1   3.2    6.0
+7B       4.3     5.0   7.4   14.0
+8B       4.9     5.7   8.5   16.0
+14B      8.6    10.0  14.9   28.0
+32B     19.7    22.9  34.0   64.0
+70B     43.0    50.0  74.5  140.1
+</code></pre></div></div>
+
+<p>메모리별로 고르는 기준은 이렇게 잡으면 된다(맥은 통합 메모리, 윈도우와 리눅스는 GPU 메모리 또는 RAM 기준).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>쓸 수 있는 메모리</th>
+      <th>추천</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>8GB</td>
+      <td>3B 이하 Q4_K_M~Q8_0, 7B~8B는 Q4_K_M이 빠듯하게</td>
+    </tr>
+    <tr>
+      <td>16GB</td>
+      <td>7B~8B Q5_K_M~Q8_0, 14B Q4_K_M</td>
+    </tr>
+    <tr>
+      <td>32GB</td>
+      <td>14B Q8_0, 32B Q4_K_M</td>
+    </tr>
+    <tr>
+      <td>64GB 이상</td>
+      <td>32B Q8_0, 70B Q4_K_M</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>같은 메모리라면 “큰 모델의 Q4”가 “작은 모델의 Q8”보다 대개 답을 잘한다. 다만 Q3 아래로 내려가면 품질이 눈에 띄게 떨어지므로, 그때는 한 단계 작은 모델의 Q4_K_M을 먼저 고려한다.</p>
+
+<h2 id="gguf-파일-받기와-파일-위치">GGUF 파일 받기와 파일 위치</h2>
+
+<p><code class="language-plaintext highlighter-rouge">hf_hub_download</code>로 원하는 양자화 파일 하나만 받는다. 저장소 전체를 받으면 몇 GB가 한꺼번에 내려오니 파일 이름을 꼭 지정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">huggingface_hub</span> <span class="kn">import</span> <span class="n">hf_hub_download</span>
+
+<span class="n">path</span> <span class="o">=</span> <span class="n">hf_hub_download</span><span class="p">(</span><span class="s">"Qwen/Qwen2.5-0.5B-Instruct-GGUF"</span><span class="p">,</span> <span class="s">"qwen2.5-0.5b-instruct-q4_k_m.gguf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="n">f</span><span class="si">}</span><span class="s"> MB"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fp</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">fp</span><span class="p">.</span><span class="n">read</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/w/hfcache/hub/models--Qwen--Qwen2.5-0.5B-Instruct-GGUF/snapshots/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf
+468.6 MB
+b'GGUF'
+</code></pre></div></div>
+
+<p>모든 GGUF 파일은 첫 4바이트가 <code class="language-plaintext highlighter-rouge">GGUF</code>다. 확장자가 바뀐 파일이라도 이것으로 형식을 확인할 수 있다.</p>
+
+<p>받은 파일의 위치는 <code class="language-plaintext highlighter-rouge">&lt;캐시 폴더&gt;/hub/models--조직--저장소/snapshots/&lt;커밋 해시&gt;/파일이름</code>이다. 위 출력은 캐시 폴더를 <code class="language-plaintext highlighter-rouge">HF_HOME</code> 환경 변수로 바꿔 둔 환경이라 <code class="language-plaintext highlighter-rouge">/w/hfcache</code>로 시작한다. 따로 설정하지 않았다면 기본 위치는 다음과 같다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>프로그램</th>
+      <th>GGUF 파일 위치</th>
+      <th>위치 바꾸기</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>huggingface_hub</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.cache/huggingface/hub/</code> (윈도우는 <code class="language-plaintext highlighter-rouge">C:\Users\&lt;사용자&gt;\.cache\huggingface\hub</code>)</td>
+      <td><code class="language-plaintext highlighter-rouge">HF_HOME</code> 또는 <code class="language-plaintext highlighter-rouge">local_dir=</code> 인수</td>
+    </tr>
+    <tr>
+      <td>Ollama</td>
+      <td>맥 <code class="language-plaintext highlighter-rouge">~/.ollama/models</code>, 리눅스 서비스 <code class="language-plaintext highlighter-rouge">/usr/share/ollama/.ollama/models</code>, 윈도우 <code class="language-plaintext highlighter-rouge">C:\Users\&lt;사용자&gt;\.ollama\models</code></td>
+      <td><code class="language-plaintext highlighter-rouge">OLLAMA_MODELS</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>원하는 폴더에 바로 받고 싶다면 <code class="language-plaintext highlighter-rouge">hf_hub_download(..., local_dir="models")</code>처럼 <code class="language-plaintext highlighter-rouge">local_dir</code>을 준다. Ollama는 GGUF를 <code class="language-plaintext highlighter-rouge">blobs</code> 폴더에 <code class="language-plaintext highlighter-rouge">sha256-...</code> 이름으로 저장하므로 파일 이름만 보고는 어떤 모델인지 알기 어렵다.</p>
+
+<h2 id="gguf-메타데이터-읽기---양자화-형식-확인">GGUF 메타데이터 읽기 - 양자화 형식 확인</h2>
+
+<p>GGUF 파일 안에는 모델 정보가 키-값으로 들어 있다. <code class="language-plaintext highlighter-rouge">gguf</code> 패키지의 <code class="language-plaintext highlighter-rouge">GGUFReader</code>로 열어 보자. 파일 전체를 메모리에 올리지 않고 필요한 부분만 읽으므로 빠르다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">gguf</span> <span class="kn">import</span> <span class="n">GGUFReader</span><span class="p">,</span> <span class="n">LlamaFileType</span>
+
+<span class="n">reader</span> <span class="o">=</span> <span class="n">GGUFReader</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"general.architecture"</span><span class="p">,</span> <span class="s">"general.name"</span><span class="p">,</span> <span class="s">"general.size_label"</span><span class="p">,</span>
+            <span class="s">"qwen2.context_length"</span><span class="p">,</span> <span class="s">"qwen2.block_count"</span><span class="p">,</span> <span class="s">"general.file_type"</span><span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">key</span><span class="si">:</span><span class="o">&lt;</span><span class="mi">24</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">reader</span><span class="p">.</span><span class="n">fields</span><span class="p">[</span><span class="n">key</span><span class="p">].</span><span class="n">contents</span><span class="p">()</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"양자화 형식:"</span><span class="p">,</span> <span class="n">LlamaFileType</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">fields</span><span class="p">[</span><span class="s">"general.file_type"</span><span class="p">].</span><span class="n">contents</span><span class="p">()).</span><span class="n">name</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"채팅 템플릿 첫 줄:"</span><span class="p">,</span> <span class="n">reader</span><span class="p">.</span><span class="n">fields</span><span class="p">[</span><span class="s">"tokenizer.chat_template"</span><span class="p">].</span><span class="n">contents</span><span class="p">().</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>general.architecture     qwen2
+general.name             qwen2.5-0.5b-instruct
+general.size_label       630M
+qwen2.context_length     32768
+qwen2.block_count        24
+general.file_type        15
+양자화 형식: MOSTLY_Q4_K_M
+채팅 템플릿 첫 줄: {%- if tools %}
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">general.file_type</code>의 15는 <code class="language-plaintext highlighter-rouge">MOSTLY_Q4_K_M</code>, 곧 “대부분 Q4_K_M”이라는 뜻이다. 파일 이름을 바꿔도 이 값은 그대로이니, 이름이 애매한 파일은 이렇게 확인한다. 최대 문맥 길이(32,768토큰)와 채팅 템플릿도 파일 안에 들어 있어서 llama.cpp나 Ollama가 따로 설정 없이 대화 형식을 맞출 수 있다.</p>
+
+<h3 id="텐서마다-양자화-형식이-다르다">텐서마다 양자화 형식이 다르다</h3>
+
+<p>“대부분”이라는 말이 붙는 이유는 텐서(가중치 행렬)마다 형식이 다르기 때문이다. 어떤 형식이 몇 개씩 들어 있는지 세어 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"텐서 수:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">tensors</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">tensor_type</span><span class="p">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">.</span><span class="n">tensors</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"token_embd.weight"</span><span class="p">,</span> <span class="s">"output.weight"</span><span class="p">,</span> <span class="s">"blk.0.attn_q.weight"</span><span class="p">,</span>
+             <span class="s">"blk.0.ffn_down.weight"</span><span class="p">,</span> <span class="s">"blk.0.attn_norm.weight"</span><span class="p">]:</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">.</span><span class="n">tensors</span> <span class="k">if</span> <span class="n">t</span><span class="p">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">name</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="si">:</span><span class="o">&lt;</span><span class="mi">24</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">t</span><span class="p">.</span><span class="n">tensor_type</span><span class="p">.</span><span class="n">name</span><span class="si">:</span><span class="o">&lt;</span><span class="mi">5</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="nb">str</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">t</span><span class="p">.</span><span class="n">shape</span><span class="p">])</span><span class="si">:</span><span class="o">&lt;</span><span class="mi">14</span><span class="si">}</span><span class="s"> </span><span class="si">{</span><span class="n">t</span><span class="p">.</span><span class="n">n_bytes</span> <span class="o">/</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="mf">7.1</span><span class="n">f</span><span class="si">}</span><span class="s"> MB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>텐서 수: 291
+Counter({'Q5_0': 133, 'F32': 121, 'Q8_0': 13, 'Q6_K': 12, 'Q4_K': 12})
+token_embd.weight        Q5_0  [896, 151936]     89.3 MB
+output.weight            Q8_0  [896, 151936]    137.9 MB
+blk.0.attn_q.weight      Q5_0  [896, 896]         0.5 MB
+blk.0.ffn_down.weight    Q6_K  [4864, 896]        3.4 MB
+blk.0.attn_norm.weight   F32   [896]              0.0 MB
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Q4_K_M</code> 파일인데 정작 <code class="language-plaintext highlighter-rouge">Q4_K</code> 텐서는 12개뿐이고, <code class="language-plaintext highlighter-rouge">Q5_0</code>이 133개로 가장 많다. 실행해 보기 전에는 예상하지 못한 결과다. 이유는 다음과 같다.</p>
+
+<ul>
+  <li>K-양자화는 가중치를 256개씩 묶는다. 그런데 이 모델은 한 행의 길이가 896으로 256의 배수가 아니라서, 해당 텐서는 K-양자화 대신 <code class="language-plaintext highlighter-rouge">Q5_0</code> 같은 예전 방식으로 바뀌었다. 행 길이가 4,864(256 × 19)인 <code class="language-plaintext highlighter-rouge">ffn_down</code>은 그대로 <code class="language-plaintext highlighter-rouge">Q6_K</code>, <code class="language-plaintext highlighter-rouge">Q4_K</code>를 쓴다.</li>
+  <li>정규화 층(<code class="language-plaintext highlighter-rouge">norm</code>)처럼 작은 텐서는 줄여도 이득이 없어 <code class="language-plaintext highlighter-rouge">F32</code>로 남긴다.</li>
+  <li>단어 사전이 15만 개가 넘어서, 입력 임베딩(<code class="language-plaintext highlighter-rouge">token_embd</code>)과 출력층(<code class="language-plaintext highlighter-rouge">output</code>) 두 텐서만 해도 약 2억 7천만 개, 전체의 40%가 넘는 가중치를 차지한다. 출력층은 품질을 위해 <code class="language-plaintext highlighter-rouge">Q8_0</code>으로 남겼다.</li>
+</ul>
+
+<p>작은 모델에서 Q2_K와 F16의 크기 차이가 생각보다 작았던 것도 이 때문이다. 줄이지 않거나 덜 줄이는 텐서의 비중이 크면 양자화 단계를 낮춰도 파일이 별로 작아지지 않는다. 1B 이하 작은 모델은 Q2, Q3로 받아 봐야 크기 이득은 적고 품질만 떨어지므로 Q4_K_M 이상을 받는 편이 낫다.</p>
+
+<h2 id="ggml과-gguf-차이">GGML과 GGUF 차이</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>GGML</th>
+      <th>GGUF</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>정체</td>
+      <td>텐서 계산 라이브러리 이름이자 예전 모델 파일 형식</td>
+      <td>GGML 파일 형식을 대체한 새 파일 형식</td>
+    </tr>
+    <tr>
+      <td>등장</td>
+      <td>2023년 상반기까지 쓰임</td>
+      <td>2023년 8월 llama.cpp에 도입</td>
+    </tr>
+    <tr>
+      <td>확장자</td>
+      <td>주로 <code class="language-plaintext highlighter-rouge">.bin</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.gguf</code></td>
+    </tr>
+    <tr>
+      <td>메타데이터</td>
+      <td>거의 없음. 설정을 따로 맞춰야 함</td>
+      <td>구조, 토크나이저, 채팅 템플릿 등을 파일 안에 저장</td>
+    </tr>
+    <tr>
+      <td>지금 llama.cpp에서</td>
+      <td>읽을 수 없음</td>
+      <td>기본 형식</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>라이브러리로서의 GGML은 지금도 llama.cpp의 계산 엔진으로 쓰이고 있다. “GGML 파일”이라고 하면 예전 형식을 말하는 것이니, 새로 모델을 받는다면 GGUF 파일을 고르면 된다. 두 형식의 역사는 <a href="/ml/ggml-gguf/">GGML과 GGUF</a>에서 더 자세히 다뤘다.</p>
+
+<h2 id="자주-묻는-문제">자주 묻는 문제</h2>
+
+<ul>
+  <li><strong>파일이 여러 개로 나뉘어 있다</strong>: 큰 모델은 <code class="language-plaintext highlighter-rouge">-00001-of-00003.gguf</code>처럼 나뉘어 있다. 모두 같은 폴더에 받은 뒤 첫 번째 파일 경로만 지정하면 llama.cpp가 나머지를 이어서 읽는다.</li>
+  <li><strong>이름이 소문자다</strong>: Qwen 공식 저장소처럼 <code class="language-plaintext highlighter-rouge">q4_k_m</code>으로 적은 곳도 있다. 대소문자는 의미가 같다.</li>
+  <li><strong>Q4_0_4_4 같은 이름</strong>: ARM CPU용으로 배치만 바꾼 변형이다. 최근 llama.cpp는 일반 <code class="language-plaintext highlighter-rouge">Q4_0</code>을 읽을 때 자동으로 같은 최적화를 해 주므로 일반 파일을 받으면 된다.</li>
+  <li><strong>IQ 파일이 느리다</strong>: IQ 형식은 같은 크기에서 품질이 좋지만 CPU에서는 K-양자화보다 느릴 수 있다. CPU로만 돌린다면 Q4_K_M을 먼저 써 본다.</li>
+</ul>
+
+<h2 id="정리">정리</h2>
+
+<ul>
+  <li>GGUF는 가중치와 모델 정보를 함께 담은 llama.cpp용 모델 파일이다.</li>
+  <li>이름의 숫자는 대략의 비트 수, <code class="language-plaintext highlighter-rouge">K</code>는 K-양자화, <code class="language-plaintext highlighter-rouge">S/M/L</code>은 섞는 정도, <code class="language-plaintext highlighter-rouge">IQ</code>는 중요도 기반 양자화다.</li>
+  <li>필요한 메모리는 파라미터 수(십억) × 실제 비트 ÷ 8에 1~2GB를 더해 잡는다. 기본은 Q4_K_M이다.</li>
+  <li>파일의 양자화 형식은 <code class="language-plaintext highlighter-rouge">gguf</code> 패키지의 <code class="language-plaintext highlighter-rouge">general.file_type</code>으로 확인할 수 있다.</li>
+</ul>
+
+<p>받은 GGUF 파일을 파이썬에서 바로 돌리는 방법은 <a href="/ml/llama-cpp-python/">llama-cpp-python으로 GGUF 모델 실행하기</a>에, Ollama로 불러 쓰는 방법은 <a href="/ml/ollama-python/">Ollama 파이썬 라이브러리 사용법</a>에 정리했다.</p>
+
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>GGUF 뜻이 뭔가?</h3>
+<p>GGUF(GGML Universal File)는 llama.cpp 개발자가 만든 LLM 모델 파일 형식이다. 모델 가중치와 함께 구조, 토크나이저, 채팅 템플릿 같은 정보를 파일 하나에 담는다. llama.cpp, Ollama, LM Studio가 이 형식을 읽는다.</p>
+
+
+<h3>Q4_K_M은 무슨 뜻인가?</h3>
+<p>Q4는 가중치를 약 4비트로 줄였다는 뜻, K는 블록 단위로 나눠 정밀하게 줄이는 K-양자화 방식, M은 중요한 층을 조금 더 높은 비트로 남기는 중간(Medium) 크기 조합이라는 뜻이다. 크기와 품질의 균형이 좋아 가장 많이 쓴다.</p>
+
+
+<h3>Q4_K_M과 Q5_K_M, Q8_0 중 무엇을 받아야 하나?</h3>
+<p>메모리가 넉넉하지 않으면 Q4_K_M, 여유가 있으면 Q5_K_M, 품질을 원본에 가깝게 유지하려면 Q8_0을 받는다. 파일 크기에 1~2GB를 더한 만큼의 RAM(또는 GPU 메모리)이 있어야 편하게 돌아간다.</p>
+
+
+<h3>GGML과 GGUF는 무엇이 다른가?</h3>
+<p>GGML은 llama.cpp가 쓰는 텐서 계산 라이브러리이자 예전 모델 파일 형식의 이름이다. GGUF는 2023년 8월에 GGML 파일 형식을 대체한 새 형식으로, 메타데이터를 담을 수 있어 호환성이 좋다. 지금의 llama.cpp는 옛 GGML 파일(.bin)을 읽지 못한다.</p>
+
+
+<h3>GGUF 파일은 어디에 저장되나?</h3>
+<p>huggingface_hub로 받으면 <code class="language-plaintext highlighter-rouge">~/.cache/huggingface/hub/models--조직--저장소/snapshots/&lt;커밋&gt;/</code> 아래에 저장된다. Ollama는 <code class="language-plaintext highlighter-rouge">~/.ollama/models/blobs</code>에 sha256 이름의 파일로 저장한다. <code class="language-plaintext highlighter-rouge">HF_HOME</code>, <code class="language-plaintext highlighter-rouge">OLLAMA_MODELS</code> 환경 변수로 위치를 바꿀 수 있다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://github.com/ggml-org/ggml/blob/master/docs/gguf.md">https://github.com/ggml-org/ggml/blob/master/docs/gguf.md</a></li>
+<li><a href="https://huggingface.co/docs/hub/gguf">https://huggingface.co/docs/hub/gguf</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md">https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md</a></li>
+<li><a href="https://huggingface.co/docs/huggingface_hub/guides/manage-cache">https://huggingface.co/docs/huggingface_hub/guides/manage-cache</a></li>
+<li><a href="https://github.com/ollama/ollama/blob/main/docs/faq.md">https://github.com/ollama/ollama/blob/main/docs/faq.md</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#llm" class="page__taxonomy-item" rel="tag">llm</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#ml" class="page__taxonomy-item" rel="tag">ml</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=GGUF+%EB%9C%BB%EA%B3%BC+%EC%96%91%EC%9E%90%ED%99%94+%EC%9D%B4%EB%A6%84+%EC%9D%BD%EB%8A%94+%EB%B2%95+-+Q4_K_M%2C+Q5_K_M%2C+Q8_0%2C+F16+%EC%B0%A8%EC%9D%B4%EC%99%80+%EB%82%B4+PC%EC%97%90+%EB%A7%9E%EB%8A%94+%ED%8C%8C%EC%9D%BC+%EA%B3%A0%EB%A5%B4%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fml%2Fgguf-quantization%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Fgguf-quantization%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fml%2Fgguf-quantization%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/python-pptx-chart/" class="pagination--pager" title="python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프
+">이전</a>
+    
+    
+      <a href="/python/pandas-excel-sheets/" class="pagination--pager" title="pandas로 엑셀 여러 시트 읽고 쓰기 (read_excel, ExcelWriter)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/ml/llama-cpp-python/">llama-cpp-python 사용법 - 파이썬에서 GGUF 모델 실행, 스트리밍, OpenAI 호환 서버</a><time datetime="2026-11-15T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/ml/ollama-python/">Ollama를 파이썬에서 쓰기 - ollama 라이브러리와 REST API로 로컬 LLM 호출하기</a><time datetime="2026-11-04T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/ml/gguf-llm-en/">Running LLM locally with GGUF files</a><time datetime="2024-05-01T00:00:00+09:00">2024.05</time></li>
+        
+          <li><a href="/ml/gguf-llm/">GGUF 파일로 로컬에서 LLM 실행하기</a><time datetime="2024-04-28T00:00:00+09:00">2024.04</time></li>
+        
+          <li><a href="/ml/ggml-gguf/">LLM 모델 저장 형식 GGML, GGUF</a><time datetime="2023-12-21T00:00:00+09:00">2023.12</time></li>
+        
+          <li><a href="/ml/lazypredict-regression/">Lazypredict를 이용해 ML모델 선택하기(Regression)</a><time datetime="2022-10-16T00:00:00+09:00">2022.10</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/ml/gguf-quantization/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/ml/gguf-quantization"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

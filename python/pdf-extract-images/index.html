@@ -1,0 +1,950 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf) - 정우일 블로그</title>
+<meta name="description" content="파이썬으로 PDF 안에 들어 있는 사진과 그림을 원본 파일 그대로 추출하는 방법을 PyMuPDF의 get_images, extract_image와 pypdf의 page.images로 정리했다. 작은 아이콘 거르기, 투명 배경(smask) 살리기, 중복 제거까지 실행 결과와 함께 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdf-extract-images/">
+
+
+  <meta property="og:description" content="파이썬으로 PDF 안에 들어 있는 사진과 그림을 원본 파일 그대로 추출하는 방법을 PyMuPDF의 get_images, extract_image와 pypdf의 page.images로 정리했다. 작은 아이콘 거르기, 투명 배경(smask) 살리기, 중복 제거까지 실행 결과와 함께 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-27T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdf-extract-images/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdf-extract-images/"},
+    "headline": "PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)",
+    "description": "파이썬으로 PDF 안에 들어 있는 사진과 그림을 원본 파일 그대로 추출하는 방법을 PyMuPDF의 get_images, extract_image와 pypdf의 page.images로 정리했다. 작은 아이콘 거르기, 투명 배경(smask) 살리기, 중복 제거까지 실행 결과와 함께 담았다.",
+    
+    "datePublished": "2026-11-27T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "PDF에 들어 있는 사진만 따로 저장하려면 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "PyMuPDF로 page.get_images()를 불러 그림 번호(xref)를 얻고, doc.extract_image(xref)로 원본 바이트와 확장자를 받아 파일로 쓴다. 다시 압축하지 않으므로 화질이 그대로다."}},
+      {"@type": "Question", "name": "PDF 쪽 전체를 그림으로 저장하는 것과 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "이미지 추출은 문서에 넣어 둔 그림 파일만 꺼낸다. 글자나 표는 나오지 않는다. 쪽에 보이는 모습 그대로 PNG, JPG를 만들려면 page.get_pixmap()으로 쪽을 그림으로 바꿔야 한다."}},
+      {"@type": "Question", "name": "추출한 PNG의 배경이 검게 나온다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "PDF는 투명도를 본 그림과 따로(smask) 저장한다. extract_image() 결과의 smask 값이 0이 아니면 pymupdf.Pixmap(본그림, 마스크)로 합쳐서 저장해야 투명 배경이 살아난다."}},
+      {"@type": "Question", "name": "로고나 아이콘 같은 작은 그림까지 너무 많이 나온다.", "acceptedAnswer": {"@type": "Answer", "text": "extract_image() 결과의 width, height로 크기를 보고 일정 크기보다 작은 것을 건너뛴다. 같은 로고가 쪽마다 나오면 xref가 같으므로 한 번만 저장한다."}},
+      {"@type": "Question", "name": "스캔한 PDF에서 이미지를 추출하면 어떻게 되나?", "acceptedAnswer": {"@type": "Answer", "text": "스캔본은 쪽 하나가 그림 한 장이라 쪽마다 큰 그림이 하나씩 나온다. 원래 스캔한 해상도 그대로 받을 수 있어서 쪽을 다시 그리는 것보다 깨끗한 경우가 많다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)">
+    <meta itemprop="description" content="PDF 이미지 추출은 PyMuPDF로 쪽마다 page.get_images()를 불러 그림 번호를 얻고, doc.extract_image(번호)로 원본 그림 파일을 받아 저장하면 된다. 문서에 넣어 둔 사진이나 도표 그림을 다시 압축하지 않고 그대로 꺼내는 방법이다. 쪽에 보이는 모습 전체를 PNG나 JPG로 저장하는 것이 목적이라면 이 글이 아니라 Python으로 PDF를 이미지로 변환하기를 보면 된다.">
+    <meta itemprop="datePublished" content="November 27, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#이미지-추출과-쪽을-그림으로-저장하기의-차이">이미지 추출과 쪽을 그림으로 저장하기의 차이</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-pdf-만들기">예제 PDF 만들기</a></li>
+  <li><a href="#pymupdf로-pdf-이미지-추출하기">PyMuPDF로 PDF 이미지 추출하기</a>
+    <ul>
+      <li><a href="#쪽에-든-그림-목록-보기">쪽에 든 그림 목록 보기</a></li>
+      <li><a href="#원본-그대로-파일로-저장하기">원본 그대로 파일로 저장하기</a></li>
+    </ul>
+  </li>
+  <li><a href="#작은-아이콘과-중복-그림-거르기">작은 아이콘과 중복 그림 거르기</a></li>
+  <li><a href="#투명-배경-png가-검게-나올-때-smask">투명 배경 PNG가 검게 나올 때 (smask)</a></li>
+  <li><a href="#pypdf로-pdf-이미지-추출하기">pypdf로 PDF 이미지 추출하기</a></li>
+  <li><a href="#쪽-전체를-그림으로-저장하려면">쪽 전체를 그림으로 저장하려면</a></li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a>
+    <ul>
+      <li><a href="#그림이-하나도-안-나온다">그림이 하나도 안 나온다</a></li>
+      <li><a href="#확장자가-jpx-jb2-같은-낯선-형식이다">확장자가 jpx, jb2 같은 낯선 형식이다</a></li>
+      <li><a href="#색이-이상하다cmyk">색이 이상하다(CMYK)</a></li>
+    </ul>
+  </li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>PDF 이미지 추출은 PyMuPDF로 쪽마다 <code class="language-plaintext highlighter-rouge">page.get_images()</code>를 불러 그림 번호를 얻고, <code class="language-plaintext highlighter-rouge">doc.extract_image(번호)</code>로 원본 그림 파일을 받아 저장하면 된다. 문서에 넣어 둔 사진이나 도표 그림을 다시 압축하지 않고 그대로 꺼내는 방법이다. 쪽에 보이는 모습 전체를 PNG나 JPG로 저장하는 것이 목적이라면 이 글이 아니라 <a href="/python/pdf-to-image/">Python으로 PDF를 이미지로 변환하기</a>를 보면 된다.</p>
+
+<p>이 글의 코드는 PyMuPDF 2.2, pypdf 7.2.0, Pillow에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="이미지-추출과-쪽을-그림으로-저장하기의-차이">이미지 추출과 쪽을 그림으로 저장하기의 차이</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>이미지 추출(이 글)</th>
+      <th>쪽을 그림으로 저장</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>결과</td>
+      <td>문서 속 그림 파일 하나하나</td>
+      <td>쪽마다 그림 한 장</td>
+    </tr>
+    <tr>
+      <td>글자, 표, 선</td>
+      <td>나오지 않는다</td>
+      <td>화면에 보이는 그대로 들어간다</td>
+    </tr>
+    <tr>
+      <td>화질</td>
+      <td>넣을 때의 원본 그대로</td>
+      <td><code class="language-plaintext highlighter-rouge">dpi</code>로 정한 해상도</td>
+    </tr>
+    <tr>
+      <td>파일 형식</td>
+      <td>원본 형식(jpeg, png 등)</td>
+      <td>직접 정함(png, jpg)</td>
+    </tr>
+    <tr>
+      <td>PyMuPDF 함수</td>
+      <td><code class="language-plaintext highlighter-rouge">page.get_images()</code>, <code class="language-plaintext highlighter-rouge">doc.extract_image()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">page.get_pixmap()</code></td>
+    </tr>
+    <tr>
+      <td>쓰는 곳</td>
+      <td>보고서 속 사진, 도표 그림 재사용</td>
+      <td>미리보기, 썸네일, 슬라이드 그림</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>“pdf 이미지로 저장”, “pdf 이미지로 변환”을 찾았다면 대부분 오른쪽, 곧 쪽 저장이다. 그 방법은 <a href="/python/pdf-to-image/">PDF를 이미지로 변환하기</a>에 있다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pymupdf pypdf pillow
+</code></pre></div></div>
+
+<h2 id="예제-pdf-만들기">예제 PDF 만들기</h2>
+
+<p>실험하려고 그림이 든 PDF를 만든다. 갖고 있는 PDF로 바로 해 봐도 된다. Pillow로 그림 세 개를 만든다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">photo.jpg</code>: 600x400 사진 대신 쓰는 색 그러데이션 JPEG</li>
+  <li><code class="language-plaintext highlighter-rouge">chart.png</code>: 배경이 투명한 PNG(원 도형)</li>
+  <li><code class="language-plaintext highlighter-rouge">logo.png</code>: 40x40 작은 아이콘</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PIL</span> <span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">ImageDraw</span>
+
+<span class="n">photo</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="n">new</span><span class="p">(</span><span class="s">"RGB"</span><span class="p">,</span> <span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="mi">400</span><span class="p">))</span>
+<span class="n">draw</span> <span class="o">=</span> <span class="n">ImageDraw</span><span class="p">.</span><span class="n">Draw</span><span class="p">(</span><span class="n">photo</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">600</span><span class="p">):</span>
+    <span class="n">draw</span><span class="p">.</span><span class="n">line</span><span class="p">([(</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">400</span><span class="p">)],</span> <span class="n">fill</span><span class="o">=</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="mi">255</span> <span class="o">//</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">200</span><span class="p">))</span>
+<span class="n">photo</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"photo.jpg"</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
+
+<span class="n">chart</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="n">new</span><span class="p">(</span><span class="s">"RGBA"</span><span class="p">,</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>     <span class="c1"># 투명 배경
+</span><span class="n">ImageDraw</span><span class="p">.</span><span class="n">Draw</span><span class="p">(</span><span class="n">chart</span><span class="p">).</span><span class="n">ellipse</span><span class="p">([</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">280</span><span class="p">,</span> <span class="mi">280</span><span class="p">],</span> <span class="n">fill</span><span class="o">=</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">255</span><span class="p">))</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"chart.png"</span><span class="p">)</span>
+
+<span class="n">logo</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="n">new</span><span class="p">(</span><span class="s">"RGB"</span><span class="p">,</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">))</span>
+<span class="n">logo</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"logo.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>두 쪽짜리 PDF에 넣는다. 로고는 두 쪽 모두에 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pymupdf</span>
+
+<span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">()</span>
+<span class="n">page</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">new_page</span><span class="p">()</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_text</span><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="s">"Page 1"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_image</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="n">Rect</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">350</span><span class="p">,</span> <span class="mi">280</span><span class="p">),</span> <span class="n">filename</span><span class="o">=</span><span class="s">"photo.jpg"</span><span class="p">)</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_image</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="n">Rect</span><span class="p">(</span><span class="mi">380</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">530</span><span class="p">,</span> <span class="mi">230</span><span class="p">),</span> <span class="n">filename</span><span class="o">=</span><span class="s">"chart.png"</span><span class="p">)</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_image</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="n">Rect</span><span class="p">(</span><span class="mi">520</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">filename</span><span class="o">=</span><span class="s">"logo.png"</span><span class="p">)</span>
+
+<span class="n">page</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">new_page</span><span class="p">()</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_text</span><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="s">"Page 2"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">page</span><span class="p">.</span><span class="n">insert_image</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="n">Rect</span><span class="p">(</span><span class="mi">520</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">filename</span><span class="o">=</span><span class="s">"logo.png"</span><span class="p">)</span>
+<span class="n">doc</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"sample.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">doc</span><span class="p">.</span><span class="n">page_count</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2
+</code></pre></div></div>
+
+<h2 id="pymupdf로-pdf-이미지-추출하기">PyMuPDF로 PDF 이미지 추출하기</h2>
+
+<h3 id="쪽에-든-그림-목록-보기">쪽에 든 그림 목록 보기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">page.get_images()</code>는 쪽에서 쓰는 그림의 목록이다. 각 항목의 첫 값이 xref(PDF 안에서 그 그림을 가리키는 번호)이고, 둘째 값이 smask(투명도 마스크의 번호, 없으면 0)다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"sample.pdf"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">img</span> <span class="ow">in</span> <span class="n">page</span><span class="p">.</span><span class="n">get_images</span><span class="p">(</span><span class="n">full</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+        <span class="n">xref</span><span class="p">,</span> <span class="n">smask</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">img</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">img</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">img</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">img</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">page</span><span class="p">.</span><span class="n">number</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s">"쪽"</span><span class="p">,</span> <span class="s">"xref"</span><span class="p">,</span> <span class="n">xref</span><span class="p">,</span> <span class="s">"smask"</span><span class="p">,</span> <span class="n">smask</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s">x</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1 쪽 xref 7 smask 0 600x400
+1 쪽 xref 11 smask 12 300x300
+1 쪽 xref 14 smask 0 40x40
+2 쪽 xref 14 smask 0 40x40
+</code></pre></div></div>
+
+<p>둘째 쪽의 로고 xref가 첫 쪽과 같다. 같은 그림을 두 번 넣으면 PDF는 한 번만 저장하고 번호로 가리킨다.</p>
+
+<h3 id="원본-그대로-파일로-저장하기">원본 그대로 파일로 저장하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">doc.extract_image(xref)</code>는 그림의 원본 바이트(<code class="language-plaintext highlighter-rouge">image</code>)와 확장자(<code class="language-plaintext highlighter-rouge">ext</code>), 크기를 사전으로 준다. 바이트를 그대로 파일에 쓰면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"images"</span><span class="p">)</span>
+<span class="n">out</span><span class="p">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">info</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">extract_image</span><span class="p">(</span><span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_images</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+<span class="k">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">info</span><span class="p">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s">"image"</span><span class="p">})</span>
+
+<span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="sa">f</span><span class="s">"first.</span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s">'ext'</span><span class="p">]</span><span class="si">}</span><span class="s">"</span><span class="p">).</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s">"image"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s">"image"</span><span class="p">]),</span> <span class="s">"바이트"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s">"image"</span><span class="p">]</span> <span class="o">==</span> <span class="n">Path</span><span class="p">(</span><span class="s">"photo.jpg"</span><span class="p">).</span><span class="n">read_bytes</span><span class="p">())</span>   <span class="c1"># 넣은 파일과 같은가
+</span></code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'width': 600, 'height': 400, 'ext': 'jpeg', 'colorspace': 3, 'xres': 96, 'yres': 96, 'bpc': 8, 'size': 11788, 'smask': 0, 'cs-name': 'ICCBased(RGB,Artifex Software sRGB ICC Profile)'}
+11788 바이트
+True
+</code></pre></div></div>
+
+<p>JPEG로 넣은 사진이 JPEG로, 넣은 파일과 바이트 하나까지 똑같이 나왔다. 다시 압축하지 않으므로 화질이 그대로다.</p>
+
+<h2 id="작은-아이콘과-중복-그림-거르기">작은 아이콘과 중복 그림 거르기</h2>
+
+<p>실제 보고서에서 이미지를 뽑으면 쪽마다 반복되는 로고, 글머리 기호 같은 작은 그림이 수십 개 섞여 나온다. 크기로 거르고, 이미 저장한 xref는 건너뛴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_images</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">out_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
+    <span class="n">out_dir</span><span class="p">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">seen</span><span class="p">,</span> <span class="n">saved</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(),</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">img</span> <span class="ow">in</span> <span class="n">page</span><span class="p">.</span><span class="n">get_images</span><span class="p">(</span><span class="n">full</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+            <span class="n">xref</span> <span class="o">=</span> <span class="n">img</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">xref</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">seen</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">xref</span><span class="p">)</span>
+            <span class="n">info</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">extract_image</span><span class="p">(</span><span class="n">xref</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s">"width"</span><span class="p">],</span> <span class="n">info</span><span class="p">[</span><span class="s">"height"</span><span class="p">])</span> <span class="o">&lt;</span> <span class="n">min_size</span><span class="p">:</span>   <span class="c1"># 아이콘 건너뛰기
+</span>                <span class="k">continue</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">out_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s">"p</span><span class="si">{</span><span class="n">page</span><span class="p">.</span><span class="n">number</span> <span class="o">+</span> <span class="mi">1</span><span class="si">}</span><span class="s">_x</span><span class="si">{</span><span class="n">xref</span><span class="si">}</span><span class="s">.</span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s">'ext'</span><span class="p">]</span><span class="si">}</span><span class="s">"</span>
+            <span class="n">name</span><span class="p">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s">"image"</span><span class="p">])</span>
+            <span class="n">saved</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">saved</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">extract_images</span><span class="p">(</span><span class="s">"sample.pdf"</span><span class="p">,</span> <span class="s">"images"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['p1_x7.jpeg', 'p1_x11.png']
+</code></pre></div></div>
+
+<p>40x40 로고는 빠지고, 사진과 원 그림만 남았다. <code class="language-plaintext highlighter-rouge">min_size</code>는 문서에 맞게 조절한다.</p>
+
+<h2 id="투명-배경-png가-검게-나올-때-smask">투명 배경 PNG가 검게 나올 때 (smask)</h2>
+
+<p>위에서 저장한 원 그림을 열어 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">chart_xref</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_images</span><span class="p">(</span><span class="n">full</span><span class="o">=</span><span class="bp">True</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">smask_xref</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_images</span><span class="p">(</span><span class="n">full</span><span class="o">=</span><span class="bp">True</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="n">info</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">extract_image</span><span class="p">(</span><span class="n">chart_xref</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s">"ext"</span><span class="p">],</span> <span class="n">info</span><span class="p">[</span><span class="s">"smask"</span><span class="p">],</span> <span class="n">info</span><span class="p">[</span><span class="s">"colorspace"</span><span class="p">])</span>
+
+<span class="kn">from</span> <span class="nn">PIL</span> <span class="kn">import</span> <span class="n">Image</span>
+<span class="n">plain</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s">"images/p1_x</span><span class="si">{</span><span class="n">chart_xref</span><span class="si">}</span><span class="s">.png"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">plain</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span> <span class="n">plain</span><span class="p">.</span><span class="n">getpixel</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>png 12 3
+RGB (0, 0, 0)
+</code></pre></div></div>
+
+<p>모드가 <code class="language-plaintext highlighter-rouge">RGB</code>이고 투명해야 할 모서리가 검은색 <code class="language-plaintext highlighter-rouge">(0, 0, 0)</code>이다. PDF는 투명도를 본 그림과 따로 저장하는데(smask), <code class="language-plaintext highlighter-rouge">extract_image()</code>는 본 그림만 주기 때문이다. 결과의 <code class="language-plaintext highlighter-rouge">smask</code> 값(12)이 마스크의 번호다. 본 그림과 마스크를 <code class="language-plaintext highlighter-rouge">Pixmap</code>으로 합쳐 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">save_with_alpha</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">xref</span><span class="p">,</span> <span class="n">smask</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Pixmap</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">xref</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">smask</span><span class="p">:</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Pixmap</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">smask</span><span class="p">)</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="n">Pixmap</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>   <span class="c1"># 투명도를 붙인다
+</span>    <span class="n">base</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+<span class="n">save_with_alpha</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">chart_xref</span><span class="p">,</span> <span class="n">smask_xref</span><span class="p">,</span> <span class="s">"images/chart_alpha.png"</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">Image</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"images/chart_alpha.png"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">img</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span> <span class="n">img</span><span class="p">.</span><span class="n">getpixel</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="n">img</span><span class="p">.</span><span class="n">getpixel</span><span class="p">((</span><span class="mi">150</span><span class="p">,</span> <span class="mi">150</span><span class="p">)))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RGBA (0, 0, 0, 0) (230, 80, 60, 255)
+</code></pre></div></div>
+
+<p>모서리 픽셀의 마지막 값(알파)이 0, 곧 투명이 됐다. 앞의 <code class="language-plaintext highlighter-rouge">extract_images()</code>에서 <code class="language-plaintext highlighter-rouge">info["smask"]</code>가 0이 아닐 때만 이 함수를 쓰도록 바꾸면 된다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-27-pdf-extract-images/smask.png" alt="원본 추출(왼쪽)과 smask를 합친 결과(오른쪽), 회색 격자는 투명한 부분" class="align-center" /></p>
+
+<h2 id="pypdf로-pdf-이미지-추출하기">pypdf로 PDF 이미지 추출하기</h2>
+
+<p>pypdf는 <code class="language-plaintext highlighter-rouge">page.images</code>로 쪽의 그림을 준다. 각 항목에 파일 이름(<code class="language-plaintext highlighter-rouge">name</code>), 바이트(<code class="language-plaintext highlighter-rouge">data</code>), Pillow 그림(<code class="language-plaintext highlighter-rouge">image</code>)이 들어 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pypdf</span> <span class="kn">import</span> <span class="n">PdfReader</span>
+
+<span class="n">reader</span> <span class="o">=</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"sample.pdf"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">pages</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">image</span> <span class="ow">in</span> <span class="n">page</span><span class="p">.</span><span class="n">images</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="s">"쪽"</span><span class="p">,</span> <span class="n">image</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="n">image</span><span class="p">.</span><span class="n">image</span><span class="p">.</span><span class="n">size</span><span class="p">,</span> <span class="n">image</span><span class="p">.</span><span class="n">image</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">image</span><span class="p">.</span><span class="n">data</span><span class="p">),</span> <span class="s">"바이트"</span><span class="p">)</span>
+        <span class="n">Path</span><span class="p">(</span><span class="s">"images"</span><span class="p">,</span> <span class="sa">f</span><span class="s">"pypdf_</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s">_</span><span class="si">{</span><span class="n">image</span><span class="p">.</span><span class="n">name</span><span class="si">}</span><span class="s">"</span><span class="p">).</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">image</span><span class="p">.</span><span class="n">data</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1 쪽 fzImg0.jpg (600, 400) RGB 11787 바이트
+1 쪽 fzImg1.png (300, 300) RGBA 2015 바이트
+1 쪽 fzImg2.png (40, 40) RGB 107 바이트
+2 쪽 fzImg0.png (40, 40) RGB 107 바이트
+</code></pre></div></div>
+
+<p>pypdf는 투명 PNG를 <code class="language-plaintext highlighter-rouge">RGBA</code>로 합쳐서 준다. JPEG는 넣은 파일보다 1바이트 짧게 나와서 바이트까지 같지는 않았다. 또 쪽마다 따로 꺼내므로 같은 로고가 두 번 나오고, 중복을 거르려면 바이트를 비교해야 한다. 그림이 많은 큰 파일은 PyMuPDF가 훨씬 빠르다.</p>
+
+<h2 id="쪽-전체를-그림으로-저장하려면">쪽 전체를 그림으로 저장하려면</h2>
+
+<p>글자와 표까지 포함한 쪽 모습이 필요하면 <code class="language-plaintext highlighter-rouge">get_pixmap()</code>을 쓴다. 자세한 내용은 <a href="/python/pdf-to-image/">PDF를 이미지로 변환하기</a>에 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pix</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_pixmap</span><span class="p">(</span><span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">pix</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"page1.png"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">pix</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">pix</span><span class="p">.</span><span class="n">height</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1240 1755
+</code></pre></div></div>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<h3 id="그림이-하나도-안-나온다">그림이 하나도 안 나온다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">get_images()</code>가 빈 목록이면 쪽에 그림 파일이 없는 것이다. 도표가 그림이 아니라 선과 도형(벡터)으로 그려진 경우가 많다. 엑셀이나 파워포인트에서 PDF로 저장한 차트가 대표적이다. 이때는 그 영역만 <code class="language-plaintext highlighter-rouge">page.get_pixmap(clip=사각형, dpi=200)</code>으로 그림으로 만든다.</p>
+
+<h3 id="확장자가-jpx-jb2-같은-낯선-형식이다">확장자가 jpx, jb2 같은 낯선 형식이다</h3>
+
+<p>PDF는 JPEG 2000(<code class="language-plaintext highlighter-rouge">jpx</code>), JBIG2(<code class="language-plaintext highlighter-rouge">jb2</code>) 같은 형식도 쓴다. 일반 뷰어로 안 열리면 <code class="language-plaintext highlighter-rouge">pymupdf.Pixmap(doc, xref).save("x.png")</code>처럼 PNG로 바꿔 저장한다.</p>
+
+<h3 id="색이-이상하다cmyk">색이 이상하다(CMYK)</h3>
+
+<p>인쇄용 PDF의 그림은 CMYK 색공간인 경우가 있다. <code class="language-plaintext highlighter-rouge">info["colorspace"]</code>가 4면 CMYK다. <code class="language-plaintext highlighter-rouge">pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.Pixmap(doc, xref))</code>로 RGB로 바꾼 뒤 저장한다.</p>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>방법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>그림 목록</td>
+      <td><code class="language-plaintext highlighter-rouge">page.get_images(full=True)</code></td>
+    </tr>
+    <tr>
+      <td>원본 그대로 저장</td>
+      <td><code class="language-plaintext highlighter-rouge">doc.extract_image(xref)["image"]</code></td>
+    </tr>
+    <tr>
+      <td>작은 아이콘 거르기</td>
+      <td><code class="language-plaintext highlighter-rouge">width</code>, <code class="language-plaintext highlighter-rouge">height</code> 비교</td>
+    </tr>
+    <tr>
+      <td>중복 거르기</td>
+      <td>저장한 xref를 <code class="language-plaintext highlighter-rouge">set</code>에 기록</td>
+    </tr>
+    <tr>
+      <td>투명 배경 살리기</td>
+      <td><code class="language-plaintext highlighter-rouge">pymupdf.Pixmap(본그림, 마스크)</code></td>
+    </tr>
+    <tr>
+      <td>쪽 전체를 그림으로</td>
+      <td><code class="language-plaintext highlighter-rouge">page.get_pixmap(dpi=150)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>반대로 그림 여러 장을 PDF 하나로 묶으려면 <a href="/python/images-to-pdf/">Python으로 이미지 여러 장을 PDF 하나로 합치기</a>를, PDF의 글자를 뽑으려면 <a href="/python/pdf-korean-text/">PDF 한글 추출</a>을 보면 된다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>PDF에 들어 있는 사진만 따로 저장하려면 어떻게 하나?</h3>
+<p>PyMuPDF로 <code class="language-plaintext highlighter-rouge">page.get_images()</code>를 불러 그림 번호(xref)를 얻고, <code class="language-plaintext highlighter-rouge">doc.extract_image(xref)</code>로 원본 바이트와 확장자를 받아 파일로 쓴다. 다시 압축하지 않으므로 화질이 그대로다.</p>
+
+
+<h3>PDF 쪽 전체를 그림으로 저장하는 것과 무엇이 다른가?</h3>
+<p>이미지 추출은 문서에 넣어 둔 그림 파일만 꺼낸다. 글자나 표는 나오지 않는다. 쪽에 보이는 모습 그대로 PNG, JPG를 만들려면 <code class="language-plaintext highlighter-rouge">page.get_pixmap()</code>으로 쪽을 그림으로 바꿔야 한다.</p>
+
+
+<h3>추출한 PNG의 배경이 검게 나온다. 왜 그런가?</h3>
+<p>PDF는 투명도를 본 그림과 따로(smask) 저장한다. <code class="language-plaintext highlighter-rouge">extract_image()</code> 결과의 <code class="language-plaintext highlighter-rouge">smask</code> 값이 0이 아니면 <code class="language-plaintext highlighter-rouge">pymupdf.Pixmap(본그림, 마스크)</code>로 합쳐서 저장해야 투명 배경이 살아난다.</p>
+
+
+<h3>로고나 아이콘 같은 작은 그림까지 너무 많이 나온다.</h3>
+<p><code class="language-plaintext highlighter-rouge">extract_image()</code> 결과의 <code class="language-plaintext highlighter-rouge">width</code>, <code class="language-plaintext highlighter-rouge">height</code>로 크기를 보고 일정 크기보다 작은 것을 건너뛴다. 같은 로고가 쪽마다 나오면 xref가 같으므로 한 번만 저장한다.</p>
+
+
+<h3>스캔한 PDF에서 이미지를 추출하면 어떻게 되나?</h3>
+<p>스캔본은 쪽 하나가 그림 한 장이라 쪽마다 큰 그림이 하나씩 나온다. 원래 스캔한 해상도 그대로 받을 수 있어서 쪽을 다시 그리는 것보다 깨끗한 경우가 많다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pymupdf.readthedocs.io/en/latest/recipes-images.html">https://pymupdf.readthedocs.io/en/latest/recipes-images.html</a></li>
+<li><a href="https://pymupdf.readthedocs.io/en/latest/document.html#Document.extract_image">https://pymupdf.readthedocs.io/en/latest/document.html#Document.extract_image</a></li>
+<li><a href="https://pypdf.readthedocs.io/en/stable/user/extract-images.html">https://pypdf.readthedocs.io/en/stable/user/extract-images.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pdf" class="page__taxonomy-item" rel="tag">pdf</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PDF+%EC%9D%B4%EB%AF%B8%EC%A7%80+%EC%B6%94%EC%B6%9C+-+%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%9C%BC%EB%A1%9C+PDF+%EC%86%8D+%EA%B7%B8%EB%A6%BC+%ED%8C%8C%EC%9D%BC+%EA%B7%B8%EB%8C%80%EB%A1%9C+%EA%BA%BC%EB%82%B4%EA%B8%B0+%28PyMuPDF%2C+pypdf%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-extract-images%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-extract-images%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-extract-images%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/claude-code-mcp/" class="pagination--pager" title="Claude Code MCP 서버 추가하기 - claude mcp add 사용법, .mcp.json, 범위(scope) 정리
+">이전</a>
+    
+    
+      <a href="/quant/halloween-effect/" class="pagination--pager" title="핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&amp;P500으로 확인 (논문과 파이썬 t검정)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/distance-latlon/">위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교</a><time datetime="2026-11-20T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdf-extract-images/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdf-extract-images"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

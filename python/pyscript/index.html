@@ -1,0 +1,1118 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PyScript - 웹 브라우저에서 Python 실행하기 - 정우일 블로그</title>
+<meta name="description" content="Python을 이용해 웹 브라우저에서 동작하는 간단한 애플리케이션을 만드는 방법에 대해 알아보자.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PyScript - 웹 브라우저에서 Python 실행하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pyscript/">
+
+
+  <meta property="og:description" content="Python을 이용해 웹 브라우저에서 동작하는 간단한 애플리케이션을 만드는 방법에 대해 알아보자.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-10-03T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pyscript/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pyscript/"},
+    "headline": "PyScript - 웹 브라우저에서 Python 실행하기",
+    "description": "Python을 이용해 웹 브라우저에서 동작하는 간단한 애플리케이션을 만드는 방법에 대해 알아보자.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-10-03T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PyScript - 웹 브라우저에서 Python 실행하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PyScript - 웹 브라우저에서 Python 실행하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-10-03T00:00:00+09:00">2022년 10월 3일</time> 작성<span class="page-head__updated">, <time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time> 수정</span>
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PyScript - 웹 브라우저에서 Python 실행하기">
+    <meta itemprop="description" content="2026년 12월 알림 이 글은 PyScript가 처음 공개됐을 때(2022년)의 문법으로 쓰였습니다. 지금은 &lt;py-script&gt; 태그 대신 &lt;script type=&quot;py&quot;&gt;를 쓰고, 불러오는 파일도 core.css와 core.js로 바뀌었습니다. 지금 문법의 가장 짧은 예는 다음과 같습니다(버전 숫자는 공식 문서의 최신 값으로 바꿔 쓰세요).">
+    <meta itemprop="datePublished" content="October 03, 2022">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#pyscript-소개">PyScript 소개</a></li>
+  <li><a href="#pyscript-사용법">PyScript 사용법</a></li>
+  <li><a href="#chrome과-vscode-설치하기">Chrome과 VSCode 설치하기</a></li>
+  <li><a href="#py-script-태그-사용하기">py-script 태그 사용하기</a>
+    <ul>
+      <li><a href="#hello-world-출력하기">Hello, World! 출력하기</a></li>
+      <li><a href="#π-연산-결과-출력하기">π 연산 결과 출력하기</a></li>
+      <li><a href="#레이블이-지정된-요소에-쓰기">레이블이 지정된 요소에 쓰기</a></li>
+    </ul>
+  </li>
+  <li><a href="#py-config-태그-사용하기">py-config 태그 사용하기</a>
+    <ul>
+      <li><a href="#인라인으로-설정하기">인라인으로 설정하기</a></li>
+      <li><a href="#src-속성을-이용해-설정하기">src 속성을 이용해 설정하기</a></li>
+      <li><a href="#인라인-및-src-속성-모두-사용해-설정하기">인라인 및 src 속성 모두 사용해 설정하기</a></li>
+      <li><a href="#써드파티-oss-패키지-접근을-위한-종속성-선언하기">써드파티 OSS 패키지 접근을 위한 종속성 선언하기</a></li>
+      <li><a href="#numpy-matplotlib-패키지-사용하기">NumPy, Matplotlib 패키지 사용하기</a></li>
+      <li><a href="#로컬-모듈-사용하기">로컬 모듈 사용하기</a></li>
+      <li><a href="#py-config에서-지원하는-선택-값-목록">py-config에서 지원하는 선택 값 목록</a></li>
+      <li><a href="#runtime-설정-구성-목록">runtime 설정 구성 목록</a></li>
+      <li><a href="#추가-정보-설정-방법">추가 정보 설정 방법</a></li>
+    </ul>
+  </li>
+  <li><a href="#py-repl-태그-사용하기">py-repl 태그 사용하기</a></li>
+  <li><a href="#시각적-컴포넌트-태그">시각적 컴포넌트 태그</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><strong>2026년 12월 알림</strong> 이 글은 PyScript가 처음 공개됐을 때(2022년)의 문법으로 쓰였습니다. 지금은 <code class="language-plaintext highlighter-rouge">&lt;py-script&gt;</code> 태그 대신 <code class="language-plaintext highlighter-rouge">&lt;script type="py"&gt;</code>를 쓰고, 불러오는 파일도 <code class="language-plaintext highlighter-rouge">core.css</code>와 <code class="language-plaintext highlighter-rouge">core.js</code>로 바뀌었습니다. 지금 문법의 가장 짧은 예는 다음과 같습니다(버전 숫자는 <a href="https://docs.pyscript.net/">공식 문서</a>의 최신 값으로 바꿔 쓰세요).</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/releases/2024.1.1/core.css"</span> <span class="nt">/&gt;</span>
+<span class="nt">&lt;script </span><span class="na">type=</span><span class="s">"module"</span> <span class="na">src=</span><span class="s">"https://pyscript.net/releases/2024.1.1/core.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+
+<span class="nt">&lt;script </span><span class="na">type=</span><span class="s">"py"</span><span class="nt">&gt;</span>
+<span class="k">from</span> <span class="nx">pyscript</span> <span class="k">import</span> <span class="nx">display</span>
+<span class="nx">display</span><span class="p">(</span><span class="dl">"</span><span class="s2">Hello, World!</span><span class="dl">"</span><span class="p">)</span>
+<span class="nt">&lt;/script&gt;</span>
+</code></pre></div></div>
+
+<p class="notice--warning">아래 본문의 예제는 개념을 이해하는 용도로 봐 주세요.</p>
+
+<p>Python을 이용해 웹 브라우저에서 동작하는 간단한 애플리케이션을 만드는 방법에 대해 알아보자.</p>
+
+<p><br /></p>
+
+<h2 id="pyscript-소개">PyScript 소개</h2>
+
+<p><img src="/assets/img/post_img/2022-10-03-pyscript/logo.svg" alt="PNG" class="align-center" /></p>
+
+<p><strong>PyScript</strong>는 HTML 인터페이스와 <a href="https://pyodide.org/en/stable/">Pyodide</a>, <a href="https://webassembly.org/">WASM</a> 및 최신 웹 기술을 사용하여 웹 브라우저에서 동작하는 다양한 Python 애플리케이션을 만들 수 있는 프레임워크이다.PyScript는 Python을 이용해 웹 브라우저에서 동작하는 완성도 높은 애플리케이션을 만들 수 있도록, 여러 공개된 기술을 프레임워크와 결합하는 것을 목표로 하는 메타 프로젝트이다. 브라우저에서 DOM이 작동하는 방식을 원활하게 통합하는 동시에 웹 개발자와 파이썬 개발자 모두에게 자연스러운 파이썬 로직을 추가할 수 있도록 한다. 쉽게 말하자면, Python으로 작성된 로직을 서버 사이드에서 실행하여 결과를 웹 브라우저에서 확인하는 것이 아니라 클라이언트 사이드에서 직접 Python으로 작성된 로직을 실행하도록 한다는 것이 주요 특징이다. 그래도 어렵다면 HTML 파일을 하나 만들고 실제로 PyScript를 이용해 어떻게 Python 로직을 웹 브라우저에서 실행시킬 수 있는지 직접 확인해보자.</p>
+
+<p><br /></p>
+
+<h2 id="pyscript-사용법">PyScript 사용법</h2>
+
+<p>PyScript를 사용하려면 적절한 PyScript 파일들을 HTML 파일의 head 태그에 아래와 같이 추가해줘야 한다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;head&gt;</span>
+<span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/latest/pyscript.css"</span> <span class="nt">/&gt;</span>
+<span class="nt">&lt;script </span><span class="na">defer</span> <span class="na">src=</span><span class="s">"https://pyscript.net/latest/pyscript.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+</code></pre></div></div>
+
+<p>그럼 이제 HTML 페이지에서 PyScript 컴포넌트를 사용할 수 있다. PyScript는 현재 다음 요소를 구현하고 있다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">&lt;py-script&gt;</code>: 웹 페이지 내에서 실행 가능한 Python 코드를 정의하는 데 사용됨. 요소 자체는 페이지에 렌더링되지 않으며 논리를 추가하는 데만 사용됨.</li>
+  <li><code class="language-plaintext highlighter-rouge">&lt;py-repl&gt;</code>: 웹 페이지에 코드 편집기로 렌더링됨. 사용자가 실행 코드를 작성할 수 있도록 하는 REPL 구성 요소를 생성함.</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="chrome과-vscode-설치하기">Chrome과 VSCode 설치하기</h2>
+
+<p>PyScript를 본격적으로 다뤄보기 전 크롬 웹 브라우저와 VSCode를 준비한다. VSCode 확장 기능으로 Live Server Extension도 함께 설치해준다.</p>
+
+<ul>
+  <li><a href="https://www.google.com/intl/ko_kr/chrome/">Chrome</a>: 웹 브라우저</li>
+  <li><a href="https://code.visualstudio.com/">VSCode</a>: 코드 편집기
+    <ul>
+      <li><a href="https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer">Live Server Extension</a>: VSCode 확장 기능으로 작성한 페이지를 확인할 수 있다.</li>
+    </ul>
+  </li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="py-script-태그-사용하기">py-script 태그 사용하기</h2>
+
+<p>py-script 태그 안에 Python 스크립트를 작성하면 웹 페이지에서 스크립트 실행 결과를 확인해볼 수 있다. 몇 가지 예제를 살펴보자.</p>
+
+<h3 id="hello-world-출력하기">Hello, World! 출력하기</h3>
+
+<p>VSCode를 열고 적당한 폴더를 하나 만든다. 이 경로에 <code class="language-plaintext highlighter-rouge">hello.html</code> 파일도 하나 만든 뒤, 아래와 같이 페이지에서 Hello, World!를 출력하는 스크립트를 작성해준다. body 태그 안에 py-script 태그를 작성하고 여기에 Python print 함수 로직을 적는다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;html&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+        <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/latest/pyscript.css"</span> <span class="nt">/&gt;</span>
+        <span class="nt">&lt;script </span><span class="na">defer</span> <span class="na">src=</span><span class="s">"https://pyscript.net/latest/pyscript.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+    <span class="nt">&lt;body&gt;</span>
+        <span class="nt">&lt;py-script&gt;</span> print('Hello, World!') <span class="nt">&lt;/py-script&gt;</span>
+    <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p>이 파일을 직접 열거나 VSCode에서 <code class="language-plaintext highlighter-rouge">ALT</code> + <code class="language-plaintext highlighter-rouge">L</code>, <code class="language-plaintext highlighter-rouge">O</code>를 눌러 파일을 열 수도 있다. 그럼 아래와 같이 웹 브라우저에 ‘Hello, World!’가 출력되는 것을 확인할 수 있다.</p>
+
+<p><img src="/assets/img/post_img/2022-10-03-pyscript/1.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="π-연산-결과-출력하기">π 연산 결과 출력하기</h3>
+
+<p>단순히 문자열만 출력하는 것이 아니라 Python으로 연산한 값도 출력할 수 있는지 확인해보자. 이번에는 <code class="language-plaintext highlighter-rouge">pi.html</code> 파일을 만들고 위에서 사용한 방법과 같이 py-script 태그 안에 π를 연산하는 로직을 작성해보자.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;html&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+        <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/latest/pyscript.css"</span> <span class="nt">/&gt;</span>
+        <span class="nt">&lt;script </span><span class="na">defer</span> <span class="na">src=</span><span class="s">"https://pyscript.net/latest/pyscript.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+    <span class="nt">&lt;body&gt;</span>
+        <span class="nt">&lt;py-script&gt;</span> 
+        print("π 연산 결과:")
+        def compute_pi(n):
+            pi = 2
+            for i in range(1,n):
+                pi *= 4 * i ** 2 / (4 * i ** 2 - 1)
+            return pi
+
+        pi = compute_pi(100000)
+        s = f"π 연산 결과는 {pi:.3f} 입니다."
+        print(s)
+        <span class="nt">&lt;/py-script&gt;</span>
+    <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-10-03-pyscript/2.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="레이블이-지정된-요소에-쓰기">레이블이 지정된 요소에 쓰기</h3>
+
+<p>이번에는 페이지의 레이블이 지정된 요소에 문자열을 보내는 <code class="language-plaintext highlighter-rouge">pyscript</code>의 <code class="language-plaintext highlighter-rouge">.write()</code> 메서드를 사용해보자. <code class="language-plaintext highlighter-rouge">pi.html</code> 파일을 아래와 같이 수정해보자. <code class="language-plaintext highlighter-rouge">datetime</code>을 이용해 만든 날짜 값은 id가 ‘today’인 태그로 보내고, 위에서 만든 pi 연산 결과값은 id가 ‘pi’인 태그로 보내는 스크립트이다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;html&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+        <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/latest/pyscript.css"</span> <span class="nt">/&gt;</span>
+        <span class="nt">&lt;script </span><span class="na">defer</span> <span class="na">src=</span><span class="s">"https://pyscript.net/latest/pyscript.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+    <span class="nt">&lt;body&gt;</span>
+        
+        <span class="nt">&lt;b&gt;&lt;p&gt;</span>Today is <span class="nt">&lt;u&gt;&lt;label</span> <span class="na">id=</span><span class="s">'today'</span><span class="nt">&gt;&lt;/label&gt;&lt;/u&gt;&lt;/p&gt;&lt;/b&gt;</span>
+        <span class="nt">&lt;br&gt;</span>
+        <span class="nt">&lt;div</span> <span class="na">id=</span><span class="s">"pi"</span> <span class="na">class=</span><span class="s">"alert alert-primary"</span><span class="nt">&gt;&lt;/div&gt;</span>
+        
+        <span class="nt">&lt;py-script&gt;</span> 
+        import datetime as dt
+        pyscript.write('today', dt.date.today().strftime('%A %B %d, %Y'))
+
+
+        def compute_pi(n):
+            pi = 2
+            for i in range(1,n):
+                pi *= 4 * i ** 2 / (4 * i ** 2 - 1)
+            return pi
+        pi = compute_pi(100000)
+        pyscript.write('pi', f"π 연산 결과는 {pi:.3f} 입니다.")
+        <span class="nt">&lt;/py-script&gt;</span>
+    <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-10-03-pyscript/3.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="py-config-태그-사용하기">py-config 태그 사용하기</h2>
+
+<p>py-config 태그를 사용하여 PyScript 애플리케이션에 대한 종속성 선언과 함께 일반적인 메타 데이터를 설정할 수 있다. 설정은 TOML 혹은 JSON 형식으로 작성해야 한다. JSON 형식이 낯설다면 <a href="https://www.freecodecamp.org/news/what-is-json-a-json-file-example/">여기</a>, TOML 형식에 대한 설명은 <a href="https://learnxinyminutes.com/docs/toml/">여기</a>를 참고하면 된다. 여기서는 JSON 형식에 대해서만 살펴보기로 한다.</p>
+
+<p><br /></p>
+
+<h3 id="인라인으로-설정하기">인라인으로 설정하기</h3>
+
+<p>py-config 태그는 보통 head 태그 안에 아래와 같이 작성한다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;py-config</span> <span class="na">type=</span><span class="s">"json"</span><span class="nt">&gt;</span>
+  {
+    "autoclose_loader": true,
+    "runtimes": [{
+      "src": "https://cdn.jsdelivr.net/pyodide/v0.21.2/full/pyodide.js",
+      "name": "pyodide-0.21.2",
+      "lang": "python"
+    }]
+  }
+<span class="nt">&lt;/py-config&gt;</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="src-속성을-이용해-설정하기">src 속성을 이용해 설정하기</h3>
+
+<p>설정을 src 속성을 사용해서 아래와 같이 전달할 수도 있다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;py-config</span> <span class="na">type=</span><span class="s">"json"</span> <span class="na">src=</span><span class="s">"./custom.json"</span><span class="nt">&gt;&lt;/py-config&gt;</span>
+</code></pre></div></div>
+
+<p>src 속성에서 참조한 <code class="language-plaintext highlighter-rouge">./custom.json</code> 파일은 아래와 같이 작성하면 된다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"autoclose_loader"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"runtimes"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w">
+    </span><span class="nl">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://cdn.jsdelivr.net/pyodide/v0.21.2/full/pyodide.js"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pyodide-0.21.2"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"lang"</span><span class="p">:</span><span class="w"> </span><span class="s2">"python"</span><span class="w">
+  </span><span class="p">}]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="인라인-및-src-속성-모두-사용해-설정하기">인라인 및 src 속성 모두 사용해 설정하기</h3>
+
+<p>혹은 설정을 태그 안에도 작성하고, src 속성에도 동시에 작성할 수도 있다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;py-config</span> <span class="na">type=</span><span class="s">"json"</span> <span class="na">src=</span><span class="s">"./custom.json"</span><span class="nt">&gt;</span>
+  {
+    "paths": ["./utils.py"]
+  }
+<span class="nt">&lt;/py-config&gt;</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="써드파티-oss-패키지-접근을-위한-종속성-선언하기">써드파티 OSS 패키지 접근을 위한 종속성 선언하기</h3>
+
+<p>PyScript에서 지원하는 많은 써드파티 OSS 패키지에 접근하기 위해 종속성을 선언할 수도 있다. <a href="https://github.com/pyscript/pyscript/blob/main/examples/toga/freedom.html">toga 예제</a>와 같이 디스크에 있는 <code class="language-plaintext highlighter-rouge">.whl</code> 파일에 직접 연결할 수도 있다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;py-config</span> <span class="na">type=</span><span class="s">"json"</span><span class="nt">&gt;</span>
+  {
+    "packages": ["./static/wheels/travertino-0.1.3-py3-none-any.whl"]
+  }
+<span class="nt">&lt;/py-config&gt;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">.whl</code>이 순수 Python wheel이 아니라면, <a href="https://github.com/pyodide/pyodide">pyodide</a>에 PR이나 이슈를 열어 <a href="https://github.com/pyodide/pyodide/tree/main/packages">여기</a>에 추가하면 된다. 충분한 수요가 있다면, pyodide 팀이 패키지를 추가해줄 수도 있다. PR 후 팀과 상의하는 절차를 거친다면 더 빨리 일이 진행될 수 있다고 한다.</p>
+
+<p><br /></p>
+
+<h3 id="numpy-matplotlib-패키지-사용하기">NumPy, Matplotlib 패키지 사용하기</h3>
+
+<p>한편 NumPy와 Matplotlib 패키지를 PyScript에서 지원하고 있다. <code class="language-plaintext highlighter-rouge">&lt;py-script output="plot"&gt;</code> 처럼 사용할 수 있는데, 이는 스크립트의 마지막 줄에 있는 표현식을 가져와서 <code class="language-plaintext highlighter-rouge">pyscript.write('plot', fig)</code>를 실행하는 역할을 한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">plot.html</code> 파일을 만들고, 아래 스크립트를 입력해보자. NumPy를 이용해 난수를 생성하고 이 값들을 Matplotlib을 통해 시각화한 결과 이미지를 웹 브라우저 상에 출력해줄 수 있다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;html&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+      <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/latest/pyscript.css"</span> <span class="nt">/&gt;</span>
+      <span class="nt">&lt;script </span><span class="na">defer</span> <span class="na">src=</span><span class="s">"https://pyscript.net/latest/pyscript.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+      <span class="nt">&lt;py-config</span> <span class="na">type=</span><span class="s">"json"</span><span class="nt">&gt;</span>
+        {
+          "packages": ["numpy", "matplotlib"]
+        }
+      <span class="nt">&lt;/py-config&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+
+  <span class="nt">&lt;body&gt;</span>
+    <span class="nt">&lt;h1&gt;</span>Let's plot random numbers<span class="nt">&lt;/h1&gt;</span>
+    <span class="nt">&lt;div</span> <span class="na">id=</span><span class="s">"plot"</span><span class="nt">&gt;&lt;/div&gt;</span>
+    <span class="nt">&lt;py-script</span> <span class="na">output=</span><span class="s">"plot"</span><span class="nt">&gt;</span>
+      import matplotlib.pyplot as plt
+      import numpy as np
+      x = np.random.randn(1000)
+      y = np.random.randn(1000)
+      fig, ax = plt.subplots()
+      ax.scatter(x, y)
+      fig
+    <span class="nt">&lt;/py-script&gt;</span>
+  <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-10-03-pyscript/4.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="로컬-모듈-사용하기">로컬 모듈 사용하기</h3>
+
+<p>패키지 외에도 py-script 태그로 가져올 로컬 Python 모듈을 선언할 수 있다. 예를 들어, <code class="language-plaintext highlighter-rouge">data.py</code> 라는 Python 파일에 난수를 생성해주는 함수 <code class="language-plaintext highlighter-rouge">make_x_and_y()</code> 를 다음과 같이 정의할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># data.py
+</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="k">def</span> <span class="nf">make_x_and_y</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span>
+</code></pre></div></div>
+
+<p>HTML py-config 태그에 로컬 모듈에 대한 경로를 설정할 수 있다. <code class="language-plaintext highlighter-rouge">plot.html</code> 파일을 아래와 같이 수정해보자.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;html&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+      <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/latest/pyscript.css"</span> <span class="nt">/&gt;</span>
+      <span class="nt">&lt;script </span><span class="na">defer</span> <span class="na">src=</span><span class="s">"https://pyscript.net/latest/pyscript.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+      <span class="nt">&lt;py-config</span> <span class="na">type=</span><span class="s">"json"</span><span class="nt">&gt;</span>
+        {
+          "packages": ["numpy", "matplotlib"],
+          "paths": ["./data.py"]
+        }
+      <span class="nt">&lt;/py-config&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+
+  <span class="nt">&lt;body&gt;</span>
+    <span class="nt">&lt;h1&gt;</span>Let's plot random numbers<span class="nt">&lt;/h1&gt;</span>
+    <span class="nt">&lt;div</span> <span class="na">id=</span><span class="s">"plot"</span><span class="nt">&gt;&lt;/div&gt;</span>
+    <span class="nt">&lt;py-script</span> <span class="na">output=</span><span class="s">"plot"</span><span class="nt">&gt;</span>
+      import matplotlib.pyplot as plt
+      from data import make_x_and_y
+      x, y = make_x_and_y(n=1000)
+      fig, ax = plt.subplots()
+      ax.scatter(x, y)
+      fig
+    <span class="nt">&lt;/py-script&gt;</span>
+  <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-10-03-pyscript/5.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="py-config에서-지원하는-선택-값-목록">py-config에서 지원하는 선택 값 목록</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>값</th>
+      <th>유형</th>
+      <th style="text-align: left">설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">name</code></td>
+      <td>string</td>
+      <td style="text-align: left">사용자 응용 프로그램의 이름입니다. 이 필드는 임의의 문자열일 수 있으며 응용프로그램 작성자가 사용자 정의 목적으로 사용합니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">description</code></td>
+      <td>string</td>
+      <td style="text-align: left">사용자 응용 프로그램에 대한 설명입니다. 이 필드는 임의의 문자열일 수 있으며 응용프로그램 작성자가 사용자 정의 목적으로 사용합니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">version</code></td>
+      <td>string</td>
+      <td style="text-align: left">사용자 응용 프로그램의 버전입니다. 이 필드는 임의의 문자열일 수 있으며 응용프로그램 작성자가 사용자 정의 목적으로 사용합니다. PyScript 버전과 관련이 없습니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">schema_version</code></td>
+      <td>number</td>
+      <td style="text-align: left">지원되는 모든 키를 결정하는 구성 스키마의 버전입니다. 이것은 사용자가 제공할 수 있으므로 PyScript는 구성에서 무엇을 기대해야 하는지 알 수 있습니다. 제공하지 않으면 스키마의 최신 버전이 자동으로 사용됩니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">type</code></td>
+      <td>string</td>
+      <td style="text-align: left">프로젝트 유형입니다. 기본값은 “앱”, 즉 사용자 애플리케이션입니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">author_name</code></td>
+      <td>string</td>
+      <td style="text-align: left">저자의 이름입니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">author_email</code></td>
+      <td>string</td>
+      <td style="text-align: left">저자의 이메일.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">license</code></td>
+      <td>string</td>
+      <td style="text-align: left">사용자 애플리케이션에 사용할 라이선스입니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">autoclose_loader</code></td>
+      <td>boolean</td>
+      <td style="text-align: left">False인 경우 PyScript는 시작 작업이 완료될 때 로딩 시작 화면을 닫지 않습니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">packages</code></td>
+      <td>List of Packages</td>
+      <td style="text-align: left">써드파티 OSS 패키지에 대한 종속성이 여기에 지정됩니다. 기본값은 빈 목록입니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">paths</code></td>
+      <td>List of Paths</td>
+      <td style="text-align: left">로컬 Python 모듈은 여기에서 지정해야 합니다. 기본값은 빈 목록입니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">plugins</code></td>
+      <td>List of Plugins</td>
+      <td style="text-align: left">플러그인 목록은 여기에서 지정해야 합니다. 기본값은 빈 목록입니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">runtimes</code></td>
+      <td>List of Runtimes</td>
+      <td style="text-align: left">아래에 설명된 런타임 구성 목록입니다. 기본값은 단일 Pyodide 기반 런타임을 포함합니다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h3 id="runtime-설정-구성-목록">runtime 설정 구성 목록</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>값</th>
+      <th>유형</th>
+      <th style="text-align: left">설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">src</code></td>
+      <td>string (Required)</td>
+      <td style="text-align: left">런타임 소스에 대한 URL입니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">name</code></td>
+      <td>string</td>
+      <td style="text-align: left">런타임의 이름입니다. 이 필드는 임의의 문자열일 수 있으며 애플리케이션 작성자가 고유한 사용자 정의 목적으로 사용합니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">lang</code></td>
+      <td>string</td>
+      <td style="text-align: left">런타임에서 지원하는 프로그래밍 언어입니다. 이 필드는 응용 프로그램 작성자가 설명을 제공하는 데 사용할 수 있습니다. 현재 PyScript가 작동하는 방식에 영향을 미치지 않습니다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h3 id="추가-정보-설정-방법">추가 정보 설정 방법</h3>
+
+<p>위 방식 외에도 메타데이터 정보와 관련이 있거나 애플리케이션 내에서 사용 중인 추가적인 키와 값을 설정할 수 있다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;py-config</span> <span class="na">type=</span><span class="s">"json"</span><span class="nt">&gt;</span>
+  {
+    "magic": "unicorn"
+  }
+<span class="nt">&lt;/py-config&gt;</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="py-repl-태그-사용하기">py-repl 태그 사용하기</h2>
+
+<p>py-repl 태그는 페이지에 코드 편집기로 렌더링되는 REPL 컴포넌트를 생성하여 실행 가능한 코드를 인라인으로 작성할 수 있도록 해준다. <code class="language-plaintext highlighter-rouge">repl.html</code>을 만들어 다음을 작성해보자.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;html&gt;</span>
+  <span class="nt">&lt;head&gt;</span>
+    <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"https://pyscript.net/latest/pyscript.css"</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;script </span><span class="na">defer</span> <span class="na">src=</span><span class="s">"https://pyscript.net/latest/pyscript.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+  <span class="nt">&lt;/head&gt;</span>
+  <span class="nt">&lt;py-repl&gt;&lt;/py-repl&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p>이 파일을 웹 브라우저에서 실행하면 아래 이미지와 같이 코드 편집기가 렌더링되는데, 이 곳에 Python 명령을 입력하고 실행해볼 수 있다.</p>
+
+<p><img src="/assets/img/post_img/2022-10-03-pyscript/6.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="시각적-컴포넌트-태그">시각적 컴포넌트 태그</h2>
+
+<p>아래 태그들을 사용하여 HTML 페이지에 시각적 속성을 추가할 수도 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>태그</th>
+      <th style="text-align: left">설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;py-inputbox&gt;</code></td>
+      <td style="text-align: left">사용자에게 입력 값을 입력하라는 메시지를 표시하는 데 사용할 수 있는 입력 상자를 추가합니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;py-box&gt;</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&lt;py-box&gt;</code>의 요소가 페이지에 정렬되고 표시되어야 하는 방법을 정의하는 하나 이상의 시각적 구성 요소를 호스팅하는 데 사용할 수 있는 컨테이너 개체를 만듭니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;py-button&gt;</code></td>
+      <td style="text-align: left">작성자가 ‘on_focus’ 또는 ‘on_click’과 같은 버튼에 대한 작업에 대한 레이블 및 이벤트 핸들러를 추가할 수 있는 버튼을 추가합니다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;py-title&gt;</code></td>
+      <td style="text-align: left">태그 내부의 텍스트를 페이지 제목으로 스타일 지정하는 정적 텍스트 제목 구성 요소를 추가합니다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/pyscript/pyscript">PyScript GitHub Repository</a></li>
+  <li><a href="https://github.com/pyscript/pyscript/blob/main/docs/tutorials/getting-started.md">PyScript Tutorial</a></li>
+  <li><a href="https://github.com/pyscript/pyscript/tree/main/examples">PyScript Example</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pyscript" class="page__taxonomy-item" rel="tag">pyscript</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PyScript+-+%EC%9B%B9+%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%EC%97%90%EC%84%9C+Python+%EC%8B%A4%ED%96%89%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpyscript%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpyscript%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpyscript%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/folium-naver-tiles/" class="pagination--pager" title="Python folium 네이버 지도를 배경으로 사용하기
+">이전</a>
+    
+    
+      <a href="/etc/jupyter-kernel/" class="pagination--pager" title="Jupyter Notebook 가상환경 커널 추가 및 삭제하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pyscript/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pyscript"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

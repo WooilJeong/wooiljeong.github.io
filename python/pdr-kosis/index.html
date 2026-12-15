@@ -1,0 +1,2362 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PublicDataReader - KOSIS 데이터 조회하기 - 정우일 블로그</title>
+<meta name="description" content="파이썬으로 국가통계포털(KOSIS)에 수록된 데이터를 쉽게 조회할 수 있다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PublicDataReader - KOSIS 데이터 조회하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdr-kosis/">
+
+
+  <meta property="og:description" content="파이썬으로 국가통계포털(KOSIS)에 수록된 데이터를 쉽게 조회할 수 있다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-10-21T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdr-kosis/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdr-kosis/"},
+    "headline": "PublicDataReader - KOSIS 데이터 조회하기",
+    "description": "파이썬으로 국가통계포털(KOSIS)에 수록된 데이터를 쉽게 조회할 수 있다.",
+    "image": "https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg",
+    "datePublished": "2022-10-21T00:00:00+09:00",
+    "dateModified": "2022-10-21T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PublicDataReader - KOSIS 데이터 조회하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PublicDataReader - KOSIS 데이터 조회하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">KOSIS 공유서비스(OpenAPI)
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-10-21T00:00:00+09:00">2022년 10월 21일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PublicDataReader - KOSIS 데이터 조회하기">
+    <meta itemprop="description" content="KOSIS 공유서비스(OpenAPI)">
+    <meta itemprop="datePublished" content="October 21, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#개요">개요</a></li>
+  <li><a href="#kosis-공유서비스-open-api-이용-방법">KOSIS 공유서비스 Open API 이용 방법</a></li>
+  <li><a href="#open-api-서비스-신청하기">Open API 서비스 신청하기</a></li>
+  <li><a href="#python으로-kosis-데이터-조회하기">Python으로 KOSIS 데이터 조회하기</a></li>
+  <li><a href="#publicdatareader-설치하기">PublicDataReader 설치하기</a></li>
+  <li><a href="#publicdatareader-임포트하기">PublicDataReader 임포트하기</a></li>
+  <li><a href="#kosis-통합검색">KOSIS 통합검색</a></li>
+  <li><a href="#통계설명">통계설명</a></li>
+  <li><a href="#통계표-설명">통계표 설명</a>
+    <ul>
+      <li><a href="#통계표-명칭">통계표 명칭</a></li>
+      <li><a href="#기관-명칭">기관 명칭</a></li>
+      <li><a href="#수록정보">수록정보</a></li>
+      <li><a href="#분류항목">분류/항목</a></li>
+      <li><a href="#주석">주석</a></li>
+      <li><a href="#단위">단위</a></li>
+      <li><a href="#출처">출처</a></li>
+      <li><a href="#가중치">가중치</a></li>
+      <li><a href="#자료갱신일">자료갱신일</a></li>
+    </ul>
+  </li>
+  <li><a href="#통계목록">통계목록</a></li>
+  <li><a href="#통계자료">통계자료</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>파이썬으로 국가통계포털(KOSIS)에 수록된 데이터를 쉽게 조회할 수 있다.</p>
+
+<p><br /></p>
+
+<h2 id="개요">개요</h2>
+
+<p><strong>KOSIS 공유서비스</strong>는 외부(기관, 개인)에서 <strong>국가통계포털(KOSIS)의 통계정보</strong>를 서비스 또는 컨텐츠 개발에 활용할 수 있도록 인터페이스(API)를 제공하는 서비스이다. <strong>통계목록, 통계자료, 대용량 통계자료 그리고 통계설명 서비스를 제공하는 것</strong>이 특징이다. 단, 통계자료와 대용량 통계자료의 경우 국제통계 등 라이선스 제약에 해당되는 자료는 서비스에서 제외된다고 한다.</p>
+
+<p><img src="/assets/img/post_img/2022-10-21-pdr-kosis/0.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="kosis-공유서비스-open-api-이용-방법">KOSIS 공유서비스 Open API 이용 방법</h2>
+
+<p>KOSIS 공유서비스를 활용하려면 KOSIS에 회원 가입해야 한다. 기존 국가통계포털에 회원으로 가입된 사용자는 그대로 사용하면 된다. 인증키는 회원 당 1개 발급되며, 1개 인증키로 모든 서비스를 이용할 수 있다.  참고로, 통계자료의 경우 자료등록 후 데이터를 조회하거나 통계표 선택 후 데이터를 조회할 수 있다. 대용량 통계자료의 경우 자료등록 후 데이터를 조회할 수 있다. API 호출 1회 당 최대 40,000건의 자료를 조회할 수 있다. API 호출 제한은 없다.</p>
+
+<p><img src="/assets/img/post_img/2022-10-21-pdr-kosis/1.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="open-api-서비스-신청하기">Open API 서비스 신청하기</h2>
+
+<p><a href="https://kosis.kr/openapi/index/index.jsp">KOSIS 공유서비스</a>에 회원가입 및 로그인 진행 후 <strong>활용신청</strong> - <strong>활용신청</strong> 탭으로 이동해 Open API 서비스를 신청한다. 자동승인이 되면, <strong>사용자 인증키</strong>를 잘 보관한다.</p>
+
+<p><img src="/assets/img/post_img/2022-10-21-pdr-kosis/2.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="python으로-kosis-데이터-조회하기">Python으로 KOSIS 데이터 조회하기</h2>
+
+<p><img src="https://github.com/WooilJeong/PublicDataReader/blob/main/assets/img/logo.png?raw=true" alt="PNG" /></p>
+
+<p><strong><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader</a></strong> 라이브러리를 이용하면 <strong>KOSIS 공유서비스 Open API의 통계목록, 통계자료, 통계설명, 통계표 설명 그리고 KOSIS 통합검색 서비스</strong>를 쉽게 이용할 수 있다. <strong>PublicDataReader</strong>를 설치하고, 데이터를 조회하는 방법에 대해 알아보자.</p>
+
+<p><br /></p>
+
+<h2 id="publicdatareader-설치하기">PublicDataReader 설치하기</h2>
+
+<ul>
+  <li>운영체제(OS)에 따라 아래 중 하나를 선택한다.
+    <ul>
+      <li>Windows: CMD(명령 프롬프트) 실행</li>
+      <li>Mac: Terminal(터미널) 실행</li>
+    </ul>
+  </li>
+</ul>
+
+<p>아래 Shell 명령어를 입력 후 실행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>PublicDataReader <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="publicdatareader-임포트하기">PublicDataReader 임포트하기</h2>
+
+<p>위에서 설치한 <strong>PublicDataReader</strong>에서 Kosis 클래스를 임포트합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">Kosis</span>
+
+<span class="c1"># KOSIS 공유서비스 Open API 사용자 인증키
+</span><span class="n">service_key</span> <span class="o">=</span> <span class="s">"사용자 인증키"</span>
+
+<span class="c1"># 인스턴스 생성하기
+</span><span class="n">api</span> <span class="o">=</span> <span class="n">Kosis</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="kosis-통합검색">KOSIS 통합검색</h2>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>searchNm</td>
+      <td>String</td>
+      <td>검색명</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>선택</td>
+    </tr>
+    <tr>
+      <td>sort</td>
+      <td>String</td>
+      <td>정렬<br />비고 : 정확도 RANK, 최신순DATE<br />※ 호출 파라미터에 sort 없을 경우에는 자동으로 RANK 로 정렬</td>
+      <td>선택</td>
+    </tr>
+    <tr>
+      <td>startCount</td>
+      <td>String</td>
+      <td>페이지 번호</td>
+      <td>선택</td>
+    </tr>
+    <tr>
+      <td>resultCount</td>
+      <td>String</td>
+      <td>데이터 출력 개수<br />비고 : <br />resultCount=20, startCount=1 : 1~20번 결과 리턴<br /> resultCount=20, startCount=2 : 21~40번 결과 리턴</td>
+      <td>선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ORG_ID</td>
+      <td>기관코드</td>
+    </tr>
+    <tr>
+      <td>ORG_NM</td>
+      <td>기관명</td>
+    </tr>
+    <tr>
+      <td>TBL_ID</td>
+      <td>통계표ID</td>
+    </tr>
+    <tr>
+      <td>TBL_NM</td>
+      <td>통계표명</td>
+    </tr>
+    <tr>
+      <td>STAT_ID</td>
+      <td>조사코드</td>
+    </tr>
+    <tr>
+      <td>STAT_NM</td>
+      <td>조사명</td>
+    </tr>
+    <tr>
+      <td>VW_CD</td>
+      <td>KOSIS 목록구분</td>
+    </tr>
+    <tr>
+      <td>MT_ATITLE</td>
+      <td>KOSIS 통계표 위치</td>
+    </tr>
+    <tr>
+      <td>FULL_PATH_ID</td>
+      <td>통계표 위치</td>
+    </tr>
+    <tr>
+      <td>CONTENTS</td>
+      <td>통계표 주요내용</td>
+    </tr>
+    <tr>
+      <td>STRT_PRD_DE</td>
+      <td>수록기간 시작일</td>
+    </tr>
+    <tr>
+      <td>END_PRD_DE</td>
+      <td>수록기간 종료일</td>
+    </tr>
+    <tr>
+      <td>ITEM03</td>
+      <td>통계표 주석</td>
+    </tr>
+    <tr>
+      <td>REC_TBL_SE</td>
+      <td>추천통계표 여부</td>
+    </tr>
+    <tr>
+      <td>TBL_VIEW_URL</td>
+      <td>통계표 이동URL (KOSIS 목록으로 이동)</td>
+    </tr>
+    <tr>
+      <td>LINK_URL</td>
+      <td>통계표 이동URL (KOSIS 통계표로 이동)</td>
+    </tr>
+    <tr>
+      <td>STAT_DB_CNT</td>
+      <td>검색결과 건수</td>
+    </tr>
+    <tr>
+      <td>QUERY</td>
+      <td>검색어명</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df1</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"KOSIS통합검색"</span><span class="p">,</span>
+    <span class="n">searchNm</span><span class="o">=</span><span class="s">"미분양 현황"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df1</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>기관ID</th>
+      <th>기관명</th>
+      <th>통계표ID</th>
+      <th>통계표명</th>
+      <th>조사ID</th>
+      <th>조사명</th>
+      <th>KOSIS목록구분</th>
+      <th>KOSIS통계표위치</th>
+      <th>통계표위치</th>
+      <th>통계표주요내용</th>
+      <th>수록기간시작일</th>
+      <th>수록기간종료일</th>
+      <th>통계표주석</th>
+      <th>추천통계표여부</th>
+      <th>KOSIS목록URL</th>
+      <th>KOSIS통계표URL</th>
+      <th>검색결과건수</th>
+      <th>검색어명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>116</td>
+      <td>국토교통부</td>
+      <td>DT_MLTM_2086</td>
+      <td>미분양현황_종합</td>
+      <td>1998033</td>
+      <td>미분양주택현황보고</td>
+      <td>MT_ZTITLE</td>
+      <td>주거 &gt; 미분양주택현황보고</td>
+      <td>I1 &gt; I1_2</td>
+      <td>대분류 구분 부문별미분양현황 시도별미분양현황 규모별미분양현황 세종특별자치시 지방 계...</td>
+      <td>2001</td>
+      <td>2021</td>
+      <td>해당연도 12월말 기준 자료 : 국토교통부 주택토지실 주택정책관 주택정책과</td>
+      <td>N</td>
+      <td>https://kosis.kr/statisticsList/statisticsList...</td>
+      <td>http://kosis.kr/statHtml/statHtml.do?orgId=116...</td>
+      <td>210</td>
+      <td>미분양 현황</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="통계설명">통계설명</h2>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>statId<br />* orgId(기관ID)+tblId(통계표ID)로도 가능</td>
+      <td>String</td>
+      <td>통계조사 ID</td>
+      <td>필수<br />예) &amp;statId=통계조사ID 또는 &amp;orgId=기관ID&amp;tblId=통계표ID</td>
+    </tr>
+    <tr>
+      <td>metaItm</td>
+      <td>String</td>
+      <td>요청 항목</td>
+      <td>필수<br />전체 - All<br />조사명-statsNm<br />통계종류-statsKind<br />계속여부-statsContinue<br />법적근거-basisLaw<br />조사목적-writingPurps<br />조사주기-statsPeriod<br />조사체계-writingSystem<br />공표범위-pubExtent<br />공표주기-pubPeriod<br />연락처-writingTel<br />통계(활용)분야·실태-statsField<br />조사 대상범위-examinObjrange<br />조사 대상지역-examinObjArea<br />조사단위 및 조사대상규모-josaUnit<br />적용분류-applyGroup<br />조사항목-josaItm<br />공표주기-pubPeriod<br />공표범위-pubExtent<br />공표방법 및 URL-publictMth<br />조사대상기간 및 조사기준시점-examinTrgetPd<br />자료이용자 유의사항 -dataUserNote<br />주요 용어해설-mainTermExpl<br />자료 수집방법-dataCollectMth<br />조사연혁-examinHistory<br />승인번호-confmNo<br />승인일자-confmDt<br />통계종료-statsEnd</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>statsNm</td>
+      <td>조사명</td>
+    </tr>
+    <tr>
+      <td>statsKind</td>
+      <td>통계종류</td>
+    </tr>
+    <tr>
+      <td>statsContinue</td>
+      <td>계속여부</td>
+    </tr>
+    <tr>
+      <td>basisLaw</td>
+      <td>법적근거</td>
+    </tr>
+    <tr>
+      <td>writingPurps</td>
+      <td>조사목적</td>
+    </tr>
+    <tr>
+      <td>statsPeriod</td>
+      <td>조사주기</td>
+    </tr>
+    <tr>
+      <td>writingSystem</td>
+      <td>조사체계</td>
+    </tr>
+    <tr>
+      <td>pubExtent</td>
+      <td>공표범위</td>
+    </tr>
+    <tr>
+      <td>pubPeriod</td>
+      <td>공표주기</td>
+    </tr>
+    <tr>
+      <td>writingTel</td>
+      <td>연락처</td>
+    </tr>
+    <tr>
+      <td>statsField</td>
+      <td>통계(활용)분야·실태</td>
+    </tr>
+    <tr>
+      <td>examinObjrange</td>
+      <td>조사 대상범위</td>
+    </tr>
+    <tr>
+      <td>examinObjArea</td>
+      <td>조사 대상지역</td>
+    </tr>
+    <tr>
+      <td>josaUnit</td>
+      <td>조사단위 및 조사대상규모</td>
+    </tr>
+    <tr>
+      <td>applyGroup</td>
+      <td>적용분류</td>
+    </tr>
+    <tr>
+      <td>josaItm</td>
+      <td>조사항목</td>
+    </tr>
+    <tr>
+      <td>pubPeriod</td>
+      <td>공표주기</td>
+    </tr>
+    <tr>
+      <td>pubExtent</td>
+      <td>공표범위</td>
+    </tr>
+    <tr>
+      <td>publictMth</td>
+      <td>공표방법 및 URL</td>
+    </tr>
+    <tr>
+      <td>examinTrgetPd</td>
+      <td>조사대상기간 및 조사기준시점</td>
+    </tr>
+    <tr>
+      <td>dataUserNote</td>
+      <td>자료이용자 유의사항</td>
+    </tr>
+    <tr>
+      <td>mainTermExpl</td>
+      <td>주요 용어해설</td>
+    </tr>
+    <tr>
+      <td>dataCollectMth</td>
+      <td>자료 수집방법</td>
+    </tr>
+    <tr>
+      <td>examinHistory</td>
+      <td>조사연혁</td>
+    </tr>
+    <tr>
+      <td>confmNo</td>
+      <td>승인번호</td>
+    </tr>
+    <tr>
+      <td>confmDt</td>
+      <td>승인일자</td>
+    </tr>
+    <tr>
+      <td>statsEnd</td>
+      <td>통계종료</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df2</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계설명"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="n">metaItm</span> <span class="o">=</span> <span class="s">"ALL"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df2</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>조사명</th>
+      <th>통계종류</th>
+      <th>계속여부</th>
+      <th>법적근거</th>
+      <th>조사목적</th>
+      <th>조사주기</th>
+      <th>조사체계</th>
+      <th>공표범위</th>
+      <th>공표주기</th>
+      <th>연락처</th>
+      <th>...</th>
+      <th>조사단위및조사대상규모</th>
+      <th>적용분류</th>
+      <th>조사항목</th>
+      <th>공표방법및URL</th>
+      <th>조사대상기간및조사기준시점</th>
+      <th>조사기간</th>
+      <th>자료수집방법</th>
+      <th>승인번호</th>
+      <th>승인일자</th>
+      <th>통계종료</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>미분양주택현황보고</td>
+      <td>일반통계 / 보고통계</td>
+      <td>계속통계</td>
+      <td>주택법</td>
+      <td>매월 전국 및 지역별 미분양 주택현황을 파악하여 주택공급정책의 기초자료로 활용</td>
+      <td>월</td>
+      <td>구·시·군→시·도→국토교통부</td>
+      <td>시군구</td>
+      <td>월</td>
+      <td>국토교통부 주택토지실 주택정책관 주택정책과 (☎ 044-201-3336)</td>
+      <td>...</td>
+      <td>기타전국의 미분양 주택 현황</td>
+      <td>(주) 해당없음</td>
+      <td>∎ 작성항목(2개 부문 6개항목) - 전체 미분양 현황: 지역별(광역시/시군구) 세...</td>
+      <td>전산망(인터넷), 간행물http://stat.molit.go.kr)국토교통통계연보(...</td>
+      <td>1월1일~12월31일(매월말)</td>
+      <td>매월 1일~15일</td>
+      <td>행정집계</td>
+      <td>116025</td>
+      <td>19981013</td>
+      <td>일반통계</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 22 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="통계표-설명">통계표 설명</h2>
+
+<h3 id="통계표-명칭">통계표 명칭</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TBL_NM</td>
+      <td>통계표 국문명</td>
+    </tr>
+    <tr>
+      <td>TBL_NM_ENG</td>
+      <td>통계표 영문명</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_1</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"통계표명칭"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_1</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>통계표명</th>
+      <th>통계표영문명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>미분양현황_종합</td>
+      <td>Unsold Housings (Total)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="기관-명칭">기관 명칭</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ORG_NM</td>
+      <td>기관 국문명</td>
+    </tr>
+    <tr>
+      <td>ORG_NM_ENG</td>
+      <td>기관 영문명</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_2</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"기관명칭"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_2</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>기관명</th>
+      <th>기관영문명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>국토교통부</td>
+      <td>Ministry of Land, Infrastructure and Transport</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="수록정보">수록정보</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>detail</td>
+      <td>String</td>
+      <td>전체시점 정보 제공</td>
+      <td>선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PRD_SE</td>
+      <td>수록주기</td>
+    </tr>
+    <tr>
+      <td>PRD_DE</td>
+      <td>수록시점</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_3</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"수록정보"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"101"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_1IN0001"</span><span class="p">,</span>
+    <span class="c1"># detail = "Y",
+</span>    <span class="p">)</span>
+<span class="n">df3_3</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>수록주기</th>
+      <th>수록기간시작일</th>
+      <th>수록기간종료일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>5년</td>
+      <td>1925</td>
+      <td>2010</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="분류항목">분류/항목</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>objId</td>
+      <td>String</td>
+      <td>분류코드</td>
+      <td>선택</td>
+    </tr>
+    <tr>
+      <td>itmId</td>
+      <td>String</td>
+      <td>분류값코드</td>
+      <td>선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>OBJ_ID</td>
+      <td>분류 ID</td>
+    </tr>
+    <tr>
+      <td>OBJ_NM</td>
+      <td>분류 국문명</td>
+    </tr>
+    <tr>
+      <td>OBJ_NM_ENG</td>
+      <td>분류 영문명</td>
+    </tr>
+    <tr>
+      <td>ITM_ID</td>
+      <td>분류값 ID</td>
+    </tr>
+    <tr>
+      <td>ITM_NM</td>
+      <td>분류값 국문명</td>
+    </tr>
+    <tr>
+      <td>ITM_NM_ENG</td>
+      <td>분류값 영문명</td>
+    </tr>
+    <tr>
+      <td>UP_ITM_ID</td>
+      <td>상위 분류값 ID</td>
+    </tr>
+    <tr>
+      <td>OBJ_ID_SN</td>
+      <td>분류값 순번</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_4</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"분류항목"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_4</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>기관ID</th>
+      <th>통계표ID</th>
+      <th>코드ID</th>
+      <th>코드명</th>
+      <th>분류ID</th>
+      <th>분류명</th>
+      <th>분류영문명</th>
+      <th>분류값ID</th>
+      <th>분류값명</th>
+      <th>분류값영문명</th>
+      <th>분류값순번</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>116</td>
+      <td>DT_MLTM_2086</td>
+      <td>14999116.12월기준</td>
+      <td>12월기준</td>
+      <td>ITEM</td>
+      <td>항목</td>
+      <td>Item code list</td>
+      <td>13103871014T1</td>
+      <td>미분양(12월기준)</td>
+      <td>Unsold Housings</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="주석">주석</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMMT_NM</td>
+      <td>주석유형</td>
+    </tr>
+    <tr>
+      <td>CMMT_DC</td>
+      <td>주석</td>
+    </tr>
+    <tr>
+      <td>OBJ_ID</td>
+      <td>분류 ID</td>
+    </tr>
+    <tr>
+      <td>OBJ_NM</td>
+      <td>분류 명</td>
+    </tr>
+    <tr>
+      <td>ITM_ID</td>
+      <td>분류값 ID</td>
+    </tr>
+    <tr>
+      <td>ITM_NM</td>
+      <td>분류값 국문명</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_5</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"주석"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_5</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>주석유형</th>
+      <th>주석</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>통계표</td>
+      <td>해당연도 12월말 기준</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="단위">단위</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>UNIT_NM</td>
+      <td>단위 국문명</td>
+    </tr>
+    <tr>
+      <td>UNIT_NM_ENG</td>
+      <td>단위 영문명</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_6</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"단위"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_6</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>단위명</th>
+      <th>단위영문명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>호</td>
+      <td>Apartment Unit</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="출처">출처</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>JOSA_NM</td>
+      <td>조사명</td>
+    </tr>
+    <tr>
+      <td>DEPT_NM</td>
+      <td>통계표 담당부서</td>
+    </tr>
+    <tr>
+      <td>DEPT_PHONE</td>
+      <td>통계표 담당부서 전화번호</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_7</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"출처"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_7</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>조사명</th>
+      <th>통계표담당부서</th>
+      <th>통계표담당부서전화번호</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>「미분양주택현황보고」</td>
+      <td>국토교통부 주택토지실 주택정책관 주택정책과</td>
+      <td>044-201-3336</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="가중치">가중치</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>분류코드1~분류코드8</td>
+      <td>String</td>
+      <td>분류코드1~분류코드8</td>
+      <td>선택</td>
+    </tr>
+    <tr>
+      <td>ITEM</td>
+      <td>String</td>
+      <td>항목</td>
+      <td>선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>C1 ~ C8</td>
+      <td>분류값 ID1 ~ 분류값 ID8</td>
+    </tr>
+    <tr>
+      <td>C1_NM ~ C8_NM</td>
+      <td>분류값 명1 ~ 분류값 명8</td>
+    </tr>
+    <tr>
+      <td>ITM_ID</td>
+      <td>항목 ID</td>
+    </tr>
+    <tr>
+      <td>ITM_NM</td>
+      <td>항목명</td>
+    </tr>
+    <tr>
+      <td>WGT_CO</td>
+      <td>가중치</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_8</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"가중치"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_8</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>데이터가 존재하지 않습니다.
+</code></pre></div></div>
+
+<h3 id="자료갱신일">자료갱신일</h3>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관코드</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표ID</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>prdSe</td>
+      <td>String</td>
+      <td>수록주기</td>
+      <td>선택 <a href="https://kosis.kr/openapi/devGuide/devGuide_0601Pop.jsp?type=JSON&amp;gubun=input">추가정보</a><br />(미입력 시 전체주기에 대한 데이터 출력)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ORG_NM</td>
+      <td>기관명</td>
+    </tr>
+    <tr>
+      <td>TBL_NM</td>
+      <td>통계표명</td>
+    </tr>
+    <tr>
+      <td>PRD_SE</td>
+      <td>수록주기</td>
+    </tr>
+    <tr>
+      <td>PRD_DE</td>
+      <td>수록시점</td>
+    </tr>
+    <tr>
+      <td>SEND_DE</td>
+      <td>자료갱신일</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3_9</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계표설명"</span><span class="p">,</span>
+    <span class="s">"자료갱신일"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df3_9</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>기관명</th>
+      <th>통계표명</th>
+      <th>수록주기</th>
+      <th>수록시점</th>
+      <th>자료갱신일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>국토교통부</td>
+      <td>미분양현황_종합</td>
+      <td>년</td>
+      <td>2001</td>
+      <td>2022-03-16</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="통계목록">통계목록</h2>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>vwCd</td>
+      <td>String</td>
+      <td>서비스뷰 코드<br />· MT_ZTITLE : 국내통계 주제별<br />· MT_OTITLE : 국내통계 기관별<br />· MT_GTITLE01 : e-지방지표(주제별)<br />· MT_GTITLE02 : e-지방지표(지역별)<br />· MT_CHOSUN_TITLE : 광복이전통계(1908~1943)<br />· MT_HANKUK_TITLE : 대한민국통계연감<br />· MT_STOP_TITLE : 작성중지통계<br />· MT_RTITLE : 국제통계<br />· MT_BUKHAN : 북한통계<br />· MT_TM1_TITLE : 대상별통계<br />· MT_TM2_TITLE : 이슈별통계<br />· MT_ETITLE : 영문 KOSIS</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>parentListId</td>
+      <td>String</td>
+      <td>시작목록 ID</td>
+      <td>필수</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과변수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>VW_CD</td>
+      <td>서비스뷰ID</td>
+    </tr>
+    <tr>
+      <td>VW_NM</td>
+      <td>서비스뷰명</td>
+    </tr>
+    <tr>
+      <td>LIST_ID</td>
+      <td>목록ID</td>
+    </tr>
+    <tr>
+      <td>LIST_NM</td>
+      <td>목록명</td>
+    </tr>
+    <tr>
+      <td>ORG_ID</td>
+      <td>기관코드</td>
+    </tr>
+    <tr>
+      <td>TBL_ID</td>
+      <td>통계표ID</td>
+    </tr>
+    <tr>
+      <td>TBL_NM</td>
+      <td>통계표명</td>
+    </tr>
+    <tr>
+      <td>REC_TBL_SE</td>
+      <td>추천 통계표 여부</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df4</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계목록"</span><span class="p">,</span>
+    <span class="n">vwCd</span> <span class="o">=</span> <span class="s">"MT_OTITLE"</span><span class="p">,</span>
+    <span class="n">parentListId</span> <span class="o">=</span> <span class="s">"110_20103"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df4</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>서비스뷰ID</th>
+      <th>서비스뷰명</th>
+      <th>기관ID</th>
+      <th>통계표ID</th>
+      <th>통계표명</th>
+      <th>추천통계표여부</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>MT_OTITLE</td>
+      <td>국내통계 기관별</td>
+      <td>101</td>
+      <td>DT_1B040B3</td>
+      <td>행정구역(시군구)별 주민등록세대수</td>
+      <td>Y</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="통계자료">통계자료</h2>
+
+<ul>
+  <li>요청변수</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>요청변수</th>
+      <th>변수타입</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>apiKey</td>
+      <td>String</td>
+      <td>발급된 인증 key</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>orgId</td>
+      <td>String</td>
+      <td>기관 ID</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>tblId</td>
+      <td>String</td>
+      <td>통계표 ID</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>objL1</td>
+      <td>String</td>
+      <td>분류1(첫번째 분류코드)</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>objL2 ~ objL8</td>
+      <td>String</td>
+      <td>분류2(두번째 분류코드) ~ 분류8(여덟째 분류코드)</td>
+      <td>선택</td>
+    </tr>
+    <tr>
+      <td>itmId</td>
+      <td>String</td>
+      <td>항목</td>
+      <td>필수</td>
+    </tr>
+    <tr>
+      <td>prdSe</td>
+      <td>String</td>
+      <td>수록주기</td>
+      <td>필수 <a href="https://kosis.kr/openapi/devGuide/devGuide_0201Pop.jsp?type=JSON&amp;gubun=input">추가정보</a></td>
+    </tr>
+    <tr>
+      <td>startPrdDe</td>
+      <td>String</td>
+      <td>(시점기준) 시작수록시점</td>
+      <td>선택 <a href="https://kosis.kr/openapi/devGuide/devGuide_0202Pop.jsp?gubun=json">시점정보</a><br />(시점기준 또는 최신자료기준 택1)<br />※설정이 없을경우 최근시점1개 조회</td>
+    </tr>
+    <tr>
+      <td>endPrdDe</td>
+      <td>String</td>
+      <td>(시점기준) 종료수록시점</td>
+      <td>선택 <a href="https://kosis.kr/openapi/devGuide/devGuide_0202Pop.jsp?gubun=json">시점정보</a><br />(시점기준 또는 최신자료기준 택1)<br />※설정이 없을경우 최근시점1개 조회</td>
+    </tr>
+    <tr>
+      <td>newEstPrdCnt</td>
+      <td>String</td>
+      <td>(최신자료기준) 최근수록시점 개수</td>
+      <td>선택 <a href="https://kosis.kr/openapi/devGuide/devGuide_0202Pop.jsp?gubun=json">시점정보</a><br />(시점기준 또는 최신자료기준 택1)<br />※설정이 없을경우 최근시점1개 조회</td>
+    </tr>
+    <tr>
+      <td>prdInterval</td>
+      <td>String</td>
+      <td>(최신자료기준) 수록시점 간격<br />ex) 2019, 2017, 2015 등 2개 시점 간격으로 추출시 [2] 입력</td>
+      <td>선택 <a href="https://kosis.kr/openapi/devGuide/devGuide_0202Pop.jsp?gubun=json">시점정보</a><br />(시점기준 또는 최신자료기준 택1)<br />※설정이 없을경우 최근시점1개 조회</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>출력결과</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>출력변수</th>
+      <th>설명</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ORG_ID</td>
+      <td>기관코드</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>TBL_ID</td>
+      <td>통계표ID</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>TBL_NM</td>
+      <td>통계표명</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>C1 ~ C8</td>
+      <td>분류값 ID1 ~ 분류값 ID8</td>
+      <td>2~8 분류값은 없을 경우 생략</td>
+    </tr>
+    <tr>
+      <td>C1_OBJ_NM ~ C8_OBJ_NM</td>
+      <td>분류명1 ~ 분류명8</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>C1_OBJ_NM_ENG ~ C8_OBJ_NM_ENG</td>
+      <td>분류 영문명1 ~ 분류 영문명8</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>C1_NM ~ C8_NM</td>
+      <td>분류값 명1 ~ 분류값 명8</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>C1_NM_ENG ~ C8_NM_ENG</td>
+      <td>분류값 영문명1 ~ 분류값 영문명8</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>ITM_ID</td>
+      <td>항목 ID</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>ITM_NM</td>
+      <td>항목명</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>ITM_NM_ENG</td>
+      <td>항목영문명</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>UNIT_ID</td>
+      <td>단위ID</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>UNIT_NM</td>
+      <td>단위명</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>UNIT_NM_ENG</td>
+      <td>단위영문명</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>PRD_SE</td>
+      <td>수록주기</td>
+      <td>추가정보</td>
+    </tr>
+    <tr>
+      <td>PRD_DE</td>
+      <td>수록시점</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>DT</td>
+      <td>수치값</td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df5</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="s">"통계자료"</span><span class="p">,</span>
+    <span class="n">orgId</span> <span class="o">=</span> <span class="s">"116"</span><span class="p">,</span>
+    <span class="n">tblId</span> <span class="o">=</span> <span class="s">"DT_MLTM_2086"</span><span class="p">,</span>
+    <span class="n">itmId</span> <span class="o">=</span> <span class="s">"ALL"</span><span class="p">,</span>
+    <span class="n">objL1</span> <span class="o">=</span> <span class="s">"ALL"</span><span class="p">,</span>
+    <span class="n">objL2</span> <span class="o">=</span> <span class="s">"ALL"</span><span class="p">,</span>
+    <span class="n">prdSe</span> <span class="o">=</span> <span class="s">"Y"</span><span class="p">,</span>
+    <span class="n">startPrdDe</span> <span class="o">=</span> <span class="s">"2021"</span><span class="p">,</span>
+    <span class="n">endPrdDe</span> <span class="o">=</span> <span class="s">"2021"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">df5</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>기관ID</th>
+      <th>통계표ID</th>
+      <th>통계표명</th>
+      <th>분류명1</th>
+      <th>분류영문명1</th>
+      <th>분류값명1</th>
+      <th>분류값영문명1</th>
+      <th>분류값ID1</th>
+      <th>분류명2</th>
+      <th>분류영문명2</th>
+      <th>...</th>
+      <th>분류값영문명2</th>
+      <th>분류값ID2</th>
+      <th>항목ID</th>
+      <th>항목명</th>
+      <th>항목영문명</th>
+      <th>단위명</th>
+      <th>단위영문명</th>
+      <th>수록주기</th>
+      <th>수록시점</th>
+      <th>수치값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>116</td>
+      <td>DT_MLTM_2086</td>
+      <td>미분양현황_종합</td>
+      <td>대분류</td>
+      <td>Classification</td>
+      <td>부문별미분양현황</td>
+      <td>unsold By sector</td>
+      <td>13102871014A.0001</td>
+      <td>구분</td>
+      <td>Classification</td>
+      <td>...</td>
+      <td>Total</td>
+      <td>13102871014B.0001</td>
+      <td>13103871014T1</td>
+      <td>미분양(12월기준)</td>
+      <td>Unsold Housings</td>
+      <td>12월기준</td>
+      <td>Apartment Unit</td>
+      <td>A</td>
+      <td>2021</td>
+      <td>17710</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 21 columns</p>
+</div>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://kosis.kr/serviceInfo/openAPIGuide.do">KOSIS 국가통계포털 Open API 가이드</a></li>
+  <li><a href="https://kosis.kr/openapi/index/index.jsp">KOSIS 공유서비스</a></li>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#publicdatareader" class="page__taxonomy-item" rel="tag">PublicDataReader</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-10-21T00:00:00+09:00">2022년 10월 21일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PublicDataReader+-+KOSIS+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%A1%B0%ED%9A%8C%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-kosis%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-kosis%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-kosis%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/sql/sql-221019/" class="pagination--pager" title="SQL - 다른 테이블 값으로 동시에 수정 및 삽입하기
+">이전</a>
+    
+    
+      <a href="/python/pdr-kosis-ex1/" class="pagination--pager" title="PublicDataReader - 주민등록인구 데이터 조회하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdr-kosis/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdr-kosis"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

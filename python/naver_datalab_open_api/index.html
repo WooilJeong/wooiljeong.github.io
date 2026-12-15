@@ -1,0 +1,1273 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>네이버 검색어 트렌드 분석 및 시각화하기 - 정우일 블로그</title>
+<meta name="description" content="네이버 데이터랩 오픈 API 서비스를 이용하면 Pandas DataFrame 형태로 검색어 트렌드 관련 데이터를 불러올 수 있다. 총 5개 주제어에 대한 검색어 그룹을 지정할 수 있고, 각 검색어 그룹은 주제어에 해당하는 최대 20개의 검색어를 배열로 설정할 수 있다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="네이버 검색어 트렌드 분석 및 시각화하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/naver_datalab_open_api/">
+
+
+  <meta property="og:description" content="네이버 데이터랩 오픈 API 서비스를 이용하면 Pandas DataFrame 형태로 검색어 트렌드 관련 데이터를 불러올 수 있다. 총 5개 주제어에 대한 검색어 그룹을 지정할 수 있고, 각 검색어 그룹은 주제어에 해당하는 최대 20개의 검색어를 배열로 설정할 수 있다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-02-09T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/naver_datalab_open_api/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/naver_datalab_open_api/"},
+    "headline": "네이버 검색어 트렌드 분석 및 시각화하기",
+    "description": "네이버 데이터랩 오픈 API 서비스를 이용하면 Pandas DataFrame 형태로 검색어 트렌드 관련 데이터를 불러올 수 있다. 총 5개 주제어에 대한 검색어 그룹을 지정할 수 있고, 각 검색어 그룹은 주제어에 해당하는 최대 20개의 검색어를 배열로 설정할 수 있다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2021-02-09T00:00:00+09:00",
+    "dateModified": "2021-02-09T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "네이버 검색어 트렌드 분석 및 시각화하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        네이버 검색어 트렌드 분석 및 시각화하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-02-09T00:00:00+09:00">2021년 2월 9일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="네이버 검색어 트렌드 분석 및 시각화하기">
+    <meta itemprop="description" content="  네이버 데이터랩 오픈 API 서비스">
+    <meta itemprop="datePublished" content="February 09, 2021">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#네이버-데이터랩-오픈-api-서비스">네이버 데이터랩 오픈 API 서비스</a>
+    <ul>
+      <li><a href="#필요한-라이브러리-불러오기">필요한 라이브러리 불러오기</a></li>
+      <li><a href="#네이버-데이터랩-오픈-api-컨트롤러-클래스-만들기">네이버 데이터랩 오픈 API 컨트롤러 클래스 만들기</a>
+        <ul>
+          <li><a href="#1-검색어-그룹-추가-기능">1) 검색어 그룹 추가 기능</a></li>
+          <li><a href="#2-데이터-요청-기능">2) 데이터 요청 기능</a></li>
+          <li><a href="#3-일-별-검색어-트렌드-그래프-출력-기능">3) 일 별 검색어 트렌드 그래프 출력 기능</a></li>
+          <li><a href="#4-월-별-검색어-트렌드-그래프-출력-기능">4) 월 별 검색어 트렌드 그래프 출력 기능</a></li>
+          <li><a href="#5-fbprophet을-이용한-검색어-그룹-별-시계열-트렌드-예측-그래프-출력-기능">5) fbprophet을 이용한 검색어 그룹 별 시계열 트렌드 예측 그래프 출력 기능</a></li>
+        </ul>
+      </li>
+      <li><a href="#데이터-불러오기">데이터 불러오기</a>
+        <ul>
+          <li><a href="#1-검색어-그룹-세트-정의하기">1) 검색어 그룹 세트 정의하기</a></li>
+          <li><a href="#2-데이터-요청하기">2) 데이터 요청하기</a></li>
+          <li><a href="#3-dataframe-확인하기">3) DataFrame 확인하기</a></li>
+          <li><a href="#4-일-별-트렌드-시각화하기">4) 일 별 트렌드 시각화하기</a></li>
+          <li><a href="#5-월-별-트렌드-시각화하기">5) 월 별 트렌드 시각화하기</a></li>
+          <li><a href="#6-트렌드-예측하기">6) 트렌드 예측하기</a></li>
+        </ul>
+      </li>
+      <li><a href="#전체-소스-코드">전체 소스 코드</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h1 id="네이버-데이터랩-오픈-api-서비스">네이버 데이터랩 오픈 API 서비스</h1>
+</blockquote>
+
+<p>네이버 데이터랩 오픈 API 서비스를 이용하면 Pandas DataFrame 형태로 검색어 트렌드 관련 데이터를 불러올 수 있다. 총 5개 주제어에 대한 검색어 그룹을 지정할 수 있고, 각 검색어 그룹은 주제어에 해당하는 최대 20개의 검색어를 배열로 설정할 수 있다. 또, PC 혹은 모바일 환경에 따른 검색어 트렌드를 확인할 수도 있다. 이 외에도 성별, 연령대 별 조건을 추가할 수 있다.</p>
+
+<p>[naver developers - 데이터랩]](https://developers.naver.com/products/service-api/datalab/datalab.md)에서 Open API를 신청할 수 있다. 여기에서는 이미 신청이 완료된 상황을 가정한다.파이썬 상에서 쉽게 Open API 서비스를 활용할 수 있도록 돕는 컨트롤러를 만들어 볼 것이다. 추가적으로 불러온 데이터를 시각화해보고, <code class="language-plaintext highlighter-rouge">fbprophet</code>라이브러리를 이용해 가까운 미래의 검색어 그룹별 트렌드를 예측해보자.</p>
+
+<p><br /></p>
+
+<p><strong>참고</strong></p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PyNaver">PyNaver</a></li>
+</ul>
+
+<p>PyNaver는 naver developers에서 제공하는 오픈 API를 이용할 수 있는 Python Client이다. PyNaver를 설치한 경우 아래와 같이 직접 API 클래스를 구현하지 않아도 된다.</p>
+
+<p><br /></p>
+
+<h2 id="필요한-라이브러리-불러오기">필요한 라이브러리 불러오기</h2>
+
+<p>Open API 컨트롤러가 정상적으로 동작할 수 있도록 하기 위해 아래와 같이 필요 라이브러리를 import 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+<span class="kn">import</span> <span class="nn">plotly.express</span> <span class="k">as</span> <span class="n">px</span>
+<span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+
+<span class="kn">import</span> <span class="nn">urllib.request</span>
+<span class="kn">import</span> <span class="nn">datetime</span>
+<span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">glob</span>
+<span class="kn">import</span> <span class="nn">sys</span>
+<span class="kn">import</span> <span class="nn">os</span>
+
+<span class="kn">from</span> <span class="nn">fbprophet</span> <span class="kn">import</span> <span class="n">Prophet</span>
+
+<span class="kn">import</span> <span class="nn">warnings</span>
+<span class="n">warnings</span><span class="p">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="n">action</span><span class="o">=</span><span class="s">'ignore'</span><span class="p">)</span>
+
+<span class="o">%</span><span class="n">matplotlib</span> <span class="n">inline</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s">'axes.unicode_minus'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s">'font.family'</span><span class="p">]</span> <span class="o">=</span> <span class="s">'Malgun Gothic'</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s">'axes.grid'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">set_option</span><span class="p">(</span><span class="s">'display.max_columns'</span><span class="p">,</span> <span class="mi">250</span><span class="p">)</span>
+<span class="n">pd</span><span class="p">.</span><span class="n">set_option</span><span class="p">(</span><span class="s">'display.max_rows'</span><span class="p">,</span> <span class="mi">250</span><span class="p">)</span>
+<span class="n">pd</span><span class="p">.</span><span class="n">set_option</span><span class="p">(</span><span class="s">'display.width'</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">options</span><span class="p">.</span><span class="n">display</span><span class="p">.</span><span class="n">float_format</span> <span class="o">=</span> <span class="s">'{:.2f}'</span><span class="p">.</span><span class="nb">format</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="네이버-데이터랩-오픈-api-컨트롤러-클래스-만들기">네이버 데이터랩 오픈 API 컨트롤러 클래스 만들기</h2>
+
+<p>파이썬 상에서 Open API 서비스를 활용하기 위해 컨트롤러 클래스를 만든다. <a href="https://developers.naver.com/apps/#/list">Naver Developers의 Application</a>에 접속하여 Application 목록에서 신청한 서비스를 클릭한다. 애플리케이션 정보에 있는 Client ID와 Client Secret 값을 바탕으로 클래스를 초기화하도록 설정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">NaverDataLabOpenAPI</span><span class="p">():</span>
+    <span class="s">"""
+    네이버 데이터랩 오픈 API 컨트롤러 클래스
+    """</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">client_id</span><span class="p">,</span> <span class="n">client_secret</span><span class="p">):</span>
+        <span class="s">"""
+        인증키 설정 및 검색어 그룹 초기화
+        """</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">client_id</span> <span class="o">=</span> <span class="n">client_id</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">client_secret</span> <span class="o">=</span> <span class="n">client_secret</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">url</span> <span class="o">=</span> <span class="s">"https://openapi.naver.com/v1/datalab/search"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="1-검색어-그룹-추가-기능">1) 검색어 그룹 추가 기능</h3>
+
+<p>컨트롤러 객체를 생성하면 <code class="language-plaintext highlighter-rouge">self.keywordGroups</code>라는 빈 리스트가 생긴다. 검색어 그룹을 미리 Dictionary 객체에 정의한 다음 아래 메서드를 이용해 <code class="language-plaintext highlighter-rouge">self.keywordGroups</code>리스트에 추가할 수 있다. 검색어 그룹은 최대 5개 까지 설정할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">add_keyword_groups</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group_dict</span><span class="p">):</span>
+        <span class="s">"""
+        검색어 그룹 추가
+        """</span>
+
+        <span class="n">keyword_gorup</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s">'groupName'</span><span class="p">:</span> <span class="n">group_dict</span><span class="p">[</span><span class="s">'groupName'</span><span class="p">],</span>
+            <span class="s">'keywords'</span><span class="p">:</span> <span class="n">group_dict</span><span class="p">[</span><span class="s">'keywords'</span><span class="p">]</span>
+        <span class="p">}</span>
+        
+        <span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">keyword_gorup</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"&gt;&gt;&gt; Num of keywordGroups: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="2-데이터-요청-기능">2) 데이터 요청 기능</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>파라미터</th>
+      <th>타입</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>startDate</td>
+      <td>str</td>
+      <td>조회 기간 시작 날짜(yyyy-mm-dd 형식)<br />2016년 1월 1일부터 조회 가능</td>
+    </tr>
+    <tr>
+      <td>endDate</td>
+      <td>str</td>
+      <td>조회 기간 종료 날짜(yyyy-mm-dd 형식)</td>
+    </tr>
+    <tr>
+      <td>timeUnit</td>
+      <td>str</td>
+      <td>구간 단위<br />date: 일간<br />week: 주간<br />month: 월간</td>
+    </tr>
+    <tr>
+      <td>device</td>
+      <td>str</td>
+      <td>범위. 검색 환경에 따른 조건<br />설정 안 함: 모든 환경<br />pc: PC에서 검색 추이<br />mo: 모바일에서 검색 추이</td>
+    </tr>
+    <tr>
+      <td>ages</td>
+      <td>list</td>
+      <td>연령. 검색 사용자의 연령에 따른 조건<br />설정 안 함: 모든 연령<br />1: 0∼12세<br />2: 13∼18세<br />3: 19∼24세<br />4: 25∼29세<br />5: 30∼34세<br />6: 35∼39세<br />7: 40∼44세<br />8: 45∼49세<br />9: 50∼54세<br />10: 55∼59세<br />11: 60세 이상</td>
+    </tr>
+    <tr>
+      <td>gender</td>
+      <td>str</td>
+      <td>성별. 검색 사용자의 성별에 따른 조건<br />설정 안 함: 모든 성별<br />m: 남성<br />f: 여성</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>위 테이블에 설명되어 있는 요청 파라미터들을 설정하고, 아래 메서드에 입력하면 DataFrame 형태로 데이터를 불러올 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">get_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">startDate</span><span class="p">,</span> <span class="n">endDate</span><span class="p">,</span> <span class="n">timeUnit</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">ages</span><span class="p">,</span> <span class="n">gender</span><span class="p">):</span>
+        <span class="s">"""
+        요청 결과 반환
+        """</span>
+
+        <span class="c1"># Request body
+</span>        <span class="n">body</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">dumps</span><span class="p">({</span>
+            <span class="s">"startDate"</span><span class="p">:</span> <span class="n">startDate</span><span class="p">,</span>
+            <span class="s">"endDate"</span><span class="p">:</span> <span class="n">endDate</span><span class="p">,</span>
+            <span class="s">"timeUnit"</span><span class="p">:</span> <span class="n">timeUnit</span><span class="p">,</span>
+            <span class="s">"keywordGroups"</span><span class="p">:</span> <span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">,</span>
+            <span class="s">"device"</span><span class="p">:</span> <span class="n">device</span><span class="p">,</span>
+            <span class="s">"ages"</span><span class="p">:</span> <span class="n">ages</span><span class="p">,</span>
+            <span class="s">"gender"</span><span class="p">:</span> <span class="n">gender</span>
+        <span class="p">},</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+        
+        <span class="c1"># Results
+</span>        <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="p">.</span><span class="n">request</span><span class="p">.</span><span class="n">Request</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">url</span><span class="p">)</span>
+        <span class="n">request</span><span class="p">.</span><span class="n">add_header</span><span class="p">(</span><span class="s">"X-Naver-Client-Id"</span><span class="p">,</span><span class="bp">self</span><span class="p">.</span><span class="n">client_id</span><span class="p">)</span>
+        <span class="n">request</span><span class="p">.</span><span class="n">add_header</span><span class="p">(</span><span class="s">"X-Naver-Client-Secret"</span><span class="p">,</span><span class="bp">self</span><span class="p">.</span><span class="n">client_secret</span><span class="p">)</span>
+        <span class="n">request</span><span class="p">.</span><span class="n">add_header</span><span class="p">(</span><span class="s">"Content-Type"</span><span class="p">,</span><span class="s">"application/json"</span><span class="p">)</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">urllib</span><span class="p">.</span><span class="n">request</span><span class="p">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">body</span><span class="p">.</span><span class="n">encode</span><span class="p">(</span><span class="s">"utf-8"</span><span class="p">))</span>
+        <span class="n">rescode</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">getcode</span><span class="p">()</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">rescode</span><span class="o">==</span><span class="mi">200</span><span class="p">):</span>
+            <span class="c1"># Json Result
+</span>            <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">read</span><span class="p">())</span>
+            
+            <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s">'results'</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">'data'</span><span class="p">])[[</span><span class="s">'period'</span><span class="p">]]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">)):</span>
+                <span class="n">tmp</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s">'results'</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="s">'data'</span><span class="p">])</span>
+                <span class="n">tmp</span> <span class="o">=</span> <span class="n">tmp</span><span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'ratio'</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s">'results'</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="s">'title'</span><span class="p">]})</span>
+                <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">merge</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">tmp</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s">'left'</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s">'period'</span><span class="p">])</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'period'</span><span class="p">:</span> <span class="s">'날짜'</span><span class="p">})</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">])</span>
+            
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">print</span><span class="p">(</span><span class="s">"Error Code:"</span> <span class="o">+</span> <span class="n">rescode</span><span class="p">)</span>
+            
+        <span class="k">return</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="3-일-별-검색어-트렌드-그래프-출력-기능">3) 일 별 검색어 트렌드 그래프 출력 기능</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">plot_daily_trend</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        일 별 검색어 트렌드 그래프 출력
+        """</span>
+        <span class="n">colList</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">n_col</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">colList</span><span class="p">)</span>
+
+        <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">'일 별 검색어 트렌드'</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_col</span><span class="p">):</span>
+            <span class="n">sns</span><span class="p">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]],</span> <span class="n">label</span><span class="o">=</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s">'upper right'</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">fig</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="4-월-별-검색어-트렌드-그래프-출력-기능">4) 월 별 검색어 트렌드 그래프 출력 기능</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">plot_monthly_trend</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        월 별 검색어 트렌드 그래프 출력
+        """</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">df_0</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">year</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">month</span><span class="p">]).</span><span class="n">mean</span><span class="p">().</span><span class="n">droplevel</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">reset_index</span><span class="p">().</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'날짜'</span><span class="p">:</span> <span class="s">'월'</span><span class="p">})</span>
+        <span class="n">df_1</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">year</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">month</span><span class="p">]).</span><span class="n">mean</span><span class="p">().</span><span class="n">droplevel</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">reset_index</span><span class="p">().</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'날짜'</span><span class="p">:</span> <span class="s">'년도'</span><span class="p">})</span>
+
+        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">merge</span><span class="p">(</span><span class="n">df_1</span><span class="p">[[</span><span class="s">'년도'</span><span class="p">]],</span> <span class="n">df_0</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s">'left'</span><span class="p">,</span> <span class="n">left_index</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">right_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+        <span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[[</span><span class="s">'년도'</span><span class="p">,</span><span class="s">'월'</span><span class="p">]].</span><span class="n">assign</span><span class="p">(</span><span class="n">일</span><span class="o">=</span><span class="mi">1</span><span class="p">).</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">"년도"</span><span class="p">:</span> <span class="s">"year"</span><span class="p">,</span> <span class="s">"월"</span><span class="p">:</span><span class="s">'month'</span><span class="p">,</span><span class="s">'일'</span><span class="p">:</span><span class="s">'day'</span><span class="p">}))</span>
+        
+        <span class="n">colList</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">.</span><span class="n">drop</span><span class="p">([</span><span class="s">'날짜'</span><span class="p">,</span><span class="s">'년도'</span><span class="p">,</span><span class="s">'월'</span><span class="p">])</span>
+        <span class="n">n_col</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">colList</span><span class="p">)</span>
+                
+        <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">'월 별 검색어 트렌드'</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_col</span><span class="p">):</span>
+            <span class="n">sns</span><span class="p">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]],</span> <span class="n">label</span><span class="o">=</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s">'upper right'</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">fig</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="5-fbprophet을-이용한-검색어-그룹-별-시계열-트렌드-예측-그래프-출력-기능">5) fbprophet을 이용한 검색어 그룹 별 시계열 트렌드 예측 그래프 출력 기능</h3>
+
+<p>days 파라미터에 예측일수를 입력하면, 시계열 예측 결과를 시각화해볼 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">plot_pred_trend</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">days</span><span class="p">):</span>
+        <span class="s">"""
+        검색어 그룹 별 시계열 트렌드 예측 그래프 출력
+        days: 예측일수
+        """</span>
+        <span class="n">colList</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">n_col</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">colList</span><span class="p">)</span>
+        
+        <span class="n">fig_list</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_col</span><span class="p">):</span>
+            
+            <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[[</span><span class="s">'날짜'</span><span class="p">,</span> <span class="sa">f</span><span class="s">'</span><span class="si">{</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s">'</span><span class="p">]]</span>
+            <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">].</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'날짜'</span><span class="p">:</span> <span class="s">'ds'</span><span class="p">,</span> <span class="sa">f</span><span class="s">'</span><span class="si">{</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s">'</span><span class="p">:</span> <span class="s">'y'</span><span class="p">})</span>
+
+            <span class="n">m</span> <span class="o">=</span> <span class="n">Prophet</span><span class="p">()</span>
+            <span class="n">m</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">])</span>
+
+            <span class="n">future</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">make_future_dataframe</span><span class="p">(</span><span class="n">periods</span><span class="o">=</span><span class="n">days</span><span class="p">)</span>
+            <span class="n">forecast</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">future</span><span class="p">)</span>
+            <span class="n">forecast</span><span class="p">[[</span><span class="s">'ds'</span><span class="p">,</span> <span class="s">'yhat'</span><span class="p">,</span> <span class="s">'yhat_lower'</span><span class="p">,</span> <span class="s">'yhat_upper'</span><span class="p">]].</span><span class="n">tail</span><span class="p">()</span>
+            
+            <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"fig_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">forecast</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+            <span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+            
+            <span class="n">fig_list</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"fig_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">])</span>
+            
+        <span class="k">return</span> <span class="n">fig_list</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="데이터-불러오기">데이터 불러오기</h2>
+
+<h3 id="1-검색어-그룹-세트-정의하기">1) 검색어 그룹 세트 정의하기</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">keyword_group_set</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">'keyword_group_1'</span><span class="p">:</span> <span class="p">{</span><span class="s">'groupName'</span><span class="p">:</span> <span class="s">"애플"</span><span class="p">,</span> <span class="s">'keywords'</span><span class="p">:</span> <span class="p">[</span><span class="s">"애플"</span><span class="p">,</span><span class="s">"Apple"</span><span class="p">,</span><span class="s">"AAPL"</span><span class="p">]},</span>
+    <span class="s">'keyword_group_2'</span><span class="p">:</span> <span class="p">{</span><span class="s">'groupName'</span><span class="p">:</span> <span class="s">"아마존"</span><span class="p">,</span> <span class="s">'keywords'</span><span class="p">:</span> <span class="p">[</span><span class="s">"아마존"</span><span class="p">,</span><span class="s">"Amazon"</span><span class="p">,</span><span class="s">"AMZN"</span><span class="p">]},</span>
+    <span class="s">'keyword_group_3'</span><span class="p">:</span> <span class="p">{</span><span class="s">'groupName'</span><span class="p">:</span> <span class="s">"구글"</span><span class="p">,</span> <span class="s">'keywords'</span><span class="p">:</span> <span class="p">[</span><span class="s">"구글"</span><span class="p">,</span><span class="s">"Google"</span><span class="p">,</span><span class="s">"GOOGL"</span><span class="p">]},</span>
+    <span class="s">'keyword_group_4'</span><span class="p">:</span> <span class="p">{</span><span class="s">'groupName'</span><span class="p">:</span> <span class="s">"테슬라"</span><span class="p">,</span> <span class="s">'keywords'</span><span class="p">:</span> <span class="p">[</span><span class="s">"테슬라"</span><span class="p">,</span><span class="s">"Tesla"</span><span class="p">,</span><span class="s">"TSLA"</span><span class="p">]},</span>
+    <span class="s">'keyword_group_5'</span><span class="p">:</span> <span class="p">{</span><span class="s">'groupName'</span><span class="p">:</span> <span class="s">"페이스북"</span><span class="p">,</span> <span class="s">'keywords'</span><span class="p">:</span> <span class="p">[</span><span class="s">"페이스북"</span><span class="p">,</span><span class="s">"Facebook"</span><span class="p">,</span><span class="s">"FB"</span><span class="p">]}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="2-데이터-요청하기">2) 데이터 요청하기</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># API 인증 정보 설정
+</span><span class="n">client_id</span> <span class="o">=</span> <span class="s">"4bWeJL4gcxY6QX7ZJEF4"</span>
+<span class="n">client_secret</span> <span class="o">=</span> <span class="s">"z4TaBAhwUR"</span>
+
+<span class="c1"># 요청 파라미터 설정
+</span><span class="n">startDate</span> <span class="o">=</span> <span class="s">"2020-01-01"</span>
+<span class="n">endDate</span> <span class="o">=</span> <span class="s">"2020-12-31"</span>
+<span class="n">timeUnit</span> <span class="o">=</span> <span class="s">'date'</span>
+<span class="n">device</span> <span class="o">=</span> <span class="s">''</span>
+<span class="n">ages</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">gender</span> <span class="o">=</span> <span class="s">''</span>
+
+<span class="c1"># 데이터 프레임 정의
+</span><span class="n">naver</span> <span class="o">=</span> <span class="n">NaverDataLabOpenAPI</span><span class="p">(</span><span class="n">client_id</span><span class="o">=</span><span class="n">client_id</span><span class="p">,</span> <span class="n">client_secret</span><span class="o">=</span><span class="n">client_secret</span><span class="p">)</span>
+
+<span class="n">naver</span><span class="p">.</span><span class="n">add_keyword_groups</span><span class="p">(</span><span class="n">keyword_group_set</span><span class="p">[</span><span class="s">'keyword_group_1'</span><span class="p">])</span>
+<span class="n">naver</span><span class="p">.</span><span class="n">add_keyword_groups</span><span class="p">(</span><span class="n">keyword_group_set</span><span class="p">[</span><span class="s">'keyword_group_2'</span><span class="p">])</span>
+<span class="n">naver</span><span class="p">.</span><span class="n">add_keyword_groups</span><span class="p">(</span><span class="n">keyword_group_set</span><span class="p">[</span><span class="s">'keyword_group_3'</span><span class="p">])</span>
+<span class="n">naver</span><span class="p">.</span><span class="n">add_keyword_groups</span><span class="p">(</span><span class="n">keyword_group_set</span><span class="p">[</span><span class="s">'keyword_group_4'</span><span class="p">])</span>
+<span class="n">naver</span><span class="p">.</span><span class="n">add_keyword_groups</span><span class="p">(</span><span class="n">keyword_group_set</span><span class="p">[</span><span class="s">'keyword_group_5'</span><span class="p">])</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">naver</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span><span class="n">startDate</span><span class="p">,</span> <span class="n">endDate</span><span class="p">,</span> <span class="n">timeUnit</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">ages</span><span class="p">,</span> <span class="n">gender</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt;&gt;&gt; Num of keywordGroups: 1
+&gt;&gt;&gt; Num of keywordGroups: 2
+&gt;&gt;&gt; Num of keywordGroups: 3
+&gt;&gt;&gt; Num of keywordGroups: 4
+&gt;&gt;&gt; Num of keywordGroups: 5
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="3-dataframe-확인하기">3) DataFrame 확인하기</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>날짜</th>
+      <th>애플</th>
+      <th>아마존</th>
+      <th>구글</th>
+      <th>테슬라</th>
+      <th>페이스북</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2020-01-01</td>
+      <td>2.89</td>
+      <td>1.36</td>
+      <td>56.16</td>
+      <td>1.37</td>
+      <td>32.61</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2020-01-02</td>
+      <td>3.28</td>
+      <td>1.67</td>
+      <td>62.64</td>
+      <td>1.43</td>
+      <td>30.05</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2020-01-03</td>
+      <td>3.16</td>
+      <td>1.61</td>
+      <td>61.69</td>
+      <td>1.47</td>
+      <td>29.34</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2020-01-04</td>
+      <td>2.99</td>
+      <td>1.40</td>
+      <td>59.07</td>
+      <td>1.47</td>
+      <td>28.64</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2020-01-05</td>
+      <td>2.99</td>
+      <td>1.52</td>
+      <td>59.56</td>
+      <td>1.69</td>
+      <td>28.91</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">tail</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>날짜</th>
+      <th>애플</th>
+      <th>아마존</th>
+      <th>구글</th>
+      <th>테슬라</th>
+      <th>페이스북</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>361</th>
+      <td>2020-12-27</td>
+      <td>5.81</td>
+      <td>2.01</td>
+      <td>61.27</td>
+      <td>3.01</td>
+      <td>23.81</td>
+    </tr>
+    <tr>
+      <th>362</th>
+      <td>2020-12-28</td>
+      <td>7.72</td>
+      <td>2.25</td>
+      <td>66.38</td>
+      <td>4.23</td>
+      <td>24.57</td>
+    </tr>
+    <tr>
+      <th>363</th>
+      <td>2020-12-29</td>
+      <td>8.86</td>
+      <td>2.48</td>
+      <td>66.48</td>
+      <td>4.76</td>
+      <td>23.73</td>
+    </tr>
+    <tr>
+      <th>364</th>
+      <td>2020-12-30</td>
+      <td>8.17</td>
+      <td>2.31</td>
+      <td>63.74</td>
+      <td>4.35</td>
+      <td>23.64</td>
+    </tr>
+    <tr>
+      <th>365</th>
+      <td>2020-12-31</td>
+      <td>6.99</td>
+      <td>1.94</td>
+      <td>58.65</td>
+      <td>4.59</td>
+      <td>23.93</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h3 id="4-일-별-트렌드-시각화하기">4) 일 별 트렌드 시각화하기</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig_1</span> <span class="o">=</span> <span class="n">naver</span><span class="p">.</span><span class="n">plot_daily_trend</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-02-09-naver_datalab_open_api/output_25_0.png" alt="png" /></p>
+
+<p><br /></p>
+
+<h3 id="5-월-별-트렌드-시각화하기">5) 월 별 트렌드 시각화하기</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig_2</span> <span class="o">=</span> <span class="n">naver</span><span class="p">.</span><span class="n">plot_monthly_trend</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-02-09-naver_datalab_open_api/output_27_0.png" alt="png" /></p>
+
+<p><br /></p>
+
+<h3 id="6-트렌드-예측하기">6) 트렌드 예측하기</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig_3</span> <span class="o">=</span> <span class="n">naver</span><span class="p">.</span><span class="n">plot_pred_trend</span><span class="p">(</span><span class="n">days</span> <span class="o">=</span> <span class="mi">90</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>INFO:fbprophet:Disabling yearly seasonality. Run prophet with yearly_seasonality=True to override this.
+INFO:fbprophet:Disabling daily seasonality. Run prophet with daily_seasonality=True to override this.
+INFO:fbprophet:Disabling yearly seasonality. Run prophet with yearly_seasonality=True to override this.
+INFO:fbprophet:Disabling daily seasonality. Run prophet with daily_seasonality=True to override this.
+INFO:fbprophet:Disabling yearly seasonality. Run prophet with yearly_seasonality=True to override this.
+INFO:fbprophet:Disabling daily seasonality. Run prophet with daily_seasonality=True to override this.
+INFO:fbprophet:Disabling yearly seasonality. Run prophet with yearly_seasonality=True to override this.
+INFO:fbprophet:Disabling daily seasonality. Run prophet with daily_seasonality=True to override this.
+INFO:fbprophet:Disabling yearly seasonality. Run prophet with yearly_seasonality=True to override this.
+INFO:fbprophet:Disabling daily seasonality. Run prophet with daily_seasonality=True to override this.
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2021-02-09-naver_datalab_open_api/output_29_1.png" alt="png" /></p>
+
+<p><img src="/assets/img/post_img/2021-02-09-naver_datalab_open_api/output_29_2.png" alt="png" /></p>
+
+<p><img src="/assets/img/post_img/2021-02-09-naver_datalab_open_api/output_29_3.png" alt="png" /></p>
+
+<p><img src="/assets/img/post_img/2021-02-09-naver_datalab_open_api/output_29_4.png" alt="png" /></p>
+
+<p><img src="/assets/img/post_img/2021-02-09-naver_datalab_open_api/output_29_5.png" alt="png" /></p>
+
+<p><br /></p>
+
+<h2 id="전체-소스-코드">전체 소스 코드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">NaverDataLabOpenAPI</span><span class="p">():</span>
+    <span class="s">"""
+    네이버 데이터랩 오픈 API 컨트롤러 클래스
+    """</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">client_id</span><span class="p">,</span> <span class="n">client_secret</span><span class="p">):</span>
+        <span class="s">"""
+        인증키 설정 및 검색어 그룹 초기화
+        """</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">client_id</span> <span class="o">=</span> <span class="n">client_id</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">client_secret</span> <span class="o">=</span> <span class="n">client_secret</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">url</span> <span class="o">=</span> <span class="s">"https://openapi.naver.com/v1/datalab/search"</span>
+
+    <span class="k">def</span> <span class="nf">add_keyword_groups</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group_dict</span><span class="p">):</span>
+        <span class="s">"""
+        검색어 그룹 추가
+        """</span>
+
+        <span class="n">keyword_gorup</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s">'groupName'</span><span class="p">:</span> <span class="n">group_dict</span><span class="p">[</span><span class="s">'groupName'</span><span class="p">],</span>
+            <span class="s">'keywords'</span><span class="p">:</span> <span class="n">group_dict</span><span class="p">[</span><span class="s">'keywords'</span><span class="p">]</span>
+        <span class="p">}</span>
+        
+        <span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">keyword_gorup</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"&gt;&gt;&gt; Num of keywordGroups: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+        
+    <span class="k">def</span> <span class="nf">get_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">startDate</span><span class="p">,</span> <span class="n">endDate</span><span class="p">,</span> <span class="n">timeUnit</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">ages</span><span class="p">,</span> <span class="n">gender</span><span class="p">):</span>
+        <span class="s">"""
+        요청 결과 반환
+        timeUnit - 'date', 'week', 'month'
+        device - None, 'pc', 'mo'
+        ages = [], ['1' ~ '11']
+        gender = None, 'm', 'f'
+        """</span>
+
+        <span class="c1"># Request body
+</span>        <span class="n">body</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">dumps</span><span class="p">({</span>
+            <span class="s">"startDate"</span><span class="p">:</span> <span class="n">startDate</span><span class="p">,</span>
+            <span class="s">"endDate"</span><span class="p">:</span> <span class="n">endDate</span><span class="p">,</span>
+            <span class="s">"timeUnit"</span><span class="p">:</span> <span class="n">timeUnit</span><span class="p">,</span>
+            <span class="s">"keywordGroups"</span><span class="p">:</span> <span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">,</span>
+            <span class="s">"device"</span><span class="p">:</span> <span class="n">device</span><span class="p">,</span>
+            <span class="s">"ages"</span><span class="p">:</span> <span class="n">ages</span><span class="p">,</span>
+            <span class="s">"gender"</span><span class="p">:</span> <span class="n">gender</span>
+        <span class="p">},</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+        
+        <span class="c1"># Results
+</span>        <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="p">.</span><span class="n">request</span><span class="p">.</span><span class="n">Request</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">url</span><span class="p">)</span>
+        <span class="n">request</span><span class="p">.</span><span class="n">add_header</span><span class="p">(</span><span class="s">"X-Naver-Client-Id"</span><span class="p">,</span><span class="bp">self</span><span class="p">.</span><span class="n">client_id</span><span class="p">)</span>
+        <span class="n">request</span><span class="p">.</span><span class="n">add_header</span><span class="p">(</span><span class="s">"X-Naver-Client-Secret"</span><span class="p">,</span><span class="bp">self</span><span class="p">.</span><span class="n">client_secret</span><span class="p">)</span>
+        <span class="n">request</span><span class="p">.</span><span class="n">add_header</span><span class="p">(</span><span class="s">"Content-Type"</span><span class="p">,</span><span class="s">"application/json"</span><span class="p">)</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">urllib</span><span class="p">.</span><span class="n">request</span><span class="p">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">body</span><span class="p">.</span><span class="n">encode</span><span class="p">(</span><span class="s">"utf-8"</span><span class="p">))</span>
+        <span class="n">rescode</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="n">getcode</span><span class="p">()</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">rescode</span><span class="o">==</span><span class="mi">200</span><span class="p">):</span>
+            <span class="c1"># Json Result
+</span>            <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">read</span><span class="p">())</span>
+            
+            <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s">'results'</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s">'data'</span><span class="p">])[[</span><span class="s">'period'</span><span class="p">]]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">keywordGroups</span><span class="p">)):</span>
+                <span class="n">tmp</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s">'results'</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="s">'data'</span><span class="p">])</span>
+                <span class="n">tmp</span> <span class="o">=</span> <span class="n">tmp</span><span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'ratio'</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s">'results'</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="s">'title'</span><span class="p">]})</span>
+                <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">merge</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">tmp</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s">'left'</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s">'period'</span><span class="p">])</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'period'</span><span class="p">:</span> <span class="s">'날짜'</span><span class="p">})</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">])</span>
+            
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">print</span><span class="p">(</span><span class="s">"Error Code:"</span> <span class="o">+</span> <span class="n">rescode</span><span class="p">)</span>
+            
+        <span class="k">return</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span>
+    
+    <span class="k">def</span> <span class="nf">plot_daily_trend</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        일 별 검색어 트렌드 그래프 출력
+        """</span>
+        <span class="n">colList</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">n_col</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">colList</span><span class="p">)</span>
+
+        <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">'일 별 검색어 트렌드'</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_col</span><span class="p">):</span>
+            <span class="n">sns</span><span class="p">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]],</span> <span class="n">label</span><span class="o">=</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s">'upper right'</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">fig</span>
+    
+    <span class="k">def</span> <span class="nf">plot_monthly_trend</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        월 별 검색어 트렌드 그래프 출력
+        """</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">df_0</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">year</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">month</span><span class="p">]).</span><span class="n">mean</span><span class="p">().</span><span class="n">droplevel</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">reset_index</span><span class="p">().</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'날짜'</span><span class="p">:</span> <span class="s">'월'</span><span class="p">})</span>
+        <span class="n">df_1</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">year</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">].</span><span class="n">dt</span><span class="p">.</span><span class="n">month</span><span class="p">]).</span><span class="n">mean</span><span class="p">().</span><span class="n">droplevel</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">reset_index</span><span class="p">().</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'날짜'</span><span class="p">:</span> <span class="s">'년도'</span><span class="p">})</span>
+
+        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">merge</span><span class="p">(</span><span class="n">df_1</span><span class="p">[[</span><span class="s">'년도'</span><span class="p">]],</span> <span class="n">df_0</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s">'left'</span><span class="p">,</span> <span class="n">left_index</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">right_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+        <span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[[</span><span class="s">'년도'</span><span class="p">,</span><span class="s">'월'</span><span class="p">]].</span><span class="n">assign</span><span class="p">(</span><span class="n">일</span><span class="o">=</span><span class="mi">1</span><span class="p">).</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">"년도"</span><span class="p">:</span> <span class="s">"year"</span><span class="p">,</span> <span class="s">"월"</span><span class="p">:</span><span class="s">'month'</span><span class="p">,</span><span class="s">'일'</span><span class="p">:</span><span class="s">'day'</span><span class="p">}))</span>
+        
+        <span class="n">colList</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">.</span><span class="n">drop</span><span class="p">([</span><span class="s">'날짜'</span><span class="p">,</span><span class="s">'년도'</span><span class="p">,</span><span class="s">'월'</span><span class="p">])</span>
+        <span class="n">n_col</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">colList</span><span class="p">)</span>
+                
+        <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">'월 별 검색어 트렌드'</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_col</span><span class="p">):</span>
+            <span class="n">sns</span><span class="p">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s">'날짜'</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]],</span> <span class="n">label</span><span class="o">=</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s">'upper right'</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">fig</span>
+    
+    <span class="k">def</span> <span class="nf">plot_pred_trend</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">days</span><span class="p">):</span>
+        <span class="s">"""
+        검색어 시계열 트렌드 예측 그래프 출력
+        days: 예측일수
+        """</span>
+        <span class="n">colList</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">n_col</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">colList</span><span class="p">)</span>
+        
+        <span class="n">fig_list</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_col</span><span class="p">):</span>
+            
+            <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[[</span><span class="s">'날짜'</span><span class="p">,</span> <span class="sa">f</span><span class="s">'</span><span class="si">{</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s">'</span><span class="p">]]</span>
+            <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">].</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'날짜'</span><span class="p">:</span> <span class="s">'ds'</span><span class="p">,</span> <span class="sa">f</span><span class="s">'</span><span class="si">{</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s">'</span><span class="p">:</span> <span class="s">'y'</span><span class="p">})</span>
+
+            <span class="n">m</span> <span class="o">=</span> <span class="n">Prophet</span><span class="p">()</span>
+            <span class="n">m</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"df_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">])</span>
+
+            <span class="n">future</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">make_future_dataframe</span><span class="p">(</span><span class="n">periods</span><span class="o">=</span><span class="n">days</span><span class="p">)</span>
+            <span class="n">forecast</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">future</span><span class="p">)</span>
+            <span class="n">forecast</span><span class="p">[[</span><span class="s">'ds'</span><span class="p">,</span> <span class="s">'yhat'</span><span class="p">,</span> <span class="s">'yhat_lower'</span><span class="p">,</span> <span class="s">'yhat_upper'</span><span class="p">]].</span><span class="n">tail</span><span class="p">()</span>
+            
+            <span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"fig_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">forecast</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+            <span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="n">colList</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s">'bold'</span><span class="p">)</span>
+            
+            <span class="n">fig_list</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="nb">globals</span><span class="p">()[</span><span class="sa">f</span><span class="s">"fig_</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="si">}</span><span class="s">"</span><span class="p">])</span>
+            
+        <span class="k">return</span> <span class="n">fig_list</span>
+</code></pre></div></div>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2021-02-09T00:00:00+09:00">2021년 2월 9일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%EB%84%A4%EC%9D%B4%EB%B2%84+%EA%B2%80%EC%83%89%EC%96%B4+%ED%8A%B8%EB%A0%8C%EB%93%9C+%EB%B6%84%EC%84%9D+%EB%B0%8F+%EC%8B%9C%EA%B0%81%ED%99%94%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fnaver_datalab_open_api%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fnaver_datalab_open_api%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fnaver_datalab_open_api%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/pytorch/pytorch_tutorial_04/" class="pagination--pager" title="PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)
+">이전</a>
+    
+    
+      <a href="/python/count_by_wgs84/" class="pagination--pager" title="WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/naver_datalab_open_api/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/naver_datalab_open_api"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

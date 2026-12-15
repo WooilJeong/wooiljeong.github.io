@@ -1,0 +1,1102 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>pdpipe - Pandas DataFrame 전처리 자동화 02 - 정우일 블로그</title>
+<meta name="description" content="pdpipe에는 Scikit-learn의 스케일러 메소드와 NLTK의 문자열 처리 메소드가 내장되어 있습니다. 따라서 데이터 스케일링과 문자열 처리에도 파이프라인을 심플하게 적용할 수 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="pdpipe - Pandas DataFrame 전처리 자동화 02">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdpipe_02/">
+
+
+  <meta property="og:description" content="pdpipe에는 Scikit-learn의 스케일러 메소드와 NLTK의 문자열 처리 메소드가 내장되어 있습니다. 따라서 데이터 스케일링과 문자열 처리에도 파이프라인을 심플하게 적용할 수 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2019-12-24T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdpipe_02/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdpipe_02/"},
+    "headline": "pdpipe - Pandas DataFrame 전처리 자동화 02",
+    "description": "pdpipe에는 Scikit-learn의 스케일러 메소드와 NLTK의 문자열 처리 메소드가 내장되어 있습니다. 따라서 데이터 스케일링과 문자열 처리에도 파이프라인을 심플하게 적용할 수 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2019-12-24T00:00:00+09:00",
+    "dateModified": "2019-12-24T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "pdpipe - Pandas DataFrame 전처리 자동화 02"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        pdpipe - Pandas DataFrame 전처리 자동화 02
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">전처리가 쉬워지는 판다스 파이프라인
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2019-12-24T00:00:00+09:00">2019년 12월 24일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="pdpipe - Pandas DataFrame 전처리 자동화 02">
+    <meta itemprop="description" content="전처리가 쉬워지는 판다스 파이프라인">
+    <meta itemprop="datePublished" content="December 24, 2019">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#pdpipe-관련-글-목록">pdpipe 관련 글 목록</a></li>
+  <li><a href="#파이프라인-생성">파이프라인 생성</a></li>
+  <li><a href="#pdpipe-관련-글-목록-1">pdpipe 관련 글 목록</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-24-pdpipe/img_pdpipe.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="pdpipe-관련-글-목록">pdpipe 관련 글 목록</h3>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/python/pdpipe_01/">pdpipe - Pandas DataFrame 전처리 자동화 01</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pdpipe_02/">pdpipe - Pandas DataFrame 전처리 자동화 02</a></li>
+  <li><a href="https://pdpipe.github.io/pdpipe/doc/pdpipe/">pdpipe 공식 문서</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_library/">데이터 과학을 위한 파이썬 라이브러리 모음</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="데이터-스케일링과-문자열-처리-파이프라인">데이터 스케일링과 문자열 처리 파이프라인</h2>
+
+<p>pdpipe에는 <code class="language-plaintext highlighter-rouge">Scikit-learn</code>의 스케일러 메소드와 <code class="language-plaintext highlighter-rouge">NLTK</code>의 문자열 처리 메소드가 내장되어 있습니다. 따라서 데이터 스케일링과 문자열 처리에도 파이프라인을 심플하게 적용할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h3 id="파이프라인-생성">파이프라인 생성</h3>
+
+<p><a href="https://wooiljeong.github.io/python/pdpipe_01/">pdpipe - Pandas DataFrame 전처리 자동화 01</a> 에서 정의한 파이프라인을 다시 한 번 구현해 보고, 스케일링 파이프라인과 문자열 처리 파이프라인을 만들어보겠습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">pdpipe</span> <span class="k">as</span> <span class="n">pdp</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">'Data/USA_Housing.csv'</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">size</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mf">6.3</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">'Small'</span>
+    <span class="k">elif</span> <span class="mf">6.3</span> <span class="o">&lt;</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mf">7.7</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">'Medium'</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">'Big'</span>
+
+<span class="n">df</span><span class="p">[</span><span class="s">'House_size'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">'Avg. Area Number of Rooms'</span><span class="p">].</span><span class="nb">apply</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">pdp</span><span class="p">.</span><span class="n">ColDrop</span><span class="p">(</span><span class="s">'Avg. Area Number of Rooms'</span><span class="p">)</span>
+<span class="n">pipeline</span> <span class="o">+=</span> <span class="n">pdp</span><span class="p">.</span><span class="n">OneHotEncode</span><span class="p">(</span><span class="s">'House_size'</span><span class="p">)</span>
+<span class="n">pipeline</span> <span class="o">+=</span> <span class="n">pdp</span><span class="p">.</span><span class="n">RowDrop</span><span class="p">({</span><span class="s">'Price'</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">250000</span><span class="p">})</span>
+
+<span class="n">df2</span> <span class="o">=</span> <span class="n">pipeline</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">'Number of Rows : '</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df2</span><span class="p">),</span> <span class="n">sep</span><span class="o">=</span><span class="s">''</span><span class="p">)</span>
+<span class="n">df2</span><span class="p">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Number of Rows : 4990
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Avg. Area Income</th>
+      <th>Avg. Area House Age</th>
+      <th>Avg. Area Number of Bedrooms</th>
+      <th>Area Population</th>
+      <th>Price</th>
+      <th>Address</th>
+      <th>House_size_Medium</th>
+      <th>House_size_Small</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>79545.458574</td>
+      <td>5.682861</td>
+      <td>4.09</td>
+      <td>23086.800503</td>
+      <td>1.059034e+06</td>
+      <td>208 Michael Ferry Apt. 674\nLaurabury, NE 3701...</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>79248.642455</td>
+      <td>6.002900</td>
+      <td>3.09</td>
+      <td>40173.072174</td>
+      <td>1.505891e+06</td>
+      <td>188 Johnson Views Suite 079\nLake Kathleen, CA...</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>61287.067179</td>
+      <td>5.865890</td>
+      <td>5.13</td>
+      <td>36882.159400</td>
+      <td>1.058988e+06</td>
+      <td>9127 Elizabeth Stravenue\nDanieltown, WI 06482...</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>63345.240046</td>
+      <td>7.188236</td>
+      <td>3.26</td>
+      <td>34310.242831</td>
+      <td>1.260617e+06</td>
+      <td>USS Barnett\nFPO AP 44820</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>59982.197226</td>
+      <td>5.040555</td>
+      <td>4.23</td>
+      <td>26354.109472</td>
+      <td>6.309435e+05</td>
+      <td>USNS Raymond\nFPO AE 09386</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="스케일링-기능">스케일링 기능</h2>
+
+<p>머신러닝 모델링 작업 중에 흔히 데이터 스케일링 작업을 진행합니다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Standardization Scaling</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Min-Max Scaling</code></li>
+</ul>
+
+<p>위 두 가지 스케일링 방법이 가장 흔히 사용됩니다. 이 중에서 첫 번째 스케일링 방법인 <code class="language-plaintext highlighter-rouge">Standardization Scaling</code>을 파이프라인을 통해 사용해보겠습니다. 원-핫 인코딩한 컬럼인 <code class="language-plaintext highlighter-rouge">House_size_Medium</code>과 <code class="language-plaintext highlighter-rouge">House_size_Small</code> 컬럼을 제외하고 스케일링을 해보겠습니다. (str 형식의 컬럼은 스케일링 시 옵션 지정을 하지 않아도 자동 제외됩니다.)</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pipeline_scaler</span> <span class="o">=</span> <span class="n">pdp</span><span class="p">.</span><span class="n">Scale</span><span class="p">(</span><span class="s">'StandardScaler'</span><span class="p">,</span> <span class="n">exclude_columns</span><span class="o">=</span><span class="p">[</span><span class="s">'House_size_Medium'</span><span class="p">,</span> <span class="s">'House_size_Small'</span><span class="p">])</span>
+
+<span class="n">df3</span> <span class="o">=</span> <span class="n">pipeline_scaler</span><span class="p">(</span><span class="n">df2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>스케일링된 결과입니다!</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3</span><span class="p">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Avg. Area Income</th>
+      <th>Avg. Area House Age</th>
+      <th>Avg. Area Number of Bedrooms</th>
+      <th>Area Population</th>
+      <th>Price</th>
+      <th>Address</th>
+      <th>House_size_Medium</th>
+      <th>House_size_Small</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1.028113</td>
+      <td>-0.300130</td>
+      <td>0.087245</td>
+      <td>-1.322810</td>
+      <td>-0.500532</td>
+      <td>208 Michael Ferry Apt. 674\nLaurabury, NE 3701...</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1.000175</td>
+      <td>0.023142</td>
+      <td>-0.722671</td>
+      <td>0.401923</td>
+      <td>0.775998</td>
+      <td>188 Johnson Views Suite 079\nLake Kathleen, CA...</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>-0.690443</td>
+      <td>-0.115252</td>
+      <td>0.929559</td>
+      <td>0.069730</td>
+      <td>-0.500662</td>
+      <td>9127 Elizabeth Stravenue\nDanieltown, WI 06482...</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>-0.496719</td>
+      <td>1.220456</td>
+      <td>-0.584986</td>
+      <td>-0.189886</td>
+      <td>0.075327</td>
+      <td>USS Barnett\nFPO AP 44820</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>-0.813263</td>
+      <td>-0.948927</td>
+      <td>0.200634</td>
+      <td>-0.992999</td>
+      <td>-1.723449</td>
+      <td>USNS Raymond\nFPO AE 09386</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df3</span><span class="p">.</span><span class="n">describe</span><span class="p">().</span><span class="n">T</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>count</th>
+      <th>mean</th>
+      <th>std</th>
+      <th>min</th>
+      <th>25%</th>
+      <th>50%</th>
+      <th>75%</th>
+      <th>max</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Avg. Area Income</th>
+      <td>4990.0</td>
+      <td>-1.242081e-15</td>
+      <td>1.000100</td>
+      <td>-4.783945</td>
+      <td>-0.669945</td>
+      <td>0.018812</td>
+      <td>0.675038</td>
+      <td>3.678300</td>
+    </tr>
+    <tr>
+      <th>Avg. Area House Age</th>
+      <td>4990.0</td>
+      <td>1.231240e-16</td>
+      <td>1.000100</td>
+      <td>-3.369390</td>
+      <td>-0.658761</td>
+      <td>-0.005282</td>
+      <td>0.679106</td>
+      <td>3.574860</td>
+    </tr>
+    <tr>
+      <th>Avg. Area Number of Bedrooms</th>
+      <td>4990.0</td>
+      <td>-4.534894e-17</td>
+      <td>1.000100</td>
+      <td>-1.605481</td>
+      <td>-0.682176</td>
+      <td>0.054849</td>
+      <td>0.411212</td>
+      <td>2.039145</td>
+    </tr>
+    <tr>
+      <th>Area Population</th>
+      <td>4990.0</td>
+      <td>-2.937752e-16</td>
+      <td>1.000100</td>
+      <td>-3.635828</td>
+      <td>-0.683094</td>
+      <td>0.002692</td>
+      <td>0.674915</td>
+      <td>3.374546</td>
+    </tr>
+    <tr>
+      <th>Price</th>
+      <td>4990.0</td>
+      <td>-7.796035e-17</td>
+      <td>1.000100</td>
+      <td>-2.802583</td>
+      <td>-0.671241</td>
+      <td>-0.002958</td>
+      <td>0.678598</td>
+      <td>3.527482</td>
+    </tr>
+    <tr>
+      <th>House_size_Medium</th>
+      <td>4990.0</td>
+      <td>5.100200e-01</td>
+      <td>0.499950</td>
+      <td>0.000000</td>
+      <td>0.000000</td>
+      <td>1.000000</td>
+      <td>1.000000</td>
+      <td>1.000000</td>
+    </tr>
+    <tr>
+      <th>House_size_Small</th>
+      <td>4990.0</td>
+      <td>2.494990e-01</td>
+      <td>0.432766</td>
+      <td>0.000000</td>
+      <td>0.000000</td>
+      <td>0.000000</td>
+      <td>0.000000</td>
+      <td>1.000000</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="문자열-처리-기능-추가">문자열 처리 기능 추가</h2>
+
+<p>데이터셋의 주소를 나타내는 문자열 컬럼 <code class="language-plaintext highlighter-rouge">Address</code>를 활용해 Zip 코드나 주(State)를 추출해 분석에 활용해보고자 합니다. 텍스트 마이닝과 자연어처리에 사용되는 파이썬 라이브러리 <code class="language-plaintext highlighter-rouge">NLTK</code>의 <code class="language-plaintext highlighter-rouge">Word Tokenizer</code>를 위에서 만든 파이프라인에 추가하여 사용해보도록 하겠습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## 주소 데이터 예시
+</span><span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="s">'Address'</span><span class="p">]</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'208 Michael Ferry Apt. 674\nLaurabury, NE 37010-5101'
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_state</span><span class="p">(</span><span class="n">token</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">token</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+
+<span class="n">pipeline_tokenizer</span> <span class="o">=</span> <span class="n">pdp</span><span class="p">.</span><span class="n">TokenizeWords</span><span class="p">(</span><span class="s">'Address'</span><span class="p">)</span>
+<span class="n">pipeline_state</span> <span class="o">=</span> <span class="n">pdp</span><span class="p">.</span><span class="n">ApplyByCols</span><span class="p">(</span><span class="s">'Address'</span><span class="p">,</span> <span class="n">extract_state</span><span class="p">,</span> <span class="n">result_columns</span><span class="o">=</span><span class="s">'State'</span><span class="p">)</span>
+<span class="n">pipeline_state_extract</span> <span class="o">=</span> <span class="n">pipeline_tokenizer</span> <span class="o">+</span> <span class="n">pipeline_state</span>
+
+<span class="n">df4</span> <span class="o">=</span> <span class="n">pipeline_state_extract</span><span class="p">(</span><span class="n">df3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">State</code> 컬럼이 추가되었습니다!</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df4</span><span class="p">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Avg. Area Income</th>
+      <th>Avg. Area House Age</th>
+      <th>Avg. Area Number of Bedrooms</th>
+      <th>Area Population</th>
+      <th>Price</th>
+      <th>State</th>
+      <th>House_size_Medium</th>
+      <th>House_size_Small</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1.028113</td>
+      <td>-0.300130</td>
+      <td>0.087245</td>
+      <td>-1.322810</td>
+      <td>-0.500532</td>
+      <td>NE</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1.000175</td>
+      <td>0.023142</td>
+      <td>-0.722671</td>
+      <td>0.401923</td>
+      <td>0.775998</td>
+      <td>CA</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>-0.690443</td>
+      <td>-0.115252</td>
+      <td>0.929559</td>
+      <td>0.069730</td>
+      <td>-0.500662</td>
+      <td>WI</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>-0.496719</td>
+      <td>1.220456</td>
+      <td>-0.584986</td>
+      <td>-0.189886</td>
+      <td>0.075327</td>
+      <td>AP</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>-0.813263</td>
+      <td>-0.948927</td>
+      <td>0.200634</td>
+      <td>-0.992999</td>
+      <td>-1.723449</td>
+      <td>AE</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h3 id="pdpipe-관련-글-목록-1">pdpipe 관련 글 목록</h3>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/python/pdpipe_01/">pdpipe - Pandas DataFrame 전처리 자동화 01</a></li>
+  <li><a href="https://wooiljeong.github.io/python/pdpipe_02/">pdpipe - Pandas DataFrame 전처리 자동화 02</a></li>
+  <li><a href="https://pdpipe.github.io/pdpipe/doc/pdpipe/">pdpipe 공식 문서</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_library/">데이터 과학을 위한 파이썬 라이브러리 모음</a></li>
+</ul>
+
+<p><br /></p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pdpipe" class="page__taxonomy-item" rel="tag">pdpipe</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2019-12-24T00:00:00+09:00">2019년 12월 24일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=pdpipe+-+Pandas+DataFrame+%EC%A0%84%EC%B2%98%EB%A6%AC+%EC%9E%90%EB%8F%99%ED%99%94+02%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdpipe_02%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdpipe_02%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdpipe_02%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/pdpipe_01/" class="pagination--pager" title="pdpipe - Pandas DataFrame 전처리 자동화 01
+">이전</a>
+    
+    
+      <a href="/ml/linalg_ref/" class="pagination--pager" title="머신러닝을 위한 선형대수학 참고 사이트 모음
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdpipe_02/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdpipe_02"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

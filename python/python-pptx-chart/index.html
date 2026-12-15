@@ -1,0 +1,906 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프 - 정우일 블로그</title>
+<meta name="description" content="python-pptx로 파워포인트 슬라이드에 막대, 꺾은선, 원 차트를 넣고 범례, 데이터 레이블, 색을 바꾸는 방법과 판다스 데이터프레임으로 차트를 만드는 방법, 이미 있는 차트의 숫자만 바꾸는 방법을 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프">
+<meta property="og:url" content="https://wooiljeong.github.io/python/python-pptx-chart/">
+
+
+  <meta property="og:description" content="python-pptx로 파워포인트 슬라이드에 막대, 꺾은선, 원 차트를 넣고 범례, 데이터 레이블, 색을 바꾸는 방법과 판다스 데이터프레임으로 차트를 만드는 방법, 이미 있는 차트의 숫자만 바꾸는 방법을 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-10T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/python-pptx-chart/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/python-pptx-chart/"},
+    "headline": "python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프",
+    "description": "python-pptx로 파워포인트 슬라이드에 막대, 꺾은선, 원 차트를 넣고 범례, 데이터 레이블, 색을 바꾸는 방법과 판다스 데이터프레임으로 차트를 만드는 방법, 이미 있는 차트의 숫자만 바꾸는 방법을 정리했다.",
+    
+    "datePublished": "2026-10-10T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "python-pptx로 넣은 차트는 그림인가, 파워포인트에서 고칠 수 있는 차트인가?", "acceptedAnswer": {"@type": "Answer", "text": "파워포인트에서 고칠 수 있는 진짜 차트다. 데이터가 파일 안에 엑셀 시트로 함께 들어가므로 파워포인트에서 ‘데이터 편집’으로 숫자를 바꿀 수 있다."}},
+      {"@type": "Question", "name": "차트 종류는 어떻게 고르나?", "acceptedAnswer": {"@type": "Answer", "text": "add_chart()의 첫 인자로 XL_CHART_TYPE.COLUMN_CLUSTERED(세로 막대), BAR_CLUSTERED(가로 막대), LINE_MARKERS(꺾은선), PIE(원) 같은 값을 준다."}},
+      {"@type": "Question", "name": "판다스 데이터프레임으로 차트를 만들 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "된다. 범주로 쓸 열을 chart_data.categories에, 숫자 열을 chart_data.add_series(이름, 값목록)에 넣으면 된다. 값은 tolist()로 파이썬 리스트로 바꿔 넣는다."}},
+      {"@type": "Question", "name": "매달 같은 양식의 보고서에서 숫자만 바꾸려면?", "acceptedAnswer": {"@type": "Answer", "text": "양식 파일을 열어 차트를 찾은 뒤 chart.replace_data(새_데이터)를 부른다. 색이나 글꼴 같은 꾸밈은 그대로 두고 숫자만 바뀐다."}},
+      {"@type": "Question", "name": "matplotlib 그래프를 넣는 것과 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "matplotlib 그래프는 그림 파일로 저장해 add_picture()로 넣는 것이라 파워포인트에서 고칠 수 없다. 받는 사람이 색이나 숫자를 손봐야 한다면 차트로 넣는 편이 낫다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프">
+    <meta itemprop="description" content="python-pptx 파이썬으로 파워포인트 이용하기에서는 슬라이드를 만들고 글, 그림, 도형, 표를 넣는 방법을 다뤘다. 이번에는 보고서에서 빠지지 않는 차트를 넣어 본다. python-pptx로 넣은 차트는 그림이 아니라 파워포인트에서 숫자와 색을 고칠 수 있는 진짜 차트다.">
+    <meta itemprop="datePublished" content="October 10, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">python-pptx로 파워포인트에 차트 넣기 - 막대, 꺾은선, 원 그래프
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#세로-막대-차트-넣기">세로 막대 차트 넣기</a></li>
+  <li><a href="#범례-데이터-레이블-색-다듬기">범례, 데이터 레이블, 색 다듬기</a></li>
+  <li><a href="#꺾은선-차트">꺾은선 차트</a></li>
+  <li><a href="#원-차트">원 차트</a></li>
+  <li><a href="#판다스-데이터프레임으로-차트-만들기">판다스 데이터프레임으로 차트 만들기</a></li>
+  <li><a href="#파일-안의-차트-찾아-읽기">파일 안의 차트 찾아 읽기</a></li>
+  <li><a href="#이미-있는-차트의-숫자만-바꾸기">이미 있는 차트의 숫자만 바꾸기</a></li>
+  <li><a href="#자주-쓰는-차트-종류">자주 쓰는 차트 종류</a></li>
+  <li><a href="#169-슬라이드에서-쓸-때">16:9 슬라이드에서 쓸 때</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><a href="/python/python-pptx/">python-pptx 파이썬으로 파워포인트 이용하기</a>에서는 슬라이드를 만들고 글, 그림, 도형, 표를 넣는 방법을 다뤘다. 이번에는 보고서에서 빠지지 않는 차트를 넣어 본다. python-pptx로 넣은 차트는 그림이 아니라 파워포인트에서 숫자와 색을 고칠 수 있는 진짜 차트다.</p>
+
+<p>이 글의 코드는 python-pptx 1.0.2에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 슬라이드 그림은 만들어진 파일을 LibreOffice로 열어 저장한 것이라 파워포인트에서 볼 때와 글꼴이 조금 다를 수 있다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>python-pptx
+</code></pre></div></div>
+
+<h2 id="세로-막대-차트-넣기">세로 막대 차트 넣기</h2>
+
+<p>차트를 넣는 순서는 세 단계다.</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">CategoryChartData</code>에 범주(가로축 이름)와 계열(숫자 묶음)을 담는다.</li>
+  <li><code class="language-plaintext highlighter-rouge">slide.shapes.add_chart()</code>에 차트 종류, 위치, 크기, 데이터를 준다.</li>
+  <li>돌려받은 객체의 <code class="language-plaintext highlighter-rouge">.chart</code>로 범례나 색을 다듬는다.</li>
+</ol>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.chart.data</span> <span class="kn">import</span> <span class="n">CategoryChartData</span>
+<span class="kn">from</span> <span class="nn">pptx.enum.chart</span> <span class="kn">import</span> <span class="n">XL_CHART_TYPE</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Inches</span><span class="p">,</span> <span class="n">Pt</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>    <span class="c1"># 제목만 있는 슬라이드
+</span><span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"분기별 매출"</span>
+
+<span class="n">chart_data</span> <span class="o">=</span> <span class="n">CategoryChartData</span><span class="p">()</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">categories</span> <span class="o">=</span> <span class="p">[</span><span class="s">"1분기"</span><span class="p">,</span> <span class="s">"2분기"</span><span class="p">,</span> <span class="s">"3분기"</span><span class="p">,</span> <span class="s">"4분기"</span><span class="p">]</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">add_series</span><span class="p">(</span><span class="s">"2025년"</span><span class="p">,</span> <span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="mi">135</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">150</span><span class="p">))</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">add_series</span><span class="p">(</span><span class="s">"2026년"</span><span class="p">,</span> <span class="p">(</span><span class="mi">132</span><span class="p">,</span> <span class="mi">141</span><span class="p">,</span> <span class="mi">156</span><span class="p">,</span> <span class="mi">171</span><span class="p">))</span>
+
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.5</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">5.5</span><span class="p">)</span>
+<span class="n">frame</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">XL_CHART_TYPE</span><span class="p">.</span><span class="n">COLUMN_CLUSTERED</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">chart_data</span><span class="p">)</span>
+<span class="n">chart</span> <span class="o">=</span> <span class="n">frame</span><span class="p">.</span><span class="n">chart</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">chart</span><span class="p">.</span><span class="n">chart_type</span><span class="p">)</span>
+<span class="k">print</span><span class="p">([</span><span class="n">series</span><span class="p">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">chart</span><span class="p">.</span><span class="n">plots</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">series</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>COLUMN_CLUSTERED (51)
+['2025년', '2026년']
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">add_chart()</code>가 돌려주는 것은 차트를 담은 틀이고, 실제 차트는 그 안의 <code class="language-plaintext highlighter-rouge">.chart</code>에 있다. 기본 슬라이드는 가로 10인치, 세로 7.5인치이므로 위치와 크기는 그 안에서 잡는다.</p>
+
+<h2 id="범례-데이터-레이블-색-다듬기">범례, 데이터 레이블, 색 다듬기</h2>
+
+<p>아무것도 손대지 않은 차트는 범례도 숫자도 없다. 보고서에 쓸 만하게 다듬어 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx.dml.color</span> <span class="kn">import</span> <span class="n">RGBColor</span>
+<span class="kn">from</span> <span class="nn">pptx.enum.chart</span> <span class="kn">import</span> <span class="n">XL_LEGEND_POSITION</span><span class="p">,</span> <span class="n">XL_LABEL_POSITION</span>
+
+<span class="c1"># 차트 전체 글꼴
+</span><span class="n">chart</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="mi">14</span><span class="p">)</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">name</span> <span class="o">=</span> <span class="s">"맑은 고딕"</span>
+
+<span class="c1"># 범례를 아래쪽에
+</span><span class="n">chart</span><span class="p">.</span><span class="n">has_legend</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">legend</span><span class="p">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">XL_LEGEND_POSITION</span><span class="p">.</span><span class="n">BOTTOM</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">legend</span><span class="p">.</span><span class="n">include_in_layout</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="c1"># 막대 위에 숫자 표시
+</span><span class="n">plot</span> <span class="o">=</span> <span class="n">chart</span><span class="p">.</span><span class="n">plots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">plot</span><span class="p">.</span><span class="n">has_data_labels</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">plot</span><span class="p">.</span><span class="n">data_labels</span>
+<span class="n">labels</span><span class="p">.</span><span class="n">number_format</span> <span class="o">=</span> <span class="s">"#,##0"</span>
+<span class="n">labels</span><span class="p">.</span><span class="n">number_format_is_linked</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">labels</span><span class="p">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">XL_LABEL_POSITION</span><span class="p">.</span><span class="n">OUTSIDE_END</span>
+<span class="n">labels</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+
+<span class="c1"># 계열 색과 막대 간격
+</span><span class="k">for</span> <span class="n">series</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">plot</span><span class="p">.</span><span class="n">series</span><span class="p">,</span> <span class="p">(</span><span class="s">"9DB7D5"</span><span class="p">,</span> <span class="s">"1F4E78"</span><span class="p">)):</span>
+    <span class="n">series</span><span class="p">.</span><span class="nb">format</span><span class="p">.</span><span class="n">fill</span><span class="p">.</span><span class="n">solid</span><span class="p">()</span>
+    <span class="n">series</span><span class="p">.</span><span class="nb">format</span><span class="p">.</span><span class="n">fill</span><span class="p">.</span><span class="n">fore_color</span><span class="p">.</span><span class="n">rgb</span> <span class="o">=</span> <span class="n">RGBColor</span><span class="p">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">color</span><span class="p">)</span>
+<span class="n">plot</span><span class="p">.</span><span class="n">gap_width</span> <span class="o">=</span> <span class="mi">80</span>
+
+<span class="c1"># 세로축 최댓값과 차트 제목
+</span><span class="n">chart</span><span class="p">.</span><span class="n">value_axis</span><span class="p">.</span><span class="n">maximum_scale</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">has_title</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">chart_title</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"단위: 억 원"</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-10-10-python-pptx-chart/column.png" alt="세로 막대 차트 슬라이드" class="align-center" /></p>
+
+<p>자주 헷갈리는 부분만 짚어 둔다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">number_format</code>을 바꿀 때는 <code class="language-plaintext highlighter-rouge">number_format_is_linked = False</code>를 함께 줘야 적용된다.</li>
+  <li><code class="language-plaintext highlighter-rouge">include_in_layout = False</code>는 범례가 그래프 영역을 밀어내지 않고 바깥에 자리 잡게 한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">gap_width</code>는 막대 묶음 사이의 간격이다. 숫자가 작을수록 막대가 굵어진다.</li>
+</ul>
+
+<h2 id="꺾은선-차트">꺾은선 차트</h2>
+
+<p>차트 종류만 <code class="language-plaintext highlighter-rouge">LINE_MARKERS</code>로 바꾸면 된다. 선 색과 굵기는 계열의 <code class="language-plaintext highlighter-rouge">format.line</code>에서 정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"월별 방문자"</span>
+
+<span class="n">chart_data</span> <span class="o">=</span> <span class="n">CategoryChartData</span><span class="p">()</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">categories</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">month</span><span class="si">}</span><span class="s">월"</span> <span class="k">for</span> <span class="n">month</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">)]</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">add_series</span><span class="p">(</span><span class="s">"방문자"</span><span class="p">,</span> <span class="p">(</span><span class="mi">2100</span><span class="p">,</span> <span class="mi">2300</span><span class="p">,</span> <span class="mi">2250</span><span class="p">,</span> <span class="mi">2600</span><span class="p">,</span> <span class="mi">2900</span><span class="p">,</span> <span class="mi">3100</span><span class="p">,</span> <span class="mi">3050</span><span class="p">,</span> <span class="mi">3300</span><span class="p">,</span> <span class="mi">3600</span><span class="p">,</span> <span class="mi">3550</span><span class="p">,</span> <span class="mi">3900</span><span class="p">,</span> <span class="mi">4200</span><span class="p">))</span>
+
+<span class="n">chart</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">XL_CHART_TYPE</span><span class="p">.</span><span class="n">LINE_MARKERS</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">chart_data</span><span class="p">).</span><span class="n">chart</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">has_legend</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">has_title</span> <span class="o">=</span> <span class="bp">False</span>      <span class="c1"># 계열이 하나면 계열 이름이 제목으로 자동으로 붙는다
+</span><span class="n">chart</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+
+<span class="n">line</span> <span class="o">=</span> <span class="n">chart</span><span class="p">.</span><span class="n">plots</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">series</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">line</span><span class="p">.</span><span class="n">smooth</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">line</span><span class="p">.</span><span class="nb">format</span><span class="p">.</span><span class="n">line</span><span class="p">.</span><span class="n">color</span><span class="p">.</span><span class="n">rgb</span> <span class="o">=</span> <span class="n">RGBColor</span><span class="p">(</span><span class="mh">0x0B</span><span class="p">,</span> <span class="mh">0x64</span><span class="p">,</span> <span class="mh">0x77</span><span class="p">)</span>
+<span class="n">line</span><span class="p">.</span><span class="nb">format</span><span class="p">.</span><span class="n">line</span><span class="p">.</span><span class="n">width</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-10-10-python-pptx-chart/line.png" alt="꺾은선 차트 슬라이드" class="align-center" /></p>
+
+<h2 id="원-차트">원 차트</h2>
+
+<p>원 차트는 계열을 하나만 넣는다. 값을 0.62처럼 비율로 넣고 레이블 형식을 <code class="language-plaintext highlighter-rouge">0%</code>로 주면 퍼센트로 표시된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"유입 경로"</span>
+
+<span class="n">chart_data</span> <span class="o">=</span> <span class="n">CategoryChartData</span><span class="p">()</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">categories</span> <span class="o">=</span> <span class="p">[</span><span class="s">"검색"</span><span class="p">,</span> <span class="s">"직접 방문"</span><span class="p">,</span> <span class="s">"소셜"</span><span class="p">,</span> <span class="s">"기타"</span><span class="p">]</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">add_series</span><span class="p">(</span><span class="s">"비율"</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.62</span><span class="p">,</span> <span class="mf">0.21</span><span class="p">,</span> <span class="mf">0.11</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">))</span>
+
+<span class="n">chart</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">XL_CHART_TYPE</span><span class="p">.</span><span class="n">PIE</span><span class="p">,</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.5</span><span class="p">),</span> <span class="n">y</span><span class="p">,</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">height</span><span class="p">,</span> <span class="n">chart_data</span><span class="p">).</span><span class="n">chart</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">has_title</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="mi">14</span><span class="p">)</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">has_legend</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">legend</span><span class="p">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">XL_LEGEND_POSITION</span><span class="p">.</span><span class="n">RIGHT</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">legend</span><span class="p">.</span><span class="n">include_in_layout</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="n">plot</span> <span class="o">=</span> <span class="n">chart</span><span class="p">.</span><span class="n">plots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">plot</span><span class="p">.</span><span class="n">has_data_labels</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">plot</span><span class="p">.</span><span class="n">data_labels</span><span class="p">.</span><span class="n">number_format</span> <span class="o">=</span> <span class="s">"0%"</span>
+<span class="n">plot</span><span class="p">.</span><span class="n">data_labels</span><span class="p">.</span><span class="n">number_format_is_linked</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">plot</span><span class="p">.</span><span class="n">data_labels</span><span class="p">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">XL_LABEL_POSITION</span><span class="p">.</span><span class="n">BEST_FIT</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-10-10-python-pptx-chart/pie.png" alt="원 차트 슬라이드" class="align-center" /></p>
+
+<h2 id="판다스-데이터프레임으로-차트-만들기">판다스 데이터프레임으로 차트 만들기</h2>
+
+<p>실제 업무에서는 숫자가 데이터프레임에 들어 있는 경우가 많다. 범주로 쓸 열과 숫자 열을 꺼내 그대로 넣으면 된다. 이번에는 가로 막대(<code class="language-plaintext highlighter-rouge">BAR_CLUSTERED</code>)로 그린다. 가로 막대 차트는 엑셀과 마찬가지로 첫 번째 범주를 맨 아래에 그리므로, 데이터프레임 순서대로 위에서부터 보이게 하려면 <code class="language-plaintext highlighter-rouge">reverse_order</code>로 축을 뒤집는다. 축을 뒤집으면 숫자 눈금은 차트 위쪽으로 옮겨 간다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"제품"</span><span class="p">:</span> <span class="p">[</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">,</span> <span class="s">"C"</span><span class="p">],</span>
+    <span class="s">"상반기"</span><span class="p">:</span> <span class="p">[</span><span class="mi">320</span><span class="p">,</span> <span class="mi">210</span><span class="p">,</span> <span class="mi">150</span><span class="p">],</span>
+    <span class="s">"하반기"</span><span class="p">:</span> <span class="p">[</span><span class="mi">410</span><span class="p">,</span> <span class="mi">190</span><span class="p">,</span> <span class="mi">230</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="n">chart_data</span> <span class="o">=</span> <span class="n">CategoryChartData</span><span class="p">()</span>
+<span class="n">chart_data</span><span class="p">.</span><span class="n">categories</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"제품"</span><span class="p">].</span><span class="n">tolist</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"상반기"</span><span class="p">,</span> <span class="s">"하반기"</span><span class="p">):</span>
+    <span class="n">chart_data</span><span class="p">.</span><span class="n">add_series</span><span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">].</span><span class="n">tolist</span><span class="p">())</span>
+
+<span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"제품별 판매량"</span>
+<span class="n">chart</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">XL_CHART_TYPE</span><span class="p">.</span><span class="n">BAR_CLUSTERED</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">chart_data</span><span class="p">).</span><span class="n">chart</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">has_legend</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">legend</span><span class="p">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">XL_LEGEND_POSITION</span><span class="p">.</span><span class="n">BOTTOM</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">legend</span><span class="p">.</span><span class="n">include_in_layout</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="c1"># 가로 막대는 첫 범주가 맨 아래에 그려진다. 표와 같은 순서로 위에서부터 보이게 뒤집는다.
+</span><span class="n">chart</span><span class="p">.</span><span class="n">category_axis</span><span class="p">.</span><span class="n">reverse_order</span> <span class="o">=</span> <span class="bp">True</span>
+
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"chart.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-10-10-python-pptx-chart/bar.png" alt="가로 막대 차트 슬라이드" class="align-center" /></p>
+
+<h2 id="파일-안의-차트-찾아-읽기">파일 안의 차트 찾아 읽기</h2>
+
+<p>저장한 파일을 다시 열어 어떤 차트가 들어 있는지 확인해 보자. 도형 가운데 <code class="language-plaintext highlighter-rouge">has_chart</code>가 참인 것이 차트다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"chart.pptx"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">slide</span> <span class="ow">in</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_chart</span><span class="p">:</span>
+            <span class="n">chart</span> <span class="o">=</span> <span class="n">shape</span><span class="p">.</span><span class="n">chart</span>
+            <span class="k">print</span><span class="p">(</span><span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span><span class="p">,</span> <span class="n">chart</span><span class="p">.</span><span class="n">chart_type</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">chart</span><span class="p">.</span><span class="n">plots</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">series</span><span class="p">:</span>
+                <span class="k">print</span><span class="p">(</span><span class="s">"  "</span><span class="p">,</span> <span class="n">series</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">series</span><span class="p">.</span><span class="n">values</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>분기별 매출 COLUMN_CLUSTERED (51)
+   2025년 [120.0, 135.0, 128.0, 150.0]
+   2026년 [132.0, 141.0, 156.0, 171.0]
+월별 방문자 LINE_MARKERS (65)
+   방문자 [2100.0, 2300.0, 2250.0, 2600.0, 2900.0, 3100.0, 3050.0, 3300.0, 3600.0, 3550.0, 3900.0, 4200.0]
+유입 경로 PIE (5)
+   비율 [0.62, 0.21, 0.11, 0.06]
+제품별 판매량 BAR_CLUSTERED (57)
+   상반기 [320.0, 210.0, 150.0]
+   하반기 [410.0, 190.0, 230.0]
+</code></pre></div></div>
+
+<h2 id="이미-있는-차트의-숫자만-바꾸기">이미 있는 차트의 숫자만 바꾸기</h2>
+
+<p>매달 같은 양식의 보고서를 만든다면 이 기능이 가장 쓸모 있다. 꾸며 둔 양식 파일을 열어 <code class="language-plaintext highlighter-rouge">replace_data()</code>로 숫자만 갈아 끼우면, 색과 글꼴 같은 꾸밈은 그대로 남는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">first_slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">chart</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">shape</span><span class="p">.</span><span class="n">chart</span> <span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">first_slide</span><span class="p">.</span><span class="n">shapes</span> <span class="k">if</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_chart</span><span class="p">)</span>
+
+<span class="n">new_data</span> <span class="o">=</span> <span class="n">CategoryChartData</span><span class="p">()</span>
+<span class="n">new_data</span><span class="p">.</span><span class="n">categories</span> <span class="o">=</span> <span class="p">[</span><span class="s">"1분기"</span><span class="p">,</span> <span class="s">"2분기"</span><span class="p">,</span> <span class="s">"3분기"</span><span class="p">,</span> <span class="s">"4분기"</span><span class="p">]</span>
+<span class="n">new_data</span><span class="p">.</span><span class="n">add_series</span><span class="p">(</span><span class="s">"2026년"</span><span class="p">,</span> <span class="p">(</span><span class="mi">132</span><span class="p">,</span> <span class="mi">141</span><span class="p">,</span> <span class="mi">156</span><span class="p">,</span> <span class="mi">171</span><span class="p">))</span>
+<span class="n">new_data</span><span class="p">.</span><span class="n">add_series</span><span class="p">(</span><span class="s">"2027년"</span><span class="p">,</span> <span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">163</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">188</span><span class="p">))</span>
+
+<span class="n">chart</span><span class="p">.</span><span class="n">replace_data</span><span class="p">(</span><span class="n">new_data</span><span class="p">)</span>
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"chart_updated.pptx"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">chart</span><span class="p">.</span><span class="n">plots</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">series</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">series</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">series</span><span class="p">.</span><span class="n">values</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2026년 [132.0, 141.0, 156.0, 171.0]
+2027년 [150.0, 163.0, 170.0, 188.0]
+</code></pre></div></div>
+
+<h2 id="자주-쓰는-차트-종류">자주 쓰는 차트 종류</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>차트</th>
+      <th><code class="language-plaintext highlighter-rouge">XL_CHART_TYPE</code> 값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>묶은 세로 막대</td>
+      <td><code class="language-plaintext highlighter-rouge">COLUMN_CLUSTERED</code></td>
+    </tr>
+    <tr>
+      <td>누적 세로 막대</td>
+      <td><code class="language-plaintext highlighter-rouge">COLUMN_STACKED</code></td>
+    </tr>
+    <tr>
+      <td>묶은 가로 막대</td>
+      <td><code class="language-plaintext highlighter-rouge">BAR_CLUSTERED</code></td>
+    </tr>
+    <tr>
+      <td>꺾은선</td>
+      <td><code class="language-plaintext highlighter-rouge">LINE</code>, <code class="language-plaintext highlighter-rouge">LINE_MARKERS</code></td>
+    </tr>
+    <tr>
+      <td>원, 도넛</td>
+      <td><code class="language-plaintext highlighter-rouge">PIE</code>, <code class="language-plaintext highlighter-rouge">DOUGHNUT</code></td>
+    </tr>
+    <tr>
+      <td>영역</td>
+      <td><code class="language-plaintext highlighter-rouge">AREA</code></td>
+    </tr>
+    <tr>
+      <td>분산형</td>
+      <td><code class="language-plaintext highlighter-rouge">XY_SCATTER</code> (데이터는 <code class="language-plaintext highlighter-rouge">XyChartData</code>로 만든다)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="169-슬라이드에서-쓸-때">16:9 슬라이드에서 쓸 때</h2>
+
+<p><code class="language-plaintext highlighter-rouge">prs.slide_width = Inches(13.333)</code>으로 슬라이드를 16:9로 넓힐 수 있다. 다만 기본 양식의 제목 틀은 4:3일 때의 위치와 크기를 그대로 가지고 있어서 제목이 왼쪽으로 치우쳐 보인다. 16:9로 만들 때는 파워포인트에서 16:9로 저장해 둔 양식 파일을 <code class="language-plaintext highlighter-rouge">Presentation("양식.pptx")</code>로 열어 쓰는 편이 깔끔하다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>python-pptx로 넣은 차트는 그림인가, 파워포인트에서 고칠 수 있는 차트인가?</h3>
+<p>파워포인트에서 고칠 수 있는 진짜 차트다. 데이터가 파일 안에 엑셀 시트로 함께 들어가므로 파워포인트에서 ‘데이터 편집’으로 숫자를 바꿀 수 있다.</p>
+
+
+<h3>차트 종류는 어떻게 고르나?</h3>
+<p><code class="language-plaintext highlighter-rouge">add_chart()</code>의 첫 인자로 <code class="language-plaintext highlighter-rouge">XL_CHART_TYPE.COLUMN_CLUSTERED</code>(세로 막대), <code class="language-plaintext highlighter-rouge">BAR_CLUSTERED</code>(가로 막대), <code class="language-plaintext highlighter-rouge">LINE_MARKERS</code>(꺾은선), <code class="language-plaintext highlighter-rouge">PIE</code>(원) 같은 값을 준다.</p>
+
+
+<h3>판다스 데이터프레임으로 차트를 만들 수 있나?</h3>
+<p>된다. 범주로 쓸 열을 <code class="language-plaintext highlighter-rouge">chart_data.categories</code>에, 숫자 열을 <code class="language-plaintext highlighter-rouge">chart_data.add_series(이름, 값목록)</code>에 넣으면 된다. 값은 <code class="language-plaintext highlighter-rouge">tolist()</code>로 파이썬 리스트로 바꿔 넣는다.</p>
+
+
+<h3>매달 같은 양식의 보고서에서 숫자만 바꾸려면?</h3>
+<p>양식 파일을 열어 차트를 찾은 뒤 <code class="language-plaintext highlighter-rouge">chart.replace_data(새_데이터)</code>를 부른다. 색이나 글꼴 같은 꾸밈은 그대로 두고 숫자만 바뀐다.</p>
+
+
+<h3>matplotlib 그래프를 넣는 것과 무엇이 다른가?</h3>
+<p>matplotlib 그래프는 그림 파일로 저장해 <code class="language-plaintext highlighter-rouge">add_picture()</code>로 넣는 것이라 파워포인트에서 고칠 수 없다. 받는 사람이 색이나 숫자를 손봐야 한다면 차트로 넣는 편이 낫다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://python-pptx.readthedocs.io/en/latest/user/charts.html">https://python-pptx.readthedocs.io/en/latest/user/charts.html</a></li>
+<li><a href="https://python-pptx.readthedocs.io/en/latest/api/chart.html">https://python-pptx.readthedocs.io/en/latest/api/chart.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#python-pptx" class="page__taxonomy-item" rel="tag">python-pptx</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=python-pptx%EB%A1%9C+%ED%8C%8C%EC%9B%8C%ED%8F%AC%EC%9D%B8%ED%8A%B8%EC%97%90+%EC%B0%A8%ED%8A%B8+%EB%84%A3%EA%B8%B0+-+%EB%A7%89%EB%8C%80%2C+%EA%BA%BE%EC%9D%80%EC%84%A0%2C+%EC%9B%90+%EA%B7%B8%EB%9E%98%ED%94%84%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx-chart%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx-chart%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx-chart%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/jupyter-kernel-venv-uv/" class="pagination--pager" title="venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)
+">이전</a>
+    
+    
+      <a href="/ml/gguf-quantization/" class="pagination--pager" title="GGUF 뜻과 양자화 이름 읽는 법 - Q4_K_M, Q5_K_M, Q8_0, F16 차이와 내 PC에 맞는 파일 고르기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/python-pptx-chart/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/python-pptx-chart"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

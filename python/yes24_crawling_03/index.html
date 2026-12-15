@@ -1,0 +1,1142 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03 - 정우일 블로그</title>
+<meta name="description" content="  베스트셀러 데이터 크롤링하기">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03">
+<meta property="og:url" content="https://wooiljeong.github.io/python/yes24_crawling_03/">
+
+
+  <meta property="og:description" content="  베스트셀러 데이터 크롤링하기">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2019-09-26T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/yes24_crawling_03/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/yes24_crawling_03/"},
+    "headline": "크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03",
+    "description": "  베스트셀러 데이터 크롤링하기",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2019-09-26T00:00:00+09:00",
+    "dateModified": "2019-09-26T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2019-09-26T00:00:00+09:00">2019년 9월 26일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03">
+    <meta itemprop="description" content="  베스트셀러 데이터 크롤링하기">
+    <meta itemprop="datePublished" content="September 26, 2019">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#베스트셀러-데이터-크롤링하기">베스트셀러 데이터 크롤링하기</a>
+     -  <a href="#yes24-크롤링-관련-글-목록">yes24 크롤링 관련 글 목록</a>
+    <ul>
+      <li><a href="#파이썬-패키지-임포트하기">파이썬 패키지 임포트하기</a></li>
+      <li><a href="#yes24datareader-함수-만들기">yes24DataReader 함수 만들기</a></li>
+      <li><a href="#역사-베스트셀러의-19년도-데이터-수집하기">역사 베스트셀러의 19년도 데이터 수집하기</a></li>
+      <li><a href="#csv-파일-확인하기">CSV 파일 확인하기</a>
+        <ul>
+          <li><a href="#yes24-크롤링-관련-글-목록-1">yes24 크롤링 관련 글 목록</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h1 id="베스트셀러-데이터-크롤링하기">베스트셀러 데이터 크롤링하기</h1>
+</blockquote>
+
+<h3 id="yes24-크롤링-관련-글-목록">yes24 크롤링 관련 글 목록</h3>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/python/yes24_crawling_01/">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 01</a></li>
+  <li><a href="https://wooiljeong.github.io/python/yes24_crawling_02/">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 02</a></li>
+  <li><a href="https://wooiljeong.github.io/python/yes24_crawling_03/">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_library/">데이터 과학을 위한 파이썬 라이브러리 모음</a></li>
+</ul>
+
+<h2 id="파이썬-패키지-임포트하기">파이썬 패키지 임포트하기</h2>
+
+<p>크롤링에 필요한 파이썬 패키지들을 임포트합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">requests</span>
+<span class="kn">from</span> <span class="nn">bs4</span> <span class="kn">import</span> <span class="n">BeautifulSoup</span>
+</code></pre></div></div>
+
+<h2 id="yes24datareader-함수-만들기">yes24DataReader 함수 만들기</h2>
+
+<ul>
+  <li>yes24DataReader(‘001001047’, ‘2019’, ‘6’)</li>
+</ul>
+
+<p>도서 카테고리 코드와 날짜 정보를 입력하여 관련 데이터를 수집하는 함수를 정의하겠습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>카테고리</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>경제경영</td>
+      <td>001001025</td>
+    </tr>
+    <tr>
+      <td>사회정치</td>
+      <td>001001022</td>
+    </tr>
+    <tr>
+      <td>에세이</td>
+      <td>001001047</td>
+    </tr>
+    <tr>
+      <td>역사</td>
+      <td>001001010</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 데이터 수집 함수 정의
+</span><span class="k">def</span> <span class="nf">yes24DataReader</span><span class="p">(</span><span class="n">CategoryNumber</span><span class="p">,</span> <span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="p">):</span>
+
+    <span class="n">root_url</span> <span class="o">=</span> <span class="s">'http://www.yes24.com'</span>
+
+    <span class="n">url_1</span> <span class="o">=</span> <span class="s">'http://www.yes24.com/24/category/bestseller?CategoryNumber='</span>
+    <span class="n">url_2</span> <span class="o">=</span> <span class="s">'&amp;sumgb=09&amp;year='</span>
+    <span class="n">url_3</span> <span class="o">=</span> <span class="s">'&amp;month='</span>
+    <span class="n">url_4</span> <span class="o">=</span> <span class="s">'&amp;PageNumber='</span>
+    <span class="n">url_set</span> <span class="o">=</span> <span class="n">url_1</span> <span class="o">+</span> <span class="n">CategoryNumber</span> <span class="o">+</span> <span class="n">url_2</span> <span class="o">+</span> <span class="n">year</span> <span class="o">+</span> <span class="n">url_3</span> <span class="o">+</span> <span class="n">month</span> <span class="o">+</span> <span class="n">url_4</span>
+
+    <span class="n">book_list</span><span class="o">=</span><span class="p">[]</span>
+
+    <span class="c1"># 월 별 조회 시 최대 50쪽이지만, 간단한 설명을 위해 2쪽까지만 수집
+</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+
+        <span class="n">url</span> <span class="o">=</span> <span class="n">url_set</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+        <span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">,</span> <span class="s">'html5lib'</span><span class="p">)</span>
+        <span class="n">tag</span> <span class="o">=</span> <span class="s">'#category_layout &gt; tbody &gt; tr &gt; td.goodsTxtInfo &gt; p:nth-child(1) &gt; a:nth-child(1)'</span>
+        <span class="n">books</span> <span class="o">=</span> <span class="n">soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span>
+
+        <span class="c1"># 수집 중인 페이지 번호 출력
+</span>        <span class="k">print</span><span class="p">(</span><span class="s">'# Page'</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+
+        <span class="c1"># 개별 도서 정보 수집
+</span>        <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">:</span>
+
+            <span class="n">sub_url</span> <span class="o">=</span> <span class="n">root_url</span> <span class="o">+</span> <span class="n">book</span><span class="p">.</span><span class="n">attrs</span><span class="p">[</span><span class="s">'href'</span><span class="p">]</span>
+            <span class="n">sub_res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="n">sub_url</span><span class="p">)</span>
+            <span class="n">sub_soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">sub_res</span><span class="p">.</span><span class="n">text</span><span class="p">,</span> <span class="s">'html5lib'</span><span class="p">)</span>
+
+            <span class="n">tag_name</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoTop &gt; div &gt; h2'</span>
+            <span class="n">tag_author</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoTop &gt; span.gd_pubArea &gt; span.gd_auth &gt; a'</span>
+            <span class="n">tag_author2</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoTop &gt; span.gd_pubArea &gt; span.gd_auth'</span>
+            <span class="n">tag_publisher</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoTop &gt; span.gd_pubArea &gt; span.gd_pub &gt; a'</span>
+            <span class="n">tag_date</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoTop &gt; span.gd_pubArea &gt; span.gd_date'</span>
+            <span class="n">tag_sales</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoTop &gt; span.gd_ratingArea &gt; span.gd_sellNum'</span>
+
+            <span class="n">tag_listprice</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoBot &gt; div.gd_infoTbArea &gt; div:nth-child(3) &gt; table &gt; tbody &gt; tr:nth-child(1) &gt; td &gt; span &gt; em'</span>
+            <span class="n">tag_listprice2</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoBot &gt; div.gd_infoTbArea &gt; div:nth-child(4) &gt; table &gt; tbody &gt; tr:nth-child(1) &gt; td &gt; span &gt; em'</span>
+            <span class="n">tag_price</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoBot &gt; div.gd_infoTbArea &gt; div:nth-child(3) &gt; table &gt; tbody &gt; tr:nth-child(2) &gt; td &gt; span &gt; em'</span>
+            <span class="n">tag_price2</span> <span class="o">=</span> <span class="s">'#yDetailTopWrap &gt; div.topColRgt &gt; div.gd_infoBot &gt; div.gd_infoTbArea &gt; div:nth-child(4) &gt; table &gt; tbody &gt; tr:nth-child(2) &gt; td &gt; span &gt; em'</span>
+
+            <span class="n">tag_page</span> <span class="o">=</span> <span class="s">'#infoset_specific &gt; div.infoSetCont_wrap &gt; div &gt; table &gt; tbody &gt; tr:nth-child(2) &gt; td'</span>
+            <span class="n">tag_weight</span> <span class="o">=</span> <span class="s">'#infoset_specific &gt; div.infoSetCont_wrap &gt; div &gt; table &gt; tbody &gt; tr:nth-child(2) &gt; td'</span>
+            <span class="n">tag_hor</span> <span class="o">=</span> <span class="s">'#infoset_specific &gt; div.infoSetCont_wrap &gt; div &gt; table &gt; tbody &gt; tr:nth-child(2) &gt; td'</span>
+            <span class="n">tag_ver</span> <span class="o">=</span> <span class="s">'#infoset_specific &gt; div.infoSetCont_wrap &gt; div &gt; table &gt; tbody &gt; tr:nth-child(2) &gt; td'</span>
+            <span class="n">tag_width</span> <span class="o">=</span> <span class="s">'#infoset_specific &gt; div.infoSetCont_wrap &gt; div &gt; table &gt; tbody &gt; tr:nth-child(2) &gt; td'</span>
+            <span class="n">tag_isbn13</span> <span class="o">=</span> <span class="s">'#infoset_specific &gt; div.infoSetCont_wrap &gt; div &gt; table &gt; tbody &gt; tr:nth-child(3) &gt; td'</span>
+            <span class="n">tag_isbn10</span> <span class="o">=</span> <span class="s">'#infoset_specific &gt; div.infoSetCont_wrap &gt; div &gt; table &gt; tbody &gt; tr:nth-child(4) &gt; td'</span>
+
+
+            <span class="c1"># 기본적인 예외처리를 통한 데이터 수집
+</span>            <span class="n">name</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_name</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">author</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_author</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="n">author</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_author2</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">.</span><span class="n">strip</span><span class="p">(</span><span class="s">'</span><span class="se">\n</span><span class="s">'</span><span class="p">).</span><span class="n">strip</span><span class="p">().</span><span class="n">replace</span><span class="p">(</span><span class="s">' 저'</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+
+
+            <span class="n">publisher</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_publisher</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+            <span class="n">date</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_date</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">'년 '</span><span class="p">,</span><span class="s">'-'</span><span class="p">).</span><span class="n">replace</span><span class="p">(</span><span class="s">'월 '</span><span class="p">,</span><span class="s">'-'</span><span class="p">).</span><span class="n">replace</span><span class="p">(</span><span class="s">'일'</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">sales</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_sales</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+                <span class="k">if</span> <span class="s">'판매지수'</span> <span class="ow">in</span> <span class="n">sales</span><span class="p">:</span>
+                    <span class="n">sales</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_sales</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">.</span><span class="n">strip</span><span class="p">().</span><span class="n">strip</span><span class="p">(</span><span class="s">'|'</span><span class="p">).</span><span class="n">strip</span><span class="p">().</span><span class="n">lstrip</span><span class="p">(</span><span class="s">'판매지수 '</span><span class="p">).</span><span class="n">rstrip</span><span class="p">(</span><span class="s">' 판매지수란?'</span><span class="p">)</span>
+                <span class="k">else</span> <span class="p">:</span>
+                    <span class="n">sales</span> <span class="o">=</span><span class="s">''</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="n">sales</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">listprice</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_listprice</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">','</span><span class="p">,</span><span class="s">''</span><span class="p">).</span><span class="n">replace</span><span class="p">(</span><span class="s">'원'</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">listprice</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_listprice2</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">','</span><span class="p">,</span><span class="s">''</span><span class="p">).</span><span class="n">replace</span><span class="p">(</span><span class="s">'원'</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+                <span class="k">except</span><span class="p">:</span>
+                    <span class="n">listprice</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">price</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_price</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">','</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">price</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_price2</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">','</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+                <span class="k">except</span><span class="p">:</span>
+                    <span class="n">price</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="n">page</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_page</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+            <span class="k">if</span> <span class="s">'쪽'</span> <span class="ow">in</span> <span class="n">page</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s">'확인'</span> <span class="ow">in</span> <span class="n">page</span><span class="p">:</span>
+                    <span class="n">page</span> <span class="o">=</span> <span class="s">''</span>
+                <span class="k">else</span> <span class="p">:</span>
+                    <span class="n">page</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">replace</span><span class="p">(</span><span class="s">'쪽'</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+            <span class="k">else</span> <span class="p">:</span>
+                <span class="n">page</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="n">weight</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_weight</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+            <span class="k">if</span> <span class="s">'g'</span> <span class="ow">in</span> <span class="n">weight</span><span class="p">:</span>
+                <span class="n">weight</span> <span class="o">=</span> <span class="n">weight</span><span class="p">[:</span><span class="n">weight</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="s">'g'</span><span class="p">)].</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">else</span> <span class="p">:</span>
+                <span class="n">weight</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="n">hvw</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_hor</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+            <span class="k">if</span> <span class="s">'mm'</span> <span class="ow">in</span> <span class="n">hvw</span><span class="p">:</span>
+
+                <span class="k">if</span> <span class="n">hvw</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">count</span><span class="p">(</span><span class="s">'*'</span><span class="p">)</span><span class="o">==</span><span class="mi">2</span><span class="p">:</span>
+
+                    <span class="n">hor</span> <span class="o">=</span> <span class="n">hvw</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="s">'*'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">ver</span> <span class="o">=</span> <span class="n">hvw</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="s">'*'</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+                    <span class="n">width</span> <span class="o">=</span> <span class="n">hvw</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="s">'*'</span><span class="p">)[</span><span class="mi">2</span><span class="p">].</span><span class="n">replace</span><span class="p">(</span><span class="s">'mm'</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+
+                <span class="k">elif</span> <span class="n">hvw</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">count</span><span class="p">(</span><span class="s">'*'</span><span class="p">)</span><span class="o">==</span><span class="mi">1</span><span class="p">:</span>
+
+                    <span class="n">hor</span> <span class="o">=</span> <span class="n">hvw</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="s">'*'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">ver</span> <span class="o">=</span> <span class="n">hvw</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">'|'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">strip</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="s">'*'</span><span class="p">)[</span><span class="mi">1</span><span class="p">].</span><span class="n">replace</span><span class="p">(</span><span class="s">'mm'</span><span class="p">,</span><span class="s">''</span><span class="p">)</span>
+                    <span class="n">width</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="k">else</span> <span class="p">:</span>
+                <span class="n">hor</span> <span class="o">=</span> <span class="s">''</span>
+                <span class="n">ver</span> <span class="o">=</span> <span class="s">''</span>
+                <span class="n">width</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="k">try</span> <span class="p">:</span>
+                <span class="n">isbn13</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_isbn13</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+                <span class="k">if</span> <span class="s">'확인'</span> <span class="ow">in</span> <span class="n">isbn13</span><span class="p">:</span>
+                    <span class="n">isbn13</span> <span class="o">=</span> <span class="s">''</span>
+                <span class="k">else</span> <span class="p">:</span>
+                    <span class="n">isbn13</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_isbn13</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+            <span class="k">except</span> <span class="p">:</span>
+                <span class="n">isbn13</span> <span class="o">=</span> <span class="s">''</span>
+
+
+            <span class="k">try</span> <span class="p">:</span>
+                <span class="n">isbn10</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_isbn10</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+                <span class="k">if</span> <span class="s">'확인'</span> <span class="ow">in</span> <span class="n">isbn10</span><span class="p">:</span>
+                    <span class="n">isbn10</span> <span class="o">=</span> <span class="s">''</span>
+                <span class="k">else</span> <span class="p">:</span>
+                    <span class="n">isbn10</span> <span class="o">=</span> <span class="n">sub_soup</span><span class="p">.</span><span class="n">select</span><span class="p">(</span><span class="n">tag_isbn10</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">text</span>
+            <span class="k">except</span> <span class="p">:</span>
+                <span class="n">isbn10</span> <span class="o">=</span> <span class="s">''</span>
+
+            <span class="n">book_list</span><span class="p">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="n">author</span><span class="p">,</span> <span class="n">publisher</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span>
+                              <span class="n">sales</span><span class="p">,</span> <span class="n">listprice</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">page</span><span class="p">,</span>
+                              <span class="n">weight</span><span class="p">,</span> <span class="n">hor</span><span class="p">,</span> <span class="n">ver</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">isbn13</span><span class="p">,</span> <span class="n">isbn10</span><span class="p">])</span>
+
+            <span class="k">print</span><span class="p">(</span><span class="s">'=========&gt;'</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+
+    <span class="c1"># 데이터프레임 컬럼명 지정
+</span>    <span class="n">colList</span> <span class="o">=</span> <span class="p">[</span><span class="s">'name'</span><span class="p">,</span>  <span class="s">'author'</span><span class="p">,</span> <span class="s">'publisher'</span><span class="p">,</span> <span class="s">'date'</span><span class="p">,</span>
+               <span class="s">'sales'</span><span class="p">,</span> <span class="s">'listprice'</span><span class="p">,</span> <span class="s">'price'</span><span class="p">,</span> <span class="s">'page'</span><span class="p">,</span>
+               <span class="s">'weight'</span><span class="p">,</span> <span class="s">'hor'</span><span class="p">,</span> <span class="s">'ver'</span><span class="p">,</span> <span class="s">'width'</span><span class="p">,</span> <span class="s">'isbn13'</span><span class="p">,</span> <span class="s">'isbn10'</span><span class="p">]</span>
+
+    <span class="c1"># 데이터프레임으로 변환
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">(</span><span class="n">book_list</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">colList</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></div>
+
+<h2 id="역사-베스트셀러의-19년도-데이터-수집하기">역사 베스트셀러의 19년도 데이터 수집하기</h2>
+
+<p>역사 카테고리의 2019년도 9월 베스트셀러 데이터를 수집하여, 월 별 CSV 파일로 저장해보겠습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 역사 카테고리 번호 : 001001010
+</span><span class="n">CategoryNum</span><span class="o">=</span><span class="s">'001001010'</span>
+
+<span class="c1"># 2019년도
+</span><span class="k">for</span> <span class="n">year</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2019</span><span class="p">,</span> <span class="mi">2020</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">'='</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">'# Year'</span><span class="p">,</span> <span class="n">year</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">'='</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+
+    <span class="c1"># 9월
+</span>    <span class="k">for</span> <span class="n">month</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">'='</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">'# Month'</span><span class="p">,</span> <span class="n">month</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">'='</span><span class="o">*</span><span class="mi">50</span><span class="p">)</span>
+
+        <span class="c1"># 월 별 데이터 수집
+</span>        <span class="n">df</span> <span class="o">=</span> <span class="n">yes24DataReader</span><span class="p">(</span><span class="n">CategoryNum</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">year</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">month</span><span class="p">))</span>
+
+        <span class="c1"># 월 별로 수집된 데이터를 CSV 형식 파일로 저장
+</span>        <span class="n">df</span><span class="p">.</span><span class="n">to_csv</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">year</span><span class="p">)</span><span class="o">+</span><span class="s">'_'</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">month</span><span class="p">)</span><span class="o">+</span><span class="s">'_'</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">CategoryNum</span><span class="p">)</span><span class="o">+</span><span class="s">'.csv'</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">'CP949'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>==================================================
+# Year 2019
+==================================================
+==================================================
+# Month 9
+==================================================
+# Page 1
+=========&gt; 반일 종족주의
+=========&gt; 유럽 도시 기행 1
+=========&gt; 역사의 쓸모
+=========&gt; 설민석의 조선왕조실록
+=========&gt; 총, 균, 쇠
+=========&gt; 일본 제국 패망사
+=========&gt; 세계사를 바꾼 13가지 식물
+=========&gt; 역사의 역사
+=========&gt; 에로틱 조선
+=========&gt; 설민석의 무도 한국사 특강
+=========&gt; 학교에서 가르쳐주지 않는 일본사
+=========&gt; 세계사를 바꾼 12가지 신소재
+=========&gt; 나의 한국현대사
+=========&gt; 설민석의 첫출발 한국사 연표 (보급판)
+=========&gt; 국화와 칼
+=========&gt; 나의 로망, 로마
+=========&gt; 대한민국 이야기
+=========&gt; 본격 한중일 세계사 6
+=========&gt; 대한민국 역사
+=========&gt; 문명으로 읽는 종교 이야기
+# Page 2
+=========&gt; 나의 문화유산답사기 : 중국편 1 돈황과 하서주랑
+=========&gt; 사쿠라 진다
+=========&gt; 유발 하라리의 르네상스 전쟁 회고록
+=========&gt; 국화와 칼
+=========&gt; 지리의 힘
+=========&gt; 나의 문화유산답사기 : 중국편 2 막고굴과 실크로드의 관문
+=========&gt; 부의 지도를 바꾼 회계의 세계사
+=========&gt; 역사의 색
+=========&gt; 조선의 미식가들
+=========&gt; 요시다 쇼인 시대를 반역하다
+=========&gt; 세종은 과연 성군인가
+=========&gt; 오래된 미래
+=========&gt; 총, 균, 쇠
+=========&gt; 학교에서 가르쳐주지 않는 세계사
+=========&gt; 우린 너무 몰랐다
+=========&gt; 붕괴
+=========&gt; 나의 문화유산답사기 : 산사 순례
+=========&gt; 징비록
+=========&gt; 35년 1~5 세트
+=========&gt; 세계사를 바꾼 10가지 약
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>DataFrame 예시</p>
+</blockquote>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>name</th>
+      <th>author</th>
+      <th>publisher</th>
+      <th>date</th>
+      <th>sales</th>
+      <th>listprice</th>
+      <th>price</th>
+      <th>page</th>
+      <th>weight</th>
+      <th>hor</th>
+      <th>ver</th>
+      <th>width</th>
+      <th>isbn13</th>
+      <th>isbn10</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>반일 종족주의</td>
+      <td>이영훈</td>
+      <td>미래사</td>
+      <td>2019-07-10</td>
+      <td>277392</td>
+      <td>20000</td>
+      <td>18000</td>
+      <td>416</td>
+      <td>666</td>
+      <td>151</td>
+      <td>211</td>
+      <td>26</td>
+      <td>9788970873268</td>
+      <td>8970873260</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>유럽 도시 기행 1</td>
+      <td>유시민</td>
+      <td>생각의길</td>
+      <td>2019-07-09</td>
+      <td>327258</td>
+      <td>16500</td>
+      <td>14850</td>
+      <td>324</td>
+      <td>517</td>
+      <td>145</td>
+      <td>210</td>
+      <td>20</td>
+      <td>9788965135586</td>
+      <td>8965135583</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>역사의 쓸모</td>
+      <td>최태성</td>
+      <td>다산초당</td>
+      <td>2019-06-14</td>
+      <td>226404</td>
+      <td>15000</td>
+      <td>13500</td>
+      <td>296</td>
+      <td>482</td>
+      <td>147</td>
+      <td>218</td>
+      <td>20</td>
+      <td>9791130621968</td>
+      <td>1130621960</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>설민석의 조선왕조실록</td>
+      <td>설민석</td>
+      <td>세계사</td>
+      <td>2016-07-25</td>
+      <td>235818</td>
+      <td>22000</td>
+      <td>19800</td>
+      <td>504</td>
+      <td>991</td>
+      <td>165</td>
+      <td>235</td>
+      <td>30</td>
+      <td>9788933870693</td>
+      <td>8933870695</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>총, 균, 쇠</td>
+      <td>재레드 다이아몬드</td>
+      <td>문학사상</td>
+      <td>2005-12-19</td>
+      <td>101616</td>
+      <td>28000</td>
+      <td>25200</td>
+      <td>752</td>
+      <td>950</td>
+      <td>148</td>
+      <td>210</td>
+      <td>40</td>
+      <td>9788970127248</td>
+      <td>8970127240</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>일본 제국 패망사</td>
+      <td>존 톨랜드</td>
+      <td>글항아리</td>
+      <td>2019-08-12</td>
+      <td>10161</td>
+      <td>58000</td>
+      <td>52200</td>
+      <td>1,400</td>
+      <td>1,878</td>
+      <td>153</td>
+      <td>224</td>
+      <td>80</td>
+      <td>9788967356521</td>
+      <td>8967356528</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>세계사를 바꾼 13가지 식물</td>
+      <td>이나가키 히데히로</td>
+      <td>사람과나무사이</td>
+      <td>2019-08-08</td>
+      <td>30504</td>
+      <td>16500</td>
+      <td>14850</td>
+      <td>296</td>
+      <td>506</td>
+      <td>140</td>
+      <td>215</td>
+      <td>20</td>
+      <td>9791188635214</td>
+      <td>1188635212</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>역사의 역사</td>
+      <td>유시민</td>
+      <td>돌베개</td>
+      <td>2018-06-25</td>
+      <td>249831</td>
+      <td>16000</td>
+      <td>14400</td>
+      <td>340</td>
+      <td>580</td>
+      <td>148</td>
+      <td>225</td>
+      <td>20</td>
+      <td>9788971998557</td>
+      <td>8971998555</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>에로틱 조선</td>
+      <td>박영규</td>
+      <td>웅진지식하우스</td>
+      <td>2019-07-22</td>
+      <td>10173</td>
+      <td>18000</td>
+      <td>16200</td>
+      <td>322</td>
+      <td>554</td>
+      <td>145</td>
+      <td>215</td>
+      <td>30</td>
+      <td>9788901233024</td>
+      <td>8901233029</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>설민석의 무도 한국사 특강</td>
+      <td>설민석</td>
+      <td>휴먼큐브</td>
+      <td>2017-11-15</td>
+      <td>64470</td>
+      <td>22000</td>
+      <td>19800</td>
+      <td>436</td>
+      <td>915</td>
+      <td>170</td>
+      <td>240</td>
+      <td>26</td>
+      <td>9791196025892</td>
+      <td>1196025894</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="csv-파일-확인하기">CSV 파일 확인하기</h2>
+
+<p><img src="/assets/img/post_img/2019-09-26-yes24_crawling_03/img_01.PNG" alt="PNG" /></p>
+
+<p>이상으로 파이썬을 이용한 YES24 데이터 수집 튜토리얼을 마치겠습니다.</p>
+
+<p><br /></p>
+
+<h3 id="yes24-크롤링-관련-글-목록-1">yes24 크롤링 관련 글 목록</h3>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/python/yes24_crawling_01/">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 01</a></li>
+  <li><a href="https://wooiljeong.github.io/python/yes24_crawling_02/">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 02</a></li>
+  <li><a href="https://wooiljeong.github.io/python/yes24_crawling_03/">크롤링(Crawling) - YES24 베스트셀러 데이터 수집 03</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_library/">데이터 과학을 위한 파이썬 라이브러리 모음</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#crawling" class="page__taxonomy-item" rel="tag">Crawling</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2019-09-26T00:00:00+09:00">2019년 9월 26일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%81%AC%EB%A1%A4%EB%A7%81%28Crawling%29+-+YES24+%EB%B2%A0%EC%8A%A4%ED%8A%B8%EC%85%80%EB%9F%AC+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%88%98%EC%A7%91+03%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fyes24_crawling_03%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fyes24_crawling_03%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fyes24_crawling_03%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/yes24_crawling_02/" class="pagination--pager" title="크롤링(Crawling) - YES24 베스트셀러 데이터 수집 02
+">이전</a>
+    
+    
+      <a href="/etc/coding_on_ipad_01/" class="pagination--pager" title="아이패드로 주피터 노트북 사용하기 01
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/yes24_crawling_03/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/yes24_crawling_03"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

@@ -1,0 +1,841 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>AWS EC2 Ubuntu에 주피터 서버 구축하기 - 정우일 블로그</title>
+<meta name="description" content="AWS EC2 우분투 프리티어 인스턴스에 주피터 서버를 구축하여, 언제 어디서나 접속가능한 데이터 분석 환경을 만들어보겠습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="AWS EC2 Ubuntu에 주피터 서버 구축하기">
+<meta property="og:url" content="https://wooiljeong.github.io/server/cloud_jupyter/">
+
+
+  <meta property="og:description" content="AWS EC2 우분투 프리티어 인스턴스에 주피터 서버를 구축하여, 언제 어디서나 접속가능한 데이터 분석 환경을 만들어보겠습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2019-12-20T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/server/cloud_jupyter/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/server/cloud_jupyter/"},
+    "headline": "AWS EC2 Ubuntu에 주피터 서버 구축하기",
+    "description": "AWS EC2 우분투 프리티어 인스턴스에 주피터 서버를 구축하여, 언제 어디서나 접속가능한 데이터 분석 환경을 만들어보겠습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2019-12-20T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "server", "item": "https://wooiljeong.github.io/server/"},
+      {"@type": "ListItem", "position": 3, "name": "AWS EC2 Ubuntu에 주피터 서버 구축하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/server/">server</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        AWS EC2 Ubuntu에 주피터 서버 구축하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2019-12-20T00:00:00+09:00">2019년 12월 20일</time> 작성<span class="page-head__updated">, <time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time> 수정</span>
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="AWS EC2 Ubuntu에 주피터 서버 구축하기">
+    <meta itemprop="description" content="AWS EC2 Ubuntu에 주피터 서버 구축하기">
+    <meta itemprop="datePublished" content="December 20, 2019">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#environment">Environment</a></li>
+  <li><a href="#aws-프리티어-인스턴스-생성">AWS 프리티어 인스턴스 생성</a></li>
+  <li><a href="#ssh-접속">SSH 접속</a></li>
+  <li><a href="#아나콘다-배포판-다운로드">아나콘다 배포판 다운로드</a></li>
+  <li><a href="#아나콘다-배포판-설치">아나콘다 배포판 설치</a></li>
+  <li><a href="#아나콘다-path-설정">아나콘다 path 설정</a></li>
+  <li><a href="#가상환경-생성">가상환경 생성</a></li>
+  <li><a href="#주피터-서버-구축">주피터 서버 구축</a></li>
+  <li><a href="#aws-ec2-포트-개방">AWS EC2 포트 개방</a></li>
+  <li><a href="#주피터-서버-실행">주피터 서버 실행</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p class="notice--warning"><strong>2026년 12월 알림</strong> 이 글은 예전 Jupyter Notebook(6 이하) 기준입니다. Notebook 7부터는 설정 이름이 <code class="language-plaintext highlighter-rouge">c.NotebookApp</code>에서 <code class="language-plaintext highlighter-rouge">c.ServerApp</code>으로, 설정 파일 만들기 명령이 <code class="language-plaintext highlighter-rouge">jupyter server --generate-config</code>로, 비밀번호 설정이 <code class="language-plaintext highlighter-rouge">jupyter server password</code>로 바뀌었습니다. 아래 내용은 흐름을 참고하는 용도로 봐 주세요.</p>
+
+<p><img src="/assets/img/post_img/2019-09-27-coding_on_ipad_01/img_logo.PNG" alt="PNG" class="align-center" height="300px" width="300px" /></p>
+
+<p>AWS EC2 우분투 프리티어 인스턴스에 주피터 서버를 구축하여, 언제 어디서나 접속가능한 데이터 분석 환경을 만들어보겠습니다.</p>
+
+<p><br /></p>
+
+<h2 id="environment">Environment</h2>
+
+<ul>
+  <li>OS : macOS Mojave 10.14.6 ver</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="aws-프리티어-인스턴스-생성">AWS 프리티어 인스턴스 생성</h2>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_01.png" alt="PNG" class="align-center" /></p>
+
+<p><a href="https://console.aws.amazon.com">AWS Console</a> 에 접속 및 로그인을 합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_02.png" alt="PNG" class="align-center" /></p>
+
+<p>인스턴스를 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_03.png" alt="PNG" class="align-center" /></p>
+
+<p>인스턴스 시작 버튼을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_04.png" alt="PNG" class="align-center" /></p>
+
+<p>프리티어 사용가능한 인스턴스 중 Ubuntu 18.04를 선택합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_05.png" alt="PNG" class="align-center" /></p>
+
+<p>검토 및 시작 버튼을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_06.png" alt="PNG" class="align-center" /></p>
+
+<p>시작하기 버튼을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_07.png" alt="PNG" class="align-center" /></p>
+
+<p>새 키 페어 생성을 선택하고, 키 페어 이름을 입력합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_08.png" alt="PNG" class="align-center" /></p>
+
+<p>키 페어 다운로드 버튼을 눌러줍니다. 우분투 인스턴스에 접속 시 필히 필요하므로 안전한 곳에 저장하여 유실되지 않도록 주의합니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_09.png" alt="PNG" class="align-center" /></p>
+
+<p>다운로드 받은 키 페어 파일입니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_10.png" alt="PNG" class="align-center" /></p>
+
+<p>인스턴스 시작 버튼을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_11.png" alt="PNG" class="align-center" /></p>
+
+<p>인스턴스 보기 버튼을 눌러줍니다.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_12.png" alt="PNG" class="align-center" /></p>
+
+<p>하단 부분에 인스턴스의 퍼블릭 IP가 나타납니다.</p>
+
+<p><br /></p>
+
+<h2 id="ssh-접속">SSH 접속</h2>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_13.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo chmod </span>600 jupyter.pem
+ssh <span class="nt">-i</span> jupyter.pem ubuntu@퍼블릭ip주소
+</code></pre></div></div>
+
+<p>터미널 실행 후 위 명령어를 입력하여 생성한 우분투 인스턴스에 접속합니다.</p>
+
+<p>최초 접속 시 종종 Permission 관련 에러가 발생하기도 합니다. 따라서 <code class="language-plaintext highlighter-rouge">sudo chmod 600 jupyter.pem</code>을 통해 키페어의 권한을 올려준 뒤 접속을 시도한 것입니다.</p>
+
+<p><br /></p>
+
+<h2 id="아나콘다-배포판-다운로드">아나콘다 배포판 다운로드</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wget https://repo.anaconda.com/archive/Anaconda3-2019.10-Linux-x86_64.sh
+</code></pre></div></div>
+
+<p>우분투 EC2에 접속한 상태에서 아나콘다 배포판을 설치합니다.<br />
+(<strong>2019.10 python 3.7 for linux</strong> 버전을 기준으로 합니다.)</p>
+
+<p><br /></p>
+
+<h2 id="아나콘다-배포판-설치">아나콘다 배포판 설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>bash Anaconda3-2019.10-Linux-x86_64.sh
+</code></pre></div></div>
+
+<p>license term 에 동의(yes) 후 설치를 완료합니다.</p>
+
+<p><br /></p>
+
+<h2 id="아나콘다-path-설정">아나콘다 path 설정</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nano ~/.bashrc
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_14.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>export PATH=/home/ubuntu/anaconda3/bin:$PATH
+</code></pre></div></div>
+<p>위 내용을 가장 하단부에 입력 후<br />
+<code class="language-plaintext highlighter-rouge">ctrl</code>+<code class="language-plaintext highlighter-rouge">x</code>입력 - <code class="language-plaintext highlighter-rouge">y</code>입력 - <code class="language-plaintext highlighter-rouge">Enter</code>입력 하여 빠져나옵니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">source</span> .bashrc
+conda info <span class="nt">--envs</span>
+</code></pre></div></div>
+<p>콘다 정보가 정상적으로 출력된다면 아나콘다 배포판 설치가 완료된 것입니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo chown</span> <span class="nt">-R</span> ubuntu:ubuntu anaconda3
+</code></pre></div></div>
+<p>ubuntu 유저에게 <code class="language-plaintext highlighter-rouge">anaconda3</code> 디렉토리에 대한 권한을 넘겨줍니다.</p>
+
+<p><br /></p>
+
+<h2 id="가상환경-생성">가상환경 생성</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conda create <span class="nt">-n</span> venv <span class="nv">python</span><span class="o">=</span>3.7 anaconda
+</code></pre></div></div>
+<p>가상환경 <code class="language-plaintext highlighter-rouge">venv</code>를 생성합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>conda activate venv
+</code></pre></div></div>
+<p>가상환경 <code class="language-plaintext highlighter-rouge">venv</code>를 활성화합니다.</p>
+
+<p><br /></p>
+
+<h2 id="주피터-서버-구축">주피터 서버 구축</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jupyter notebook <span class="nt">--generate-config</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">.jupyter</code>디렉토리와 <code class="language-plaintext highlighter-rouge">.jupyter/jupyter_notebook_config.py</code>설쩡 파일이 생성됩니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> .jupyter
+ipython
+</code></pre></div></div>
+<p>디렉토리 이동 후 <code class="language-plaintext highlighter-rouge">ipython</code>을 실행합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>from notebook.auth import passwd
+passwd<span class="o">()</span>
+</code></pre></div></div>
+
+<p>패스워드를 입력하고, 결과로 나온 암호를 복사해둡니다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'sha1:390d90....'
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">exit</span><span class="o">()</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ipython</code>을 빠져나옵니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nano jupyter_notebook_config.py
+</code></pre></div></div>
+<p>아래와 같이 설정할 파라미터를 찾고 주석(#)을 제거한 뒤 설정값을 입력합니다. 설정을 마친 후 nano를 빠져나옵니다. 단, ip는 퍼블릭이 아닌 프라이빗 ip를 입력합니다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>c.NotebookApp.password = '복사한 sha1 암호'
+c.NotebookApp.ip = 'EC2 Private IP Address'
+c.NotebookApp.port = '8888'
+c.NotebookApp.notebook_dir = '/home/ubuntu/project'
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="aws-ec2-포트-개방">AWS EC2 포트 개방</h2>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_15.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_16.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_17.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_18.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_19.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="주피터-서버-실행">주피터 서버 실행</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~
+<span class="nb">mkdir </span>project
+jupyter notebook
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2019-12-20-cloud_jupyter/img_20.png" alt="PNG" class="align-center" /></p>
+
+<p>주피터 서버 구축이 완료되었습니다.</p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#jupyter" class="page__taxonomy-item" rel="tag">Jupyter</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#server" class="page__taxonomy-item" rel="tag">server</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=AWS+EC2+Ubuntu%EC%97%90+%EC%A3%BC%ED%94%BC%ED%84%B0+%EC%84%9C%EB%B2%84+%EA%B5%AC%EC%B6%95%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fserver%2Fcloud_jupyter%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fserver%2Fcloud_jupyter%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fserver%2Fcloud_jupyter%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/hadoop_01/" class="pagination--pager" title="Hadoop 01 - 가상머신에 호튼웍스 샌드박스 설치
+">이전</a>
+    
+    
+      <a href="/python/pdpipe_01/" class="pagination--pager" title="pdpipe - Pandas DataFrame 전처리 자동화 01
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/server/gce-vscode/">VS Code로 GCP Compute Engine 원격 접속하기</a><time datetime="2022-05-01T00:00:00+09:00">2022.05</time></li>
+        
+          <li><a href="/server/csv-to-mysql/">CSV파일을 MySQL에 적재하는 세 가지 방법 비교</a><time datetime="2021-09-05T00:00:00+09:00">2021.09</time></li>
+        
+          <li><a href="/server/docker-airflow/">도커(Docker)에서 Apache Airflow 실행하기</a><time datetime="2021-09-03T00:00:00+09:00">2021.09</time></li>
+        
+          <li><a href="/server/docker-jupyter/">Dockerfile로 주피터 서버 구축하기</a><time datetime="2020-11-11T00:00:00+09:00">2020.11</time></li>
+        
+          <li><a href="/server/docker-mysql/">도커(Docker)로 MySQL 서버 구축하기</a><time datetime="2020-11-10T00:00:00+09:00">2020.11</time></li>
+        
+          <li><a href="/server/docker-mongo/">도커(Docker)로 MongoDB 서버 구축하기</a><time datetime="2020-11-10T00:00:00+09:00">2020.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/server/cloud_jupyter/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/server/cloud_jupyter"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

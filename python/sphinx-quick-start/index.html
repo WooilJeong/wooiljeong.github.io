@@ -1,0 +1,858 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages) - 정우일 블로그</title>
+<meta name="description" content="Sphinx를 이용하면 Python으로 작성한 모듈, 클래스 그리고 함수 등의 소스코드에 대한 정적 페이지(HTML)을 자동으로 만들 수 있다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/sphinx-quick-start/">
+
+
+  <meta property="og:description" content="Sphinx를 이용하면 Python으로 작성한 모듈, 클래스 그리고 함수 등의 소스코드에 대한 정적 페이지(HTML)을 자동으로 만들 수 있다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-10-14T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/sphinx-quick-start/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/sphinx-quick-start/"},
+    "headline": "Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages)",
+    "description": "Sphinx를 이용하면 Python으로 작성한 모듈, 클래스 그리고 함수 등의 소스코드에 대한 정적 페이지(HTML)을 자동으로 만들 수 있다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-10-14T00:00:00+09:00",
+    "dateModified": "2022-10-14T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-10-14T00:00:00+09:00">2022년 10월 14일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python Sphinx로 개발 문서 페이지 만들기 (feat.GitHub Pages)">
+    <meta itemprop="description" content="Sphinx를 이용하면 Python으로 작성한 모듈, 클래스 그리고 함수 등의 소스코드에 대한 정적 페이지(HTML)을 자동으로 만들 수 있다.">
+    <meta itemprop="datePublished" content="October 14, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#sphinx와-github-pages를-이용한-개발-문서-배포">Sphinx와 GitHub Pages를 이용한 개발 문서 배포</a></li>
+  <li><a href="#주요-내용">주요 내용</a></li>
+  <li><a href="#sphinx-설치하기">Sphinx 설치하기</a></li>
+  <li><a href="#python-소스코드-관련-문서-만들기">Python 소스코드 관련 문서 만들기</a>
+    <ul>
+      <li><a href="#docs-만들기">docs/ 만들기</a></li>
+      <li><a href="#srcmy_package-만들기">src/my_package 만들기</a></li>
+      <li><a href="#docssourceconfpy-수정하기">docs/source/conf.py 수정하기</a></li>
+      <li><a href="#rstre-structured-text-파일-만들기">rst(Re-Structured-Text) 파일 만들기</a></li>
+      <li><a href="#docssourceindexrst-파일-수정하기">docs/source/index.rst 파일 수정하기</a></li>
+      <li><a href="#문서-페이지-만들기">문서 페이지 만들기</a></li>
+      <li><a href="#docsbuildhtml-내-모든-파일을-복사해-docs-에-붙여넣기">docs/build/html 내 모든 파일을 복사해 docs/ 에 붙여넣기</a></li>
+      <li><a href="#선택-docsnojekyll-파일-만들기">(선택) docs/.nojekyll 파일 만들기</a></li>
+    </ul>
+  </li>
+  <li><a href="#github-pages로-문서-웹에-배포하기">GitHub Pages로 문서 웹에 배포하기</a>
+    <ul>
+      <li><a href="#github-저장소에-push하기">GitHub 저장소에 Push하기</a></li>
+      <li><a href="#github-page-만들기">GitHub Page 만들기</a></li>
+    </ul>
+  </li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>Sphinx를 이용하면 Python으로 작성한 모듈, 클래스 그리고 함수 등의 소스코드에 대한 정적 페이지(HTML)을 자동으로 만들 수 있다.</p>
+
+<p><br /></p>
+
+<h2 id="sphinx와-github-pages를-이용한-개발-문서-배포">Sphinx와 GitHub Pages를 이용한 개발 문서 배포</h2>
+
+<p>이렇게 만든 페이지를 GitHub Pages를 이용해 무료로 웹에 배포할 수도 있다. 구글링을 하면 Sphinx를 이용해 문서를 만들어 웹에 배포하는 방법에 대해 자세히 다루는 글들이 꽤 나온다. 그러나 Sphinx 최신 버전과 맞지 않는 부분이 있었고, 이미 GitHub Page를 이용해 Jekyll 블로그를 이용하고 있는 경우 문서 배포 시 테마가 적용되지 않는 경우도 있었다. 이러한 문제를 일부 수정했다. 그럼 Sphinx를 이용해서 미리 작성한 Python 소스코드에 대한 문서 페이지(HTML)를 만드는 방법을 살펴보자. 그다음 문서를 GitHub 저장소에 올린 뒤, 매우 간단한 설정으로 웹에 문서를 배포하는 방법도 알아보자. Sphinx에 대한 보다 자세한 내용은 Sphinx의 <a href="https://www.sphinx-doc.org/en/master/">공식문서</a>에서 확인할 수 있다.</p>
+
+<p><img src="/assets/img/post_img/2022-10-14-sphinx-quick-start/sphinx-logo.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="주요-내용">주요 내용</h2>
+
+<ul>
+  <li>Sphinx 설치하기</li>
+  <li>Python 소스코드 관련 문서 만들기</li>
+  <li>GitHub Pages로 문서 웹에 배포하기</li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="sphinx-설치하기">Sphinx 설치하기</h2>
+
+<p>Shell 명령으로 sphinx와 sphinx 테마 관련 라이브러리를 설치한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Sphinx 설치</span>
+pip <span class="nb">install </span>sphinx
+<span class="c"># Sphinx 테마 설치</span>
+pip <span class="nb">install </span>sphinx-rtd-theme
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="python-소스코드-관련-문서-만들기">Python 소스코드 관련 문서 만들기</h2>
+
+<h3 id="docs-만들기">docs/ 만들기</h3>
+
+<p>다음과 같은 shell 명령을 이용해 Python 프로젝트 루트 경로 하위에 docs 경로를 생성한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sphinx-quickstart docs
+</code></pre></div></div>
+
+<p>위 명령을 실행하면 아래와 같이 몇 가지 옵션을 선택하는 과정이 실행된다. 우선 아래와 같이 간단하게 옵션을 선택해주면 프로젝트 루트 아래에 docs 경로가 만들어진다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Sphinx 5.2.3 빠른 시작 유틸리티에 오신 것을 환영합니다.
+
+다음 설정에 대한 값을 입력하십시오 (대괄호로 묶여 있는 기본값이 존재하고
+이 값을 사용하려면 바로 Enter를 누릅니다).
+
+선택한 루트 경로: docs
+
+Sphinx 출력을 위한 빌드 디렉토리를 배치하는 두 가지 옵션이 있습니다.    
+루트 경로 내에서 "_build" 디렉토리를 사용하거나, 루트 경로 내에서       
+"source"와 "build" 디렉토리로 분리합니다.
+&gt; 원본과 빌드 디렉토리 분리 (y/n) [n]: y
+
+프로젝트 이름은 빌드 된 문서의 여러 위치에 표시됩니다.
+&gt; 프로젝트 이름: sphinx test
+&gt; 작성자 이름: wooil
+&gt; 프로젝트 릴리스 []: 
+
+문서를 영어 이외의 언어로 작성하려는 경우, 여기에서 해당 언어 코드로 언어를
+선택할 수 있습니다. 그러면 Sphinx가 생성한 텍스트를 해당 언어로 번역합니다.
+
+지원되는 코드 목록은
+https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-language
+를 참조하십시오.
+&gt; 프로젝트 언어 [en]: 
+
+D:\github\sphinx-test\docs\source\conf.py 파일을 만드는 중입니다.
+D:\github\sphinx-test\docs\source\index.rst 파일을 만드는 중입니다.
+D:\github\sphinx-test\docs\Makefile 파일을 만드는 중입니다.
+D:\github\sphinx-test\docs\make.bat 파일을 만드는 중입니다.
+
+완료됨: 초기 디렉토리 구조가 생성되었습니다.
+
+이제 마스터 파일 D:\github\sphinx-test\docs\source\index.rst을(를) 채우고 다른 원본 문서 파일을 만들어야 합니다. Makefile을 사용하여 다음과 같이 문서를 빌드하십시오:
+   make builder
+여기서 "builder"는 지원되는 빌더 중 하나(예: html, latex, linkcheck)입니다.
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="srcmy_package-만들기">src/my_package 만들기</h3>
+
+<p>프로젝트 루트 경로에 src라는 폴더를 하나 만들고, 그 아래에 Python 예제 모듈인 my_package를 만든다. 문서 생성과 웹 배포까지 정상적으로 테스트한 뒤에는 예제 모듈 대신 실제 문서화할 비즈니스 로직으로 대체하면 된다. 예제 모듈은 임의로 작성하면 되지만, <a href="https://github.com/WooilJeong/sphinx-test">예제 GitHub Repo</a> 에 접속해 code - Download ZIP 으로 파일을 다운받아 사용해도 된다.</p>
+
+<p><br /></p>
+
+<h3 id="docssourceconfpy-수정하기">docs/source/conf.py 수정하기</h3>
+
+<p>conf.py 파일을 열면 아래 <code class="language-plaintext highlighter-rouge"># before</code> 와 같이 extensions는 빈 리스트, html_theme은 alabaster로 작성되어 있는 것을 확인할 수 있다. 이 값을 <code class="language-plaintext highlighter-rouge"># after</code> 에 적혀 있는 값으로 대체한다. Sphinx의 확장 기능과 문서 페이지의 테마를 설정해주는 부분이다. 확장 기능을 사용하지 않았을 때에는 빌드 오류가 발생할 수도 있다. 참고로 <code class="language-plaintext highlighter-rouge">sphinx.ext.napoleon</code> 도 extensions에 추가하면 NumPy 및 Google Style Docstring을 지원해준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Before
+</span><span class="n">extensions</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">html_theme</span> <span class="o">=</span> <span class="s">'alabaster'</span>
+
+<span class="c1"># After
+</span><span class="n">extensions</span> <span class="o">=</span> <span class="p">[</span><span class="s">'sphinx.ext.autodoc'</span><span class="p">]</span>
+<span class="n">html_theme</span> <span class="o">=</span> <span class="s">'sphinx_rtd_theme'</span>
+</code></pre></div></div>
+
+<p>conf.py 파일 가장 하단에 아래 내용을 추가해준다. Python 소스코드의 경로를 인식할 수 있도록 설정해준다고 이해하면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## 추가
+</span><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">sys</span>
+<span class="n">sys</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">abspath</span><span class="p">(</span><span class="s">'../../src/my_package'</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="rstre-structured-text-파일-만들기">rst(Re-Structured-Text) 파일 만들기</h3>
+
+<p>프로젝트 루트 경로에서 다음 shell 명령을 실행하면 docs/source/ 경로 하위에 rst 파일들이 만들어진다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sphinx-apidoc <span class="nt">-f</span> <span class="nt">-o</span> docs/source/ src/my_package
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docs/source/base.rst 파일을 만드는 중입니다.
+docs/source/utils.rst 파일을 만드는 중입니다.
+docs/source/modules.rst 파일을 만드는 중입니다.
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="docssourceindexrst-파일-수정하기">docs/source/index.rst 파일 수정하기</h3>
+
+<p>모든 Python 모듈을 포함하기 위해서 index.rst에 modules를 아래와 같이 추가한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.. sphinx <span class="nb">test </span>documentation master file, created by
+   sphinx-quickstart on Thu Oct 13 16:38:27 2022.
+   You can adapt this file completely to your liking, but it should at least
+   contain the root <span class="sb">`</span>toctree<span class="sb">`</span> directive.
+
+Welcome to sphinx <span class="nb">test</span><span class="s1">'s documentation!
+=======================================
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Contents:
+
+   modules
+
+Indices and tables
+==================
+
+* :ref:`genindex`
+* :ref:`modindex`
+* :ref:`search`
+</span></code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="문서-페이지-만들기">문서 페이지 만들기</h3>
+
+<p>이제 docs 경로에서 shell 명령을 이용해 HTML 형식으로 구성된 문서 페이지들을 만든다. 참고로 Windows 환경에서 VSCode로 위 과정을 문제 없이 진행했었는데, make html 명령만 동작하지 않았다. 이 경우 CMD(명령 프롬프트)를 열어 실행하니 정상적으로 문서 페이지를 만들 수 있었다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd </span>docs
+make html
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Running Sphinx v5.2.3
+loading translations <span class="o">[</span>ko]... <span class="k">done
+</span>loading pickled environment... <span class="k">done
+</span>building <span class="o">[</span>mo]: targets <span class="k">for </span>0 po files that are out of <span class="nb">date
+</span>building <span class="o">[</span>html]: targets <span class="k">for </span>4 <span class="nb">source </span>files that are out of <span class="nb">date
+</span>updating environment: <span class="o">[</span>extensions changed <span class="o">(</span><span class="s1">'sphinx.ext.autodoc'</span><span class="o">)]</span> 4 added, 0 changed, 0 removed
+reading sources... <span class="o">[</span>100%] utils
+looking <span class="k">for </span>now-outdated files... none found
+pickling environment... <span class="k">done
+</span>checking consistency... <span class="k">done
+</span>preparing documents... <span class="k">done
+</span>writing output... <span class="o">[</span>100%] utils
+generating indices... genindex py-modindex <span class="k">done
+</span>writing additional pages... search <span class="k">done
+</span>copying static files... <span class="k">done
+</span>copying extra files... <span class="k">done
+</span>dumping search index <span class="k">in </span>English <span class="o">(</span>code: en<span class="o">)</span>... <span class="k">done
+</span>dumping object inventory... <span class="k">done
+</span>build succeeded.
+
+The HTML pages are <span class="k">in </span>build<span class="se">\h</span>tml.
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="docsbuildhtml-내-모든-파일을-복사해-docs-에-붙여넣기">docs/build/html 내 모든 파일을 복사해 docs/ 에 붙여넣기</h3>
+
+<p>이제 docs/build/html 경로에 존재하는 모든 파일을 모두 복사해 docs/ 경로 하위에 붙여넣어 준다. 뒤에서 GitHub Pages를 이용해 웹에 문서를 배포할 때 이와 같은 구성으로 되어 있어야 인식이 잘 된다. 즉, docs/ 경로 하위에 index.html 파일이 있어야 하는 것 같다.</p>
+
+<p><br /></p>
+
+<h3 id="선택-docsnojekyll-파일-만들기">(선택) docs/.nojekyll 파일 만들기</h3>
+
+<p>GitHub 계정으로 이미 Jekyll 블로그를 사용하고 있는 경우가 아니라면 이 과정은 패스하면 된다. 만약, 이미 Jekyll을 이용해 블로그를 운영중이라면 docs/ 경로 하위에 .nojekyll 이라는 아무 내용도 없는 빈 파일을 만들어주면 웹 배포 후 테마가 적용되지 않는 문제를 해결할 수 있다.</p>
+
+<p><br /></p>
+
+<h2 id="github-pages로-문서-웹에-배포하기">GitHub Pages로 문서 웹에 배포하기</h2>
+
+<h3 id="github-저장소에-push하기">GitHub 저장소에 Push하기</h3>
+
+<p>GitHub 저장소를 하나 만들고, 프로젝트를 Push한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s1">'init'</span>
+git push
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="github-page-만들기">GitHub Page 만들기</h3>
+
+<p>GitHub 저장소에 접속한 후 아래와 같이 GitHub Pages 설정을 마치면 곧 웹에서 작성한 문서 페이지를 확인할 수 있다.</p>
+
+<ul>
+  <li>Settings → Pages → Branch 영역에서 브랜치와 /docs 경로를 설정 후 저장</li>
+  <li>일정 시간이 지나면 GitHub 페이지 접속이 가능해진다.</li>
+</ul>
+
+<p><img src="/assets/img/post_img/2022-10-14-sphinx-quick-start/1.png" alt="PNG" class="align-center" /></p>
+
+<p>문서 페이지에 접속하면 다음과 같이 잘 만들어진 것을 확인할 수 있다.</p>
+
+<p><img src="/assets/img/post_img/2022-10-14-sphinx-quick-start/2.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<p><a href="https://www.sphinx-doc.org/en/master/">https://www.sphinx-doc.org/en/master/</a></p>
+
+<p><a href="https://data-newbie.tistory.com/818">https://data-newbie.tistory.com/818</a></p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#sphinx" class="page__taxonomy-item" rel="tag">sphinx</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-10-14T00:00:00+09:00">2022년 10월 14일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python+Sphinx%EB%A1%9C+%EA%B0%9C%EB%B0%9C+%EB%AC%B8%EC%84%9C+%ED%8E%98%EC%9D%B4%EC%A7%80+%EB%A7%8C%EB%93%A4%EA%B8%B0+%28feat.GitHub+Pages%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fsphinx-quick-start%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fsphinx-quick-start%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fsphinx-quick-start%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/autoviz-quick-start/" class="pagination--pager" title="Python AutoViz - 데이터 자동으로 시각화하기
+">이전</a>
+    
+    
+      <a href="/ml/lazypredict-classification/" class="pagination--pager" title="Lazypredict를 이용해 ML모델 선택하기(Classification)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/sphinx-quick-start/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/sphinx-quick-start"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

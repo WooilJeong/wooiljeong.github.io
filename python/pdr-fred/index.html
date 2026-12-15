@@ -1,0 +1,959 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PublicDataReader - 주요 경제 지표 조회하기(feat.FRED) - 정우일 블로그</title>
+<meta name="description" content="파이썬 PublicDataReader 라이브러리를 이용하면 FRED에서 제공하는 경제 데이터를 쉽게 조회할 수 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PublicDataReader - 주요 경제 지표 조회하기(feat.FRED)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdr-fred/">
+
+
+  <meta property="og:description" content="파이썬 PublicDataReader 라이브러리를 이용하면 FRED에서 제공하는 경제 데이터를 쉽게 조회할 수 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2023-06-29T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdr-fred/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdr-fred/"},
+    "headline": "PublicDataReader - 주요 경제 지표 조회하기(feat.FRED)",
+    "description": "파이썬 PublicDataReader 라이브러리를 이용하면 FRED에서 제공하는 경제 데이터를 쉽게 조회할 수 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg",
+    "datePublished": "2023-06-29T00:00:00+09:00",
+    "dateModified": "2023-06-29T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PublicDataReader - 주요 경제 지표 조회하기(feat.FRED)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PublicDataReader - 주요 경제 지표 조회하기(feat.FRED)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">FRED 데이터 조회하기
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2023-06-29T00:00:00+09:00">2023년 6월 29일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PublicDataReader - 주요 경제 지표 조회하기(feat.FRED)">
+    <meta itemprop="description" content="FRED 데이터 조회하기">
+    <meta itemprop="datePublished" content="June 29, 2023">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#publicdatareader">PublicDataReader</a></li>
+  <li><a href="#fred-api-신청하기">FRED API 신청하기</a></li>
+  <li><a href="#시리즈-검색하기">시리즈 검색하기</a></li>
+  <li><a href="#미국-소비자-물가-지수-cpiconsumer-price-index">미국 소비자 물가 지수 CPI(Consumer Price Index)</a></li>
+  <li><a href="#미국-개인-소비-지출-pcepersonal-consumption-expenditures">미국 개인 소비 지출 PCE(Personal Consumption Expenditures)</a></li>
+  <li><a href="#미국-생산자-물가-지수-ppiproducer-price-index">미국 생산자 물가 지수 PPI(Producer Price Index)</a></li>
+  <li><a href="#미국-연준-기준금리">미국 연준 기준금리</a></li>
+  <li><a href="#케이스-쉴러-미국-주택-가격-지수-case-shiller-us-home-price-index">케이스-쉴러 미국 주택 가격 지수 Case-Shiller U.S. Home Price Index</a></li>
+  <li><a href="#미국-경제-성장률직전-분기-대비-gdp-성장률연율">미국 경제 성장률(직전 분기 대비 GDP 성장률(연율))</a></li>
+  <li><a href="#데이터-조회하기">데이터 조회하기</a></li>
+  <li><a href="#데이터-병합하기">데이터 병합하기</a></li>
+  <li><a href="#plotly로-데이터-시각화하기">plotly로 데이터 시각화하기</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><br /></p>
+
+<p><img src="https://github.com/WooilJeong/PublicDataReader/blob/main/assets/img/logo.png?raw=true" alt="PNG" /></p>
+
+<p>파이썬 <a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader</a> 라이브러리를 이용하면 <strong>FRED</strong>에서 제공하는 <strong>경제</strong> 데이터를 쉽게 조회할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="publicdatareader">PublicDataReader</h2>
+
+<p>PublicDataReader는 공공 데이터를 자동으로 조회할 수 있는 파이썬 라이브러리입니다. 이 라이브러리로 공공데이터포털과 국가통계포털(KOSIS)과 같이 오픈 API 서비스로 제공하는 공공 데이터를 쉽게 조회할 수 있습니다. 인증키가 필요한 공공 데이터는 인증키를 사용하여 조회할 수 있고, 인증키가 필요하지 않은 데이터는 별도의 인증 절차 없이 조회할 수 있습니다. PublicDataReader를 이용하면 일반적인 공공 데이터 조회 과정에서 필요한 API 명세 찾기, 요청 작성, 반환된 데이터 정리 과정을 자동으로 처리할 수 있고, 웹에 공개된 데이터를 조회할 때도 데이터 수집과 가공 과정을 자동화할 수 있습니다. 이를 통해 코드 작성이 간결해지고 공공 데이터 조회 작업이 편리해집니다.</p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="fred-api-신청하기">FRED API 신청하기</h2>
+
+<p><strong>FRED</strong>에서 제공하는 API 서비스를 이용하려면 인증키가 필요합니다. 인증키를 얻기 위해서는 <a href="https://fred.stlouisfed.org/docs/api/fred/">FRED API</a>에 회원가입 후 
+<a href="https://fredaccount.stlouisfed.org/apikey">FRED API Key</a>에서 간단한 신청서를 작성하면 됩니다.</p>
+
+<p><br /></p>
+
+<h2 id="시리즈-검색하기">시리즈 검색하기</h2>
+
+<p>FRED의 ‘시리즈’는 시간에 따른 특정 경제 지표의 변화를 나타내는 데이터 세트입니다. 이러한 시리즈는 일련의 연속적인 데이터 포인트를 포함하여 경제 지표의 시간 경과에 따른 변화를 표현합니다. 각 시리즈는 특정 경제 지표(예: 실업률, GDP, 인플레이션 등)를 대표하며, 이 데이터는 특정 기간(일, 월, 분기, 연도 등) 동안 수집됩니다. 이러한 시리즈는 경제적 패턴과 경향을 분석하고 이해하는 데 도움이 됩니다.</p>
+
+<p>이와 같은 시리즈를 검색하려면 <code class="language-plaintext highlighter-rouge">api.get_data()</code> 메서드의 인자인 <code class="language-plaintext highlighter-rouge">api_name</code>에 <code class="language-plaintext highlighter-rouge">series_search</code>를 입력하고, <code class="language-plaintext highlighter-rouge">search_text</code>에 검색할 시리즈의 키워드를 입력하면 됩니다. 검색 결과에서 원하는 시리즈의 ID 값을 확인할 수 있습니다. 이 시리즈의 ID 값은 시리즈 데이터를 조회할 때 사용합니다. 예를 들어, 인플레이션과 관련된 지표인 소비자 가격 지수(consumer price index)의 시리즈 ID 값을 확인하려면 다음과 같이 <code class="language-plaintext highlighter-rouge">search_text</code>에 <code class="language-plaintext highlighter-rouge">consumer price index</code>라고 입력하면 됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">search_text</span> <span class="o">=</span> <span class="s">"consumer price index"</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">api_name</span><span class="o">=</span><span class="s">"series_search"</span><span class="p">,</span> 
+    <span class="n">search_text</span><span class="o">=</span><span class="n">search_text</span>
+<span class="p">)</span>
+<span class="n">result</span><span class="p">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2023-06-29-pdr-fred/df0.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="미국-소비자-물가-지수-cpiconsumer-price-index">미국 소비자 물가 지수 CPI(Consumer Price Index)</h2>
+
+<ul>
+  <li>시리즈명: Consumer Price Index for All Urban Consumers: All Items in U.S. City Average</li>
+  <li>시리즈명(번역): 모든 도시 소비자를 위한 소비자 물가 지수: 미국 도시 평균의 모든 품목</li>
+  <li>단위: 지수 1982-1984=100, 계절에 따라 조정되지 않음.</li>
+  <li>빈도: 월간</li>
+  <li>FRED URL: https://fred.stlouisfed.org/series/CPIAUCNS</li>
+  <li>출처: <a href="https://www.bls.gov/">미국 노동 통계국(U.S. Bureau of Labor Statistics)</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">CPI</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="s">"""CPI(Consumer Price Index) 시리즈 데이터 조회 함수"""</span>
+    
+    <span class="c1"># 시리즈 ID 값
+</span>    <span class="n">series_id</span> <span class="o">=</span> <span class="s">"CPIAUCNS"</span>
+    
+    <span class="c1"># 시리즈 데이터 조회
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">api_name</span><span class="o">=</span><span class="s">"series_observations"</span><span class="p">,</span> 
+        <span class="n">series_id</span><span class="o">=</span><span class="n">series_id</span>
+    <span class="p">)</span>
+    
+    <span class="c1"># value 컬럼 숫자형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+    <span class="c1"># date 컬럼 날짜형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">])</span>
+    <span class="c1"># date 컬럼을 인덱스로 설정
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">"date"</span><span class="p">)</span>
+
+    <span class="c1"># 전년 동월 값 컬럼 생성
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">].</span><span class="n">shift</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">'CPI(YoY)'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">])</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    
+    <span class="c1"># 전년 동월 값 컬럼만 선택
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s">'CPI(YoY)'</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="미국-개인-소비-지출-pcepersonal-consumption-expenditures">미국 개인 소비 지출 PCE(Personal Consumption Expenditures)</h2>
+
+<ul>
+  <li>시리즈명: Personal Consumption Expenditures: Chain-type Price Index</li>
+  <li>시리즈명(번역): 개인 소비 지출: 체인형 물가지수</li>
+  <li>단위: 지수 2012=100, 계절에 따라 조정됨.</li>
+  <li>빈도: 월간</li>
+  <li>FRED URL: https://fred.stlouisfed.org/series/PCEPI</li>
+  <li>출처: <a href="https://www.bea.gov/">미국 경제 분석국 (U.S. Bureau of Economic Analysis)</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">PCE</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="s">"""PCE(Personal Consumption Expenditures) 시리즈 데이터 조회 함수"""</span>
+    
+    <span class="c1"># 시리즈 ID 값
+</span>    <span class="n">series_id</span> <span class="o">=</span> <span class="s">"PCEPI"</span>
+    
+    <span class="c1"># 시리즈 데이터 조회
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">api_name</span><span class="o">=</span><span class="s">"series_observations"</span><span class="p">,</span> 
+        <span class="n">series_id</span><span class="o">=</span><span class="n">series_id</span>
+    <span class="p">)</span>
+    
+    <span class="c1"># value 컬럼 숫자형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+    <span class="c1"># date 컬럼 날짜형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">])</span>
+    <span class="c1"># date 컬럼을 인덱스로 설정
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">"date"</span><span class="p">)</span>
+
+    <span class="c1"># 전년 동월 값 컬럼 생성
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">].</span><span class="n">shift</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">'PCE(YoY)'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">])</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    
+    <span class="c1"># 전년 동월 값 컬럼만 선택
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s">'PCE(YoY)'</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="미국-생산자-물가-지수-ppiproducer-price-index">미국 생산자 물가 지수 PPI(Producer Price Index)</h2>
+
+<ul>
+  <li>시리즈명: Producer Price Index by Commodity: Final Demand</li>
+  <li>시리즈명(번역): 상품별 생산자 물가 지수: 최종 수요</li>
+  <li>단위: 지수 2009년 11월=100, 계절에 따라 조정되지 않음.</li>
+  <li>빈도: 월간</li>
+  <li>FRED URL: https://fred.stlouisfed.org/series/PPIFID</li>
+  <li>출처: <a href="https://www.bls.gov/">미국 노동 통계국(Source: U.S. Bureau of Labor Statistics)</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">PPI</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="s">"""PPI(Producer Price Index) 시리즈 데이터 조회 함수"""</span>
+    
+    <span class="c1"># 시리즈 ID 값
+</span>    <span class="n">series_id</span> <span class="o">=</span> <span class="s">"PPIFID"</span>
+    
+    <span class="c1"># 시리즈 데이터 조회
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">api_name</span><span class="o">=</span><span class="s">"series_observations"</span><span class="p">,</span> 
+        <span class="n">series_id</span><span class="o">=</span><span class="n">series_id</span>
+    <span class="p">)</span>
+    
+    <span class="c1"># value 컬럼 숫자형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+    <span class="c1"># date 컬럼 날짜형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">])</span>
+    <span class="c1"># date 컬럼을 인덱스로 설정
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">"date"</span><span class="p">)</span>
+
+    <span class="c1"># 전년 동월 값 컬럼 생성
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">].</span><span class="n">shift</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">'PPI(YoY)'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">])</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    
+    <span class="c1"># 전년 동월 값 컬럼만 선택
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s">'PPI(YoY)'</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="미국-연준-기준금리">미국 연준 기준금리</h2>
+
+<ul>
+  <li>시리즈명: Federal Funds Target Range - Upper Limit</li>
+  <li>시리즈명(번역): 연방 기금 목표 범위 - 상한</li>
+  <li>단위: 백분율, 계절에 따라 조정되지 않음.</li>
+  <li>빈도: 매일, 7일.</li>
+  <li>FRED URL: https://fred.stlouisfed.org/series/DFEDTARU</li>
+  <li>출처: <a href="https://www.federalreserve.gov/">미국 연방준비제도 이사회(Board of Governors of the Federal Reserve System (US))</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">FED_RATE</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="s">"""목표 연준 기준금리 시리즈 데이터 조회 함수"""</span>
+    
+    <span class="c1"># 시리즈 ID 값
+</span>    <span class="n">series_id</span> <span class="o">=</span> <span class="s">"DFEDTARU"</span>
+    
+    <span class="c1"># 시리즈 데이터 조회
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">api_name</span><span class="o">=</span><span class="s">"series_observations"</span><span class="p">,</span> 
+        <span class="n">series_id</span><span class="o">=</span><span class="n">series_id</span>
+    <span class="p">)</span>
+    
+    <span class="c1"># value 컬럼 숫자형 변환 컬럼 생성
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'FED RATE'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+    <span class="c1"># date 컬럼 날짜형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">])</span>
+    
+    <span class="c1"># date 컬럼을 인덱스로 설정
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">'date'</span><span class="p">)</span>
+    <span class="c1"># 기준금리 컬럼만 선택
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s">'FED RATE'</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="케이스-쉴러-미국-주택-가격-지수-case-shiller-us-home-price-index">케이스-쉴러 미국 주택 가격 지수 Case-Shiller U.S. Home Price Index</h2>
+
+<ul>
+  <li>시리즈명:  S&amp;P/Case-Shiller U.S. National Home Price Index</li>
+  <li>시리즈명(번역): S&amp;P/케이스-실러 미국 전국 주택 가격 지수</li>
+  <li>단위: 지수 1월 2000=100, 계절에 따라 조정됨.</li>
+  <li>빈도: 월간</li>
+  <li>FRED URL: https://fred.stlouisfed.org/series/CSUSHPISA</li>
+  <li>출처: <a href="https://us.spindices.com/">S&amp;P 다우존스 인덱스 LLC(S&amp;P Dow Jones Indices LLC)</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">CS</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="s">"""케이스-쉴러 전국 주택 가격 지수(미국) 시리즈 데이터 조회 함수"""</span>
+    
+    <span class="c1"># 시리즈 ID 값
+</span>    <span class="n">series_id</span> <span class="o">=</span> <span class="s">"CSUSHPISA"</span>
+    
+    <span class="c1"># 시리즈 데이터 조회
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">api_name</span><span class="o">=</span><span class="s">"series_observations"</span><span class="p">,</span> 
+        <span class="n">series_id</span><span class="o">=</span><span class="n">series_id</span>
+    <span class="p">)</span>
+    
+    <span class="c1"># value 컬럼 숫자형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+    <span class="c1"># date 컬럼 날짜형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">])</span>
+    <span class="c1"># date 컬럼을 인덱스로 설정
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">"date"</span><span class="p">)</span>
+
+    <span class="c1"># 전년 동월 값 컬럼 생성
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">].</span><span class="n">shift</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">'CS(YoY)'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">])</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s">'value_last_year'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    
+    <span class="c1"># 전년 동월 값 컬럼만 선택
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s">'CS(YoY)'</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="미국-경제-성장률직전-분기-대비-gdp-성장률연율">미국 경제 성장률(직전 분기 대비 GDP 성장률(연율))</h2>
+
+<ul>
+  <li>시리즈명: Real Gross Domestic Product</li>
+  <li>시리즈명(번역): 실질 국내 총생산</li>
+  <li>단위: 이전 기간 대비 변화율, 계절 조정 연간 비율</li>
+  <li>빈도: 분기별</li>
+  <li>FRED URL: https://fred.stlouisfed.org/series/A191RL1Q225SBEA</li>
+  <li>출처: <a href="https://www.bea.gov/">미국 경제 분석국(Source: U.S. Bureau of Economic Analysis)</a></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">GDP</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="s">"""미국 GDP 성장률(전분기 대비 연율) 시리즈 데이터 조회 함수"""</span>
+    
+    <span class="c1"># 시리즈 ID 값
+</span>    <span class="n">series_id</span> <span class="o">=</span> <span class="s">"A191RL1Q225SBEA"</span>
+    
+    <span class="c1"># 시리즈 데이터 조회
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">api_name</span><span class="o">=</span><span class="s">"series_observations"</span><span class="p">,</span> 
+        <span class="n">series_id</span><span class="o">=</span><span class="n">series_id</span>
+    <span class="p">)</span>
+    
+    <span class="c1"># value 컬럼 숫자형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'GDP RATE'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'value'</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+    <span class="c1"># date 컬럼 날짜형 변환
+</span>    <span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">'date'</span><span class="p">])</span>
+    <span class="c1"># date 컬럼을 인덱스로 설정
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">"date"</span><span class="p">)</span>
+    <span class="c1"># GDP 성장률 컬럼만 선택
+</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s">'GDP RATE'</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">df</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="데이터-조회하기">데이터 조회하기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cpi</span> <span class="o">=</span> <span class="n">CPI</span><span class="p">()</span>
+<span class="n">pce</span> <span class="o">=</span> <span class="n">PCE</span><span class="p">()</span>
+<span class="n">ppi</span> <span class="o">=</span> <span class="n">PPI</span><span class="p">()</span>
+<span class="n">fed_rate</span> <span class="o">=</span> <span class="n">FED_RATE</span><span class="p">()</span>
+<span class="n">cs</span> <span class="o">=</span> <span class="n">CS</span><span class="p">()</span>
+<span class="n">gdp</span> <span class="o">=</span> <span class="n">GDP</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="데이터-병합하기">데이터 병합하기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 데이터 병합
+</span><span class="n">dfs</span> <span class="o">=</span> <span class="p">[</span><span class="n">cpi</span><span class="p">,</span> <span class="n">pce</span><span class="p">,</span> <span class="n">ppi</span><span class="p">,</span> <span class="n">fed_rate</span><span class="p">,</span> <span class="n">cs</span><span class="p">,</span> <span class="n">gdp</span><span class="p">]</span>
+<span class="c1"># 날짜 기준을 일별로 변환 후 결측값은 이전 값으로 대체
+</span><span class="n">dfs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">.</span><span class="n">resample</span><span class="p">(</span><span class="s">"D"</span><span class="p">).</span><span class="n">asfreq</span><span class="p">().</span><span class="n">ffill</span><span class="p">(),</span> <span class="n">dfs</span><span class="p">))</span>
+<span class="c1"># 데이터 병합
+</span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">dfs</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">).</span><span class="n">ffill</span><span class="p">()</span>
+<span class="c1"># 기간 설정
+</span><span class="n">start_date</span> <span class="o">=</span> <span class="s">"2019-01-01"</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">start_date</span><span class="p">:]</span>
+
+<span class="n">target</span><span class="p">.</span><span class="n">tail</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2023-06-29-pdr-fred/df.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="plotly로-데이터-시각화하기">plotly로 데이터 시각화하기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly.express</span> <span class="k">as</span> <span class="n">px</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="p">.</span><span class="n">line</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">target</span><span class="p">.</span><span class="n">index</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">target</span><span class="p">.</span><span class="n">columns</span><span class="p">))</span>
+
+<span class="n">fig</span><span class="p">.</span><span class="n">update_layout</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="p">{</span>
+        <span class="s">'text'</span><span class="p">:</span> <span class="s">"글로벌 주요 경제 지표"</span><span class="p">,</span>
+        <span class="s">'y'</span><span class="p">:</span><span class="mf">0.95</span><span class="p">,</span>
+        <span class="s">'x'</span><span class="p">:</span><span class="mf">0.5</span><span class="p">,</span>
+        <span class="s">'xanchor'</span><span class="p">:</span> <span class="s">'center'</span><span class="p">,</span>
+        <span class="s">'yanchor'</span><span class="p">:</span> <span class="s">'top'</span><span class="p">},</span>
+    <span class="n">xaxis_title</span><span class="o">=</span><span class="s">"날짜"</span><span class="p">,</span>
+    <span class="n">yaxis_title</span><span class="o">=</span><span class="s">"값"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<iframe src="/assets/html/plotly/global_economic_index.html" style="width:100%; height:500px;"></iframe>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#publicdatareader" class="page__taxonomy-item" rel="tag">PublicDataReader</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2023-06-29T00:00:00+09:00">2023년 6월 29일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PublicDataReader+-+%EC%A3%BC%EC%9A%94+%EA%B2%BD%EC%A0%9C+%EC%A7%80%ED%91%9C+%EC%A1%B0%ED%9A%8C%ED%95%98%EA%B8%B0%28feat.FRED%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-fred%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-fred%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-fred%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/adsense-kakao-bank/" class="pagination--pager" title="애드센스 카카오뱅크 결제수단 등록방법 (SWIFT코드변경)
+">이전</a>
+    
+    
+      <a href="/python/pdr-fred-en/" class="pagination--pager" title="Python for FRED: Exploring Economic Data
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdr-fred/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdr-fred"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

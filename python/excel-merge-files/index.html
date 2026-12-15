@@ -1,0 +1,947 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas) - 정우일 블로그</title>
+<meta name="description" content="폴더 안의 엑셀 파일 여러 개를 파이썬 pandas로 한 시트에 합치는 방법을 정리했다. pathlib으로 파일 목록을 만들고 read_excel과 concat으로 합치며, 파일명 열 추가, 시트 여러 개 합치기, 열 이름이 다를 때 맞추기, 결과 저장까지 실행 결과와 함께 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/excel-merge-files/">
+
+
+  <meta property="og:description" content="폴더 안의 엑셀 파일 여러 개를 파이썬 pandas로 한 시트에 합치는 방법을 정리했다. pathlib으로 파일 목록을 만들고 read_excel과 concat으로 합치며, 파일명 열 추가, 시트 여러 개 합치기, 열 이름이 다를 때 맞추기, 결과 저장까지 실행 결과와 함께 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-11T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/excel-merge-files/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/excel-merge-files/"},
+    "headline": "파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)",
+    "description": "폴더 안의 엑셀 파일 여러 개를 파이썬 pandas로 한 시트에 합치는 방법을 정리했다. pathlib으로 파일 목록을 만들고 read_excel과 concat으로 합치며, 파일명 열 추가, 시트 여러 개 합치기, 열 이름이 다를 때 맞추기, 결과 저장까지 실행 결과와 함께 담았다.",
+    
+    "datePublished": "2026-11-11T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "폴더 안의 엑셀 파일을 파이썬으로 하나로 합치려면?", "acceptedAnswer": {"@type": "Answer", "text": "Path(폴더).glob(\"*.xlsx\")로 파일 목록을 만들고, 파일마다 pd.read_excel()로 읽어 리스트에 담은 뒤 pd.concat(리스트, ignore_index=True)로 합친다. 마지막에 to_excel()로 저장한다."}},
+      {"@type": "Question", "name": "합친 표에서 어느 파일에서 온 행인지 알고 싶다.", "acceptedAnswer": {"@type": "Answer", "text": "읽은 직후 df[\"파일명\"] = path.name처럼 열을 하나 추가한 뒤 합친다. 또는 df.assign(파일명=path.name)을 써도 된다."}},
+      {"@type": "Question", "name": "각 파일에 시트가 여러 개 있으면 어떻게 합치나?", "acceptedAnswer": {"@type": "Answer", "text": "pd.read_excel(파일, sheet_name=None)으로 읽으면 시트 이름을 키로 하는 딕셔너리가 나온다. 이것을 pd.concat()에 넘기면 시트 이름이 인덱스에 붙은 채로 합쳐진다."}},
+      {"@type": "Question", "name": "파일마다 열 이름이 조금씩 달라서 합치면 열이 늘어난다.", "acceptedAnswer": {"@type": "Answer", "text": "pd.concat()은 이름이 같은 열끼리만 맞춘다. 합치기 전에 df.rename(columns={\"매출액\": \"매출\"})처럼 이름을 통일한다. 공백 차이는 df.columns.str.strip()으로 없앤다."}},
+      {"@type": "Question", "name": "합칠 때 ~$로 시작하는 파일 때문에 오류가 난다.", "acceptedAnswer": {"@type": "Answer", "text": "엑셀이 파일을 열어 둔 동안 만드는 임시 파일이다. if path.name.startswith(\"~$\"): continue로 건너뛴다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)">
+    <meta itemprop="description" content="폴더 안의 엑셀 파일 여러 개를 파이썬으로 합치는 일은 세 줄이면 된다. 파일 목록을 만들고(Path.glob), 파일마다 읽은 뒤(pd.read_excel), 위아래로 붙인다(pd.concat). 이 글은 여기에 실무에서 꼭 필요한 처리, 곧 파일명 열 추가, 시트 여러 개 합치기, 열 이름이 다를 때 맞추기, 임시 파일 건너뛰기, 결과 저장을 더해 정리한다. 한 파일 안의 여러 시트를 다루는 방법은 pandas로 엑셀 여러 시트 읽고 쓰기에 따로 정리했다.">
+    <meta itemprop="datePublished" content="November 11, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">파이썬으로 엑셀 파일 여러 개 합치기 - 폴더 안 파일을 한 시트로 (pandas)
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#결론부터">결론부터</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-파일-만들기">예제 파일 만들기</a></li>
+  <li><a href="#폴더-안의-엑셀-파일-목록-만들기">폴더 안의 엑셀 파일 목록 만들기</a></li>
+  <li><a href="#여러-파일을-한-시트로-합치기-pdconcat">여러 파일을 한 시트로 합치기 (pd.concat)</a></li>
+  <li><a href="#파일명-열-추가하기">파일명 열 추가하기</a></li>
+  <li><a href="#열-이름이-다를-때-맞추기">열 이름이 다를 때 맞추기</a></li>
+  <li><a href="#각-파일의-시트-여러-개까지-합치기">각 파일의 시트 여러 개까지 합치기</a></li>
+  <li><a href="#결과를-엑셀로-저장하기">결과를 엑셀로 저장하기</a></li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a>
+    <ul>
+      <li><a href="#로-시작하는-파일-때문에-오류가-날-때">~$로 시작하는 파일 때문에 오류가 날 때</a></li>
+      <li><a href="#파일마다-머리글-위치가-다를-때">파일마다 머리글 위치가 다를 때</a></li>
+      <li><a href="#파일이-많아서-느릴-때">파일이 많아서 느릴 때</a></li>
+      <li><a href="#xls-파일이-섞여-있을-때">xls 파일이 섞여 있을 때</a></li>
+    </ul>
+  </li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>폴더 안의 엑셀 파일 여러 개를 파이썬으로 합치는 일은 세 줄이면 된다. 파일 목록을 만들고(<code class="language-plaintext highlighter-rouge">Path.glob</code>), 파일마다 읽은 뒤(<code class="language-plaintext highlighter-rouge">pd.read_excel</code>), 위아래로 붙인다(<code class="language-plaintext highlighter-rouge">pd.concat</code>). 이 글은 여기에 실무에서 꼭 필요한 처리, 곧 파일명 열 추가, 시트 여러 개 합치기, 열 이름이 다를 때 맞추기, 임시 파일 건너뛰기, 결과 저장을 더해 정리한다. 한 파일 안의 여러 시트를 다루는 방법은 <a href="/python/pandas-excel-sheets/">pandas로 엑셀 여러 시트 읽고 쓰기</a>에 따로 정리했다.</p>
+
+<p>이 글의 코드는 Python 3.12, pandas 3.1.2, openpyxl 3.1.5에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="결론부터">결론부터</h2>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s">"data"</span><span class="p">).</span><span class="n">glob</span><span class="p">(</span><span class="s">"*.xlsx"</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="n">path</span><span class="p">.</span><span class="n">name</span><span class="p">.</span><span class="n">startswith</span><span class="p">(</span><span class="s">"~$"</span><span class="p">):</span>
+        <span class="k">continue</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">"파일명"</span><span class="p">]</span> <span class="o">=</span> <span class="n">path</span><span class="p">.</span><span class="n">name</span>
+    <span class="n">frames</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+
+<span class="n">merged</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">merged</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s">"합친파일.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>아래에서 이 코드를 한 단계씩 실행해 본다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pandas openpyxl
+</code></pre></div></div>
+
+<p>pandas가 xlsx 파일을 읽고 쓸 때 openpyxl을 쓰므로 둘 다 설치한다. 설치 오류가 나면 <a href="/python/openpyxl-install-error/">openpyxl 설치 오류 해결</a>을 참고한다.</p>
+
+<h2 id="예제-파일-만들기">예제 파일 만들기</h2>
+
+<p>합칠 파일이 이미 있다면 건너뛰어도 된다. 여기서는 <code class="language-plaintext highlighter-rouge">data</code> 폴더에 지점별 월 매출 파일 세 개를 만든다. 실제 업무처럼 마지막 파일은 열 이름 하나(<code class="language-plaintext highlighter-rouge">매출액</code>)와 열 순서를 다르게 해 둔다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"data"</span><span class="p">)</span>
+<span class="n">data</span><span class="p">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"날짜"</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">([</span><span class="s">"2026-09-01"</span><span class="p">,</span> <span class="s">"2026-09-02"</span><span class="p">]),</span>
+    <span class="s">"지점"</span><span class="p">:</span> <span class="p">[</span><span class="s">"강남"</span><span class="p">,</span> <span class="s">"강남"</span><span class="p">],</span>
+    <span class="s">"매출"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1250000</span><span class="p">,</span> <span class="mi">980000</span><span class="p">],</span>
+<span class="p">}).</span><span class="n">to_excel</span><span class="p">(</span><span class="n">data</span> <span class="o">/</span> <span class="s">"2026-09_강남.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"날짜"</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">([</span><span class="s">"2026-09-01"</span><span class="p">,</span> <span class="s">"2026-09-02"</span><span class="p">,</span> <span class="s">"2026-09-03"</span><span class="p">]),</span>
+    <span class="s">"지점"</span><span class="p">:</span> <span class="p">[</span><span class="s">"홍대"</span><span class="p">,</span> <span class="s">"홍대"</span><span class="p">,</span> <span class="s">"홍대"</span><span class="p">],</span>
+    <span class="s">"매출"</span><span class="p">:</span> <span class="p">[</span><span class="mi">870000</span><span class="p">,</span> <span class="mi">910000</span><span class="p">,</span> <span class="mi">1020000</span><span class="p">],</span>
+<span class="p">}).</span><span class="n">to_excel</span><span class="p">(</span><span class="n">data</span> <span class="o">/</span> <span class="s">"2026-09_홍대.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"지점"</span><span class="p">:</span> <span class="p">[</span><span class="s">"잠실"</span><span class="p">,</span> <span class="s">"잠실"</span><span class="p">],</span>
+    <span class="s">"날짜"</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">([</span><span class="s">"2026-09-01"</span><span class="p">,</span> <span class="s">"2026-09-02"</span><span class="p">]),</span>
+    <span class="s">"매출액"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1430000</span><span class="p">,</span> <span class="mi">1205000</span><span class="p">],</span>
+<span class="p">}).</span><span class="n">to_excel</span><span class="p">(</span><span class="n">data</span> <span class="o">/</span> <span class="s">"2026-09_잠실.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">iterdir</span><span class="p">()):</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">name</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2026-09_강남.xlsx
+2026-09_잠실.xlsx
+2026-09_홍대.xlsx
+</code></pre></div></div>
+
+<h2 id="폴더-안의-엑셀-파일-목록-만들기">폴더 안의 엑셀 파일 목록 만들기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">Path("data").glob("*.xlsx")</code>는 <code class="language-plaintext highlighter-rouge">data</code> 폴더에서 이름이 <code class="language-plaintext highlighter-rouge">.xlsx</code>로 끝나는 파일을 모두 찾는다. 순서가 운영체제마다 다를 수 있으니 <code class="language-plaintext highlighter-rouge">sorted()</code>로 이름순으로 정렬해 둔다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s">"data"</span><span class="p">).</span><span class="n">glob</span><span class="p">(</span><span class="s">"*.xlsx"</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3
+data/2026-09_강남.xlsx
+data/2026-09_잠실.xlsx
+data/2026-09_홍대.xlsx
+</code></pre></div></div>
+
+<p>하위 폴더까지 모두 찾으려면 <code class="language-plaintext highlighter-rouge">glob</code> 대신 <code class="language-plaintext highlighter-rouge">rglob("*.xlsx")</code>을 쓴다. 이름에 특정 글자가 들어간 파일만 고르려면 <code class="language-plaintext highlighter-rouge">glob("2026-09_*.xlsx")</code>처럼 패턴을 바꾼다. <code class="language-plaintext highlighter-rouge">glob</code> 모듈의 <code class="language-plaintext highlighter-rouge">glob.glob("data/*.xlsx")</code>도 같은 일을 하며, 문자열 목록을 돌려준다는 점만 다르다.</p>
+
+<h2 id="여러-파일을-한-시트로-합치기-pdconcat">여러 파일을 한 시트로 합치기 (pd.concat)</h2>
+
+<p>파일마다 읽어 리스트에 담고 <code class="language-plaintext highlighter-rouge">pd.concat()</code>으로 위아래로 붙인다. <code class="language-plaintext highlighter-rouge">ignore_index=True</code>는 각 파일의 0, 1, 2 번호를 버리고 새로 번호를 매기라는 뜻이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">]</span>
+<span class="n">merged</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">merged</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>          날짜  지점         매출        매출액
+0 2026-09-01  강남  1250000.0        NaN
+1 2026-09-02  강남   980000.0        NaN
+2 2026-09-01  잠실        NaN  1430000.0
+3 2026-09-02  잠실        NaN  1205000.0
+4 2026-09-01  홍대   870000.0        NaN
+5 2026-09-02  홍대   910000.0        NaN
+6 2026-09-03  홍대  1020000.0        NaN
+</code></pre></div></div>
+
+<p>합쳐지긴 했지만 두 가지 문제가 보인다. 잠실 파일의 <code class="language-plaintext highlighter-rouge">매출액</code>이 별도 열로 생겨 <code class="language-plaintext highlighter-rouge">매출</code>과 <code class="language-plaintext highlighter-rouge">매출액</code>에 빈칸(<code class="language-plaintext highlighter-rouge">NaN</code>)이 섞였다. 빈칸이 생긴 열은 정수가 실수(<code class="language-plaintext highlighter-rouge">1250000.0</code>)로 바뀐다. 그리고 어느 파일에서 온 행인지 알 수 없다. 둘 다 아래에서 고친다. 열 순서가 달랐던 것은 문제가 되지 않는다. <code class="language-plaintext highlighter-rouge">concat</code>은 위치가 아니라 열 이름으로 맞추기 때문이다.</p>
+
+<h2 id="파일명-열-추가하기">파일명 열 추가하기</h2>
+
+<p>읽은 직후 파일 이름을 열로 넣어 두면 나중에 원본을 추적할 수 있다. 파일 이름에 지점이나 월이 들어 있다면 <code class="language-plaintext highlighter-rouge">path.stem</code>(확장자를 뺀 이름)을 잘라 열로 만들 수도 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">"파일명"</span><span class="p">]</span> <span class="o">=</span> <span class="n">f</span><span class="p">.</span><span class="n">name</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">"월"</span><span class="p">]</span> <span class="o">=</span> <span class="n">f</span><span class="p">.</span><span class="n">stem</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="s">"_"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">frames</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)[[</span><span class="s">"파일명"</span><span class="p">,</span> <span class="s">"월"</span><span class="p">,</span> <span class="s">"지점"</span><span class="p">,</span> <span class="s">"매출"</span><span class="p">,</span> <span class="s">"매출액"</span><span class="p">]]</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>               파일명        월  지점         매출        매출액
+0  2026-09_강남.xlsx  2026-09  강남  1250000.0        NaN
+1  2026-09_강남.xlsx  2026-09  강남   980000.0        NaN
+2  2026-09_잠실.xlsx  2026-09  잠실        NaN  1430000.0
+3  2026-09_잠실.xlsx  2026-09  잠실        NaN  1205000.0
+4  2026-09_홍대.xlsx  2026-09  홍대   870000.0        NaN
+5  2026-09_홍대.xlsx  2026-09  홍대   910000.0        NaN
+6  2026-09_홍대.xlsx  2026-09  홍대  1020000.0        NaN
+</code></pre></div></div>
+
+<h2 id="열-이름이-다를-때-맞추기">열 이름이 다를 때 맞추기</h2>
+
+<p>파일마다 같은 내용을 다른 이름으로 적은 경우가 흔하다. 합치기 전에 이름을 통일하는 바꿈표를 만들어 <code class="language-plaintext highlighter-rouge">rename()</code>에 넘긴다. 사람이 손으로 입력한 머리글에는 앞뒤 공백이 숨어 있는 경우도 있어 <code class="language-plaintext highlighter-rouge">str.strip()</code>도 함께 해 둔다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rename_map</span> <span class="o">=</span> <span class="p">{</span><span class="s">"매출액"</span><span class="p">:</span> <span class="s">"매출"</span><span class="p">,</span> <span class="s">"판매액"</span><span class="p">:</span> <span class="s">"매출"</span><span class="p">,</span> <span class="s">"일자"</span><span class="p">:</span> <span class="s">"날짜"</span><span class="p">}</span>
+
+<span class="k">def</span> <span class="nf">read_one</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">.</span><span class="nb">str</span><span class="p">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">rename_map</span><span class="p">)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">"파일명"</span><span class="p">]</span> <span class="o">=</span> <span class="n">path</span><span class="p">.</span><span class="n">name</span>
+    <span class="k">return</span> <span class="n">df</span>
+
+<span class="n">merged</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">([</span><span class="n">read_one</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">merged</span> <span class="o">=</span> <span class="n">merged</span><span class="p">[[</span><span class="s">"날짜"</span><span class="p">,</span> <span class="s">"지점"</span><span class="p">,</span> <span class="s">"매출"</span><span class="p">,</span> <span class="s">"파일명"</span><span class="p">]]</span>
+<span class="n">merged</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>          날짜  지점       매출              파일명
+0 2026-09-01  강남  1250000  2026-09_강남.xlsx
+1 2026-09-02  강남   980000  2026-09_강남.xlsx
+2 2026-09-01  잠실  1430000  2026-09_잠실.xlsx
+3 2026-09-02  잠실  1205000  2026-09_잠실.xlsx
+4 2026-09-01  홍대   870000  2026-09_홍대.xlsx
+5 2026-09-02  홍대   910000  2026-09_홍대.xlsx
+6 2026-09-03  홍대  1020000  2026-09_홍대.xlsx
+</code></pre></div></div>
+
+<p>이제 <code class="language-plaintext highlighter-rouge">매출</code> 열 하나로 정리됐다. 합친 뒤에는 행 수와 합계를 원본과 비교해 빠진 것이 없는지 확인하는 습관을 들이면 좋다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">merged</span><span class="p">),</span> <span class="n">merged</span><span class="p">[</span><span class="s">"매출"</span><span class="p">].</span><span class="nb">sum</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="n">merged</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"지점"</span><span class="p">)[</span><span class="s">"매출"</span><span class="p">].</span><span class="nb">sum</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>7 7665000
+지점
+강남    2230000
+잠실    2635000
+홍대    2800000
+Name: 매출, dtype: int64
+</code></pre></div></div>
+
+<h2 id="각-파일의-시트-여러-개까지-합치기">각 파일의 시트 여러 개까지 합치기</h2>
+
+<p>파일 하나에 시트가 여러 개(예: 월별 시트) 있다면 <code class="language-plaintext highlighter-rouge">sheet_name=None</code>으로 모든 시트를 한 번에 읽는다. 결과는 <code class="language-plaintext highlighter-rouge">{시트 이름: 데이터프레임}</code> 딕셔너리다. 연습용으로 시트가 두 개인 파일을 하나 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Path</span><span class="p">(</span><span class="s">"multi"</span><span class="p">).</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">pd</span><span class="p">.</span><span class="n">ExcelWriter</span><span class="p">(</span><span class="s">"multi/2026-q4_판교.xlsx"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"날짜"</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">([</span><span class="s">"2026-10-01"</span><span class="p">]),</span> <span class="s">"매출"</span><span class="p">:</span> <span class="p">[</span><span class="mi">640000</span><span class="p">]}).</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"10월"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+    <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"날짜"</span><span class="p">:</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">([</span><span class="s">"2026-11-01"</span><span class="p">,</span> <span class="s">"2026-11-02"</span><span class="p">]),</span> <span class="s">"매출"</span><span class="p">:</span> <span class="p">[</span><span class="mi">720000</span><span class="p">,</span> <span class="mi">580000</span><span class="p">]}).</span><span class="n">to_excel</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"11월"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">sheets</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"multi/2026-q4_판교.xlsx"</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="bp">None</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">sheets</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['10월', '11월']
+</code></pre></div></div>
+
+<p>딕셔너리를 그대로 <code class="language-plaintext highlighter-rouge">pd.concat()</code>에 넘기면 시트 이름이 인덱스 앞자리에 붙는다. <code class="language-plaintext highlighter-rouge">names=</code>로 그 인덱스에 이름을 주고 <code class="language-plaintext highlighter-rouge">reset_index()</code>로 열로 꺼내면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">one</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">sheets</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s">"시트"</span><span class="p">,</span> <span class="s">"행"</span><span class="p">]).</span><span class="n">reset_index</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s">"시트"</span><span class="p">).</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">one</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    시트         날짜      매출
+0  10월 2026-10-01  640000
+1  11월 2026-11-01  720000
+2  11월 2026-11-02  580000
+</code></pre></div></div>
+
+<p>여러 파일, 여러 시트를 모두 합치려면 두 반복을 겹치면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s">"multi"</span><span class="p">).</span><span class="n">glob</span><span class="p">(</span><span class="s">"*.xlsx"</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">sheet</span><span class="p">,</span> <span class="n">df</span> <span class="ow">in</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="bp">None</span><span class="p">).</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">frames</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="n">파일명</span><span class="o">=</span><span class="n">f</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="n">시트</span><span class="o">=</span><span class="n">sheet</span><span class="p">))</span>
+
+<span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>          날짜      매출              파일명   시트
+0 2026-10-01  640000  2026-q4_판교.xlsx  10월
+1 2026-11-01  720000  2026-q4_판교.xlsx  11월
+2 2026-11-02  580000  2026-q4_판교.xlsx  11월
+</code></pre></div></div>
+
+<h2 id="결과를-엑셀로-저장하기">결과를 엑셀로 저장하기</h2>
+
+<p>합친 표를 저장할 때는 <code class="language-plaintext highlighter-rouge">index=False</code>로 0, 1, 2 번호 열을 빼는 것이 보통이다. 원본 파일들과 같은 폴더에 저장하면 다음에 다시 합칠 때 결과 파일까지 섞여 들어가므로 다른 곳에 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">merged</span><span class="p">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s">"합친파일.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">sheet_name</span><span class="o">=</span><span class="s">"전체"</span><span class="p">)</span>
+
+<span class="n">check</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_excel</span><span class="p">(</span><span class="s">"합친파일.xlsx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">check</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">check</span><span class="p">.</span><span class="n">dtypes</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(7, 4)
+날짜     datetime64[us]
+지점                str
+매출              int64
+파일명               str
+dtype: object
+</code></pre></div></div>
+
+<p>날짜 열도 날짜 형식(<code class="language-plaintext highlighter-rouge">datetime64</code>)으로 다시 읽힌다. 열 너비나 머리글 색을 넣고 싶다면 저장한 파일을 openpyxl로 열어 <a href="/python/openpyxl-style/">openpyxl 셀 서식 지정하기</a>의 방법을 쓴다.</p>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<h3 id="로-시작하는-파일-때문에-오류가-날-때">~$로 시작하는 파일 때문에 오류가 날 때</h3>
+
+<p>엑셀로 파일을 열어 둔 상태에서는 같은 폴더에 <code class="language-plaintext highlighter-rouge">~$2026-09_강남.xlsx</code> 같은 숨은 임시 파일이 생긴다. 이 파일은 엑셀 파일이 아니라서 읽으면 오류가 난다. 반복문 맨 앞에서 건너뛴다.</p>
+
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s">"data"</span><span class="p">).</span><span class="n">glob</span><span class="p">(</span><span class="s">"*.xlsx"</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="n">f</span><span class="p">.</span><span class="n">name</span><span class="p">.</span><span class="n">startswith</span><span class="p">(</span><span class="s">"~$"</span><span class="p">):</span>
+        <span class="k">continue</span>
+    <span class="p">...</span>
+</code></pre></div></div>
+
+<h3 id="파일마다-머리글-위치가-다를-때">파일마다 머리글 위치가 다를 때</h3>
+
+<p>어떤 파일은 1행에, 어떤 파일은 3행에 머리글이 있다면 <code class="language-plaintext highlighter-rouge">pd.read_excel(f, header=2)</code>처럼 파일별로 머리글 행을 지정해야 한다. 제목 줄 건너뛰기, 필요한 열만 읽기 같은 옵션은 <a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리</a>에 모았다.</p>
+
+<h3 id="파일이-많아서-느릴-때">파일이 많아서 느릴 때</h3>
+
+<p><code class="language-plaintext highlighter-rouge">read_excel</code>은 CSV보다 훨씬 느리다. 파일이 수백 개이거나 하나가 수만 행이라면 <code class="language-plaintext highlighter-rouge">engine="calamine"</code>을 쓰면 빨라진다. 측정 결과는 <a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기</a>에 있다.</p>
+
+<h3 id="xls-파일이-섞여-있을-때">xls 파일이 섞여 있을 때</h3>
+
+<p>옛 형식인 <code class="language-plaintext highlighter-rouge">.xls</code>는 openpyxl로 읽을 수 없다. <code class="language-plaintext highlighter-rouge">pip install xlrd</code>를 하고 <code class="language-plaintext highlighter-rouge">glob("*.xls*")</code>로 두 형식을 함께 찾으면 pandas가 확장자를 보고 알맞은 엔진을 고른다.</p>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>폴더 안 파일 목록</td>
+      <td><code class="language-plaintext highlighter-rouge">sorted(Path("data").glob("*.xlsx"))</code></td>
+    </tr>
+    <tr>
+      <td>하위 폴더까지</td>
+      <td><code class="language-plaintext highlighter-rouge">Path("data").rglob("*.xlsx")</code></td>
+    </tr>
+    <tr>
+      <td>여러 표를 위아래로 붙이기</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.concat(frames, ignore_index=True)</code></td>
+    </tr>
+    <tr>
+      <td>파일명 열 추가</td>
+      <td><code class="language-plaintext highlighter-rouge">df["파일명"] = path.name</code></td>
+    </tr>
+    <tr>
+      <td>열 이름 통일</td>
+      <td><code class="language-plaintext highlighter-rouge">df.rename(columns={"매출액": "매출"})</code></td>
+    </tr>
+    <tr>
+      <td>모든 시트 읽기</td>
+      <td><code class="language-plaintext highlighter-rouge">pd.read_excel(path, sheet_name=None)</code></td>
+    </tr>
+    <tr>
+      <td>결과 저장</td>
+      <td><code class="language-plaintext highlighter-rouge">merged.to_excel("합친파일.xlsx", index=False)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>반대로 하나의 표를 지점별 시트로 나눠 저장하는 방법은 <a href="/python/pandas-excel-sheets/">pandas로 엑셀 여러 시트 읽고 쓰기</a>에 있다. 데이터프레임을 이미 있는 엑셀 양식의 특정 위치에 넣어야 한다면 <a href="/python/openpyxl-pandas/">DataFrame을 엑셀에 삽입하기</a>를 참고한다.</p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>폴더 안의 엑셀 파일을 파이썬으로 하나로 합치려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">Path(폴더).glob("*.xlsx")</code>로 파일 목록을 만들고, 파일마다 <code class="language-plaintext highlighter-rouge">pd.read_excel()</code>로 읽어 리스트에 담은 뒤 <code class="language-plaintext highlighter-rouge">pd.concat(리스트, ignore_index=True)</code>로 합친다. 마지막에 <code class="language-plaintext highlighter-rouge">to_excel()</code>로 저장한다.</p>
+
+
+<h3>합친 표에서 어느 파일에서 온 행인지 알고 싶다.</h3>
+<p>읽은 직후 <code class="language-plaintext highlighter-rouge">df["파일명"] = path.name</code>처럼 열을 하나 추가한 뒤 합친다. 또는 <code class="language-plaintext highlighter-rouge">df.assign(파일명=path.name)</code>을 써도 된다.</p>
+
+
+<h3>각 파일에 시트가 여러 개 있으면 어떻게 합치나?</h3>
+<p><code class="language-plaintext highlighter-rouge">pd.read_excel(파일, sheet_name=None)</code>으로 읽으면 시트 이름을 키로 하는 딕셔너리가 나온다. 이것을 <code class="language-plaintext highlighter-rouge">pd.concat()</code>에 넘기면 시트 이름이 인덱스에 붙은 채로 합쳐진다.</p>
+
+
+<h3>파일마다 열 이름이 조금씩 달라서 합치면 열이 늘어난다.</h3>
+<p><code class="language-plaintext highlighter-rouge">pd.concat()</code>은 이름이 같은 열끼리만 맞춘다. 합치기 전에 <code class="language-plaintext highlighter-rouge">df.rename(columns={"매출액": "매출"})</code>처럼 이름을 통일한다. 공백 차이는 <code class="language-plaintext highlighter-rouge">df.columns.str.strip()</code>으로 없앤다.</p>
+
+
+<h3>합칠 때 ~$로 시작하는 파일 때문에 오류가 난다.</h3>
+<p>엑셀이 파일을 열어 둔 동안 만드는 임시 파일이다. <code class="language-plaintext highlighter-rouge">if path.name.startswith("~$"): continue</code>로 건너뛴다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html">https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html</a></li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.concat.html">https://pandas.pydata.org/docs/reference/api/pandas.concat.html</a></li>
+<li><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path.glob">https://docs.python.org/3/library/pathlib.html#pathlib.Path.glob</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pandas" class="page__taxonomy-item" rel="tag">pandas</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%9C%BC%EB%A1%9C+%EC%97%91%EC%85%80+%ED%8C%8C%EC%9D%BC+%EC%97%AC%EB%9F%AC+%EA%B0%9C+%ED%95%A9%EC%B9%98%EA%B8%B0+-+%ED%8F%B4%EB%8D%94+%EC%95%88+%ED%8C%8C%EC%9D%BC%EC%9D%84+%ED%95%9C+%EC%8B%9C%ED%8A%B8%EB%A1%9C+%28pandas%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fexcel-merge-files%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fexcel-merge-files%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fexcel-merge-files%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/stock-returns-python/" class="pagination--pager" title="파이썬 주가 데이터 받고 수익률 계산하기 - FinanceDataReader 사용법, 일간, 누적, 로그, 월간 수익률
+">이전</a>
+    
+    
+      <a href="/quant/fama-french-3-factor/" class="pagination--pager" title="파마-프렌치 3요인 모형 쉽게 이해하기 - 작은 회사, 싼 회사가 더 벌었을까 (파이썬 확인)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/excel-merge-files/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/excel-merge-files"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

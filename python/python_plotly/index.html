@@ -1,0 +1,852 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>플로틀리(Plotly) - 파이썬 데이터 시각화 - 정우일 블로그</title>
+<meta name="description" content="플로틀리(Plotly)는 캐나다 퀘벡 몬트리올에 본사를 두고있는 컴퓨팅 기술 회사로 온라인 데이터 분석 및 시각화 툴을 개발하고 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="플로틀리(Plotly) - 파이썬 데이터 시각화">
+<meta property="og:url" content="https://wooiljeong.github.io/python/python_plotly/">
+
+
+  <meta property="og:description" content="플로틀리(Plotly)는 캐나다 퀘벡 몬트리올에 본사를 두고있는 컴퓨팅 기술 회사로 온라인 데이터 분석 및 시각화 툴을 개발하고 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2019-09-30T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/python_plotly/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/python_plotly/"},
+    "headline": "플로틀리(Plotly) - 파이썬 데이터 시각화",
+    "description": "플로틀리(Plotly)는 캐나다 퀘벡 몬트리올에 본사를 두고있는 컴퓨팅 기술 회사로 온라인 데이터 분석 및 시각화 툴을 개발하고 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2019-09-30T00:00:00+09:00",
+    "dateModified": "2019-09-30T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "플로틀리(Plotly) - 파이썬 데이터 시각화"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        플로틀리(Plotly) - 파이썬 데이터 시각화
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2019-09-30T00:00:00+09:00">2019년 9월 30일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="플로틀리(Plotly) - 파이썬 데이터 시각화">
+    <meta itemprop="description" content="  인터렉티브 데이터 시각화 툴 플로틀리(Plotly)">
+    <meta itemprop="datePublished" content="September 30, 2019">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#인터렉티브-데이터-시각화-툴-플로틀리plotly">인터렉티브 데이터 시각화 툴 플로틀리(Plotly)</a>
+    <ul>
+      <li><a href="#더-많은-파이썬-라이브러리-관련-정보">더 많은 파이썬 라이브러리 관련 정보</a></li>
+      <li><a href="#설치">설치</a></li>
+      <li><a href="#온라인-플로팅을-위한-초기화">온라인 플로팅을 위한 초기화</a></li>
+      <li><a href="#온라인-플롯-프라이버시">온라인 플롯 프라이버시</a></li>
+      <li><a href="#플로팅-온라인-시작하기">플로팅 온라인 시작하기</a></li>
+      <li><a href="#오프라인-플로팅을-위한-초기-작업">오프라인 플로팅을 위한 초기 작업</a></li>
+      <li><a href="#추가-예제">추가 예제</a></li>
+      <li><a href="#더-많은-파이썬-라이브러리-관련-정보-1">더 많은 파이썬 라이브러리 관련 정보</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h1 id="인터렉티브-데이터-시각화-툴-플로틀리plotly">인터렉티브 데이터 시각화 툴 플로틀리(Plotly)</h1>
+</blockquote>
+
+<p><img src="/assets/img/post_img/2019-09-30-python_plotly/img_plotly_logo.PNG" alt="PNG" class="align-center" height="300px" width="300px" /></p>
+
+<p>플로틀리(Plotly)는 캐나다 퀘벡 몬트리올에 본사를 두고있는 컴퓨팅 기술 회사로 온라인 데이터 분석 및 시각화 툴을 개발하고 있습니다. 플로틀리는 Python, R, MATLAB, Perl, Julia, Arduino 및 REST 용 과학 그래프 라이브러리 뿐만 아니라 개인 및 협업을 위한 온라인 그래프, 분석 및 통계 툴도 제공하고 있다고 합니다. 이번 포스팅에서는 <a href="https://plot.ly/python/getting-started/#initialization-for-online-plotting">플로틀리 공식 사이트</a>의 설명을 토대로 파이썬(Python) 환경에서의 온라인 플로팅 방법에 대해 알아보도록 하겠습니다.</p>
+
+<p><br /></p>
+
+<h2 id="더-많은-파이썬-라이브러리-관련-정보">더 많은 파이썬 라이브러리 관련 정보</h2>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/python/plotly_01/">플로틀리(Plotly) - Scatter Plot 그리기 01</a></li>
+  <li><a href="https://wooiljeong.github.io/python/plotly_02/">플로틀리(Plotly) - Scatter Plot 그리기 02</a></li>
+  <li><a href="https://wooiljeong.github.io/python/plotly_03/">플로틀리(Plotly) - Line Plot 그리기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_plotly/">플로틀리(Plotly) - 파이썬 데이터 시각화</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_library/">데이터 과학을 위한 파이썬 라이브러리 모음</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="설치">설치</h2>
+
+<p>다음과 같이 터미널에서 <code class="language-plaintext highlighter-rouge">pip</code> 명령어를 통해 플로틀리 패키지를 설치합니다.
+(아나콘다와 같은 파이썬 환경이 설치되어 있는 것을 가정하고 설명을 진행하겠습니다.)</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>plotly
+</code></pre></div></div>
+
+<p>플로틀리 파이썬 패키지는 자주 업데이트 되기 때문에 다음 명령어를 사용해 최신 버전으로 업데이트해주도록 합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>plotly <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="온라인-플로팅을-위한-초기화">온라인 플로팅을 위한 초기화</h2>
+
+<p>플로틀리는 그래프 호스팅을 위한 웹 서비스를 제공합니다. 이를 시작하기 위해서 먼저 무료로 계정을 만들어야 합니다. 그래프는 온라인 플로틀리 계정에 저장되며, 개인정보를 설정할 수 있습니다. 공개 호스팅은 무료이며, 비공개 호스팅을 위해서는 유료 요금제를 확인해야합니다.</p>
+
+<p><br /></p>
+
+<p>플로틀리 패키지 설치가 완료되면, 파이썬에서 바로 사용 가능합니다. 주피터 노트북에서 실습해보도록 하겠습니다. 주피터 노트북 상에서 다음과 같이 플로틀리 패키지를 임포트하고, 개인 계정 정보를 입력해야합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">!</span>pip <span class="nb">install </span>chart_studio
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">chart_studio</span>
+<span class="n">chart_studio</span><span class="p">.</span><span class="n">tools</span><span class="p">.</span><span class="n">set_credentials_file</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="s">'DemoAccount'</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s">'lr1c37zw81'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>위 코드를 그대로 복사하여 실행하면 안되고, <code class="language-plaintext highlighter-rouge">DemoAccount</code>와 <code class="language-plaintext highlighter-rouge">lr1c37zw81</code>를 플로틀리 <code class="language-plaintext highlighter-rouge">계정 이름</code>과 <a href="https://plot.ly/settings/api#/">API Key</a>로 변경해주어야 합니다.</p>
+
+<p>초기화 과정을 진행하고 나면 <code class="language-plaintext highlighter-rouge">.plotly/.credentials</code> 파일이 홈 디렉토리에 생긴다.<strong>(ex.”C:\Users\username.plotly.credentials”)</strong> 이 파일의 내용은 다음과 같은 <code class="language-plaintext highlighter-rouge">json</code> 형식으로 되어 있습니다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+    </span><span class="nl">"username"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DemoAccount"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"api_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lr1c37zw81"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"proxy_username"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"proxy_password"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"stream_ids"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="온라인-플롯-프라이버시">온라인 플롯 프라이버시</h2>
+
+<p>플롯은 <code class="language-plaintext highlighter-rouge">공개</code>, <code class="language-plaintext highlighter-rouge">비공개</code>, 또는 <code class="language-plaintext highlighter-rouge">비밀</code> 세 가지 유형의 프라이버시 타입을 설정할 수 있습니다.</p>
+
+<ul>
+  <li>
+    <p><strong>공개</strong> : 누구나 그래프를 볼 수 있습니다. 프로필에 나타나고, 검색 엔진에 노출될 수 있습니다. 그래프를 보기 위해 꼭 플로틀리에 로그인 할 필요가 없습니다.</p>
+  </li>
+  <li>
+    <p><strong>비공개</strong> : 본인만 그래프를 볼 수 있습니다. 플로틀리 피드, 프로필 또는 검색 엔진에 노출되지 않습니다. 플로틀리 계정이 있는 사용자들과 개인적으로 그래프를 공유할 수 있습니다. 단, 그래프를 보기 위해서는 로그인을 해야합니다.</p>
+  </li>
+  <li>
+    <p><strong>비밀</strong> : 비밀 링크를 가진 사람이라면 누구나 그래프를 볼 수 있습니다. 플로틀리 피드, 프로필 또는 검색 엔진에는 노출되지 않습니다. 웹 페이지 또는 iPython 노트북(ex.주피터 노트북)에 그래프가 삽입 된 경우 페이지를 보고있는 사용자는 그래프를 볼 수 있습니다. 이 플롯을 보려면 로그인 할 필요가 없습니다.</p>
+  </li>
+</ul>
+
+<p>기본적으로 모든 플롯은 <code class="language-plaintext highlighter-rouge">공개</code>로 설정됩니다. 무료 계정을 가진 사용자는 <code class="language-plaintext highlighter-rouge">비공개</code> 플롯 한 개를 가질 수 있습니다. <code class="language-plaintext highlighter-rouge">비공개</code> 플롯을 저장해야 하는 경우 <a href="https://plot.ly/products/cloud/">프로 계정으로 업그레이드</a>를 해야합니다. <a href="https://plot.ly/settings/subscription/?modal=true&amp;utm_source=api-docs&amp;utm_medium=support-oss#/">개인 또는 전문 사용자</a>이고 플롯의 기본 설정을 <code class="language-plaintext highlighter-rouge">비공개</code>로 설정하려는 경우 플로틀리 구성을 편집할 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly</span>
+<span class="n">plotly</span><span class="p">.</span><span class="n">tools</span><span class="p">.</span><span class="n">set_config_file</span><span class="p">(</span><span class="n">world_readable</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+                             <span class="n">sharing</span><span class="o">=</span><span class="s">'private'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>프라이버시 설정에 대한 더 많은 예제는 <a href="https://plot.ly/python/privacy/">Python privacy documentation</a>을 참고하시면 됩니다.</p>
+
+<p><br /></p>
+
+<h2 id="플로팅-온라인-시작하기">플로팅 온라인 시작하기</h2>
+
+<p>온라인으로 플로팅하면 플롯과 데이터가 클라우드 계정에 저장됩니다. 온라인 플로팅에는 <code class="language-plaintext highlighter-rouge">py.plot()</code>과 <code class="language-plaintext highlighter-rouge">py.iplot()</code> 두 가지 방법이 있습니다. 두 옵션 모두 플롯에 대한 고유한 URL을 만들어 플로틀리 계정에 저장합니다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">py.plot()</code>을 사용해 고유한 URL을 반환하고 선택적으로 url을 엽니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">py.iplot()</code>을 사용해 주피터 노트북에 플롯을 표시합니다.</li>
+</ul>
+
+<p>플로틀리 파이썬 라이브러리를 사용하여 처음으로 호스팅 된 플로틀리 그래프를 생성하려면 다음 예제 중 하나를 복사해서 붙여 넣으면 됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly.plotly</span> <span class="k">as</span> <span class="n">py</span>
+<span class="kn">import</span> <span class="nn">plotly.graph_objs</span> <span class="k">as</span> <span class="n">go</span>
+
+<span class="n">trace0</span> <span class="o">=</span> <span class="n">go</span><span class="p">.</span><span class="n">Scatter</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">trace1</span> <span class="o">=</span> <span class="n">go</span><span class="p">.</span><span class="n">Scatter</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="n">trace0</span><span class="p">,</span> <span class="n">trace1</span><span class="p">]</span>
+
+<span class="n">py</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">filename</span> <span class="o">=</span> <span class="s">'basic-line'</span><span class="p">,</span> <span class="n">auto_open</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="c1">## 그래프를 새 창에서 출력
+</span></code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly.plotly</span> <span class="k">as</span> <span class="n">py</span>
+<span class="n">help</span><span class="p">(</span><span class="n">py</span><span class="p">.</span><span class="n">plot</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly.plotly</span> <span class="k">as</span> <span class="n">py</span>
+<span class="kn">import</span> <span class="nn">plotly.graph_objs</span> <span class="k">as</span> <span class="n">go</span>
+
+<span class="n">trace0</span> <span class="o">=</span> <span class="n">go</span><span class="p">.</span><span class="n">Scatter</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">trace1</span> <span class="o">=</span> <span class="n">go</span><span class="p">.</span><span class="n">Scatter</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="n">trace0</span><span class="p">,</span> <span class="n">trace1</span><span class="p">]</span>
+
+<span class="n">py</span><span class="p">.</span><span class="n">iplot</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">filename</span> <span class="o">=</span> <span class="s">'basic-line'</span><span class="p">)</span>
+
+<span class="c1"># 그래프를 주피터 노트북 상에 출력
+</span></code></pre></div></div>
+
+<p><a href="https://plot.ly/ipython-notebooks/">iPython 노트북 문서</a>에서 더 많은 예제를 확인할 수 있고, 자세한 정보는 <code class="language-plaintext highlighter-rouge">py.iplot()</code> docstring을 확인하면 됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly.plotly</span> <span class="k">as</span> <span class="n">py</span>
+<span class="n">help</span><span class="p">(</span><span class="n">py</span><span class="p">.</span><span class="n">iplot</span><span class="p">)</span>
+</code></pre></div></div>
+
+<ul>
+  <li>그래프 출력 예시</li>
+</ul>
+
+<iframe width="600" height="400" frameborder="0" scrolling="no" src="//plot.ly/~WooilJeong/0.embed" class="align-center"></iframe>
+<p><br /></p>
+
+<p><strong>matplotlib</strong> 구문을 사용하여 플롯 그래프를 만들 수도 있습니다. <a href="https://plot.ly/matplotlib/">matplotlib 문서</a>에서 더 자세한 사항을 확인 할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="오프라인-플로팅을-위한-초기-작업">오프라인 플로팅을 위한 초기 작업</h2>
+
+<p>플로틀리 오프라인을 사용하면 그래프를 오프라인으로 생성하고 로컬로 저장할 수 있습니다. 오프라인으로 플로팅하는 방법에는 <code class="language-plaintext highlighter-rouge">plotly.offline.plot()</code>과 <code class="language-plaintext highlighter-rouge">plotly.offline.iplot()</code> 두 가지 방법이 있습니다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">plotly.offline.plot()</code>을 사용해 로컬에 저장되고 웹 브라우저에서 열리는 HTML을 만들고 독립 실행 형태로 만듭니다.</li>
+  <li>주피터 노트북에서 오프라인으로 작업 할 때는 <code class="language-plaintext highlighter-rouge">plot.offline.iplot()</code>을 사용하여 노트북에 플롯을 표시합니다.</li>
+</ul>
+
+<p>오프라인 플로팅에는 플로틀리 버전 1.9.4 이상이 필요합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly</span>
+<span class="n">plotly</span><span class="p">.</span><span class="n">__version__</span>
+</code></pre></div></div>
+
+<p>다음 예제 중 하나를 복사하여 붙여 넣어 플로틀리 파이썬 라이브러리를 사용하여 첫 번째 오프라인 프로틀리 그래프를 만듭니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly</span>
+<span class="kn">import</span> <span class="nn">plotly.graph_objs</span> <span class="k">as</span> <span class="n">go</span>
+
+<span class="n">plotly</span><span class="p">.</span><span class="n">offline</span><span class="p">.</span><span class="n">plot</span><span class="p">({</span>
+    <span class="s">"data"</span><span class="p">:</span> <span class="p">[</span><span class="n">go</span><span class="p">.</span><span class="n">Scatter</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])],</span>
+    <span class="s">"layout"</span><span class="p">:</span> <span class="n">go</span><span class="p">.</span><span class="n">Layout</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s">"hello world"</span><span class="p">)</span>
+<span class="p">},</span> <span class="n">auto_open</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>더 자세한 사항은 <code class="language-plaintext highlighter-rouge">help()</code> 명령어를 통해 다음과 같이 알아 볼 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly</span>
+<span class="n">help</span><span class="p">(</span><span class="n">plotly</span><span class="p">.</span><span class="n">offline</span><span class="p">.</span><span class="n">plot</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>주피터 노트북에서 오프라인으로 플로팅하기 위해 <code class="language-plaintext highlighter-rouge">plotly.offline.iplot</code>을 사용할 때 각 노트북 세션의 시작 부분에 <code class="language-plaintext highlighter-rouge">plotly.offline.init_notebook_mode()</code>를 실행하는 추가 초기화 단계가 있습니다. 아래 예시를 참조하면 됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly</span>
+<span class="kn">import</span> <span class="nn">plotly.graph_objs</span> <span class="k">as</span> <span class="n">go</span>
+
+<span class="n">plotly</span><span class="p">.</span><span class="n">offline</span><span class="p">.</span><span class="n">init_notebook_mode</span><span class="p">(</span><span class="n">connected</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">plotly</span><span class="p">.</span><span class="n">offline</span><span class="p">.</span><span class="n">iplot</span><span class="p">({</span>
+    <span class="s">"data"</span><span class="p">:</span> <span class="p">[</span><span class="n">go</span><span class="p">.</span><span class="n">Scatter</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])],</span>
+    <span class="s">"layout"</span><span class="p">:</span> <span class="n">go</span><span class="p">.</span><span class="n">Layout</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s">"hello world"</span><span class="p">)</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">plotly</span>
+<span class="n">help</span><span class="p">(</span><span class="n">plotly</span><span class="p">.</span><span class="n">offline</span><span class="p">.</span><span class="n">iplot</span><span class="p">)</span>
+</code></pre></div></div>
+
+<ul>
+  <li>그래프 출력 예시</li>
+</ul>
+
+<iframe width="600" height="400" frameborder="0" scrolling="no" src="//plot.ly/~WooilJeong/2.embed" class="align-center"></iframe>
+<p><br /></p>
+
+<p>플로팅 오프라인으로 파이썬 플로틀리를 사용하는 더 많은 예제는 <a href="https://plot.ly/python/offline/">오프라인 문서</a>를 참조하시면 됩니다.</p>
+
+<p><br /></p>
+
+<h2 id="추가-예제">추가 예제</h2>
+
+<p>플로틀리를 파이썬으로 사용하기위한 예제와 튜토리얼은 다음 <a href="https://plot.ly/python/">링크</a>를 확인하면 됩니다.</p>
+
+<p><br /></p>
+
+<h2 id="더-많은-파이썬-라이브러리-관련-정보-1">더 많은 파이썬 라이브러리 관련 정보</h2>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/python/plotly_01/">플로틀리(Plotly) - Scatter Plot 그리기 01</a></li>
+  <li><a href="https://wooiljeong.github.io/python/plotly_02/">플로틀리(Plotly) - Scatter Plot 그리기 02</a></li>
+  <li><a href="https://wooiljeong.github.io/python/plotly_03/">플로틀리(Plotly) - Line Plot 그리기</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_plotly/">플로틀리(Plotly) - 파이썬 데이터 시각화</a></li>
+  <li><a href="https://wooiljeong.github.io/python/python_library/">데이터 과학을 위한 파이썬 라이브러리 모음</a></li>
+</ul>
+
+<p><strong>이어서 읽기</strong> <a href="/python/plotly-express/">Python plotly 사용법</a></p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#plotly" class="page__taxonomy-item" rel="tag">Plotly</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2019-09-30T00:00:00+09:00">2019년 9월 30일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%94%8C%EB%A1%9C%ED%8B%80%EB%A6%AC%28Plotly%29+-+%ED%8C%8C%EC%9D%B4%EC%8D%AC+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%8B%9C%EA%B0%81%ED%99%94%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython_plotly%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython_plotly%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython_plotly%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/adp_analysis_04/" class="pagination--pager" title="ADP필기 - R 데이터 분석 (통계 분석) 04
+">이전</a>
+    
+    
+      <a href="/python/folium/" class="pagination--pager" title="folium - 스타벅스와 이디야 입지 시각화
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/python_plotly/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/python_plotly"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

@@ -1,0 +1,1095 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>python-pptx 파이썬으로 파워포인트 이용하기 - 정우일 블로그</title>
+<meta name="description" content="파워포인트 업무 자동화">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="python-pptx 파이썬으로 파워포인트 이용하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/python-pptx/">
+
+
+  <meta property="og:description" content="파워포인트 업무 자동화">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-07-06T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/python-pptx/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/python-pptx/"},
+    "headline": "python-pptx 파이썬으로 파워포인트 이용하기",
+    "description": "파워포인트 업무 자동화",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-07-06T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "python-pptx는 어떻게 설치하나?", "acceptedAnswer": {"@type": "Answer", "text": "pip install python-pptx로 설치한다. 코드에서는 from pptx import Presentation처럼 pptx라는 이름으로 불러온다."}},
+      {"@type": "Question", "name": "파워포인트가 설치돼 있지 않아도 되나?", "acceptedAnswer": {"@type": "Answer", "text": "된다. python-pptx는 pptx 파일을 직접 만들고 고치므로 파워포인트가 없는 서버에서도 동작한다."}},
+      {"@type": "Question", "name": "ppt 파일도 다룰 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "다룰 수 없다. python-pptx는 pptx 형식만 지원한다. 옛 형식인 ppt 파일은 파워포인트에서 pptx로 다시 저장한 뒤 사용한다."}},
+      {"@type": "Question", "name": "회사 서식(템플릿)을 그대로 쓰고 싶으면 어떻게 하나?", "acceptedAnswer": {"@type": "Answer", "text": "Presentation(\"서식.pptx\")처럼 기존 파일을 열어 시작하면 그 파일의 슬라이드 마스터와 레이아웃을 그대로 쓴다. prs.slide_layouts의 순서는 서식마다 다르므로 먼저 확인한다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "python-pptx 파이썬으로 파워포인트 이용하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        python-pptx 파이썬으로 파워포인트 이용하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">파워포인트 업무 자동화
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-07-06T00:00:00+09:00">2022년 7월 6일</time> 작성<span class="page-head__updated">, <time datetime="2026-12-05T00:00:00+09:00">2026년 12월 5일</time> 수정</span>
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="python-pptx 파이썬으로 파워포인트 이용하기">
+    <meta itemprop="description" content="파워포인트 업무 자동화">
+    <meta itemprop="datePublished" content="July 06, 2022">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#순서">순서</a></li>
+  <li><a href="#1-hello-world">1. Hello World</a>
+    <ul>
+      <li><a href="#참고-slide_layouts">(참고) slide_layouts</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-새-슬라이드-추가">2. 새 슬라이드 추가</a></li>
+  <li><a href="#3-텍스트-추가">3. 텍스트 추가</a></li>
+  <li><a href="#4-이미지-추가">4. 이미지 추가</a>
+    <ul>
+      <li><a href="#4-1-이미지-추가-파일-추가">4-1. 이미지 추가 (파일 추가)</a></li>
+      <li><a href="#4-2-이미지-추가-웹-이미지-추가">4-2. 이미지 추가 (웹 이미지 추가)</a></li>
+    </ul>
+  </li>
+  <li><a href="#5-도형-추가">5. 도형 추가</a></li>
+  <li><a href="#6-표-추가">6. 표 추가</a></li>
+  <li><a href="#7-모든-슬라이드의-텍스트-추출">7. 모든 슬라이드의 텍스트 추출</a></li>
+  <li><a href="#참조">참조</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>python-pptx는 파워포인트 프로그램 없이 파이썬 코드만으로 pptx 파일을 만들고 고칠 수 있는 라이브러리이다. 슬라이드 추가, 텍스트와 이미지, 도형, 표 넣기, 기존 파일에서 텍스트 뽑기까지 예제로 살펴본다. 이 글의 코드는 2026년 12월에 python-pptx 1.0.2에서 다시 실행해 확인했다.</p>
+
+<p><br /></p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>python-pptx
+</code></pre></div></div>
+
+<p>설치할 때 이름은 <code class="language-plaintext highlighter-rouge">python-pptx</code>이고, 코드에서 불러올 때 이름은 <code class="language-plaintext highlighter-rouge">pptx</code>이다(<code class="language-plaintext highlighter-rouge">from pptx import Presentation</code>). 이름이 달라서 <code class="language-plaintext highlighter-rouge">pip install pptx</code>로 잘못 설치하는 일이 잦으니 주의한다.</p>
+
+<p>예제는 결과 파일을 <code class="language-plaintext highlighter-rouge">ppt</code> 폴더에 저장한다. 폴더가 없으면 <code class="language-plaintext highlighter-rouge">prs.save()</code>에서 <code class="language-plaintext highlighter-rouge">FileNotFoundError</code>가 나므로 먼저 만들어 둔다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+
+<span class="n">os</span><span class="p">.</span><span class="n">makedirs</span><span class="p">(</span><span class="s">"./ppt"</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="순서">순서</h2>
+
+<ol>
+  <li>Hello World</li>
+  <li>새 슬라이드 추가</li>
+  <li>텍스트 추가</li>
+  <li>이미지 추가 (파일 이미지, 웹 이미지)</li>
+  <li>도형 추가</li>
+  <li>표 추가</li>
+  <li>모든 슬라이드의 텍스트 추출</li>
+</ol>
+
+<p><br /></p>
+
+<h2 id="1-hello-world">1. Hello World</h2>
+
+<p><img src="/assets/img/post_img/2022-07-06-python-pptx/1.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+
+<span class="c1"># 슬라이드 레이아웃 - '제목 슬라이드'
+</span><span class="n">layout</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># 슬라이드
+</span><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">layout</span><span class="p">)</span>
+
+<span class="c1"># 제목 도형
+# title = slide.shapes.title
+# title = slide.placeholders[0]
+</span><span class="n">title</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># 부제목 도형
+# subtitle = slide.placeholders[1]
+</span><span class="n">subtitle</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="c1"># 제목 도형에 텍스트 입력
+</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Hello, World!"</span>
+
+<span class="c1"># 부제목 도형에 텍스트 입력
+</span><span class="n">subtitle</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"python-pptx"</span>
+
+<span class="c1"># 프레젠테이션 파일 저장
+</span><span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./ppt/test.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="참고-slide_layouts">(참고) slide_layouts</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center">인덱스</th>
+      <th style="text-align: center">레이아웃</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: center">0</td>
+      <td style="text-align: center">제목 슬라이드</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">1</td>
+      <td style="text-align: center">제목 및 내용</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">2</td>
+      <td style="text-align: center">구역 머리글</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">3</td>
+      <td style="text-align: center">콘텐츠 2개</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">4</td>
+      <td style="text-align: center">비교</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">5</td>
+      <td style="text-align: center">제목만</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">6</td>
+      <td style="text-align: center">빈 화면</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">7</td>
+      <td style="text-align: center">캡션 있는 콘텐츠</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">8</td>
+      <td style="text-align: center">캡션 있는 그림</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">9</td>
+      <td style="text-align: center">제목 및 세로 텍스트</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">10</td>
+      <td style="text-align: center">세로 제목 및 텍스트</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="2-새-슬라이드-추가">2. 새 슬라이드 추가</h2>
+
+<p><img src="/assets/img/post_img/2022-07-06-python-pptx/2.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+
+<span class="c1"># 슬라이드 레이아웃
+</span><span class="n">layout</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="c1"># 슬라이드
+</span><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">layout</span><span class="p">)</span>
+
+<span class="c1"># 도형들
+</span><span class="n">shapes</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span>
+
+<span class="c1"># 제목 도형
+</span><span class="n">title_shape</span> <span class="o">=</span> <span class="n">shapes</span><span class="p">.</span><span class="n">title</span>
+
+<span class="c1"># 본문 도형
+</span><span class="n">body_shape</span> <span class="o">=</span> <span class="n">shapes</span><span class="p">.</span><span class="n">placeholders</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="c1"># 제목 도형에 텍스트 입력
+</span><span class="n">title_shape</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Adding a Bullet Slide"</span>
+
+<span class="c1"># 본문 도형 텍스트 프레임
+</span><span class="n">tf</span> <span class="o">=</span> <span class="n">body_shape</span><span class="p">.</span><span class="n">text_frame</span>
+
+<span class="c1"># 본문 도형 텍스트 프레임에 텍스트 입력
+</span><span class="n">tf</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Find the bullet slide layout"</span>
+
+<span class="c1"># 본문 도형 텍스트 프레임에 문단 추가 / 텍스트 입력 / 문단 수준 설정
+</span><span class="n">p</span> <span class="o">=</span> <span class="n">tf</span><span class="p">.</span><span class="n">add_paragraph</span><span class="p">()</span>
+<span class="n">p</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Use _TextFrame.text for first bullet"</span>
+<span class="n">p</span><span class="p">.</span><span class="n">level</span> <span class="o">=</span> <span class="mi">1</span>
+
+<span class="c1"># 본문 도형 텍스트 프레임에 문단 추가 / 텍스트 입력 / 문단 수준 설정
+</span><span class="n">p</span> <span class="o">=</span> <span class="n">tf</span><span class="p">.</span><span class="n">add_paragraph</span><span class="p">()</span>
+<span class="n">p</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Use _TextFrame.add_paragraph() for subsequent bullets"</span>
+<span class="n">p</span><span class="p">.</span><span class="n">level</span> <span class="o">=</span> <span class="mi">2</span>
+
+<span class="c1"># 프레젠테이션 파일 저장
+</span><span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./ppt/test.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="3-텍스트-추가">3. 텍스트 추가</h2>
+
+<p><img src="/assets/img/post_img/2022-07-06-python-pptx/3.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Cm</span><span class="p">,</span> <span class="n">Pt</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+
+<span class="c1"># 슬라이드 레이아웃
+</span><span class="n">layout</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
+
+<span class="c1"># 슬라이드
+</span><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">layout</span><span class="p">)</span>
+
+<span class="c1"># 왼쪽, 윗쪽, 너비, 높이 설정
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">top</span> <span class="o">=</span> <span class="n">width</span> <span class="o">=</span> <span class="n">height</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="c1"># 글 상자 도형 추가
+</span><span class="n">txBox</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_textbox</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+
+<span class="c1"># 글 상자 텍스트 프레임에 텍스트 입력
+</span><span class="n">tf</span> <span class="o">=</span> <span class="n">txBox</span><span class="p">.</span><span class="n">text_frame</span>
+<span class="n">tf</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"This is text inside a textbox shape"</span>
+
+<span class="c1"># 글 상자 텍스트 프레임에 문단 추가 / 텍스트 입력 / 글씨 굵게
+</span><span class="n">p</span> <span class="o">=</span> <span class="n">tf</span><span class="p">.</span><span class="n">add_paragraph</span><span class="p">()</span>
+<span class="n">p</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"This is a second paragraph that's bold"</span>
+<span class="n">p</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">bold</span> <span class="o">=</span> <span class="bp">True</span>
+
+<span class="c1"># 글 상자 텍스트 프레임에 문단 추가 / 텍스트 입력 / 글씨 40pt
+</span><span class="n">p</span> <span class="o">=</span> <span class="n">tf</span><span class="p">.</span><span class="n">add_paragraph</span><span class="p">()</span>
+<span class="n">p</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"This is a third paragraph that's big"</span>
+<span class="n">p</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>
+
+<span class="c1"># 프레젠테이션 파일 저장
+</span><span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./ppt/test.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="4-이미지-추가">4. 이미지 추가</h2>
+
+<h3 id="4-1-이미지-추가-파일-추가">4-1. 이미지 추가 (파일 추가)</h3>
+
+<p><img src="/assets/img/post_img/2022-07-06-python-pptx/4.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Cm</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+
+<span class="c1"># 슬라이드 레이아웃
+</span><span class="n">layout</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
+
+<span class="c1"># 슬라이드
+</span><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">layout</span><span class="p">)</span>
+
+<span class="c1"># 왼쪽, 윗쪽 설정
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">top</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="c1"># 이미지 도형 추가
+</span><span class="n">pic</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_picture</span><span class="p">(</span><span class="s">"./ppt/test.png"</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">)</span>
+
+<span class="c1"># 왼쪽, 높이 설정
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">top</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">height</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+<span class="c1"># 이미지 도형 추가
+</span><span class="n">pic</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_picture</span><span class="p">(</span><span class="s">"./ppt/test.png"</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">)</span>
+
+<span class="c1"># 프레젠테이션 파일 저장
+</span><span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./ppt/test.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="4-2-이미지-추가-웹-이미지-추가">4-2. 이미지 추가 (웹 이미지 추가)</h3>
+
+<p><img src="/assets/img/post_img/2022-07-06-python-pptx/4.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">io</span>
+<span class="kn">import</span> <span class="nn">requests</span>
+<span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Cm</span>
+
+<span class="c1"># 이미지 URL
+</span><span class="n">img_path</span> <span class="o">=</span> <span class="s">"https://www.python.org/static/img/python-logo.png"</span>
+
+<span class="c1"># 이미지 Bytes
+</span><span class="n">image_bytes</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">img_path</span><span class="p">).</span><span class="n">content</span>
+
+<span class="c1"># 이미지 스트림 객체 생성
+</span><span class="n">image_stream</span> <span class="o">=</span> <span class="n">io</span><span class="p">.</span><span class="n">BytesIO</span><span class="p">()</span>
+
+<span class="c1"># 이미지 스트림 객체에 이미지 바이트 데이터 쓰기
+</span><span class="n">image_stream</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">image_bytes</span><span class="p">)</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+
+<span class="c1"># 슬라이드 레이아웃
+</span><span class="n">layout</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
+
+<span class="c1"># 슬라이드
+</span><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">layout</span><span class="p">)</span>
+
+<span class="c1"># 왼쪽, 상단
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">top</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="c1"># 이미지 도형 추가
+</span><span class="n">pic</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_picture</span><span class="p">(</span><span class="n">image_stream</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">)</span>
+
+<span class="c1"># 왼쪽, 높이 설정
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">top</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">height</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+<span class="c1"># 이미지 도형 추가
+</span><span class="n">pic</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_picture</span><span class="p">(</span><span class="n">image_stream</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">)</span>
+
+<span class="c1"># 프레젠테이션 파일 저장
+</span><span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./ppt/test.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="5-도형-추가">5. 도형 추가</h2>
+
+<p><img src="/assets/img/post_img/2022-07-06-python-pptx/5.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.enum.shapes</span> <span class="kn">import</span> <span class="n">MSO_SHAPE</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Cm</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+
+<span class="c1"># 슬라이드 레이아웃
+</span><span class="n">layout</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+
+<span class="c1"># 슬라이드
+</span><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">layout</span><span class="p">)</span>
+
+<span class="c1"># 도형들
+</span><span class="n">shapes</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span>
+
+<span class="c1"># 제목 도형 텍스트 입력
+</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Adding an AutoShape"</span>
+
+<span class="c1"># 왼쪽, 상단, 너비, 높이 설정
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">top</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">width</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">height</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># pentagon 도형 추가 / 텍스트 입력
+</span><span class="n">shape</span> <span class="o">=</span> <span class="n">shapes</span><span class="p">.</span><span class="n">add_shape</span><span class="p">(</span><span class="n">MSO_SHAPE</span><span class="p">.</span><span class="n">PENTAGON</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+<span class="n">shape</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Step 1"</span>
+
+<span class="c1"># 왼쪽, 너비 설정
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">left</span> <span class="o">+</span> <span class="n">width</span> <span class="o">-</span> <span class="n">Cm</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">width</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+    <span class="n">shape</span> <span class="o">=</span> <span class="n">shapes</span><span class="p">.</span><span class="n">add_shape</span><span class="p">(</span><span class="n">MSO_SHAPE</span><span class="p">.</span><span class="n">CHEVRON</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+    <span class="n">shape</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"Step </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s">"</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">left</span> <span class="o">+</span> <span class="n">width</span> <span class="o">-</span> <span class="n">Cm</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+
+<span class="c1"># 프레젠테이션 파일 저장
+</span><span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./ppt/test.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="6-표-추가">6. 표 추가</h2>
+
+<p><img src="/assets/img/post_img/2022-07-06-python-pptx/6.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Cm</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+
+<span class="c1"># 슬라이드 레이아웃
+</span><span class="n">layout</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+
+<span class="c1"># 슬라이드
+</span><span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">layout</span><span class="p">)</span>
+
+<span class="c1"># 도형들
+</span><span class="n">shapes</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span>
+
+<span class="c1"># 제목 도형에 텍스트 입력
+</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"Adding a Table"</span>
+
+<span class="c1"># 행 수, 열 수 설정
+</span><span class="n">rows</span> <span class="o">=</span> <span class="n">cols</span> <span class="o">=</span> <span class="mi">2</span>
+
+<span class="c1"># 왼쪽, 윗쪽 설정
+</span><span class="n">left</span> <span class="o">=</span> <span class="n">top</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">width</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">height</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># 표 도형 추가
+</span><span class="n">table</span> <span class="o">=</span> <span class="n">shapes</span><span class="p">.</span><span class="n">add_table</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">).</span><span class="n">table</span>
+
+<span class="c1"># 열 너비 설정
+</span><span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">table</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">width</span> <span class="o">=</span> <span class="n">Cm</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># 셀 값 입력
+</span><span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="s">"열1"</span>
+<span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="s">"열2"</span>
+<span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="s">"값1"</span>
+<span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="s">"값2"</span>
+
+<span class="c1"># 프레젠테이션 파일 저장
+</span><span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"./ppt/test.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="7-모든-슬라이드의-텍스트-추출">7. 모든 슬라이드의 텍스트 추출</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+
+<span class="c1"># 프레젠테이션
+</span><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"./ppt/sample.pptx"</span><span class="p">)</span>
+
+<span class="c1"># 텍스트 추출 결과 리스트
+</span><span class="n">text_runs</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="c1"># 슬라이드 순회
+</span><span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">slide</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">):</span>
+    
+    <span class="c1"># 선택된 슬라이드 내 도형 순회
+</span>    <span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">:</span>
+        
+        <span class="c1"># 도형에 텍스트 프레임이 없을 경우
+</span>        <span class="k">if</span> <span class="ow">not</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_text_frame</span><span class="p">:</span>
+            <span class="c1"># 다음 도형 선택
+</span>            <span class="k">continue</span>
+
+        <span class="c1"># 선택된 도형 내 텍스트프레임의 문단 순회
+</span>        <span class="k">for</span> <span class="n">paragraph</span> <span class="ow">in</span> <span class="n">shape</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">paragraph</span><span class="p">.</span><span class="n">runs</span><span class="p">:</span>
+                <span class="n">text_runs</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="참조">참조</h2>
+
+<ul>
+  <li><a href="https://python-pptx.readthedocs.io/en/latest/user/quickstart.html">python-pptx getting started</a></li>
+</ul>
+
+<p><br /></p>
+
+<p><strong>이어서 읽기</strong> <a href="/python/python-pptx-chart/">python-pptx로 파워포인트에 차트 넣기</a>, <a href="/python/python-pptx-table/">python-pptx 표 넣기</a>, <a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기</a>, <a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기</a></p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>python-pptx는 어떻게 설치하나?</h3>
+<p><code class="language-plaintext highlighter-rouge">pip install python-pptx</code>로 설치한다. 코드에서는 <code class="language-plaintext highlighter-rouge">from pptx import Presentation</code>처럼 pptx라는 이름으로 불러온다.</p>
+
+
+<h3>파워포인트가 설치돼 있지 않아도 되나?</h3>
+<p>된다. python-pptx는 pptx 파일을 직접 만들고 고치므로 파워포인트가 없는 서버에서도 동작한다.</p>
+
+
+<h3>ppt 파일도 다룰 수 있나?</h3>
+<p>다룰 수 없다. python-pptx는 pptx 형식만 지원한다. 옛 형식인 ppt 파일은 파워포인트에서 pptx로 다시 저장한 뒤 사용한다.</p>
+
+
+<h3>회사 서식(템플릿)을 그대로 쓰고 싶으면 어떻게 하나?</h3>
+<p><code class="language-plaintext highlighter-rouge">Presentation("서식.pptx")</code>처럼 기존 파일을 열어 시작하면 그 파일의 슬라이드 마스터와 레이아웃을 그대로 쓴다. <code class="language-plaintext highlighter-rouge">prs.slide_layouts</code>의 순서는 서식마다 다르므로 먼저 확인한다.</p>
+
+
+
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pptx" class="page__taxonomy-item" rel="tag">pptx</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=python-pptx+%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%9C%BC%EB%A1%9C+%ED%8C%8C%EC%9B%8C%ED%8F%AC%EC%9D%B8%ED%8A%B8+%EC%9D%B4%EC%9A%A9%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpython-pptx%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/airflow/airflow-manage-env/" class="pagination--pager" title="Airflow - Connections, Variables 관리하기
+">이전</a>
+    
+    
+      <a href="/python/scraperapi/" class="pagination--pager" title="ScraperAPI - 파이썬 웹 스크래핑을 위한 프록시 API
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/python-pptx/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/python-pptx"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

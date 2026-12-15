@@ -1,0 +1,1053 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python tistory 패키지로 블로그 자동화하기 - 정우일 블로그</title>
+<meta name="description" content="tistory 라이브러리를 이용하면 Python으로 운영중인 티스토리 블로그를 자동화할 수 있습니다. 티스토리 계정 정보를 미리 설정해두면 자동으로 로그인하여 게시물을 작성할 수 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python tistory 패키지로 블로그 자동화하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/tistory/">
+
+
+  <meta property="og:description" content="tistory 라이브러리를 이용하면 Python으로 운영중인 티스토리 블로그를 자동화할 수 있습니다. 티스토리 계정 정보를 미리 설정해두면 자동으로 로그인하여 게시물을 작성할 수 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-09-28T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/tistory/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/tistory/"},
+    "headline": "Python tistory 패키지로 블로그 자동화하기",
+    "description": "tistory 라이브러리를 이용하면 Python으로 운영중인 티스토리 블로그를 자동화할 수 있습니다. 티스토리 계정 정보를 미리 설정해두면 자동으로 로그인하여 게시물을 작성할 수 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-09-28T00:00:00+09:00",
+    "dateModified": "2022-09-28T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python tistory 패키지로 블로그 자동화하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        Python tistory 패키지로 블로그 자동화하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">파이썬 티스토리 라이브러리로 블로그 자동화하기
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-09-28T00:00:00+09:00">2022년 9월 28일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python tistory 패키지로 블로그 자동화하기">
+    <meta itemprop="description" content="파이썬 티스토리 라이브러리로 블로그 자동화하기">
+    <meta itemprop="datePublished" content="September 28, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#티스토리-오픈-api-신청">티스토리 오픈 API 신청</a></li>
+  <li><a href="#python-tistory-라이브러리-설치">Python tistory 라이브러리 설치</a></li>
+  <li><a href="#tistory-라이브러리-임포트하기">tistory 라이브러리 임포트하기</a></li>
+  <li><a href="#티스토리-블로그-오픈-api-기능-사용하기">티스토리 블로그 오픈 API 기능 사용하기</a>
+    <ul>
+      <li><a href="#블로그-정보-api">블로그 정보 API</a></li>
+      <li><a href="#글-목록-api">글 목록 API</a></li>
+      <li><a href="#글-읽기-api">글 읽기 API</a></li>
+      <li><a href="#글-작성-api">글 작성 API</a></li>
+      <li><a href="#글-수정-api">글 수정 API</a></li>
+      <li><a href="#카테고리-목록-api">카테고리 목록 API</a></li>
+      <li><a href="#최근-댓글-목록-api">최근 댓글 목록 API</a></li>
+      <li><a href="#댓글-목록-api">댓글 목록 API</a></li>
+      <li><a href="#댓글-작성-api">댓글 작성 API</a></li>
+      <li><a href="#댓글-수정-api">댓글 수정 API</a></li>
+      <li><a href="#댓글-삭제-api">댓글 삭제 API</a></li>
+    </ul>
+  </li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p>tistory 라이브러리를 이용하면 Python으로 운영중인 티스토리 블로그를 자동화할 수 있습니다. 티스토리 계정 정보를 미리 설정해두면 자동으로 로그인하여 게시물을 작성할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="티스토리-오픈-api-신청">티스토리 오픈 API 신청</h2>
+
+<p>우선 <a href="https://www.tistory.com/guide/api/manage/register">티스토리 Open API</a>에 접속해 앱을 등록합니다.</p>
+
+<p><img src="/assets/img/post_img/2022/tistory-1.png" alt="PNG" class="align-center" /></p>
+
+<p>오픈 API 이용약관에 동의한 후 서비스 명, 설명을 적당히 적어줍니다. 서비스 URL과 CallBack에는 자신의 티스토리 블로그 주소를 입력합니다. 단, http가 아닌 https로 입력해야 합니다.</p>
+
+<p><img src="/assets/img/post_img/2022/tistory-2.png" alt="PNG" class="align-center" /></p>
+
+<p>등록 버튼을 누르면 위와 같이 <strong>App ID</strong>와 <strong>Secret Key</strong>가 발급된 것을 확인할 수 있습니다. 이 값들을 메모장에 복사해둡니다.</p>
+
+<p><br /></p>
+
+<h2 id="python-tistory-라이브러리-설치">Python tistory 라이브러리 설치</h2>
+
+<p>이제 pip 명령으로 tistory 파이썬 라이브러리를 설치합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>tistory <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="tistory-라이브러리-임포트하기">tistory 라이브러리 임포트하기</h2>
+
+<p><strong>tistory</strong> 라이브러리를 아래와 같이 임포트합니다. 자신의 블로그 주소를 <strong>blog_url</strong> 변수에 할당하고, 위에서 복사해둔 <strong>App ID</strong>와 <strong>Secret Key</strong>를 각각 <strong>client_id</strong>와 <strong>client_secret</strong> 변수에 할당해줍니다.</p>
+
+<p><strong>Tistory()</strong> 명령을 이용해 티스토리 자동화에 사용할 인스턴스인 <strong>ts</strong>를 생성합니다. 정상적으로 인스턴스를 생성했다면 tistory 인증 URL이 출력되는데, 이 URL을 복사해 웹 브라우저에서 접속합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">tistory</span> <span class="kn">import</span> <span class="n">Tistory</span><span class="p">,</span> <span class="n">Auto</span>
+<span class="c1"># 블로그 주소
+</span><span class="n">blog_url</span> <span class="o">=</span> <span class="s">"https://티스토리 블로그 주소"</span>
+<span class="c1"># 클라이언트 ID, SECRET
+</span><span class="n">client_id</span> <span class="o">=</span> <span class="s">"발급받은 App ID"</span>
+<span class="n">client_secret</span> <span class="o">=</span> <span class="s">"발급받은 Secret Key"</span>
+<span class="c1"># 티스토리 인스턴스 생성
+</span><span class="n">ts</span> <span class="o">=</span> <span class="n">Tistory</span><span class="p">(</span><span class="n">blog_url</span><span class="p">,</span> <span class="n">client_id</span><span class="p">,</span> <span class="n">client_secret</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p>티스토리 오픈 API를 이용하기 위해서는 Access Token이라는 것이 필요한데, 이 값을 자동으로 추출해주는 <strong>Auto</strong>명령을 실행해 자동화 인스턴스를 생성합니다. 이 때, 블로그 계정 ID 및 PW를 입력해야 합니다. 이후 auth_code를 발급받고, 이 값을 이용해 Access Token을 추춣하는 명령을 호출해줍니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 블로그 계정 정보
+</span><span class="n">kakao_id</span> <span class="o">=</span> <span class="s">"블로그 계정 ID"</span>
+<span class="n">kakao_pw</span> <span class="o">=</span> <span class="s">"블로그 계정 PW"</span>
+<span class="c1"># 자동화 인스턴스 생성
+</span><span class="n">auto</span> <span class="o">=</span> <span class="n">Auto</span><span class="p">(</span><span class="n">kakao_id</span><span class="p">,</span> <span class="n">kakao_pw</span><span class="p">)</span>
+<span class="c1"># Authorization_code 자동 추출
+</span><span class="n">auth_code</span> <span class="o">=</span> <span class="n">auto</span><span class="p">.</span><span class="n">get_access_token</span><span class="p">(</span><span class="n">ts</span><span class="p">.</span><span class="n">authentication_url</span><span class="p">)</span>
+<span class="c1"># Access Token 초기화
+</span><span class="n">ts</span><span class="p">.</span><span class="n">init_access_token</span><span class="p">(</span><span class="n">auth_code</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p><strong>ts.access_token</strong>의 결과가 출력되면 Access Token을 정상적으로 발급받은 것입니다. 이 값은 토큰을 재발급받지 않는 한 유효하다고 알려져 있으므로 잘 복사해두고 사용하면 됩니다. 지금까지의 과정은 티스토리 블로그 자동화를 위해 최초 1회만 수행하면 됩니다. 이후에는 위 과정에서 발급받은 Access Token 값을 이용해 바로 API를 사용하도록 합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">access_token</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="티스토리-블로그-오픈-api-기능-사용하기">티스토리 블로그 오픈 API 기능 사용하기</h2>
+
+<p>유효한 <strong>Access Token</strong>이 존재한다면 이제 아래와 같이 언제든지 티스토리 블로그를 Python을 이용해 운영할 수 있습니다. 즉, 블로그 주소, App ID, Secret Key 그리고 Access Token 값만 있으면 API 사용이 가능합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">tistory</span> <span class="kn">import</span> <span class="n">Tistory</span>
+
+<span class="c1"># 블로그 주소
+</span><span class="n">blog_url</span> <span class="o">=</span> <span class="s">"https://티스토리 블로그 주소"</span>
+<span class="c1"># 클라이언트 ID, SECRET
+</span><span class="n">client_id</span> <span class="o">=</span> <span class="s">"발급받은 App ID"</span>
+<span class="n">client_secret</span> <span class="o">=</span> <span class="s">"발급받은 Secret Key"</span>
+<span class="c1"># 티스토리 인스턴스 생성
+</span><span class="n">ts</span> <span class="o">=</span> <span class="n">Tistory</span><span class="p">(</span><span class="n">blog_url</span><span class="p">,</span> <span class="n">client_id</span><span class="p">,</span> <span class="n">client_secret</span><span class="p">)</span>
+<span class="n">ts</span><span class="p">.</span><span class="n">access_token</span> <span class="o">=</span> <span class="s">"추출한 Access Token"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="블로그-정보-api">블로그 정보 API</h3>
+
+<p>자신의 블로그 정보를 가져오는 API 입니다.</p>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>id: 사용자 로그인 아이디</li>
+  <li>userId: 사용자 id</li>
+  <li>blogs
+    <ul>
+      <li>url: 티스토리 기본 url</li>
+      <li>secondaryUrl: 독립도메인 url</li>
+      <li>title: 블로그 타이틀</li>
+      <li>description: 블로그 설명</li>
+      <li>default: 대표블로그 여부 (Y/N)</li>
+      <li>blogIconUrl: 블로그 아이콘 URL</li>
+      <li>faviconUrl: 파비콘 URL</li>
+      <li>profileThumbnailImageUrl: 대표이미지 썸네일 URL</li>
+      <li>profileImageUrl: 대표이미지 URL</li>
+      <li>blogId: 블로그 아이디</li>
+      <li>nickname: 블로그에서의 닉네임</li>
+      <li>role: 블로그 권한</li>
+      <li>statistics: 블로그 컨텐츠 개수
+        <ul>
+          <li>post: 글 수</li>
+          <li>comment: 댓글 수</li>
+          <li>trackback: 트랙백 수</li>
+          <li>guestbook: 방명록 수</li>
+          <li>invitation: 초대장 수</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">blog_info</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="글-목록-api">글 목록 API</h3>
+
+<p>블로그 글 목록를 가져오는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+<ul>
+  <li>page: 불러올 페이지 번호입니다.</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>url: 티스토리 기본 url</li>
+  <li>secondaryUrl: 독립도메인 url</li>
+  <li>page: 현재 페이지</li>
+  <li>count: 페이지의 글 개수</li>
+  <li>totalCount: 전체 글 수</li>
+  <li>posts: 글 리스트
+    <ul>
+      <li>id: 글 ID</li>
+      <li>title: 글 제목</li>
+      <li>postUrl: 글 대표 주소</li>
+      <li>visibility: 글 공개 단계 (0: 비공개, 15: 보호, 20: 발행)</li>
+      <li>categoryId: 카테고리 ID</li>
+      <li>comments: 댓글 수</li>
+      <li>trackbacks: 트랙백 수</li>
+      <li>date: YYYY-mm-dd HH:MM:SS</li>
+    </ul>
+  </li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">page_number</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">ts</span><span class="p">.</span><span class="n">list_post</span><span class="p">(</span><span class="n">page_number</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="글-읽기-api">글 읽기 API</h3>
+
+<p>글 ID로 글을 조회할 수 있습니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>postId: 글 ID</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>url</li>
+  <li>secondaryUrl</li>
+  <li>id: 글 ID</li>
+  <li>title: 글 제목</li>
+  <li>content: 내용</li>
+  <li>categoryId: 카테고리 ID</li>
+  <li>postUrl: 글 대표주소</li>
+  <li>visibility: 글 공개 단계</li>
+  <li>acceptComment: 댓글 허용 여부(허용: 1, 비허용: 0)</li>
+  <li>tags
+    <ul>
+      <li>tag: 태그</li>
+    </ul>
+  </li>
+  <li>comments: 댓글 개수</li>
+  <li>date: 발행시간 timestamp</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">post_id</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">ts</span><span class="p">.</span><span class="n">read_post</span><span class="p">(</span><span class="n">post_id</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="글-작성-api">글 작성 API</h3>
+
+<p>블로그에 글을 작성하는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>blogName: Blog Name (필수)</li>
+  <li>title: 글 제목 (필수)</li>
+  <li>content: 글 내용</li>
+  <li>visibility: 발행상태 (0: 비공개 - 기본값, 1: 보호, 3: 발행)</li>
+  <li>category: 카테고리 아이디 (기본값: 0)</li>
+  <li>published: 발행시간 (TIMESTAMP 이며 미래의 시간을 넣을 경우 예약. 기본값: 현재시간)</li>
+  <li>slogan: 문자 주소</li>
+  <li>tag: 태그 (‘,’ 로 구분)</li>
+  <li>acceptComment: 댓글 허용 (0, 1 - 기본값)</li>
+  <li>password: 보호글 비밀번호</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>postId: 글 번호</li>
+  <li>url: 발행 주소</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 글 작성
+</span><span class="n">title</span> <span class="o">=</span> <span class="s">"티스토리 파이썬 테스트 타이틀"</span>
+<span class="n">content</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"""
+티스토리 파이썬 테스트 컨텐츠
+"""</span>
+<span class="n">visibility</span> <span class="o">=</span> <span class="s">"3"</span>           <span class="c1"># 발행상태 (0: 비공개 - 기본값, 1: 보호, 3: 발행)
+</span><span class="n">acceptComment</span> <span class="o">=</span> <span class="s">"1"</span>        <span class="c1"># 댓글 허용 (0, 1 - 기본값)
+</span>
+<span class="c1"># 글 작성 실행
+</span><span class="n">ts</span><span class="p">.</span><span class="n">write_post</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> 
+              <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span> 
+              <span class="n">visibility</span><span class="o">=</span><span class="n">visibility</span><span class="p">,</span> 
+              <span class="n">acceptComment</span><span class="o">=</span><span class="n">acceptComment</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="글-수정-api">글 수정 API</h3>
+
+<p>블로그에 글을 수정하는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>blogName: Blog Name (필수)</li>
+  <li>postId: 글 번호 (필수)</li>
+  <li>title: 글 제목 (필수)</li>
+  <li>content: 글 내용</li>
+  <li>visibility: 발행상태 (0: 비공개 - 기본값, 1: 보호, 3: 발행)</li>
+  <li>category: 카테고리 아이디 (기본값: 0)</li>
+  <li>published: 발행시간 (TIMESTAMP 이며 미래의 시간을 넣을 경우 예약. 기본값: 현재시간)</li>
+  <li>slogan: 문자 주소</li>
+  <li>tag: 태그 (‘,’ 로 구분)</li>
+  <li>acceptComment: 댓글 허용 (0, 1 - 기본값)</li>
+  <li>password: 보호글 비밀번호</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>postId: 글 번호</li>
+  <li>url: 발행 주소</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">modify_post</span><span class="p">(</span><span class="n">postId</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> 
+               <span class="n">title</span><span class="o">=</span><span class="s">'수정'</span><span class="p">,</span> 
+               <span class="n">content</span><span class="o">=</span><span class="s">'수정'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="카테고리-목록-api">카테고리 목록 API</h3>
+
+<p>카테고리 목록을 가져오는 API 입니다.</p>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>id: 카테고리 ID</li>
+  <li>name: 카테고리 이름</li>
+  <li>parent: 부모 카테고리 ID</li>
+  <li>label: 부모 카테고리를 포함한 전체 이름 (‘/’로 구분)</li>
+  <li>entries: 카테고리내 글 수</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">list_category</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="최근-댓글-목록-api">최근 댓글 목록 API</h3>
+
+<p>최근 댓글 목록을 가져오는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>page: 가져올 페이지 (기본값: 1)</li>
+  <li>count: 페이지당 댓글 수 (기본값: 10, 최대값: 10)</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>id: 댓글 ID</li>
+  <li>date: 댓글 작성시간 (TIMESTAMP)</li>
+  <li>postId: 작성된 글 ID</li>
+  <li>name: 작성자 이름</li>
+  <li>homepage: 작성자 홈페이지 주소</li>
+  <li>comment: 댓글 내용</li>
+  <li>open: 댓글 공개여부 (Y: 공개, N: 비공개)</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">newest_comment</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="댓글-목록-api">댓글 목록 API</h3>
+
+<p>게시글 댓글 목록을 가져오는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>postId: 글 ID</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>id: 댓글 ID</li>
+  <li>date: 댓글 작성시간 (TIMESTAMP)</li>
+  <li>name: 작성자 이름</li>
+  <li>parentId: 부모 댓글 ID (대댓글인 경우만 사용)</li>
+  <li>homepage: 작성자 홈페이지 주소</li>
+  <li>visibility: 승인 여부 (0: 승인대기, 2: 승인)</li>
+  <li>comment: 댓글 내용</li>
+  <li>open: 댓글 공개여부 (Y: 공개, N: 비공개)</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">post_id</span><span class="o">=</span><span class="mi">10</span>
+<span class="n">ts</span><span class="p">.</span><span class="n">list_comment</span><span class="p">(</span><span class="n">post_id</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="댓글-작성-api">댓글 작성 API</h3>
+
+<p>게시글에 댓글/대댓글을 작성하는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>postId: 글 ID (필수)</li>
+  <li>parentId: 부모 댓글 ID (대댓글인 경우 사용)</li>
+  <li>content: 댓글 내용</li>
+  <li>secret: 비밀 댓글 여부 (1: 비밀댓글, 0: 공개댓글 - 기본 값)</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>commentUrl: 댓글 바로가기 링크</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">write_comment</span><span class="p">(</span><span class="n">postId</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="s">"Python"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="댓글-수정-api">댓글 수정 API</h3>
+
+<p>댓글/대댓글을 수정하는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>postId: 글 ID (필수)</li>
+  <li>commentId: 댓글 ID (필수)</li>
+  <li>parentId: 부모 댓글 ID (대댓글인 경우 사용)</li>
+  <li>content: 댓글 내용</li>
+  <li>secret: 비밀 댓글 여부 (1: 비밀댓글, 0: 공개댓글 - 기본 값)</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>commentUrl: 댓글 바로가기 링크</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">modify_comment</span><span class="p">(</span><span class="n">postId</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">commentId</span><span class="o">=</span><span class="mi">13172618</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="s">"댓글 수정"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="댓글-삭제-api">댓글 삭제 API</h3>
+
+<p>댓글/대댓글을 수정하는 API 입니다.</p>
+
+<p><strong>입력 항목</strong></p>
+
+<ul>
+  <li>blogName: Blog Name (필수)</li>
+  <li>postId: 글 ID (필수)</li>
+  <li>commentId: 댓글 ID (필수)</li>
+</ul>
+
+<p><strong>결과 항목</strong></p>
+
+<ul>
+  <li>status: 결과</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ts</span><span class="p">.</span><span class="n">delete_comment</span><span class="p">(</span><span class="n">postId</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">commentId</span><span class="o">=</span><span class="mi">13172620</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/tistory">Python Tistory GitHub</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#tistory" class="page__taxonomy-item" rel="tag">tistory</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-09-28T00:00:00+09:00">2022년 9월 28일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python+tistory+%ED%8C%A8%ED%82%A4%EC%A7%80%EB%A1%9C+%EB%B8%94%EB%A1%9C%EA%B7%B8+%EC%9E%90%EB%8F%99%ED%99%94%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Ftistory%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Ftistory%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Ftistory%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/openpyxl-usage/" class="pagination--pager" title="Python openpyxl 간단한 사용방법
+">이전</a>
+    
+    
+      <a href="/python/folium-google-tiles/" class="pagination--pager" title="Python folium 구글 지도를 배경으로 사용하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/tistory/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/tistory"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

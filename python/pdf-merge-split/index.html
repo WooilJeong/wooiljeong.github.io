@@ -1,0 +1,938 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python으로 PDF 합치기, 나누기, 회전하기 (pypdf) - 정우일 블로그</title>
+<meta name="description" content="pypdf로 여러 PDF 파일을 하나로 합치고, 원하는 쪽만 뽑거나 한 쪽씩 나누고, 회전하고, 비밀번호를 걸고 푸는 방법을 실행 결과와 함께 정리했다. PyMuPDF로 하는 방법도 함께 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python으로 PDF 합치기, 나누기, 회전하기 (pypdf)">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdf-merge-split/">
+
+
+  <meta property="og:description" content="pypdf로 여러 PDF 파일을 하나로 합치고, 원하는 쪽만 뽑거나 한 쪽씩 나누고, 회전하고, 비밀번호를 걸고 푸는 방법을 실행 결과와 함께 정리했다. PyMuPDF로 하는 방법도 함께 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-05T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdf-merge-split/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdf-merge-split/"},
+    "headline": "Python으로 PDF 합치기, 나누기, 회전하기 (pypdf)",
+    "description": "pypdf로 여러 PDF 파일을 하나로 합치고, 원하는 쪽만 뽑거나 한 쪽씩 나누고, 회전하고, 비밀번호를 걸고 푸는 방법을 실행 결과와 함께 정리했다. PyMuPDF로 하는 방법도 함께 담았다.",
+    
+    "datePublished": "2026-10-05T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "파이썬으로 PDF 파일 여러 개를 하나로 합치려면?", "acceptedAnswer": {"@type": "Answer", "text": "pypdf의 PdfWriter를 만들고 파일마다 writer.append(경로)를 부른 뒤 writer.write(\"merged.pdf\")로 저장한다."}},
+      {"@type": "Question", "name": "PdfMerger를 쓰는 예제가 오류가 난다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "PdfMerger는 pypdf 5.0에서 없어졌다. 같은 일을 PdfWriter의 append()가 하므로 PdfMerger()를 PdfWriter()로 바꾸면 된다."}},
+      {"@type": "Question", "name": "PyPDF2와 pypdf는 무엇이 다른가?", "acceptedAnswer": {"@type": "Answer", "text": "같은 라이브러리다. PyPDF2라는 이름으로 개발되다가 pypdf로 이름이 돌아갔고, PyPDF2는 더 이상 갱신되지 않는다. pip install pypdf로 설치하고 from pypdf import ...로 쓴다."}},
+      {"@type": "Question", "name": "PDF에서 특정 쪽만 뽑아 새 파일로 저장하려면?", "acceptedAnswer": {"@type": "Answer", "text": "writer.append(경로, pages=(0, 2))처럼 pages에 범위를 주거나 pages=[0, 3]처럼 쪽 번호 목록을 준다. 쪽 번호는 0부터 센다."}},
+      {"@type": "Question", "name": "비밀번호가 걸린 PDF는 어떻게 읽나?", "acceptedAnswer": {"@type": "Answer", "text": "reader = PdfReader(경로) 다음에 reader.decrypt(\"비밀번호\")를 부르면 읽을 수 있다. 비밀번호를 모르는 파일을 푸는 기능은 없다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python으로 PDF 합치기, 나누기, 회전하기 (pypdf)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python으로 PDF 합치기, 나누기, 회전하기 (pypdf)">
+    <meta itemprop="description" content="PDF에서 텍스트 추출하기와 PDF를 이미지로 변환하기에 이어, 이번에는 PDF 파일 자체를 다루는 방법을 정리한다. 여러 파일을 하나로 합치기, 원하는 쪽만 뽑기, 한 쪽씩 나누기, 회전하기, 비밀번호 걸고 풀기다. 순수 파이썬으로 만들어져 설치가 쉬운 pypdf를 주로 쓰고, 끝에 PyMuPDF로 하는 방법도 덧붙인다.">
+    <meta itemprop="datePublished" content="October 05, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Python으로 PDF 합치기, 나누기, 회전하기 (pypdf)
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#예제-pdf-파일-준비하기">예제 PDF 파일 준비하기</a></li>
+  <li><a href="#pdf-합치기">PDF 합치기</a>
+    <ul>
+      <li><a href="#pdfmerger는-이제-없다">PdfMerger는 이제 없다</a></li>
+      <li><a href="#원하는-쪽만-골라-합치기">원하는 쪽만 골라 합치기</a></li>
+      <li><a href="#합치면서-책갈피-달기">합치면서 책갈피 달기</a></li>
+    </ul>
+  </li>
+  <li><a href="#pdf-나누기">PDF 나누기</a>
+    <ul>
+      <li><a href="#한-쪽씩-파일로-나누기">한 쪽씩 파일로 나누기</a></li>
+      <li><a href="#몇-쪽씩-묶어-나누기">몇 쪽씩 묶어 나누기</a></li>
+      <li><a href="#특정-쪽-빼기-순서-뒤집기">특정 쪽 빼기, 순서 뒤집기</a></li>
+    </ul>
+  </li>
+  <li><a href="#쪽-회전하기">쪽 회전하기</a></li>
+  <li><a href="#비밀번호-걸기와-풀기">비밀번호 걸기와 풀기</a></li>
+  <li><a href="#문서-정보-넣기">문서 정보 넣기</a></li>
+  <li><a href="#pymupdf로-합치고-뽑기">PyMuPDF로 합치고 뽑기</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><a href="/python/pdf-to-text/">PDF에서 텍스트 추출하기</a>와 <a href="/python/pdf-to-image/">PDF를 이미지로 변환하기</a>에 이어, 이번에는 PDF 파일 자체를 다루는 방법을 정리한다. 여러 파일을 하나로 합치기, 원하는 쪽만 뽑기, 한 쪽씩 나누기, 회전하기, 비밀번호 걸고 풀기다. 순수 파이썬으로 만들어져 설치가 쉬운 pypdf를 주로 쓰고, 끝에 PyMuPDF로 하는 방법도 덧붙인다.</p>
+
+<p>이 글의 코드는 pypdf 7.2.0과 PyMuPDF 2.2에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다.</p>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>pypdf
+</code></pre></div></div>
+
+<p>비밀번호(AES 암호화)까지 다루려면 암호화 라이브러리가 함께 필요하다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install</span> <span class="s2">"pypdf[crypto]"</span>
+</code></pre></div></div>
+
+<p>예전 글이나 예제에 나오는 <code class="language-plaintext highlighter-rouge">PyPDF2</code>는 pypdf의 옛 이름이다. <code class="language-plaintext highlighter-rouge">from PyPDF2 import ...</code>를 <code class="language-plaintext highlighter-rouge">from pypdf import ...</code>로 바꾸면 된다.</p>
+
+<h2 id="예제-pdf-파일-준비하기">예제 PDF 파일 준비하기</h2>
+
+<p>연습용으로 3쪽짜리 <code class="language-plaintext highlighter-rouge">report.pdf</code>와 2쪽짜리 <code class="language-plaintext highlighter-rouge">appendix.pdf</code>를 만든다. 쪽마다 어느 파일의 몇 쪽인지 적어 두어, 합치고 나눈 결과를 눈으로 확인할 수 있게 했다. 파일을 만드는 데는 PyMuPDF를 썼다(<code class="language-plaintext highlighter-rouge">pip install pymupdf</code>). 가지고 있는 PDF로 연습한다면 이 부분은 건너뛰어도 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">pymupdf</span>
+
+<span class="n">os</span><span class="p">.</span><span class="n">makedirs</span><span class="p">(</span><span class="s">"data"</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="p">((</span><span class="s">"report"</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="s">"appendix"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)):</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">count</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="n">doc</span><span class="p">.</span><span class="n">new_page</span><span class="p">()</span>
+        <span class="n">page</span><span class="p">.</span><span class="n">insert_text</span><span class="p">((</span><span class="mi">72</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s"> page </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+    <span class="n">doc</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="sa">f</span><span class="s">"data/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">.pdf"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>pypdf로 열어 쪽수와 첫 쪽의 글자를 확인한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pypdf</span> <span class="kn">import</span> <span class="n">PdfReader</span><span class="p">,</span> <span class="n">PdfWriter</span>
+
+<span class="n">reader</span> <span class="o">=</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/report.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">pages</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">pages</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">extract_text</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3
+report page 1
+</code></pre></div></div>
+
+<h2 id="pdf-합치기">PDF 합치기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">PdfWriter</code>를 만들고 합칠 파일을 순서대로 <code class="language-plaintext highlighter-rouge">append()</code>한 다음 <code class="language-plaintext highlighter-rouge">write()</code>로 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"data/report.pdf"</span><span class="p">,</span> <span class="s">"data/appendix.pdf"</span><span class="p">):</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/merged.pdf"</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/merged.pdf"</span><span class="p">).</span><span class="n">pages</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>5
+</code></pre></div></div>
+
+<p>3쪽과 2쪽이 합쳐져 5쪽이 됐다. 폴더 안의 PDF를 이름순으로 모두 합치려면 <code class="language-plaintext highlighter-rouge">sorted(glob.glob("폴더/*.pdf"))</code>로 목록을 만들어 같은 방식으로 돌리면 된다.</p>
+
+<h3 id="pdfmerger는-이제-없다">PdfMerger는 이제 없다</h3>
+
+<p>검색하면 <code class="language-plaintext highlighter-rouge">PdfMerger</code>나 <code class="language-plaintext highlighter-rouge">PdfFileMerger</code>를 쓰는 예제가 많이 나오는데, 이 클래스들은 pypdf 5.0에서 없어졌다. <code class="language-plaintext highlighter-rouge">PdfWriter</code>가 같은 일을 하므로 이름만 바꾸면 된다.</p>
+
+<h3 id="원하는-쪽만-골라-합치기">원하는 쪽만 골라 합치기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">append()</code>의 <code class="language-plaintext highlighter-rouge">pages</code>에 범위나 목록을 주면 그 쪽만 들어간다. 쪽 번호는 0부터 센다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">()</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="s">"data/report.pdf"</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>    <span class="c1"># 1~2쪽 (0 이상 2 미만)
+</span><span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="s">"data/appendix.pdf"</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>     <span class="c1"># 2쪽만
+</span><span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/picked.pdf"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">([</span><span class="n">page</span><span class="p">.</span><span class="n">extract_text</span><span class="p">()</span> <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/picked.pdf"</span><span class="p">).</span><span class="n">pages</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['report page 1', 'report page 2', 'appendix page 2']
+</code></pre></div></div>
+
+<h3 id="합치면서-책갈피-달기">합치면서 책갈피 달기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">outline_item</code>에 이름을 주면 합쳐진 파일의 책갈피(목차)에 그 이름으로 들어간다. 여러 문서를 묶은 파일에서 원하는 곳으로 바로 갈 수 있어 편하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">()</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="s">"data/report.pdf"</span><span class="p">,</span> <span class="n">outline_item</span><span class="o">=</span><span class="s">"report"</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="s">"data/appendix.pdf"</span><span class="p">,</span> <span class="n">outline_item</span><span class="o">=</span><span class="s">"appendix"</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/merged_outline.pdf"</span><span class="p">)</span>
+
+<span class="n">reader</span> <span class="o">=</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/merged_outline.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">([(</span><span class="n">item</span><span class="p">.</span><span class="n">title</span><span class="p">,</span> <span class="n">reader</span><span class="p">.</span><span class="n">get_destination_page_number</span><span class="p">(</span><span class="n">item</span><span class="p">))</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">.</span><span class="n">outline</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[('report', 0), ('appendix', 3)]
+</code></pre></div></div>
+
+<h2 id="pdf-나누기">PDF 나누기</h2>
+
+<h3 id="한-쪽씩-파일로-나누기">한 쪽씩 파일로 나누기</h3>
+
+<p>쪽마다 <code class="language-plaintext highlighter-rouge">PdfWriter</code>를 새로 만들어 그 쪽 하나만 넣고 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">reader</span> <span class="o">=</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/merged.pdf"</span><span class="p">)</span>
+<span class="n">os</span><span class="p">.</span><span class="n">makedirs</span><span class="p">(</span><span class="s">"data/split"</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">pages</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">()</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">add_page</span><span class="p">(</span><span class="n">page</span><span class="p">)</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s">"data/split/page_</span><span class="si">{</span><span class="n">number</span><span class="si">:</span><span class="mi">02</span><span class="n">d</span><span class="si">}</span><span class="s">.pdf"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="n">listdir</span><span class="p">(</span><span class="s">"data/split"</span><span class="p">)))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['page_01.pdf', 'page_02.pdf', 'page_03.pdf', 'page_04.pdf', 'page_05.pdf']
+</code></pre></div></div>
+
+<h3 id="몇-쪽씩-묶어-나누기">몇 쪽씩 묶어 나누기</h3>
+
+<p>5쪽짜리 파일을 2쪽씩 끊어 저장해 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">size</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">pages</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">()</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">size</span><span class="p">,</span> <span class="n">total</span><span class="p">)))</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s">"data/split/part_</span><span class="si">{</span><span class="n">start</span> <span class="o">//</span> <span class="n">size</span> <span class="o">+</span> <span class="mi">1</span><span class="si">}</span><span class="s">.pdf"</span><span class="p">)</span>
+
+<span class="n">parts</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">os</span><span class="p">.</span><span class="n">listdir</span><span class="p">(</span><span class="s">"data/split"</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span><span class="p">.</span><span class="n">startswith</span><span class="p">(</span><span class="s">"part"</span><span class="p">))</span>
+<span class="k">print</span><span class="p">([(</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">PdfReader</span><span class="p">(</span><span class="sa">f</span><span class="s">"data/split/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">"</span><span class="p">).</span><span class="n">pages</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[('part_1.pdf', 2), ('part_2.pdf', 2), ('part_3.pdf', 1)]
+</code></pre></div></div>
+
+<h3 id="특정-쪽-빼기-순서-뒤집기">특정 쪽 빼기, 순서 뒤집기</h3>
+
+<p>빼고 싶은 쪽만 제외한 번호 목록을 <code class="language-plaintext highlighter-rouge">pages</code>에 주면 된다. 순서를 바꾸는 것도 같은 방법이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">()</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">total</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">])</span>   <span class="c1"># 2쪽 빼기
+</span><span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/removed.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/removed.pdf"</span><span class="p">).</span><span class="n">pages</span><span class="p">))</span>
+
+<span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">()</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">total</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)))</span>        <span class="c1"># 거꾸로
+</span><span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/reversed.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/reversed.pdf"</span><span class="p">).</span><span class="n">pages</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">extract_text</span><span class="p">())</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>4
+appendix page 2
+</code></pre></div></div>
+
+<h2 id="쪽-회전하기">쪽 회전하기</h2>
+
+<p>스캔한 문서가 옆으로 누워 있을 때 쓴다. <code class="language-plaintext highlighter-rouge">clone_from</code>으로 파일을 통째로 복사해 온 뒤 원하는 쪽에 <code class="language-plaintext highlighter-rouge">rotate()</code>를 부른다. 각도는 시계 방향이고 90도 단위만 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">(</span><span class="n">clone_from</span><span class="o">=</span><span class="s">"data/report.pdf"</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">pages</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">rotate</span><span class="p">(</span><span class="mi">90</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/rotated.pdf"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">([</span><span class="n">page</span><span class="p">.</span><span class="n">rotation</span> <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/rotated.pdf"</span><span class="p">).</span><span class="n">pages</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[90, 0, 0]
+</code></pre></div></div>
+
+<h2 id="비밀번호-걸기와-풀기">비밀번호 걸기와 풀기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">encrypt()</code>로 비밀번호를 건다. <code class="language-plaintext highlighter-rouge">algorithm</code>을 주지 않으면 오래된 방식(RC4)으로 잠그므로 <code class="language-plaintext highlighter-rouge">"AES-256"</code>을 지정하는 편이 좋다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">(</span><span class="n">clone_from</span><span class="o">=</span><span class="s">"data/report.pdf"</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">encrypt</span><span class="p">(</span><span class="s">"1234"</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s">"AES-256"</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/locked.pdf"</span><span class="p">)</span>
+
+<span class="n">reader</span> <span class="o">=</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/locked.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">is_encrypted</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>True
+</code></pre></div></div>
+
+<p>잠긴 파일은 비밀번호를 넣기 전에는 내용을 읽을 수 없다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span><span class="p">:</span>
+    <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">pages</span><span class="p">)</span>
+<span class="k">except</span> <span class="nb">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">).</span><span class="n">__name__</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FileNotDecryptedError File has not been decrypted
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">decrypt()</code>에 비밀번호를 넣으면 읽을 수 있고, 그 상태로 다시 저장하면 비밀번호가 없는 파일이 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">reader</span><span class="p">.</span><span class="n">decrypt</span><span class="p">(</span><span class="s">"1234"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">pages</span><span class="p">))</span>
+
+<span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">(</span><span class="n">clone_from</span><span class="o">=</span><span class="n">reader</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/unlocked.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/unlocked.pdf"</span><span class="p">).</span><span class="n">is_encrypted</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3
+False
+</code></pre></div></div>
+
+<p>비밀번호를 아는 파일의 잠금을 푸는 방법이다. 모르는 비밀번호를 알아내는 기능은 없다.</p>
+
+<h2 id="문서-정보-넣기">문서 정보 넣기</h2>
+
+<p>제목이나 작성자 같은 문서 정보도 넣을 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">writer</span> <span class="o">=</span> <span class="n">PdfWriter</span><span class="p">(</span><span class="n">clone_from</span><span class="o">=</span><span class="s">"data/report.pdf"</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">add_metadata</span><span class="p">({</span><span class="s">"/Title"</span><span class="p">:</span> <span class="s">"Monthly report"</span><span class="p">,</span> <span class="s">"/Author"</span><span class="p">:</span> <span class="s">"Wooil Jeong"</span><span class="p">})</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"data/meta.pdf"</span><span class="p">)</span>
+
+<span class="n">info</span> <span class="o">=</span> <span class="n">PdfReader</span><span class="p">(</span><span class="s">"data/meta.pdf"</span><span class="p">).</span><span class="n">metadata</span>
+<span class="k">print</span><span class="p">(</span><span class="n">info</span><span class="p">.</span><span class="n">title</span><span class="p">,</span> <span class="n">info</span><span class="p">.</span><span class="n">author</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Monthly report Wooil Jeong
+</code></pre></div></div>
+
+<h2 id="pymupdf로-합치고-뽑기">PyMuPDF로 합치고 뽑기</h2>
+
+<p>이미 PyMuPDF를 쓰고 있다면 따로 pypdf를 설치하지 않아도 된다. 합치기는 <code class="language-plaintext highlighter-rouge">insert_pdf()</code>, 쪽 고르기는 <code class="language-plaintext highlighter-rouge">select()</code>다. 파일이 크고 많을 때는 PyMuPDF 쪽이 빠르다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"data/report.pdf"</span><span class="p">)</span>
+<span class="n">doc</span><span class="p">.</span><span class="n">insert_pdf</span><span class="p">(</span><span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"data/appendix.pdf"</span><span class="p">))</span>
+<span class="n">doc</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"data/merged_mu.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">doc</span><span class="p">.</span><span class="n">page_count</span><span class="p">)</span>
+
+<span class="n">doc</span> <span class="o">=</span> <span class="n">pymupdf</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"data/merged.pdf"</span><span class="p">)</span>
+<span class="n">doc</span><span class="p">.</span><span class="n">select</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>          <span class="c1"># 1쪽과 4쪽만 남긴다
+</span><span class="n">doc</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"data/picked_mu.pdf"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">doc</span><span class="p">.</span><span class="n">page_count</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>5
+2
+</code></pre></div></div>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>하고 싶은 일</th>
+      <th>pypdf</th>
+      <th>PyMuPDF</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>합치기</td>
+      <td><code class="language-plaintext highlighter-rouge">writer.append(경로)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">doc.insert_pdf(다른문서)</code></td>
+    </tr>
+    <tr>
+      <td>쪽 고르기</td>
+      <td><code class="language-plaintext highlighter-rouge">writer.append(경로, pages=[0, 3])</code></td>
+      <td><code class="language-plaintext highlighter-rouge">doc.select([0, 3])</code></td>
+    </tr>
+    <tr>
+      <td>한 쪽씩 나누기</td>
+      <td><code class="language-plaintext highlighter-rouge">writer.add_page(page)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">새문서.insert_pdf(doc, from_page=i, to_page=i)</code></td>
+    </tr>
+    <tr>
+      <td>회전</td>
+      <td><code class="language-plaintext highlighter-rouge">page.rotate(90)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">page.set_rotation(90)</code></td>
+    </tr>
+    <tr>
+      <td>비밀번호</td>
+      <td><code class="language-plaintext highlighter-rouge">writer.encrypt()</code>, <code class="language-plaintext highlighter-rouge">reader.decrypt()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">doc.save(..., encryption=...)</code>, <code class="language-plaintext highlighter-rouge">doc.authenticate()</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>PDF 안의 글자를 꺼내려면 <a href="/python/pdf-to-text/">PDF에서 텍스트 추출하기</a>, 쪽을 그림 파일로 바꾸려면 <a href="/python/pdf-to-image/">PDF를 이미지로 변환하기</a>를 참고하자.</p>
+
+<p><br /></p>
+
+<p><strong>이어서 읽기</strong> <a href="/python/images-to-pdf/">이미지 여러 장을 PDF 하나로 합치기</a></p>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>파이썬으로 PDF 파일 여러 개를 하나로 합치려면?</h3>
+<p>pypdf의 <code class="language-plaintext highlighter-rouge">PdfWriter</code>를 만들고 파일마다 <code class="language-plaintext highlighter-rouge">writer.append(경로)</code>를 부른 뒤 <code class="language-plaintext highlighter-rouge">writer.write("merged.pdf")</code>로 저장한다.</p>
+
+
+<h3>PdfMerger를 쓰는 예제가 오류가 난다. 왜 그런가?</h3>
+<p><code class="language-plaintext highlighter-rouge">PdfMerger</code>는 pypdf 5.0에서 없어졌다. 같은 일을 <code class="language-plaintext highlighter-rouge">PdfWriter</code>의 <code class="language-plaintext highlighter-rouge">append()</code>가 하므로 <code class="language-plaintext highlighter-rouge">PdfMerger()</code>를 <code class="language-plaintext highlighter-rouge">PdfWriter()</code>로 바꾸면 된다.</p>
+
+
+<h3>PyPDF2와 pypdf는 무엇이 다른가?</h3>
+<p>같은 라이브러리다. PyPDF2라는 이름으로 개발되다가 pypdf로 이름이 돌아갔고, PyPDF2는 더 이상 갱신되지 않는다. <code class="language-plaintext highlighter-rouge">pip install pypdf</code>로 설치하고 <code class="language-plaintext highlighter-rouge">from pypdf import ...</code>로 쓴다.</p>
+
+
+<h3>PDF에서 특정 쪽만 뽑아 새 파일로 저장하려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">writer.append(경로, pages=(0, 2))</code>처럼 <code class="language-plaintext highlighter-rouge">pages</code>에 범위를 주거나 <code class="language-plaintext highlighter-rouge">pages=[0, 3]</code>처럼 쪽 번호 목록을 준다. 쪽 번호는 0부터 센다.</p>
+
+
+<h3>비밀번호가 걸린 PDF는 어떻게 읽나?</h3>
+<p><code class="language-plaintext highlighter-rouge">reader = PdfReader(경로)</code> 다음에 <code class="language-plaintext highlighter-rouge">reader.decrypt("비밀번호")</code>를 부르면 읽을 수 있다. 비밀번호를 모르는 파일을 푸는 기능은 없다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://pypdf.readthedocs.io/en/stable/user/merging-pdfs.html">https://pypdf.readthedocs.io/en/stable/user/merging-pdfs.html</a></li>
+<li><a href="https://pypdf.readthedocs.io/en/stable/user/encryption-decryption.html">https://pypdf.readthedocs.io/en/stable/user/encryption-decryption.html</a></li>
+<li><a href="https://pymupdf.readthedocs.io/en/latest/document.html">https://pymupdf.readthedocs.io/en/latest/document.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pdf" class="page__taxonomy-item" rel="tag">pdf</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python%EC%9C%BC%EB%A1%9C+PDF+%ED%95%A9%EC%B9%98%EA%B8%B0%2C+%EB%82%98%EB%88%84%EA%B8%B0%2C+%ED%9A%8C%EC%A0%84%ED%95%98%EA%B8%B0+%28pypdf%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-merge-split%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-merge-split%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdf-merge-split%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/quant/sharpe-ratio/" class="pagination--pager" title="퀀트용어 - 변동성과 샤프 지수(Sharpe Ratio), 파이썬으로 계산하기
+">이전</a>
+    
+    
+      <a href="/etc/jupyter-kernel-venv-uv/" class="pagination--pager" title="venv, uv 가상환경을 Jupyter 커널로 추가하기 (커널이 안 보일 때 해결법)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdf-merge-split/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdf-merge-split"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

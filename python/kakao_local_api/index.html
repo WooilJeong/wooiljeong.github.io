@@ -1,0 +1,1557 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>카카오 로컬 API 파이썬 컨트롤러 만들기 - 정우일 블로그</title>
+<meta name="description" content="카카오 로컬 API 문서에 따르면 카카오 로컬(local) API는 키워드로 특정 장소 정보를 조회하거나, 좌표를 주소 또는 행정구역으로 변환하는 등 장소에 대한 정보를 제공한다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="카카오 로컬 API 파이썬 컨트롤러 만들기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/kakao_local_api/">
+
+
+  <meta property="og:description" content="카카오 로컬 API 문서에 따르면 카카오 로컬(local) API는 키워드로 특정 장소 정보를 조회하거나, 좌표를 주소 또는 행정구역으로 변환하는 등 장소에 대한 정보를 제공한다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-02-11T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/kakao_local_api/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/kakao_local_api/"},
+    "headline": "카카오 로컬 API 파이썬 컨트롤러 만들기",
+    "description": "카카오 로컬 API 문서에 따르면 카카오 로컬(local) API는 키워드로 특정 장소 정보를 조회하거나, 좌표를 주소 또는 행정구역으로 변환하는 등 장소에 대한 정보를 제공한다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2021-02-11T00:00:00+09:00",
+    "dateModified": "2021-02-11T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "카카오 로컬 API 파이썬 컨트롤러 만들기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        카카오 로컬 API 파이썬 컨트롤러 만들기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-02-11T00:00:00+09:00">2021년 2월 11일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="카카오 로컬 API 파이썬 컨트롤러 만들기">
+    <meta itemprop="description" content="  카카오 로컬 API">
+    <meta itemprop="datePublished" content="February 11, 2021">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#카카오-로컬-api">카카오 로컬 API</a>
+    <ul>
+      <li><a href="#kakaolocalapi-클래스-생성">KakaoLocalAPI 클래스 생성</a></li>
+      <li><a href="#01-주소-검색-메서드">01 주소 검색 메서드</a></li>
+      <li><a href="#02-좌표-행정구역정보-변환-메서드">02 좌표-행정구역정보 변환 메서드</a></li>
+      <li><a href="#03-좌표-주소-변환-메서드">03 좌표-주소 변환 메서드</a></li>
+      <li><a href="#04-좌표계-변환-메서드">04 좌표계 변환 메서드</a></li>
+      <li><a href="#05-키워드-검색-메서드">05 키워드 검색 메서드</a></li>
+      <li><a href="#06-카테고리-검색-메서드">06 카테고리 검색 메서드</a></li>
+      <li><a href="#api-인증-및-인스턴스-생성">API 인증 및 인스턴스 생성</a></li>
+      <li><a href="#01-주소-검색">01 주소 검색</a></li>
+      <li><a href="#02-좌표-행정구역정보-변환">02 좌표-행정구역정보 변환</a></li>
+      <li><a href="#03-좌표-주소-변환">03 좌표-주소 변환</a></li>
+      <li><a href="#04-좌표계-변환">04 좌표계 변환</a></li>
+      <li><a href="#05-키워드-검색">05 키워드 검색</a></li>
+      <li><a href="#06-카테고리-검색">06 카테고리 검색</a></li>
+      <li><a href="#전체-소스-코드">전체 소스 코드</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h1 id="카카오-로컬-api">카카오 로컬 API</h1>
+</blockquote>
+
+<p><a href="https://developers.kakao.com/docs/latest/ko/local/common#intro">카카오 로컬 API 문서</a>에 따르면 <strong>카카오 로컬(local) API</strong>는 키워드로 특정 장소 정보를 조회하거나, 좌표를 주소 또는 행정구역으로 변환하는 등 장소에 대한 정보를 제공한다. 특정 카테고리로 장소를 검색하는 등 폭넓은 활용이 가능하며, 지번 주소와 도로명 주소 체계를 모두 지원한다. 구체적인 기능 목록은 다음과 같다.</p>
+
+<p><strong>기능 목록</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>01</td>
+      <td>주소 검색</td>
+      <td>특정 주소에 해당하는 장소 정보의 좌표 검색</td>
+    </tr>
+    <tr>
+      <td>02</td>
+      <td>좌표-행정구역정보 변환</td>
+      <td>좌표 값을 행정동, 법정동으로 변환<br />맛집, 날씨 등 위치에 맞는 정보 제공 서비스에 활용</td>
+    </tr>
+    <tr>
+      <td>03</td>
+      <td>좌표-주소 변환</td>
+      <td>특정 좌표의 지번 주소 및 도로명 주소 제공</td>
+    </tr>
+    <tr>
+      <td>04</td>
+      <td>좌표계 변환</td>
+      <td>특정 체계의 좌표 값을 다른 체계의 좌표 값으로 변환<br />지원되는 좌표계: WGS84, WCONGNAMUL, CONGNAMUL, WTM, TM, KTM, UTM, BESSEL, WKTM, WUTM</td>
+    </tr>
+    <tr>
+      <td>05</td>
+      <td>키워드 검색</td>
+      <td>키워드로 관련 장소 및 상세 정보 검색<br />각 장소 상세 페이지 URL 제공</td>
+    </tr>
+    <tr>
+      <td>06</td>
+      <td>카테고리 검색</td>
+      <td>카테고리로 관련 장소 및 상세 정보 검색<br />각 장소 상세 페이지 URL 제공</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>파이썬으로 카카오 로컬 API 서비스를 쉽게 이용할 수 있도록 하기 위해 간단한 컨트롤러를 만들어보자. 먼저, API를 사용하려면 <a href="https://developers.kakao.com/console/app">Kakao Developers - 내 애플리케이션</a>에서 애플리케이션을 추가해야 한다. 여기에서는 애플리케이션이 추가되었다고 가정하고 진행한다. <code class="language-plaintext highlighter-rouge">json</code>과 <code class="language-plaintext highlighter-rouge">requests</code> 모듈을 import하고 간단한 컨트롤러 클래스를 만들어보겠다. 각 메서드의 구체적인 동작 방식은 <a href="https://developers.kakao.com/docs/latest/ko/local/dev-guide">개발 가이드</a>를 참조하였다.</p>
+
+<p><strong>참고</strong></p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PyKakao">PyKakao</a></li>
+</ul>
+
+<p>PyKakao는 kakao developers에서 제공하는 로컬(Local) API를 이용할 수 있는 Python Client이다. PyKakao를 설치한 경우 아래와 같이 직접 API 클래스를 구현하지 않아도 된다.</p>
+
+<p><br /></p>
+
+<h2 id="kakaolocalapi-클래스-생성">KakaoLocalAPI 클래스 생성</h2>
+
+<p>Kakao Developers 에서 발급받은 REST API 키로 클래스를 초기화할 수 있도록 설정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">requests</span>
+
+<span class="k">class</span> <span class="nc">KakaoLocalAPI</span><span class="p">:</span>
+    <span class="s">"""
+    Kakao Local API 컨트롤러
+    """</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rest_api_key</span><span class="p">):</span>
+        <span class="s">"""
+        Rest API키 초기화 및 기능 별 URL 설정
+        """</span>
+
+        <span class="c1"># REST API 키 설정
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">rest_api_key</span> <span class="o">=</span> <span class="n">rest_api_key</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="s">"Authorization"</span><span class="p">:</span> <span class="s">"KakaoAK {}"</span><span class="p">.</span><span class="nb">format</span><span class="p">(</span><span class="n">rest_api_key</span><span class="p">)}</span>
+
+        <span class="c1"># 서비스 별 URL 설정
+</span>
+        <span class="c1"># 01 주소 검색
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_01</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/search/address.json"</span>
+        <span class="c1"># 02 좌표-행정구역정보 변환
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_02</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"</span>
+        <span class="c1"># 03 좌표-주소 변환
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_03</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/geo/coord2address.json"</span>
+        <span class="c1"># 04 좌표계 변환
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_04</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/geo/transcoord.json"</span>
+        <span class="c1"># 05 키워드 검색
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_05</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/search/keyword.json"</span>
+        <span class="c1"># 06 카테고리 검색
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_06</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/search/category.json"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="01-주소-검색-메서드">01 주소 검색 메서드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">search_address</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">analyze_type</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        01 주소 검색
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"query"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+
+        <span class="k">if</span> <span class="n">analyze_type</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">"analyze_type"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">analyze_type</span><span class="si">}</span><span class="s">"</span>
+
+        <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'page'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">page</span><span class="si">}</span><span class="s">"</span>
+
+        <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'size'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s">"</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_01</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">document</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="02-좌표-행정구역정보-변환-메서드">02 좌표-행정구역정보 변환 메서드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+    <span class="k">def</span> <span class="nf">geo_coord2regioncode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">input_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">output_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        02 좌표-행정구역정보 변환
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"x"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"y"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">input_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'input_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">input_coord</span><span class="si">}</span><span class="s">"</span>
+        
+        <span class="k">if</span> <span class="n">output_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'output_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">output_coord</span><span class="si">}</span><span class="s">"</span>
+            
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_02</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="03-좌표-주소-변환-메서드">03 좌표-주소 변환 메서드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+    <span class="k">def</span> <span class="nf">geo_coord2address</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">input_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        03 좌표-주소 변환
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"x"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"y"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">input_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'input_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">input_coord</span><span class="si">}</span><span class="s">"</span>
+            
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_03</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+        
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="04-좌표계-변환-메서드">04 좌표계 변환 메서드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+    <span class="k">def</span> <span class="nf">geo_transcoord</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">output_coord</span><span class="p">,</span> <span class="n">input_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        04 좌표계 변환
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"x"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"y"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"output_coord"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">output_coord</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">input_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'input_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">input_coord</span><span class="si">}</span><span class="s">"</span>
+        
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_04</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="05-키워드-검색-메서드">05 키워드 검색 메서드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+    <span class="k">def</span> <span class="nf">search_keyword</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">query</span><span class="p">,</span><span class="n">category_group_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">x</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">y</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">radius</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">rect</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">page</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">size</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">sort</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        05 키워드 검색
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"query"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">category_group_code</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'category_group_code'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">category_group_code</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'x'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">y</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'y'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">radius</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'radius'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">radius</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">rect</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'rect'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">rect</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'page'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">page</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'size'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">params</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">sort</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'sort'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">sort</span><span class="si">}</span><span class="s">"</span>
+        
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_05</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="06-카테고리-검색-메서드">06 카테고리 검색 메서드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+    <span class="k">def</span> <span class="nf">search_category</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">category_group_code</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">rect</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        06 카테고리 검색
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">'category_group_code'</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">category_group_code</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">'x'</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">'y'</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">radius</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'radius'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">radius</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">rect</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'rect'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">rect</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'page'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">page</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'size'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">sort</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'sort'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">sort</span><span class="si">}</span><span class="s">"</span>
+            
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_06</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="api-인증-및-인스턴스-생성">API 인증 및 인스턴스 생성</h2>
+
+<p>카카오에서 발급받은 REST API 키로 인스턴스 <code class="language-plaintext highlighter-rouge">kakao</code>를 초기화한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># REST API 키
+</span><span class="n">rest_api_key</span> <span class="o">=</span> <span class="s">"REST API KEY"</span>
+
+<span class="n">kakao</span> <span class="o">=</span> <span class="n">KakaoLocalAPI</span><span class="p">(</span><span class="n">rest_api_key</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="01-주소-검색">01 주소 검색</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## Set params
+</span><span class="n">query</span> <span class="o">=</span> <span class="s">"경기도 성남시 분당구 백현동 판교역로146번길 20"</span>
+
+<span class="c1">## Request
+</span><span class="n">result_01</span> <span class="o">=</span> <span class="n">kakao</span><span class="p">.</span><span class="n">search_address</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+<span class="n">result_01</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'documents': [{'address': {'address_name': '경기 성남시 분당구 백현동 541',
+    'b_code': '4113511000',
+    'h_code': '4113565700',
+    'main_address_no': '541',
+    'mountain_yn': 'N',
+    'region_1depth_name': '경기',
+    'region_2depth_name': '성남시 분당구',
+    'region_3depth_h_name': '백현동',
+    'region_3depth_name': '백현동',
+    'sub_address_no': '',
+    'x': '127.1120874858',
+    'y': '37.3927946193963'},
+   'address_name': '경기 성남시 분당구 판교역로146번길 20',
+   'address_type': 'ROAD_ADDR',
+   'road_address': {'address_name': '경기 성남시 분당구 판교역로146번길 20',
+    'building_name': '현대백화점 판교점',
+    'main_building_no': '20',
+    'region_1depth_name': '경기',
+    'region_2depth_name': '성남시 분당구',
+    'region_3depth_name': '백현동',
+    'road_name': '판교역로146번길',
+    'sub_building_no': '',
+    'underground_yn': 'N',
+    'x': '127.1120874858',
+    'y': '37.3927946193963',
+    'zone_no': '13529'},
+   'x': '127.1120874858',
+   'y': '37.3927946193963'}],
+ 'meta': {'is_end': True, 'pageable_count': 1, 'total_count': 1}}
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="02-좌표-행정구역정보-변환">02 좌표-행정구역정보 변환</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## Set params
+</span><span class="n">x</span> <span class="o">=</span> <span class="mf">127.02449138906029</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">37.50229485705552</span>
+
+<span class="n">input_coord</span> <span class="o">=</span> <span class="s">"WGS84"</span> <span class="c1"># WGS84, WCONGNAMUL, CONGNAMUL, WTM, TM
+</span><span class="n">output_coord</span> <span class="o">=</span> <span class="s">"TM"</span> <span class="c1"># WGS84, WCONGNAMUL, CONGNAMUL, WTM, TM
+</span>
+<span class="c1">## Request
+</span><span class="n">result_2</span> <span class="o">=</span> <span class="n">kakao</span><span class="p">.</span><span class="n">geo_coord2regioncode</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span> <span class="n">input_coord</span><span class="p">,</span> <span class="n">output_coord</span><span class="p">)</span>
+<span class="n">result_2</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'meta': {'total_count': 2},
+ 'documents': [{'region_type': 'B',
+   'code': '1165010800',
+   'address_name': '서울특별시 서초구 서초동',
+   'region_1depth_name': '서울특별시',
+   'region_2depth_name': '서초구',
+   'region_3depth_name': '서초동',
+   'region_4depth_name': '',
+   'x': 201618.64566571394,
+   'y': 442961.8021336915},
+  {'region_type': 'H',
+   'code': '1165053100',
+   'address_name': '서울특별시 서초구 서초4동',
+   'region_1depth_name': '서울특별시',
+   'region_2depth_name': '서초구',
+   'region_3depth_name': '서초4동',
+   'region_4depth_name': '',
+   'x': 202060.27404560513,
+   'y': 444501.80743905855}]}
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="03-좌표-주소-변환">03 좌표-주소 변환</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## Set params
+</span><span class="n">x</span> <span class="o">=</span> <span class="mf">127.02449138906029</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">37.50229485705552</span>
+
+<span class="n">input_coord</span> <span class="o">=</span> <span class="s">"WGS84"</span> <span class="c1"># WGS84, WCONGNAMUL, CONGNAMUL, WTM, TM
+</span>
+<span class="c1">## Request
+</span><span class="n">result_3</span> <span class="o">=</span> <span class="n">kakao</span><span class="p">.</span><span class="n">geo_coord2address</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span> <span class="n">input_coord</span><span class="p">)</span>
+<span class="n">result_3</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'meta': {'total_count': 1},
+ 'documents': [{'road_address': None,
+   'address': {'address_name': '서울 서초구 서초동 1309-12',
+    'region_1depth_name': '서울',
+    'region_2depth_name': '서초구',
+    'region_3depth_name': '서초동',
+    'mountain_yn': 'N',
+    'main_address_no': '1309',
+    'sub_address_no': '12',
+    'zip_code': ''}}]}
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="04-좌표계-변환">04 좌표계 변환</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## Set params
+</span><span class="n">x</span> <span class="o">=</span> <span class="mf">127.02449138906029</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">37.50229485705552</span>
+
+<span class="n">input_coord</span> <span class="o">=</span> <span class="s">"WGS84"</span> <span class="c1"># WGS84, WCONGNAMUL, CONGNAMUL, WTM, TM
+</span><span class="n">output_coord</span> <span class="o">=</span> <span class="s">"TM"</span> <span class="c1"># WGS84, WCONGNAMUL, CONGNAMUL, WTM, TM
+</span>
+<span class="c1">## Request
+</span><span class="n">result_4</span> <span class="o">=</span> <span class="n">kakao</span><span class="p">.</span><span class="n">geo_transcoord</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">output_coord</span><span class="p">)</span>
+<span class="n">result_4</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'meta': {'total_count': 1},
+ 'documents': [{'x': 202095.86924850685, 'y': 444453.71117371507}]}
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="05-키워드-검색">05 키워드 검색</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## Set params
+</span><span class="n">query</span> <span class="o">=</span> <span class="s">"현대백화점"</span>
+
+<span class="c1">## Request
+</span><span class="n">result_5</span> <span class="o">=</span> <span class="n">kakao</span><span class="p">.</span><span class="n">search_keyword</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+<span class="n">result_5</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'documents': [{'address_name': '서울 강남구 삼성동 159-7',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '18384587',
+   'phone': '02-552-2233',
+   'place_name': '현대백화점 무역센터점',
+   'place_url': 'http://place.map.kakao.com/18384587',
+   'road_address_name': '서울 강남구 테헤란로 517',
+   'x': '127.0598086324825',
+   'y': '37.50857933831633'},
+  {'address_name': '서울 강남구 압구정동 429',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '21297272',
+   'phone': '02-547-2233',
+   'place_name': '현대백화점 압구정본점',
+   'place_url': 'http://place.map.kakao.com/21297272',
+   'road_address_name': '서울 강남구 압구정로 165',
+   'x': '127.02747045214494',
+   'y': '37.527371799149506'},
+  {'address_name': '경기 성남시 분당구 백현동 541',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '27572094',
+   'phone': '031-5170-2233',
+   'place_name': '현대백화점 판교점',
+   'place_url': 'http://place.map.kakao.com/27572094',
+   'road_address_name': '경기 성남시 분당구 판교역로146번길 20',
+   'x': '127.112052030116',
+   'y': '37.3927971758692'},
+  {'address_name': '서울 양천구 목동 916',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '26825477',
+   'phone': '02-2163-2233',
+   'place_name': '현대백화점 목동점',
+   'place_url': 'http://place.map.kakao.com/26825477',
+   'road_address_name': '서울 양천구 목동동로 257',
+   'x': '126.87525853214666',
+   'y': '37.526654089298255'},
+  {'address_name': '대구 중구 계산동2가 200',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '26588534',
+   'phone': '053-245-2233',
+   'place_name': '현대백화점 대구점',
+   'place_url': 'http://place.map.kakao.com/26588534',
+   'road_address_name': '대구 중구 달구벌대로 2077',
+   'x': '128.59063111852757',
+   'y': '35.86662835745753'},
+  {'address_name': '서울 구로구 신도림동 692',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '26776860',
+   'phone': '02-2622-2233',
+   'place_name': '현대백화점 디큐브시티점',
+   'place_url': 'http://place.map.kakao.com/26776860',
+   'road_address_name': '서울 구로구 경인로 662',
+   'x': '126.88958060554663',
+   'y': '37.50910419634123'},
+  {'address_name': '서울 성북구 길음동 20-1',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '8156625',
+   'phone': '02-2117-2233',
+   'place_name': '현대백화점 미아점',
+   'place_url': 'http://place.map.kakao.com/8156625',
+   'road_address_name': '서울 성북구 동소문로 315',
+   'x': '127.028748311194',
+   'y': '37.608482732465'},
+  {'address_name': '서울 서대문구 창천동 30-33',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '21695719',
+   'phone': '02-3145-2233',
+   'place_name': '현대백화점 신촌점',
+   'place_url': 'http://place.map.kakao.com/21695719',
+   'road_address_name': '서울 서대문구 신촌로 83',
+   'x': '126.93581652251622',
+   'y': '37.556153500544426'},
+  {'address_name': '서울 강동구 천호동 572',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '13125937',
+   'phone': '02-488-2233',
+   'place_name': '현대백화점 천호점',
+   'place_url': 'http://place.map.kakao.com/13125937',
+   'road_address_name': '서울 강동구 천호대로 1005',
+   'x': '127.1244432563588',
+   'y': '37.538841968226784'},
+  {'address_name': '충북 청주시 흥덕구 복대동 3380',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '17912136',
+   'phone': '043-909-2233',
+   'place_name': '현대백화점 충청점',
+   'place_url': 'http://place.map.kakao.com/17912136',
+   'road_address_name': '충북 청주시 흥덕구 직지대로 308',
+   'x': '127.426506441269',
+   'y': '36.6448287847106'},
+  {'address_name': '경기 고양시 일산서구 대화동 2602',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '12526820',
+   'phone': '031-822-2233',
+   'place_name': '현대백화점 킨텍스점',
+   'place_url': 'http://place.map.kakao.com/12526820',
+   'road_address_name': '경기 고양시 일산서구 호수로 817',
+   'x': '126.75118105784215',
+   'y': '37.66818614056687'},
+  {'address_name': '경기 부천시 중동 1164',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '14661403',
+   'phone': '032-623-2233',
+   'place_name': '현대백화점 중동점',
+   'place_url': 'http://place.map.kakao.com/14661403',
+   'road_address_name': '경기 부천시 길주로 180',
+   'x': '126.76206845886405',
+   'y': '37.50434088197503'},
+  {'address_name': '울산 남구 삼산동 1521-1',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '8154974',
+   'phone': '052-228-2233',
+   'place_name': '현대백화점 울산점',
+   'place_url': 'http://place.map.kakao.com/8154974',
+   'road_address_name': '울산 남구 삼산로 261',
+   'x': '129.33574650999',
+   'y': '35.5395950301785'},
+  {'address_name': '서울 서대문구 창천동 30-1',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '26992232',
+   'phone': '02-3145-2233',
+   'place_name': '현대백화점유플렉스 신촌점',
+   'place_url': 'http://place.map.kakao.com/26992232',
+   'road_address_name': '서울 서대문구 연세로 13',
+   'x': '126.93661730245256',
+   'y': '37.55673777941326'},
+  {'address_name': '부산 동구 범일동 62-5',
+   'category_group_code': '',
+   'category_group_name': '',
+   'category_name': '가정,생활 &gt; 백화점 &gt; 현대백화점',
+   'distance': '',
+   'id': '21748301',
+   'phone': '051-667-2233',
+   'place_name': '현대백화점 부산점',
+   'place_url': 'http://place.map.kakao.com/21748301',
+   'road_address_name': '부산 동구 범일로 125',
+   'x': '129.0586370818922',
+   'y': '35.141263504491185'}],
+ 'meta': {'is_end': False,
+  'pageable_count': 45,
+  'same_name': {'keyword': '현대백화점', 'region': [], 'selected_region': ''},
+  'total_count': 3642}}
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="06-카테고리-검색">06 카테고리 검색</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">## Set params
+</span><span class="n">category_group_code</span> <span class="o">=</span> <span class="s">"MT1"</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mf">127.02449138906029</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">37.50229485705552</span>
+<span class="n">radius</span> <span class="o">=</span> <span class="mi">20000</span>
+
+<span class="c1">## Request
+</span><span class="n">result_6</span> <span class="o">=</span> <span class="n">kakao</span><span class="p">.</span><span class="n">search_category</span><span class="p">(</span><span class="n">category_group_code</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">radius</span><span class="p">)</span>
+<span class="n">result_6</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{'documents': [{'address_name': '서울 서초구 서초동 1316-28',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 노브랜드',
+   'distance': '469',
+   'id': '1712876948',
+   'phone': '02-537-5827',
+   'place_name': '노브랜드 서울서초점',
+   'place_url': 'http://place.map.kakao.com/1712876948',
+   'road_address_name': '서울 서초구 서초대로73길 7',
+   'x': '127.02538233025993',
+   'y': '37.49812386955666'},
+  {'address_name': '서울 서초구 서초4동 1302-4',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 이마트 에브리데이',
+   'distance': '231',
+   'id': '12421792',
+   'phone': '02-534-3651',
+   'place_name': '이마트에브리데이 서초동점',
+   'place_url': 'http://place.map.kakao.com/12421792',
+   'road_address_name': '서울 서초구 서운로 216',
+   'x': '127.021872220302',
+   'y': '37.5023574981132'},
+  {'address_name': '서울 서초구 서초동 1685-8',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 노브랜드',
+   'distance': '1085',
+   'id': '320786076',
+   'phone': '02-537-8217',
+   'place_name': '노브랜드 서울서초G5점',
+   'place_url': 'http://place.map.kakao.com/320786076',
+   'road_address_name': '서울 서초구 서초중앙로24길 27',
+   'x': '127.01617980670726',
+   'y': '37.495104413126136'},
+  {'address_name': '서울 강남구 역삼동 832-6',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 노브랜드',
+   'distance': '1272',
+   'id': '420935474',
+   'phone': '02-2051-9666',
+   'place_name': '노브랜드 강남역삼점',
+   'place_url': 'http://place.map.kakao.com/420935474',
+   'road_address_name': '서울 강남구 강남대로 324',
+   'x': '127.03089279874023',
+   'y': '37.49202454273762'},
+  {'address_name': '서울 강남구 역삼동 824-11',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 롯데슈퍼',
+   'distance': '785',
+   'id': '1580062235',
+   'phone': '02-569-4007',
+   'place_name': '롯데슈퍼 강남역가맹점',
+   'place_url': 'http://place.map.kakao.com/1580062235',
+   'road_address_name': '서울 강남구 강남대로84길 23',
+   'x': '127.030555642102',
+   'y': '37.4971207255714'},
+  {'address_name': '서울 강남구 논현동 140',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; GS더프레시',
+   'distance': '859',
+   'id': '26890613',
+   'phone': '02-548-6071',
+   'place_name': 'GS더프레시 강남영동점',
+   'place_url': 'http://place.map.kakao.com/26890613',
+   'road_address_name': '서울 강남구 강남대로128길 20',
+   'x': '127.023652458739',
+   'y': '37.5100084909034'},
+  {'address_name': '서울 강남구 역삼동 833-4',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 이마트 에브리데이',
+   'distance': '1217',
+   'id': '2115939257',
+   'phone': '02-6951-3011',
+   'place_name': '이마트에브리데이 역삼점',
+   'place_url': 'http://place.map.kakao.com/2115939257',
+   'road_address_name': '서울 강남구 역삼로 124',
+   'x': '127.03326371111147',
+   'y': '37.49384213144032'},
+  {'address_name': '서울 서초구 서초동 1685-3',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 홈플러스익스프레스',
+   'distance': '1088',
+   'id': '10979066',
+   'phone': '02-3478-8545',
+   'place_name': '홈플러스익스프레스 서초점',
+   'place_url': 'http://place.map.kakao.com/10979066',
+   'road_address_name': '서울 서초구 서초중앙로 188',
+   'x': '127.012801613753',
+   'y': '37.4992305364984'},
+  {'address_name': '서울 서초구 반포동 20-51',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 홈플러스익스프레스',
+   'distance': '1048',
+   'id': '11779677',
+   'phone': '02-536-8545',
+   'place_name': '홈플러스익스프레스 반포점',
+   'place_url': 'http://place.map.kakao.com/11779677',
+   'road_address_name': '서울 서초구 사평대로45길 10-25',
+   'x': '127.013938393932',
+   'y': '37.506611446308'},
+  {'address_name': '서울 서초구 반포동 30-25',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; GS더프레시',
+   'distance': '1090',
+   'id': '21308698',
+   'phone': '02-592-1832',
+   'place_name': 'GS더프레시 서초점',
+   'place_url': 'http://place.map.kakao.com/21308698',
+   'road_address_name': '서울 서초구 서초중앙로 238',
+   'x': '127.01218644358',
+   'y': '37.50290084932801'},
+  {'address_name': '서울 서초구 반포동 19-4',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 노브랜드',
+   'distance': '1604',
+   'id': '914807858',
+   'phone': '02-537-8491',
+   'place_name': '노브랜드 강남터미널점',
+   'place_url': 'http://place.map.kakao.com/914807858',
+   'road_address_name': '서울 서초구 신반포로 194',
+   'x': '127.006971407417',
+   'y': '37.5060570437569'},
+  {'address_name': '서울 서초구 반포동 54-1',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 롯데슈퍼',
+   'distance': '1214',
+   'id': '707649582',
+   'phone': '',
+   'place_name': '롯데슈퍼 반포2점',
+   'place_url': 'http://place.map.kakao.com/707649582',
+   'road_address_name': '서울 서초구 고무래로 22',
+   'x': '127.010757453712',
+   'y': '37.5025716705172'},
+  {'address_name': '서울 강남구 역삼동 748-14',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 롯데슈퍼',
+   'distance': '1299',
+   'id': '26875613',
+   'phone': '02-3453-5053',
+   'place_name': '롯데슈퍼 역삼3점',
+   'place_url': 'http://place.map.kakao.com/26875613',
+   'road_address_name': '서울 강남구 역삼로 153',
+   'x': '127.03601665566812',
+   'y': '37.49502768006294'},
+  {'address_name': '서울 강남구 논현동 129',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 슈퍼마켓 &gt; 대형슈퍼 &gt; 홈플러스익스프레스',
+   'distance': '1349',
+   'id': '16272886',
+   'phone': '02-516-8546',
+   'place_name': '홈플러스익스프레스 학동역점',
+   'place_url': 'http://place.map.kakao.com/16272886',
+   'road_address_name': '서울 강남구 학동로 176',
+   'x': '127.030245631984',
+   'y': '37.5135533395888'},
+  {'address_name': '서울 서초구 잠원동 70-2',
+   'category_group_code': 'MT1',
+   'category_group_name': '대형마트',
+   'category_name': '가정,생활 &gt; 대형마트 &gt; 킴스클럽',
+   'distance': '1693',
+   'id': '18276130',
+   'phone': '02-530-5000',
+   'place_name': '킴스클럽 강남점',
+   'place_url': 'http://place.map.kakao.com/18276130',
+   'road_address_name': '서울 서초구 잠원로 51',
+   'x': '127.00743769002541',
+   'y': '37.50923936481701'}],
+ 'meta': {'is_end': False,
+  'pageable_count': 45,
+  'same_name': None,
+  'total_count': 665}}
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="전체-소스-코드">전체 소스 코드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">requests</span>
+
+<span class="k">class</span> <span class="nc">KakaoLocalAPI</span><span class="p">:</span>
+    <span class="s">"""
+    Kakao Local API 컨트롤러
+    """</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rest_api_key</span><span class="p">):</span>
+        <span class="s">"""
+        Rest API키 초기화 및 기능 별 URL 설정
+        """</span>
+
+        <span class="c1"># REST API 키 설정
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">rest_api_key</span> <span class="o">=</span> <span class="n">rest_api_key</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="s">"Authorization"</span><span class="p">:</span> <span class="s">"KakaoAK {}"</span><span class="p">.</span><span class="nb">format</span><span class="p">(</span><span class="n">rest_api_key</span><span class="p">)}</span>
+
+        <span class="c1"># 서비스 별 URL 설정
+</span>
+        <span class="c1"># 01 주소 검색
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_01</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/search/address.json"</span>
+        <span class="c1"># 02 좌표-행정구역정보 변환
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_02</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"</span>
+        <span class="c1"># 03 좌표-주소 변환
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_03</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/geo/coord2address.json"</span>
+        <span class="c1"># 04 좌표계 변환
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_04</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/geo/transcoord.json"</span>
+        <span class="c1"># 05 키워드 검색
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_05</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/search/keyword.json"</span>
+        <span class="c1"># 06 카테고리 검색
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">URL_06</span> <span class="o">=</span> <span class="s">"https://dapi.kakao.com/v2/local/search/category.json"</span>
+
+    <span class="k">def</span> <span class="nf">search_address</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">analyze_type</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        01 주소 검색
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"query"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+
+        <span class="k">if</span> <span class="n">analyze_type</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">"analyze_type"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">analyze_type</span><span class="si">}</span><span class="s">"</span>
+
+        <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'page'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">page</span><span class="si">}</span><span class="s">"</span>
+
+        <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'size'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s">"</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_01</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">document</span>
+    
+    <span class="k">def</span> <span class="nf">geo_coord2regioncode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">input_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">output_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        02 좌표-행정구역정보 변환
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"x"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"y"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">input_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'input_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">input_coord</span><span class="si">}</span><span class="s">"</span>
+        
+        <span class="k">if</span> <span class="n">output_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'output_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">output_coord</span><span class="si">}</span><span class="s">"</span>
+            
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_02</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+        
+    
+    <span class="k">def</span> <span class="nf">geo_coord2address</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">input_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        03 좌표-주소 변환
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"x"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"y"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">input_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'input_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">input_coord</span><span class="si">}</span><span class="s">"</span>
+            
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_03</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+        
+    
+    <span class="k">def</span> <span class="nf">geo_transcoord</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">output_coord</span><span class="p">,</span> <span class="n">input_coord</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        04 좌표계 변환
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"x"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"y"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">"output_coord"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">output_coord</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">input_coord</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'input_coord'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">input_coord</span><span class="si">}</span><span class="s">"</span>
+        
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_04</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+        
+    
+    <span class="k">def</span> <span class="nf">search_keyword</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">query</span><span class="p">,</span><span class="n">category_group_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">x</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">y</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">radius</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">rect</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">page</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">size</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">sort</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        05 키워드 검색
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">"query"</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">category_group_code</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'category_group_code'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">category_group_code</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">x</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'x'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">y</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'y'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">radius</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'radius'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">radius</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">rect</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'rect'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">rect</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'page'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">page</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'size'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">params</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">sort</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'sort'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">sort</span><span class="si">}</span><span class="s">"</span>
+        
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_05</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+    
+            
+        
+    <span class="k">def</span> <span class="nf">search_category</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">category_group_code</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">rect</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+        <span class="s">"""
+        06 카테고리 검색
+        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s">'category_group_code'</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">category_group_code</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">'x'</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s">"</span><span class="p">,</span>
+                  <span class="s">'y'</span><span class="p">:</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s">"</span><span class="p">}</span>
+        
+        <span class="k">if</span> <span class="n">radius</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'radius'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">radius</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">rect</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'rect'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">rect</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'page'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">page</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'size'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s">"</span>
+        <span class="k">if</span> <span class="n">sort</span> <span class="o">!=</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s">'sort'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">sort</span><span class="si">}</span><span class="s">"</span>
+            
+        <span class="n">res</span> <span class="o">=</span> <span class="n">requests</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">URL_06</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">.</span><span class="n">text</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">document</span>
+</code></pre></div></div>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2021-02-11T00:00:00+09:00">2021년 2월 11일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%EC%B9%B4%EC%B9%B4%EC%98%A4+%EB%A1%9C%EC%BB%AC+API+%ED%8C%8C%EC%9D%B4%EC%8D%AC+%EC%BB%A8%ED%8A%B8%EB%A1%A4%EB%9F%AC+%EB%A7%8C%EB%93%A4%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fkakao_local_api%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fkakao_local_api%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fkakao_local_api%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/count_by_wgs84/" class="pagination--pager" title="WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기
+">이전</a>
+    
+    
+      <a href="/review/lessons-from-covid/" class="pagination--pager" title="유발 하라리 - Covid 1년의 교훈
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/kakao_local_api/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/kakao_local_api"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

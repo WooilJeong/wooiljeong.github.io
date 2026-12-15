@@ -1,0 +1,834 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>퀀트용어 - CAGR(연복리수익률)과 MDD(최대손실율) - 정우일 블로그</title>
+<meta name="description" content="CAGR은 연복리 수익률을 의미한다. 수익률을 산술평균이 아닌 기하평균으로 계산한다는 점이 중요하다.1,000만 원을 투자해 10년 후 1억 원이 되었다고 할 때, 연복리 수익률은 다음과 같이 구할 수 있다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="퀀트용어 - CAGR(연복리수익률)과 MDD(최대손실율)">
+<meta property="og:url" content="https://wooiljeong.github.io/quant/cagr-mdd/">
+
+
+  <meta property="og:description" content="CAGR은 연복리 수익률을 의미한다. 수익률을 산술평균이 아닌 기하평균으로 계산한다는 점이 중요하다.1,000만 원을 투자해 10년 후 1억 원이 되었다고 할 때, 연복리 수익률은 다음과 같이 구할 수 있다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2022-08-01T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/quant/cagr-mdd/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/quant/cagr-mdd/"},
+    "headline": "퀀트용어 - CAGR(연복리수익률)과 MDD(최대손실율)",
+    "description": "CAGR은 연복리 수익률을 의미한다. 수익률을 산술평균이 아닌 기하평균으로 계산한다는 점이 중요하다.1,000만 원을 투자해 10년 후 1억 원이 되었다고 할 때, 연복리 수익률은 다음과 같이 구할 수 있다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2022-08-01T00:00:00+09:00",
+    "dateModified": "2022-08-01T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "quant", "item": "https://wooiljeong.github.io/quant/"},
+      {"@type": "ListItem", "position": 3, "name": "퀀트용어 - CAGR(연복리수익률)과 MDD(최대손실율)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/quant/">quant</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        퀀트용어 - CAGR(연복리수익률)과 MDD(최대손실율)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2022-08-01T00:00:00+09:00">2022년 8월 1일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="퀀트용어 - CAGR(연복리수익률)과 MDD(최대손실율)">
+    <meta itemprop="description" content="Compound Annual Growth Rate, Maximum Draw Down">
+    <meta itemprop="datePublished" content="August 01, 2022">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#compound-annual-growth-rate-maximum-draw-down">Compound Annual Growth Rate, Maximum Draw Down</a></li>
+  <li><a href="#cagrcompound-annual-growth-rate">CAGR(Compound Annual Growth Rate)</a></li>
+  <li><a href="#mddmaximum-draw-down">MDD(Maximum Draw Down)</a></li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <h2 id="compound-annual-growth-rate-maximum-draw-down">Compound Annual Growth Rate, Maximum Draw Down</h2>
+
+<h2 id="cagrcompound-annual-growth-rate">CAGR(Compound Annual Growth Rate)</h2>
+
+<p>CAGR은 연복리 수익률을 의미한다. 수익률을 산술평균이 아닌 기하평균으로 계산한다는 점이 중요하다.1,000만 원을 투자해 10년 후 1억 원이 되었다고 할 때, 연복리 수익률은 다음과 같이 구할 수 있다.</p>
+
+\[{CAGR(연복리 수익률)} = {\left(\frac{평가 금액}{투자 금액}\right)}^{\left(\frac{1}{투자년수}\right) - {1}} = {\left(\frac{1억 원}{1,000만 원}\right)}^{\left( \frac{1}{10}\right)}-{1} = 약 25\%\]
+
+<p><br /></p>
+
+<p>즉, 10년의 투자 기간 동안 매년 꾸준히 25% 씩 수익을 냈다면 아래와 같이 1,000만 원이 1억 원으로 불어나는 것을 알 수 있다.</p>
+
+\[{1,000만 원} * {(1 + 0.25)}^{10} = 약 1억 원\]
+
+<p><br /></p>
+
+<p>CAGR의 개념을 활용하면 목표 수익률도 계산해 볼 수 있다. 예를 들어, 1,000만 원을 투자해 3년 후 1,500만 원으로 불리고 싶다면 매년 14.47% 의 수익률을 꾸준히 유지하면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">투자금액</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">투자기간</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">목표금액</span> <span class="o">=</span> <span class="mi">1500</span>
+
+<span class="n">CAGR</span> <span class="o">=</span> <span class="p">(</span><span class="n">목표금액</span> <span class="o">/</span> <span class="n">투자금액</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="n">투자기간</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">CAGR</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">%"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>14.47%
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p>혹은 1,000만 원을 투자하여 CAGR 15%를 달성하면 20년 후 자산이 얼마 만큼 불어날지도 알 수 있다. 다음과 같이 계산해보면, 1,000만 원이 20년 후 약 1억 6천만원까지 불어나는 것을 알 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">투자금액</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">CAGR</span> <span class="o">=</span> <span class="mf">0.15</span>
+<span class="n">투자기간</span> <span class="o">=</span> <span class="mi">20</span>
+
+<span class="n">평가금액</span> <span class="o">=</span> <span class="n">투자금액</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">CAGR</span><span class="p">)</span> <span class="o">**</span> <span class="mi">20</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">평가금액</span><span class="si">:</span><span class="p">,.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">만 원"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>16,367만 원
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p>나아가 1,000만 원을 1억 원으로 불리고 싶을 때, 다음과 같이 투자기간에 따른 CAGR을 비교해볼 수도 있다. 1년 안에 1억 원을 만들기 위해서는 CAGR 900%라는 비현실적인 수준을 달성해야 하지만, 투자기간을 10년으로 늘리면 CAGR 25%라는 비교적 현실적인 수준(?)을 달성하기만 하면 된다. 눈으로 확인해도 투자기간이 3년 이상이 되면 목표금액에 달성하기 위해 필요한 CAGR의 수준이 크게 줄어드는 것을 알 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+
+<span class="k">def</span> <span class="nf">CAGR</span><span class="p">(</span><span class="n">투자금액</span><span class="p">,</span> <span class="n">목표금액</span><span class="p">,</span> <span class="n">투자기간</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">목표금액</span> <span class="o">/</span> <span class="n">투자금액</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">투자기간</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+
+<span class="n">투자금액</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">목표금액</span> <span class="o">=</span> <span class="mi">10000</span>
+
+<span class="n">투자기간목록</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+<span class="n">CAGR목록</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">CAGR</span><span class="p">(</span><span class="n">투자금액</span><span class="p">,</span> <span class="n">목표금액</span><span class="p">,</span> <span class="n">투자기간</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="p">)</span><span class="k">for</span> <span class="n">투자기간</span> <span class="ow">in</span> <span class="n">투자기간목록</span><span class="p">]</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"투자기간(년)"</span><span class="p">:</span> <span class="n">투자기간목록</span><span class="p">,</span>
+                   <span class="s">"CAGR(%)"</span><span class="p">:</span> <span class="n">CAGR목록</span><span class="p">})</span>
+<span class="n">df</span><span class="p">.</span><span class="n">set_index</span><span class="p">(</span><span class="s">'투자기간(년)'</span><span class="p">).</span><span class="n">T</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>투자기간(년)</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+      <th>9</th>
+      <th>10</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CAGR(%)</th>
+      <td>900</td>
+      <td>216</td>
+      <td>115</td>
+      <td>77</td>
+      <td>58</td>
+      <td>46</td>
+      <td>38</td>
+      <td>33</td>
+      <td>29</td>
+      <td>25</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">'투자기간(년)'</span><span class="p">],</span>
+    <span class="n">df</span><span class="p">[</span><span class="s">'CAGR(%)'</span><span class="p">],</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s">"o"</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"10배 수익 달성을 위한 투자기간(년) 별 CAGR(%)"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-08-01-cagr-mdd/1.png" alt="PNG" class="align-center" /></p>
+
+<p><br /></p>
+
+<h2 id="mddmaximum-draw-down">MDD(Maximum Draw Down)</h2>
+
+<p>MDD는 특정 투자 기간 동안의 낙폭들 중 최대 낙폭값을 고점값으로 나눈 비율로 최대 손실율을 의미한다. 예를 들어, 6개월의 투자 기간 동안 월 별 주가가 100, 110, 105, 115, 105, 110 이었다면, ‘<strong>낙폭1</strong>‘(110 - 105), ‘<strong>낙폭2</strong>‘(115 - 105) 중 최대 낙폭값인 ‘<strong>낙폭2</strong>‘의 값을 <strong>고점값</strong> 115로 나눈 비율 $\frac{115-105}{115}=약 9\%$를 MDD라고 한다.</p>
+
+\[{MDD(최대 손실율)} = \frac{고점값 - 저점값}{고점값} = \frac{최대낙폭값}{고점값}\]
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="k">def</span> <span class="nf">MDD</span><span class="p">(</span><span class="n">price</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">저점인덱스</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">maximum</span><span class="p">.</span><span class="n">accumulate</span><span class="p">(</span><span class="n">price</span><span class="p">)</span> <span class="o">-</span> <span class="n">price</span><span class="p">)</span>
+        <span class="n">고점인덱스</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">price</span><span class="p">[:</span><span class="n">저점인덱스</span><span class="p">])</span>
+        <span class="n">mdd</span> <span class="o">=</span> <span class="p">((</span><span class="n">price</span><span class="p">[</span><span class="n">고점인덱스</span><span class="p">]</span> <span class="o">-</span> <span class="n">price</span><span class="p">[</span><span class="n">저점인덱스</span><span class="p">])</span> <span class="o">/</span> <span class="n">price</span><span class="p">[</span><span class="n">고점인덱스</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">저점인덱스</span><span class="p">,</span> <span class="n">고점인덱스</span><span class="p">,</span> <span class="n">mdd</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="p">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">nan</span>
+
+
+<span class="c1"># 월 별 평가금액
+</span><span class="n">price</span> <span class="o">=</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mi">115</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mi">110</span><span class="p">]</span>
+<span class="c1"># MDD
+</span><span class="n">mdd</span> <span class="o">=</span> <span class="n">MDD</span><span class="p">(</span><span class="n">price</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">mdd</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">%"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>9%
+</code></pre></div></div>
+
+<p><br /></p>
+
+<p>예를 들어, A와 B가 각각 1억 원 씩 투자해 10년 후 모두 10억 원으로 불렸다고 가정해보자. A의 경우 4년 차에 MDD 4%를 제외하고 추가적인 낙폭없이 꾸준히 상승해 10년 차에 10억 원이 되었고, B의 경우 9년 차에 22억 까지 가파르게 오른 뒤 10년 차에 10억으로 떨어져 MDD 55%를 기록했다고 생각해보자. A, B 둘 모두 10년 만에 자산을 10배 수준으로 불렸지만, B는 A보다 손실에 대한 심리적 고통을 더 크게 느낄 가능성이 높다고 볼 수 있다. 심지어 투자 기간 도중에 매우 큰 MDD를 기록했다면 심리적 고통이 큰 나머지 투자 행위 자체를 포기할 수도 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">18</span><span class="p">)</span>
+
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">A</span><span class="p">)</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">A</span><span class="p">[</span><span class="n">A</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+<span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span>
+<span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">B</span><span class="p">[</span><span class="n">B</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s">'o'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"A"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s">'o'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">'dodgerblue'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"B"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"평가금액(억원)"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s">"투자기간(년)"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">저점인덱스_a</span><span class="p">,</span> <span class="n">고점인덱스_a</span><span class="p">,</span> <span class="n">mdd_a</span> <span class="o">=</span> <span class="n">MDD</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">plt</span><span class="p">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">저점인덱스_a</span><span class="p">,</span> <span class="n">고점인덱스_a</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s">'tomato'</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="k">pass</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">저점인덱스_b</span><span class="p">,</span> <span class="n">고점인덱스_b</span><span class="p">,</span> <span class="n">mdd_b</span> <span class="o">=</span> <span class="n">MDD</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
+    <span class="n">plt</span><span class="p">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">저점인덱스_b</span><span class="p">,</span> <span class="n">고점인덱스_b</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s">'dodgerblue'</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"""
+A의 MDD: </span><span class="si">{</span><span class="n">mdd_a</span> <span class="o">*</span> <span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">%
+&gt; 고점값: </span><span class="si">{</span><span class="n">A</span><span class="p">[</span><span class="n">고점인덱스_a</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="n">f</span><span class="si">}</span><span class="s">억 원
+&gt; 저점값: </span><span class="si">{</span><span class="n">A</span><span class="p">[</span><span class="n">저점인덱스_a</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="n">f</span><span class="si">}</span><span class="s">억 원
+B의 MDD: </span><span class="si">{</span><span class="n">mdd_b</span> <span class="o">*</span> <span class="mi">100</span><span class="si">:</span><span class="p">.</span><span class="mi">0</span><span class="n">f</span><span class="si">}</span><span class="s">%
+&gt; 고점값: </span><span class="si">{</span><span class="n">B</span><span class="p">[</span><span class="n">고점인덱스_b</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="n">f</span><span class="si">}</span><span class="s">억 원
+&gt; 저점값: </span><span class="si">{</span><span class="n">B</span><span class="p">[</span><span class="n">저점인덱스_b</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">1</span><span class="n">f</span><span class="si">}</span><span class="s">억 원
+"""</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2022-08-01-cagr-mdd/2.png" alt="PNG" class="align-center" /></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A의 MDD: 4%
+&gt; 고점값: 4.1억 원
+&gt; 저점값: 3.9억 원
+B의 MDD: 55%
+&gt; 고점값: 22.5억 원
+&gt; 저점값: 10.0억 원
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li>할 수 있다! 퀀트 투자 - 강환국 저</li>
+</ul>
+
+<p><br /></p>
+
+<p><strong>이어서 읽기</strong> <a href="/quant/sharpe-ratio/">변동성과 샤프 지수, 파이썬으로 계산하기</a>, <a href="/quant/mdd-calc/">MDD 뜻과 계산법</a>, <a href="/quant/cagr-calc/">CAGR 뜻과 계산법</a>, <a href="/quant/stock-returns-python/">파이썬 퀀트 백테스트 기초 1편: 주가 데이터 받고 수익률 계산하기</a></p>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#quant" class="page__taxonomy-item" rel="tag">quant</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2022-08-01T00:00:00+09:00">2022년 8월 1일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=%ED%80%80%ED%8A%B8%EC%9A%A9%EC%96%B4+-+CAGR%28%EC%97%B0%EB%B3%B5%EB%A6%AC%EC%88%98%EC%9D%B5%EB%A5%A0%29%EA%B3%BC+MDD%28%EC%B5%9C%EB%8C%80%EC%86%90%EC%8B%A4%EC%9C%A8%29%20https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fcagr-mdd%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fcagr-mdd%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fquant%2Fcagr-mdd%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/static-map/" class="pagination--pager" title="NAVER API - 정적 지도(Static Map)
+">이전</a>
+    
+    
+      <a href="/python/shp-to-csv/" class="pagination--pager" title="Geopandas - shp 파일을 csv 파일로 컨버팅하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/quant/dual-momentum-backtest/">듀얼 모멘텀 백테스트 파이썬 코드 - 상대 모멘텀, 절대 모멘텀, 월말 리밸런싱, 전략 비교</a><time datetime="2026-12-04T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/volatility-managed-portfolio/">변동성 관리 포트폴리오 쉽게 이해하기 - 출렁일 때 덜 사고 잔잔할 때 더 산다 (Moreira & Muir 2017, 파이썬)</a><time datetime="2026-12-02T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/quant/rebalancing-backtest/">리밸런싱 백테스트 파이썬 코드 - 주식 60 채권 40 포트폴리오, 월 분기 연 리밸런싱 비교</a><time datetime="2026-11-30T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/halloween-effect/">핼러윈 효과(Sell in May) 정말 있나 - 코스피와 S&P500으로 확인 (논문과 파이썬 t검정)</a><time datetime="2026-11-28T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/time-series-momentum/">시계열 모멘텀(추세 추종) 쉽게 이해하기 - 지난 1년이 플러스면 산다 (논문과 파이썬 ETF 백테스트)</a><time datetime="2026-11-24T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/quant/correlation-diversification/">상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성</a><time datetime="2026-11-23T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/quant/cagr-mdd/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/quant/cagr-mdd"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

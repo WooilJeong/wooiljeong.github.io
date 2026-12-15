@@ -1,0 +1,869 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프 - 정우일 블로그</title>
+<meta name="description" content="openpyxl로 엑셀 시트의 데이터를 막대, 꺾은선, 원 차트로 만들어 넣는 방법을 Reference, 차트 위치와 크기, 축 제목, 데이터 레이블 설정과 함께 실행 결과로 정리했다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프">
+<meta property="og:url" content="https://wooiljeong.github.io/python/openpyxl-chart/">
+
+
+  <meta property="og:description" content="openpyxl로 엑셀 시트의 데이터를 막대, 꺾은선, 원 차트로 만들어 넣는 방법을 Reference, 차트 위치와 크기, 축 제목, 데이터 레이블 설정과 함께 실행 결과로 정리했다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-10-26T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/openpyxl-chart/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/openpyxl-chart/"},
+    "headline": "Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프",
+    "description": "openpyxl로 엑셀 시트의 데이터를 막대, 꺾은선, 원 차트로 만들어 넣는 방법을 Reference, 차트 위치와 크기, 축 제목, 데이터 레이블 설정과 함께 실행 결과로 정리했다.",
+    
+    "datePublished": "2026-10-26T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "openpyxl로 만든 차트는 엑셀에서 고칠 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "고칠 수 있다. 그림이 아니라 엑셀 차트로 들어가고, 시트의 셀 범위를 가리키므로 셀 값을 바꾸면 차트도 따라 바뀐다."}},
+      {"@type": "Question", "name": "Reference의 min_row를 1로 하는 이유는?", "acceptedAnswer": {"@type": "Answer", "text": "1행의 머리글을 계열 이름으로 쓰기 위해서다. add_data(data, titles_from_data=True)와 함께 쓰면 첫 행을 이름으로, 나머지를 값으로 읽는다."}},
+      {"@type": "Question", "name": "차트를 원하는 위치에 넣으려면?", "acceptedAnswer": {"@type": "Answer", "text": "ws.add_chart(chart, \"F2\")처럼 차트의 왼쪽 위 모서리가 놓일 셀 주소를 준다. 크기는 chart.width, chart.height로 센티미터 단위로 정한다."}},
+      {"@type": "Question", "name": "가로 막대 차트는 어떻게 만드나?", "acceptedAnswer": {"@type": "Answer", "text": "BarChart를 만든 뒤 chart.type = \"bar\"로 바꾼다. 기본값 \"col\"은 세로 막대다."}},
+      {"@type": "Question", "name": "차트가 있는 파일을 openpyxl로 열어 저장해도 차트가 남나?", "acceptedAnswer": {"@type": "Answer", "text": "openpyxl 3.1.5에서 이 글의 파일로 해 보니 차트 세 개가 그대로 읽혔다. 다만 엑셀에서 손으로 꾸민 복잡한 차트는 openpyxl이 모르는 설정이 빠질 수 있으니, 저장한 뒤 엑셀에서 열어 확인하는 편이 안전하다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프">
+    <meta itemprop="description" content="openpyxl 셀 서식 지정하기에서 표를 보기 좋게 꾸몄다면, 이번에는 그 표로 엑셀 차트를 만들어 같은 시트에 넣어 본다. openpyxl로 넣은 차트는 그림이 아니라 엑셀에서 그대로 고칠 수 있는 차트이고, 시트의 셀 범위를 가리키므로 값을 바꾸면 차트도 따라 바뀐다.">
+    <meta itemprop="datePublished" content="October 26, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">Python openpyxl로 엑셀 차트 만들기 - 막대, 꺾은선, 원 그래프
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#예제-데이터">예제 데이터</a></li>
+  <li><a href="#차트를-만드는-순서">차트를 만드는 순서</a></li>
+  <li><a href="#세로-막대-차트">세로 막대 차트</a></li>
+  <li><a href="#축과-범례-손보기">축과 범례 손보기</a></li>
+  <li><a href="#꺾은선-차트">꺾은선 차트</a></li>
+  <li><a href="#원-차트">원 차트</a></li>
+  <li><a href="#차트를-다른-시트에-두기">차트를 다른 시트에 두기</a></li>
+  <li><a href="#차트가-있는-파일을-다시-열면">차트가 있는 파일을 다시 열면</a></li>
+  <li><a href="#정리">정리</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><a href="/python/openpyxl-style/">openpyxl 셀 서식 지정하기</a>에서 표를 보기 좋게 꾸몄다면, 이번에는 그 표로 엑셀 차트를 만들어 같은 시트에 넣어 본다. openpyxl로 넣은 차트는 그림이 아니라 엑셀에서 그대로 고칠 수 있는 차트이고, 시트의 셀 범위를 가리키므로 값을 바꾸면 차트도 따라 바뀐다.</p>
+
+<p>이 글의 코드는 openpyxl 3.1.5에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 차트 그림은 만들어진 파일을 LibreOffice로 열어 저장한 것이라 엑셀에서 볼 때와 색과 글꼴이 조금 다를 수 있다.</p>
+
+<h2 id="예제-데이터">예제 데이터</h2>
+
+<p>지점별 석 달 매출을 시트에 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl</span> <span class="kn">import</span> <span class="n">Workbook</span>
+
+<span class="n">wb</span> <span class="o">=</span> <span class="n">Workbook</span><span class="p">()</span>
+<span class="n">ws</span> <span class="o">=</span> <span class="n">wb</span><span class="p">.</span><span class="n">active</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"매출"</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">[</span><span class="s">"지점"</span><span class="p">,</span> <span class="s">"1월"</span><span class="p">,</span> <span class="s">"2월"</span><span class="p">,</span> <span class="s">"3월"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s">"강남"</span><span class="p">,</span> <span class="mi">125</span><span class="p">,</span> <span class="mi">138</span><span class="p">,</span> <span class="mi">99</span><span class="p">],</span>
+    <span class="p">[</span><span class="s">"홍대"</span><span class="p">,</span> <span class="mi">87</span><span class="p">,</span> <span class="mi">91</span><span class="p">,</span> <span class="mi">112</span><span class="p">],</span>
+    <span class="p">[</span><span class="s">"잠실"</span><span class="p">,</span> <span class="mi">143</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">151</span><span class="p">],</span>
+    <span class="p">[</span><span class="s">"판교"</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">58</span><span class="p">],</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">ws</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">ws</span><span class="p">.</span><span class="n">dimensions</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A1:D5
+</code></pre></div></div>
+
+<h2 id="차트를-만드는-순서">차트를 만드는 순서</h2>
+
+<ol>
+  <li>차트 객체를 만든다. <code class="language-plaintext highlighter-rouge">BarChart</code>, <code class="language-plaintext highlighter-rouge">LineChart</code>, <code class="language-plaintext highlighter-rouge">PieChart</code> 등이 있다.</li>
+  <li><code class="language-plaintext highlighter-rouge">Reference</code>로 값이 들어 있는 셀 범위와 범주(가로축 이름) 범위를 가리킨다.</li>
+  <li><code class="language-plaintext highlighter-rouge">add_data</code>로 값을, <code class="language-plaintext highlighter-rouge">set_categories</code>로 범주를 넣는다.</li>
+  <li><code class="language-plaintext highlighter-rouge">ws.add_chart(차트, "셀주소")</code>로 시트에 붙인다.</li>
+</ol>
+
+<h2 id="세로-막대-차트">세로 막대 차트</h2>
+
+<p>월별 열(B~D)을 계열로, 지점(A열)을 범주로 쓰는 묶은 세로 막대 차트다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl.chart</span> <span class="kn">import</span> <span class="n">BarChart</span><span class="p">,</span> <span class="n">Reference</span>
+
+<span class="n">chart</span> <span class="o">=</span> <span class="n">BarChart</span><span class="p">()</span>
+<span class="n">chart</span><span class="p">.</span><span class="nb">type</span> <span class="o">=</span> <span class="s">"col"</span>            <span class="c1"># 세로 막대. 가로 막대는 "bar"
+</span><span class="n">chart</span><span class="p">.</span><span class="n">grouping</span> <span class="o">=</span> <span class="s">"clustered"</span>  <span class="c1"># 묶은 막대. 누적은 "stacked"
+</span><span class="n">chart</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"지점별 월 매출"</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">y_axis</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"매출 (백만 원)"</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">x_axis</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"지점"</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_col</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_row</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">categories</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_row</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="n">chart</span><span class="p">.</span><span class="n">add_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">titles_from_data</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">set_categories</span><span class="p">(</span><span class="n">categories</span><span class="p">)</span>
+
+<span class="n">chart</span><span class="p">.</span><span class="n">width</span> <span class="o">=</span> <span class="mi">16</span>    <span class="c1"># cm
+</span><span class="n">chart</span><span class="p">.</span><span class="n">height</span> <span class="o">=</span> <span class="mf">8.5</span>  <span class="c1"># cm
+</span><span class="n">ws</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">chart</span><span class="p">,</span> <span class="s">"F2"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">chart</span><span class="p">.</span><span class="n">series</span><span class="p">),</span> <span class="p">[</span><span class="n">s</span><span class="p">.</span><span class="n">tx</span><span class="p">.</span><span class="n">strRef</span><span class="p">.</span><span class="n">f</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">chart</span><span class="p">.</span><span class="n">series</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3 ["'매출'!B1", "'매출'!C1", "'매출'!D1"]
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Reference</code>의 <code class="language-plaintext highlighter-rouge">min_row=1</code>은 머리글 행(1월, 2월, 3월)까지 포함한다는 뜻이다. <code class="language-plaintext highlighter-rouge">titles_from_data=True</code>와 함께 쓰면 첫 행은 계열 이름으로, 나머지는 값으로 읽힌다. 결과의 <code class="language-plaintext highlighter-rouge">'매출'!B1</code>은 계열 이름이 B1 셀을 가리킨다는 뜻이다.</p>
+
+<h2 id="축과-범례-손보기">축과 범례 손보기</h2>
+
+<p>openpyxl 3.1부터는 축이 기본으로 숨겨진 것처럼 보이는 경우가 있다. 엑셀에서 축 눈금이 안 보인다면 <code class="language-plaintext highlighter-rouge">delete</code>를 <code class="language-plaintext highlighter-rouge">False</code>로 지정한다. 범례 위치와 데이터 레이블도 여기서 정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl.chart.label</span> <span class="kn">import</span> <span class="n">DataLabelList</span>
+
+<span class="n">chart</span><span class="p">.</span><span class="n">x_axis</span><span class="p">.</span><span class="n">delete</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">y_axis</span><span class="p">.</span><span class="n">delete</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">legend</span><span class="p">.</span><span class="n">position</span> <span class="o">=</span> <span class="s">"b"</span>   <span class="c1"># 아래. r(오른쪽), t(위), l(왼쪽)
+</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">dataLabels</span> <span class="o">=</span> <span class="n">DataLabelList</span><span class="p">()</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showVal</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">chart</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showSerName</span> <span class="o">=</span> <span class="bp">False</span>   <span class="c1"># 계열 이름(1월, 2월...)은 빼고
+</span><span class="n">chart</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showCatName</span> <span class="o">=</span> <span class="bp">False</span>   <span class="c1"># 범주 이름(강남, 홍대...)도 빼고
+</span><span class="n">chart</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showLegendKey</span> <span class="o">=</span> <span class="bp">False</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">showVal</code>만 켜 두면 프로그램에 따라 계열 이름과 범주 이름까지 레이블에 붙어 나온다. 숫자만 보이게 하려면 나머지를 <code class="language-plaintext highlighter-rouge">False</code>로 꺼 둔다.</p>
+
+<h2 id="꺾은선-차트">꺾은선 차트</h2>
+
+<p>이번에는 지점을 계열로, 월을 범주로 바꿔 지점별 추이를 그린다. 계열이 행 방향으로 놓여 있으므로 <code class="language-plaintext highlighter-rouge">add_data</code>에 <code class="language-plaintext highlighter-rouge">from_rows=True</code>를 준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl.chart</span> <span class="kn">import</span> <span class="n">LineChart</span>
+
+<span class="n">line</span> <span class="o">=</span> <span class="n">LineChart</span><span class="p">()</span>
+<span class="n">line</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"지점별 매출 추이"</span>
+<span class="n">line</span><span class="p">.</span><span class="n">y_axis</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"매출 (백만 원)"</span>
+<span class="n">line</span><span class="p">.</span><span class="n">x_axis</span><span class="p">.</span><span class="n">delete</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">line</span><span class="p">.</span><span class="n">y_axis</span><span class="p">.</span><span class="n">delete</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_col</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_row</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">months</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_col</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">line</span><span class="p">.</span><span class="n">add_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">from_rows</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">titles_from_data</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">line</span><span class="p">.</span><span class="n">set_categories</span><span class="p">(</span><span class="n">months</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">line</span><span class="p">.</span><span class="n">series</span><span class="p">:</span>
+    <span class="n">series</span><span class="p">.</span><span class="n">marker</span><span class="p">.</span><span class="n">symbol</span> <span class="o">=</span> <span class="s">"circle"</span>
+    <span class="n">series</span><span class="p">.</span><span class="n">smooth</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="n">line</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">line</span><span class="p">.</span><span class="n">height</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="mf">8.5</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="s">"F20"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">([</span><span class="n">s</span><span class="p">.</span><span class="n">tx</span><span class="p">.</span><span class="n">strRef</span><span class="p">.</span><span class="n">f</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">line</span><span class="p">.</span><span class="n">series</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>["'매출'!A2", "'매출'!A3", "'매출'!A4", "'매출'!A5"]
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">from_rows=True</code>일 때 <code class="language-plaintext highlighter-rouge">titles_from_data=True</code>는 각 행의 첫 칸(지점 이름)을 계열 이름으로 쓴다.</p>
+
+<h2 id="원-차트">원 차트</h2>
+
+<p>1월 매출의 지점별 비중을 원 차트로 그린다. 원 차트는 계열을 하나만 넣는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl.chart</span> <span class="kn">import</span> <span class="n">PieChart</span>
+
+<span class="n">pie</span> <span class="o">=</span> <span class="n">PieChart</span><span class="p">()</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"1월 매출 비중"</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_row</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_row</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">add_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">titles_from_data</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">set_categories</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+
+<span class="n">pie</span><span class="p">.</span><span class="n">dataLabels</span> <span class="o">=</span> <span class="n">DataLabelList</span><span class="p">()</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showPercent</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showVal</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showSerName</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showCatName</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">pie</span><span class="p">.</span><span class="n">dataLabels</span><span class="p">.</span><span class="n">showLegendKey</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="n">pie</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">pie</span><span class="p">.</span><span class="n">height</span> <span class="o">=</span> <span class="mi">12</span><span class="p">,</span> <span class="mf">8.5</span>
+<span class="n">ws</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">pie</span><span class="p">,</span> <span class="s">"F38"</span><span class="p">)</span>
+
+<span class="n">wb</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"sales_chart.xlsx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>저장한 파일을 열면 표 옆에 차트 세 개가 들어 있다.</p>
+
+<p><img src="/assets/img/post_img/2026-10-26-openpyxl-chart/bar.png" alt="openpyxl로 만든 세로 막대 차트" class="align-center" /></p>
+
+<p><img src="/assets/img/post_img/2026-10-26-openpyxl-chart/line.png" alt="openpyxl로 만든 꺾은선 차트" class="align-center" /></p>
+
+<p><img src="/assets/img/post_img/2026-10-26-openpyxl-chart/pie.png" alt="openpyxl로 만든 원 차트" class="align-center" /></p>
+
+<h2 id="차트를-다른-시트에-두기">차트를 다른 시트에 두기</h2>
+
+<p>데이터 시트는 그대로 두고 차트만 모아 보고 싶다면, 차트를 다른 시트에 붙이면 된다. <code class="language-plaintext highlighter-rouge">Reference</code>는 데이터가 있는 시트를 가리키고, <code class="language-plaintext highlighter-rouge">add_chart</code>만 다른 시트에서 부른다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">chart_sheet</span> <span class="o">=</span> <span class="n">wb</span><span class="p">.</span><span class="n">create_sheet</span><span class="p">(</span><span class="s">"차트"</span><span class="p">)</span>
+
+<span class="n">bar</span> <span class="o">=</span> <span class="n">BarChart</span><span class="p">()</span>
+<span class="n">bar</span><span class="p">.</span><span class="nb">type</span> <span class="o">=</span> <span class="s">"bar"</span>              <span class="c1"># 가로 막대
+</span><span class="n">bar</span><span class="p">.</span><span class="n">title</span> <span class="o">=</span> <span class="s">"3월 매출"</span>
+<span class="n">bar</span><span class="p">.</span><span class="n">x_axis</span><span class="p">.</span><span class="n">delete</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">bar</span><span class="p">.</span><span class="n">y_axis</span><span class="p">.</span><span class="n">delete</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="n">bar</span><span class="p">.</span><span class="n">add_data</span><span class="p">(</span><span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_row</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span> <span class="n">titles_from_data</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">bar</span><span class="p">.</span><span class="n">set_categories</span><span class="p">(</span><span class="n">Reference</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">min_col</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">min_row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_row</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+<span class="n">bar</span><span class="p">.</span><span class="n">legend</span> <span class="o">=</span> <span class="bp">None</span>             <span class="c1"># 계열이 하나라 범례는 뺀다
+</span>
+<span class="n">chart_sheet</span><span class="p">.</span><span class="n">add_chart</span><span class="p">(</span><span class="n">bar</span><span class="p">,</span> <span class="s">"A1"</span><span class="p">)</span>
+<span class="n">wb</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"sales_chart.xlsx"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">wb</span><span class="p">.</span><span class="n">sheetnames</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ws</span><span class="p">.</span><span class="n">_charts</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">chart_sheet</span><span class="p">.</span><span class="n">_charts</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['매출', '차트'] 3 1
+</code></pre></div></div>
+
+<h2 id="차트가-있는-파일을-다시-열면">차트가 있는 파일을 다시 열면</h2>
+
+<p>만든 파일을 <code class="language-plaintext highlighter-rouge">load_workbook</code>으로 다시 열어 차트가 남아 있는지 확인해 보자.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">openpyxl</span> <span class="kn">import</span> <span class="n">load_workbook</span>
+
+<span class="n">wb2</span> <span class="o">=</span> <span class="n">load_workbook</span><span class="p">(</span><span class="s">"sales_chart.xlsx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">wb2</span><span class="p">[</span><span class="s">"매출"</span><span class="p">].</span><span class="n">_charts</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3
+</code></pre></div></div>
+
+<p>차트 세 개가 그대로 읽혔다. 차트는 셀 범위를 가리키므로, 파일을 열어 표의 숫자만 바꿔 저장하면 차트도 새 숫자로 그려진다. 다만 엑셀에서 손으로 꾸민 복잡한 차트는 openpyxl이 모르는 설정이 빠질 수 있다. 그런 파일은 저장한 뒤 엑셀에서 한 번 열어 확인하거나, 차트까지 코드로 매번 새로 만드는 편이 확실하다. 파워포인트 보고서에 차트를 넣는 방법은 <a href="/python/python-pptx-chart/">python-pptx로 파워포인트에 차트 넣기</a>에 정리했다.</p>
+
+<h2 id="정리">정리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>차트</th>
+      <th>클래스</th>
+      <th>자주 쓰는 설정</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>세로 막대</td>
+      <td><code class="language-plaintext highlighter-rouge">BarChart()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">type = "col"</code>, <code class="language-plaintext highlighter-rouge">grouping = "clustered"</code> 또는 <code class="language-plaintext highlighter-rouge">"stacked"</code></td>
+    </tr>
+    <tr>
+      <td>가로 막대</td>
+      <td><code class="language-plaintext highlighter-rouge">BarChart()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">type = "bar"</code></td>
+    </tr>
+    <tr>
+      <td>꺾은선</td>
+      <td><code class="language-plaintext highlighter-rouge">LineChart()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">series.marker.symbol</code>, <code class="language-plaintext highlighter-rouge">series.smooth</code></td>
+    </tr>
+    <tr>
+      <td>원</td>
+      <td><code class="language-plaintext highlighter-rouge">PieChart()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">dataLabels.showPercent</code></td>
+    </tr>
+    <tr>
+      <td>영역, 분산형</td>
+      <td><code class="language-plaintext highlighter-rouge">AreaChart()</code>, <code class="language-plaintext highlighter-rouge">ScatterChart()</code></td>
+      <td>분산형은 <code class="language-plaintext highlighter-rouge">Series(값, x값)</code>으로 계열을 만든다</td>
+    </tr>
+  </tbody>
+</table>
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>openpyxl로 만든 차트는 엑셀에서 고칠 수 있나?</h3>
+<p>고칠 수 있다. 그림이 아니라 엑셀 차트로 들어가고, 시트의 셀 범위를 가리키므로 셀 값을 바꾸면 차트도 따라 바뀐다.</p>
+
+
+<h3>Reference의 min_row를 1로 하는 이유는?</h3>
+<p>1행의 머리글을 계열 이름으로 쓰기 위해서다. <code class="language-plaintext highlighter-rouge">add_data(data, titles_from_data=True)</code>와 함께 쓰면 첫 행을 이름으로, 나머지를 값으로 읽는다.</p>
+
+
+<h3>차트를 원하는 위치에 넣으려면?</h3>
+<p><code class="language-plaintext highlighter-rouge">ws.add_chart(chart, "F2")</code>처럼 차트의 왼쪽 위 모서리가 놓일 셀 주소를 준다. 크기는 <code class="language-plaintext highlighter-rouge">chart.width</code>, <code class="language-plaintext highlighter-rouge">chart.height</code>로 센티미터 단위로 정한다.</p>
+
+
+<h3>가로 막대 차트는 어떻게 만드나?</h3>
+<p><code class="language-plaintext highlighter-rouge">BarChart</code>를 만든 뒤 <code class="language-plaintext highlighter-rouge">chart.type = "bar"</code>로 바꾼다. 기본값 <code class="language-plaintext highlighter-rouge">"col"</code>은 세로 막대다.</p>
+
+
+<h3>차트가 있는 파일을 openpyxl로 열어 저장해도 차트가 남나?</h3>
+<p>openpyxl 3.1.5에서 이 글의 파일로 해 보니 차트 세 개가 그대로 읽혔다. 다만 엑셀에서 손으로 꾸민 복잡한 차트는 openpyxl이 모르는 설정이 빠질 수 있으니, 저장한 뒤 엑셀에서 열어 확인하는 편이 안전하다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://openpyxl.readthedocs.io/en/stable/charts/introduction.html">https://openpyxl.readthedocs.io/en/stable/charts/introduction.html</a></li>
+<li><a href="https://openpyxl.readthedocs.io/en/stable/charts/bar.html">https://openpyxl.readthedocs.io/en/stable/charts/bar.html</a></li>
+<li><a href="https://openpyxl.readthedocs.io/en/stable/charts/line.html">https://openpyxl.readthedocs.io/en/stable/charts/line.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#openpyxl" class="page__taxonomy-item" rel="tag">openpyxl</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=Python+openpyxl%EB%A1%9C+%EC%97%91%EC%85%80+%EC%B0%A8%ED%8A%B8+%EB%A7%8C%EB%93%A4%EA%B8%B0+-+%EB%A7%89%EB%8C%80%2C+%EA%BA%BE%EC%9D%80%EC%84%A0%2C+%EC%9B%90+%EA%B7%B8%EB%9E%98%ED%94%84%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fopenpyxl-chart%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fopenpyxl-chart%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fopenpyxl-chart%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/etc/gradio-port-share/" class="pagination--pager" title="Gradio 포트 변경과 외부 접속 - default port 7860, server_name, share 링크, 비밀번호
+">이전</a>
+    
+    
+      <a href="/python/wgs84-epsg/" class="pagination--pager" title="WGS84 좌표계란? 한국에서 쓰는 EPSG 코드 정리 - 4326, 3857, 5179, 5186, 5181, 5174
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/openpyxl-chart/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/openpyxl-chart"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

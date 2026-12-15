@@ -1,0 +1,899 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PyTorch 튜토리얼 - 02 자동미분(autograd) - 정우일 블로그</title>
+<meta name="description" content="PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PyTorch 튜토리얼 - 02 자동미분(autograd)">
+<meta property="og:url" content="https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/">
+
+
+  <meta property="og:description" content="PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-02-02T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/"},
+    "headline": "PyTorch 튜토리얼 - 02 자동미분(autograd)",
+    "description": "PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2021-02-02T00:00:00+09:00",
+    "dateModified": "2021-02-02T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "pytorch", "item": "https://wooiljeong.github.io/pytorch/"},
+      {"@type": "ListItem", "position": 3, "name": "PyTorch 튜토리얼 - 02 자동미분(autograd)"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/pytorch/">pytorch</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PyTorch 튜토리얼 - 02 자동미분(autograd)
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-02-02T00:00:00+09:00">2021년 2월 2일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PyTorch 튜토리얼 - 02 자동미분(autograd)">
+    <meta itemprop="description" content="  PyTorch 튜토리얼 - 02 자동미분(autograd)">
+    <meta itemprop="datePublished" content="February 02, 2021">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#pytorch-튜토리얼---02-자동미분autograd">PyTorch 튜토리얼 - 02 자동미분(autograd)</a>
+    <ul>
+      <li><a href="#파이토치-60분-블리츠">파이토치 60분 블리츠</a></li>
+      <li><a href="#pytorch">PyTorch</a></li>
+      <li><a href="#튜토리얼-목표">튜토리얼 목표</a></li>
+      <li><a href="#자동-미분torchautograd-소개">자동 미분(torch.autograd) 소개</a>
+        <ul>
+          <li><a href="#배경">배경</a></li>
+          <li><a href="#pytorch에서의-사용법">PyTorch에서의 사용법</a></li>
+          <li><a href="#autograd의-미분">Autograd의 미분</a></li>
+          <li><a href="#optional-reading---autograd를-이용한-벡터-연산">Optional Reading - autograd를 이용한 벡터 연산</a></li>
+          <li><a href="#계산-그래프computational-graph">계산 그래프(Computational Graph)</a></li>
+          <li><a href="#dag에서의-제외">DAG에서의 제외</a></li>
+        </ul>
+      </li>
+      <li><a href="#파이토치-60분-블리츠-1">파이토치 60분 블리츠</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h1 id="pytorch-튜토리얼---02-자동미분autograd">PyTorch 튜토리얼 - 02 자동미분(autograd)</h1>
+</blockquote>
+
+<h2 id="파이토치-60분-블리츠">파이토치 60분 블리츠</h2>
+
+<p><a href="https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html">원문 링크</a></p>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_01/">PyTorch 튜토리얼 - 01 텐서(Tensors)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/">PyTorch 튜토리얼 - 02 자동미분(autograd)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/">PyTorch 튜토리얼 - 03 신경망(Neural Networks)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_04/">PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="pytorch">PyTorch</h2>
+
+<p>PyTorch는 다음 두 가지 기능이 구현된 과학 연산을 위한 패키지이다.</p>
+
+<ol>
+  <li>NumPy를 대신하여 연산 시 GPU 성능을 사용</li>
+  <li>신경망 구현에 유용한 자동 미분 연산</li>
+</ol>
+
+<p><br /></p>
+
+<h2 id="튜토리얼-목표">튜토리얼 목표</h2>
+
+<ul>
+  <li>PyTorch의 Tensor 라이브러리 및 신경망에 대한 이해</li>
+  <li>이미지 분류를 위한 신경망 모델 학습</li>
+</ul>
+
+<p><strong><code class="language-plaintext highlighter-rouge">Note</code></strong> torch, torchvision 설치 필요</p>
+
+<p><br /></p>
+
+<h2 id="자동-미분torchautograd-소개">자동 미분(torch.autograd) 소개</h2>
+
+<p><code class="language-plaintext highlighter-rouge">torch.autograd</code>는 신경망 학습을 지원하는 PyTorch의 자동 미분 엔진이다. 이 섹션에서는 autograd가 신경망 학습을 돕는 방법에 대한 개념적 이해를 얻을 수 있다.</p>
+
+<p><br /></p>
+
+<h3 id="배경">배경</h3>
+
+<p>신경망(NN)은 일부 입력 데이터에서 실행되는 중첩 함수들의 모음이다. 이 함수들은 PyTorch에서 텐서에 저장되는 파라미터(가중치와 편향)에 의해 정의된다.</p>
+
+<p>신경망 학습은 다음 두 가지 단계로 수행된다.</p>
+
+<p><strong>순전파(Forward Propagation)</strong><br />
+순전파 시 신경망은 올바른 결과에 대한 최선의 추측을 한다. 이 추측을 위해 각 함수를 통해 입력 데이터를 실행한다.</p>
+
+<p><strong>역전파(Backward Propagation)</strong><br />
+역전파 시 신경망은 추측 오류에 비례하여 파라미터를 조정한다. 출력으로부터 역방향으로 이동한다. 동시에 함수 각각에 대하여 오류의 미분값들(Gradients)을 수집한다. 그리고 경사 하강법(Gradient Descent)을 사용하여 파라미터를 최적화한다. 역전파에 대한 자세한 설명은 <a href="https://www.youtube.com/watch?v=tIeHLnjs5U8">3Blue1Brown</a>의 영상을 참조하면 된다.</p>
+
+<p><br /></p>
+
+<h3 id="pytorch에서의-사용법">PyTorch에서의 사용법</h3>
+
+<p>학습 단계 중 한 가지를 살펴보자. 아래 예제를 보면, <code class="language-plaintext highlighter-rouge">torchvision</code>으로부터 사전학습된 resnet18 모델을 불러온다. 이어서 채널 3, 높이 64, 너비 64 그리고 랜덤하게 초기화된 레이블을 가진 단일 이미지 텐서를 생성한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">torch</span><span class="p">,</span> <span class="n">torchvision</span>
+
+<span class="c1"># 사전학습된 resnet18 모델 불러오기
+</span><span class="n">model</span> <span class="o">=</span> <span class="n">torchvision</span><span class="p">.</span><span class="n">models</span><span class="p">.</span><span class="n">resnet18</span><span class="p">(</span><span class="n">pretrained</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="c1"># 채널3, 높이64, 너비64 인 단일 이미지 데이터
+</span><span class="n">data</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
+<span class="c1"># 랜덤하게 초기화된 레이블
+</span><span class="n">labels</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>다음으로, 예측을 위해 입력 데이터를 모델의 각 레이어에 통과시킨다. 이것이 <strong>순전파</strong>다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 모델을 통한 예측값 텐서 생성
+</span><span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="c1"># 전방향 Pass
+</span></code></pre></div></div>
+
+<p>모델의 예측값과 각각에 해당하는 레이블을 이용해 오류(손실)를 계산한다. 다음 단계는 이 오류를 네트워크를 통해 역전파하는 것이다. 오류 텐서에 대해 <code class="language-plaintext highlighter-rouge">.backward()</code>를 호출하면 역전파가 시작된다. 그런 다음 Autograd는 파라미터의 <code class="language-plaintext highlighter-rouge">.grad</code> 속성에 있는 각 모델 파라미터에 대한 기울기를 계산하고 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">loss</span> <span class="o">=</span> <span class="p">(</span><span class="n">prediction</span> <span class="o">-</span> <span class="n">labels</span><span class="p">).</span><span class="nb">sum</span><span class="p">()</span>
+<span class="n">loss</span><span class="p">.</span><span class="n">backward</span><span class="p">()</span> <span class="c1"># 역방향 Pass
+</span></code></pre></div></div>
+
+<p>다음으로, 옵티마이저를 불러온다. 이 경우 학습률이 0.01이고, 모멘텀이 0.9인 SGD를 불러온다. 옵티마이저에 모델의 모든 파라미터 값을 등록한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">optim</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">optim</span><span class="p">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="p">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="n">optim</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SGD (
+Parameter Group 0
+    dampening: 0
+    lr: 0.01
+    momentum: 0.9
+    nesterov: False
+    weight_decay: 0
+)
+</code></pre></div></div>
+
+<p>마지막으로, <code class="language-plaintext highlighter-rouge">.step()</code>을 호출해 경사하강법을 실행한다. 옵티마이저는 <code class="language-plaintext highlighter-rouge">.grad</code>에 저장된 기울기로 각 파라미터를 조절한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">optim</span><span class="p">.</span><span class="n">step</span><span class="p">()</span> <span class="c1"># Gradient Descent
+</span></code></pre></div></div>
+
+<p>이상으로 신경망을 학습시키는 데 필요한 모든 것을 살펴보았다. 아래 섹션에서는 autograd의 작동 방식을 상세히 설명할 것이므로 Skip해도 무방하다.</p>
+
+<p><br /></p>
+
+<h3 id="autograd의-미분">Autograd의 미분</h3>
+
+<p><code class="language-plaintext highlighter-rouge">autograd</code>가 기울기들을 어떻게 수집하는지 살펴보자. 두 가지 텐서 ‘a’와 ‘b’를 <code class="language-plaintext highlighter-rouge">requires_grad=True</code>를 지정하여 만든다. 이는 모든 연산을 기록하라는 옵션입니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">torch</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">6.</span><span class="p">,</span> <span class="mf">4.</span><span class="p">],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">a</code>와 <code class="language-plaintext highlighter-rouge">b</code>로부터 또 다른 텐서 <code class="language-plaintext highlighter-rouge">Q</code>를 만든다.</p>
+
+\[Q = 3a^{3} - b^{2}\]
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Q</span> <span class="o">=</span> <span class="mi">3</span><span class="o">*</span><span class="n">a</span><span class="o">**</span><span class="mi">3</span> <span class="o">-</span> <span class="n">b</span><span class="o">**</span><span class="mi">2</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">a</code>와 <code class="language-plaintext highlighter-rouge">b</code>를 신경망의 파라미터로, <code class="language-plaintext highlighter-rouge">Q</code>를 오류로 가정하자. 신경망 학습 시 파라미터 각각에 대한 오류의 기울기들을 알고자 한다. 예를 들어,</p>
+
+\[{\partial Q \over \partial a} = 9a^{2}\]
+
+\[{\partial Q \over \partial b} = -2b\]
+
+<p><code class="language-plaintext highlighter-rouge">Q</code>에 대해 <code class="language-plaintext highlighter-rouge">.backward()</code>를 호출하면, autograd는 이 기울기들을 계산하고, 각 텐서들의 <code class="language-plaintext highlighter-rouge">.grad</code> 속성에 이 값들을 저장한다.</p>
+
+<p>벡터이기 때문에 <code class="language-plaintext highlighter-rouge">Q.backward()</code>에 <code class="language-plaintext highlighter-rouge">gradient</code> 인자를 명시적으로 전달해야 한다. <code class="language-plaintext highlighter-rouge">gradient</code>는 <code class="language-plaintext highlighter-rouge">Q</code>와 같은 모양의 텐서이고, <code class="language-plaintext highlighter-rouge">Q</code> 각각에 대한 기울기들을 나타낸다. 예를 들면,</p>
+
+\[{dQ \over dQ} = 1\]
+
+<p>마찬가지로, Q를 스칼라로 집계할 수 있고, <code class="language-plaintext highlighter-rouge">Q.sum().backward()</code>와 같이 암시적으로 역전파를 호출할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">external_grad</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">])</span>
+<span class="n">Q</span><span class="p">.</span><span class="n">backward</span><span class="p">(</span><span class="n">gradient</span><span class="o">=</span><span class="n">external_grad</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>이제 기울기들은 <code class="language-plaintext highlighter-rouge">a.grad</code>와 <code class="language-plaintext highlighter-rouge">b.grad</code>에 저장된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 수집한 기울기들이 올바른지 확인
+</span><span class="k">print</span><span class="p">(</span><span class="mi">9</span><span class="o">*</span><span class="n">a</span><span class="o">**</span><span class="mi">2</span> <span class="o">==</span> <span class="n">a</span><span class="p">.</span><span class="n">grad</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">b</span> <span class="o">==</span> <span class="n">b</span><span class="p">.</span><span class="n">grad</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tensor([True, True])
+tensor([True, True])
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h3 id="optional-reading---autograd를-이용한-벡터-연산">Optional Reading - <code class="language-plaintext highlighter-rouge">autograd</code>를 이용한 벡터 연산</h3>
+
+<p>수학적으로, 벡터 값 함수 $\vec{y}=f(\vec{x})$를 가질 경우, $\vec{x}$ 각각에 대한 $\vec{y}$의 기울기는 자코비안 행렬(Jacobian matrix) $J$와 같다.</p>
+
+\[\begin{align}J
+     =
+      \left(\begin{array}{cc}
+      \frac{\partial \bf{y}}{\partial x_{1}} &amp;
+      ... &amp;
+      \frac{\partial \bf{y}}{\partial x_{n}}
+      \end{array}\right)
+     =
+     \left(\begin{array}{ccc}
+      \frac{\partial y_{1}}{\partial x_{1}} &amp; \cdots &amp; \frac{\partial y_{1}}{\partial x_{n}} \\ \vdots &amp; \ddots &amp; \vdots \\ \frac{\partial y_{m}}{\partial x_{1}} &amp; \cdots &amp; \frac{\partial y_{m}}{\partial x_{n}}
+      \end{array}\right)\end{align}\]
+
+<p>일반적으로 <code class="language-plaintext highlighter-rouge">torch.autograd</code>는 벡터-자코비안 곱 연산을 위한 엔진이다. 즉, 벡터 $\vec{v}$가 주어지면 $J^{T}\cdot \vec{v}$ 을 계산한다.</p>
+
+<p>만일 $v$가 스칼라 함수의 기울기인 경우</p>
+
+\[\begin{align}l
+   =
+   g\left(\vec{y}\right)
+   =
+   \left(\begin{array}{ccc}\frac{\partial l}{\partial y_{1}} &amp; \cdots &amp; \frac{\partial l}{\partial y_{m}}\end{array}\right)^{T}\end{align}\]
+
+<p>연쇄 법칙(Chain Rule)에 의해 벡터-자코비안 곱은 $\vec{x}$ 각각에 대한 $l$의 기울기가 된다.</p>
+
+\[\begin{align}J^{T}\cdot \vec{v}=\left(\begin{array}{ccc}
+      \frac{\partial y_{1}}{\partial x_{1}} &amp; \cdots &amp; \frac{\partial y_{m}}{\partial x_{1}} \\ \vdots &amp; \ddots &amp; \vdots \\ \frac{\partial y_{1}}{\partial x_{n}} &amp; \cdots &amp; \frac{\partial y_{m}}{\partial x_{n}}
+      \end{array}\right)\left(\begin{array}{c}
+      \frac{\partial l}{\partial y_{1}} \\ \vdots \\ \frac{\partial l}{\partial y_{m}}
+      \end{array}\right)=\left(\begin{array}{c}
+      \frac{\partial l}{\partial x_{1}} \\ \vdots \\ \frac{\partial l}{\partial x_{n}}
+      \end{array}\right)\end{align}\]
+
+<p>벡터-자코비안 곱의 이러한 특성은 위 예시에서 사용한 것과 같다; <code class="language-plaintext highlighter-rouge">external_grad</code>는 $\vec{v}$를 나타난다.</p>
+
+<p><br /></p>
+
+<h3 id="계산-그래프computational-graph">계산 그래프(Computational Graph)</h3>
+
+<p>개념적으로 autograd는 <a href="https://pytorch.org/docs/stable/autograd.html#torch.autograd.Function">함수</a> 객체로 구성된 DAG(Directed Acyclic Graph)에 데이터(텐서) 및 실행된 모든 연산(새로운 텐서와 함께)을 기록하여 유지한다. 이 DAG에서 잎은 입력 텐서이고 뿌리는 출력 텐서이다. 이 그래프를 뿌리에서 잎까지 추적하면 연쇄 법칙(Chain Rule)을 사용하여 기울기를 자동으로 계산할 수 있다.</p>
+
+<p>순전파 시 autograd는 동시에 다음 두 가지를 한다.</p>
+
+<ul>
+  <li>요청된 연산을 실행하여 결과 텐서를 계산한다.</li>
+  <li>DAG에서 연산의 기울기 함수를 유지한다.</li>
+</ul>
+
+<p>역전파는 DAG 루트에서 <code class="language-plaintext highlighter-rouge">.backward()</code>가 호출될 때 시작된다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">autograd</code>는 각 <code class="language-plaintext highlighter-rouge">.grad_fn</code>으로부터 기울기를 계산한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">autograd</code>는 각 텐서의 <code class="language-plaintext highlighter-rouge">.grad</code> 속성에 이를 누적한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">autograd</code>는 연쇄 법칙(Chain Rule)을 사용하여, 잎 텐서까지 전파한다.</li>
+</ul>
+
+<p>아래는 예제에서 DAG을 시각적으로 표현한 것이다. 그래프에서 화살표들은 순방향을 향하고 있다. 노드는 순방향에서의 각 연산의 역전파 함수를 나타낸다. 파란색 잎 노드는 잎 텐서 <code class="language-plaintext highlighter-rouge">a</code>와 <code class="language-plaintext highlighter-rouge">b</code>를 나타낸다.</p>
+
+<p><img src="https://pytorch.org/tutorials/_images/dag_autograd.png" alt="image.png" class="align-center" /></p>
+
+<p><br /></p>
+
+<h3 id="dag에서의-제외">DAG에서의 제외</h3>
+
+<p><code class="language-plaintext highlighter-rouge">torch.autograd</code>는 <code class="language-plaintext highlighter-rouge">requires_grad</code> flag가 <code class="language-plaintext highlighter-rouge">True</code>로 설정된 모든 텐서들의 연산들을 추적한다. 기울기가 필요하지 않은 텐서의 경우, 이 속성을 <code class="language-plaintext highlighter-rouge">False</code>로 설정하면 기울기 계산 DAG에서 이를 제외한다.</p>
+
+<p>연산 출력 텐서는 단일 입력 텐서에서만 requires_grad=True가 있더라도 기울기가 필요하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">rand</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">requires_grad</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"Does 'a' require gradients? : </span><span class="si">{</span><span class="n">a</span><span class="p">.</span><span class="n">requires_grad</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">z</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"Does 'b' require gradients? : </span><span class="si">{</span><span class="n">b</span><span class="p">.</span><span class="n">requires_grad</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Does 'a' require gradients? : False
+Does 'b' require gradients? : True
+</code></pre></div></div>
+
+<p>신경망에서, 기울기 계산을 하지 않는 파라미터는 보통 <code class="language-plaintext highlighter-rouge">frozen parameters</code>라고 부른다. 이러한 파라미터의 기울기가 필요하지 않다는 것을 미리 알고있는 경우 모델의 일부를 “freeze”하는 것은 유용하다.(이는 autograd 계산을 줄여 성능 상의 이점을 제공한다.)</p>
+
+<p>DAG에서의 제외가 중요한 또 다른 일반적인 사용 사례는 <a href="https://pytorch.org/tutorials/beginner/finetuning_torchvision_models_tutorial.html">사전 학습 된 네트워크를 미세조정(Finetuning)</a>하는 것이다.</p>
+
+<p>미세조정 시 대부분의 모델을 freeze하고 새 레이블에 대한 예측을 수행하기 위해 분류  레이어만 수정한다. 이를 시연하기 위해 간단한 예를 살펴보자. 이전과 마찬가지로 사전 학습 된 resnet18 모델을 불러오고 모든 파라미터를 고정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">torch</span> <span class="kn">import</span> <span class="n">nn</span><span class="p">,</span> <span class="n">optim</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">torchvision</span><span class="p">.</span><span class="n">models</span><span class="p">.</span><span class="n">resnet18</span><span class="p">(</span><span class="n">pretrained</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+<span class="c1"># Freeze all the parameters in the network
+</span><span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">model</span><span class="p">.</span><span class="n">parameters</span><span class="p">():</span>
+    <span class="n">param</span><span class="p">.</span><span class="n">requires_grad</span> <span class="o">=</span> <span class="bp">False</span>
+</code></pre></div></div>
+
+<p>레이블이 10개인 새 데이터 세트에서 모델을 미세 조정하려 한다고 가정해보자. resnet에서 분류기는 마지막 선형 레이어이다. 분류기 역할을 하는 새로운 선형 레이어(기본적으로 freeze되지 않음)로 간단히 교체 할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model</span><span class="p">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">nn</span><span class="p">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">512</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>이제 <code class="language-plaintext highlighter-rouge">model.fc</code>의 파라미터를 제외한 모델의 모든 파라미터가 freeze된다. 기울기를 계산하는 유일한 파라미터는 <code class="language-plaintext highlighter-rouge">model.fc</code>의 가중치와 편향이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Optimize only the classifier
+</span><span class="n">optimizer</span> <span class="o">=</span> <span class="n">optim</span><span class="p">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="p">.</span><span class="n">fc</span><span class="p">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>옵티마이저에 모든 파라미터를 등록하더라도 기울기를 계산하는 (경사하강법으로 업데이트되는) 유일한 파라미터는 분류기의 가중치와 편향이다.</p>
+
+<p><a href="https://pytorch.org/docs/stable/generated/torch.no_grad.html">torch.no_grad()</a>에서 컨텍스트 관리자와 동일한 제외 기능을 사용할 수 있다.</p>
+
+<p><br /></p>
+
+<h2 id="파이토치-60분-블리츠-1">파이토치 60분 블리츠</h2>
+
+<p><a href="https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html">원문 링크</a></p>
+
+<ul>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_01/">PyTorch 튜토리얼 - 01 텐서(Tensors)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/">PyTorch 튜토리얼 - 02 자동미분(autograd)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_03/">PyTorch 튜토리얼 - 03 신경망(Neural Networks)</a></li>
+  <li><a href="https://wooiljeong.github.io/pytorch/pytorch_tutorial_04/">PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)</a></li>
+</ul>
+
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#pytorch" class="page__taxonomy-item" rel="tag">pytorch</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2021-02-02T00:00:00+09:00">2021년 2월 2일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PyTorch+%ED%8A%9C%ED%86%A0%EB%A6%AC%EC%96%BC+-+02+%EC%9E%90%EB%8F%99%EB%AF%B8%EB%B6%84%28autograd%29%20https%3A%2F%2Fwooiljeong.github.io%2Fpytorch%2Fpytorch_tutorial_02%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpytorch%2Fpytorch_tutorial_02%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpytorch%2Fpytorch_tutorial_02%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/pytorch/pytorch_tutorial_01/" class="pagination--pager" title="PyTorch 튜토리얼 - 01 텐서(Tensors)
+">이전</a>
+    
+    
+      <a href="/pytorch/pytorch_tutorial_03/" class="pagination--pager" title="PyTorch 튜토리얼 - 03 신경망(Neural Networks)
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/pytorch/pytorch_tutorial_04/">PyTorch 튜토리얼 - 04 분류기 학습(Training a classifier)</a><time datetime="2021-02-02T00:00:00+09:00">2021.02</time></li>
+        
+          <li><a href="/pytorch/pytorch_tutorial_03/">PyTorch 튜토리얼 - 03 신경망(Neural Networks)</a><time datetime="2021-02-02T00:00:00+09:00">2021.02</time></li>
+        
+          <li><a href="/pytorch/pytorch_tutorial_01/">PyTorch 튜토리얼 - 01 텐서(Tensors)</a><time datetime="2021-02-02T00:00:00+09:00">2021.02</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/pytorch/pytorch_tutorial_02/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/pytorch/pytorch_tutorial_02"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

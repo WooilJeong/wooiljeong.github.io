@@ -1,0 +1,5210 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PublicDataReader - 건축인허가 데이터 조회하기 - 정우일 블로그</title>
+<meta name="description" content="파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축인허가정보 데이터를 쉽게 조회할 수 있습니다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PublicDataReader - 건축인허가 데이터 조회하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pdr-building-license/">
+
+
+  <meta property="og:description" content="파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축인허가정보 데이터를 쉽게 조회할 수 있습니다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2023-03-19T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pdr-building-license/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pdr-building-license/"},
+    "headline": "PublicDataReader - 건축인허가 데이터 조회하기",
+    "description": "파이썬 PublicDataReader 라이브러리를 이용하면 공공데이터포털에서 제공하는 국토교통부 건축인허가정보 데이터를 쉽게 조회할 수 있습니다.",
+    "image": "https://wooiljeong.github.io/assets/img/logo/PublicDataReader.jpg",
+    "datePublished": "2023-03-19T00:00:00+09:00",
+    "dateModified": "2023-03-19T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PublicDataReader - 건축인허가 데이터 조회하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        PublicDataReader - 건축인허가 데이터 조회하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+        <p class="page__lead">국토교통부 건축인허가정보 데이터 조회하기
+</p>
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2023-03-19T00:00:00+09:00">2023년 3월 19일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PublicDataReader - 건축인허가 데이터 조회하기">
+    <meta itemprop="description" content="국토교통부 건축인허가정보 데이터 조회하기">
+    <meta itemprop="datePublished" content="March 19, 2023">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#publicdatareader">PublicDataReader</a></li>
+  <li><a href="#국토교통부-건축인허가정보-서비스">국토교통부 건축인허가정보 서비스</a></li>
+  <li><a href="#publicdatareader-설치하기">PublicDataReader 설치하기</a></li>
+  <li><a href="#오픈-api-서비스-키-입력하기">오픈 API 서비스 키 입력하기</a></li>
+  <li><a href="#국토교통부-건축인허가정보-조회-api-인스턴스-정의하기">국토교통부 건축인허가정보 조회 API 인스턴스 정의하기</a></li>
+  <li><a href="#입력-명세">입력 명세</a></li>
+  <li><a href="#시군구코드와-법정동코드-조회하기">시군구코드와 법정동코드 조회하기</a></li>
+  <li><a href="#건축인허가-기본개요-조회-서비스">건축인허가 기본개요 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-1">입력 명세</a></li>
+      <li><a href="#출력-명세">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-동별개요-조회-서비스">건축인허가 동별개요 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-2">입력 명세</a></li>
+      <li><a href="#출력-명세-1">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-층별개요-조회-서비스">건축인허가 층별개요 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-3">입력 명세</a></li>
+      <li><a href="#출력-명세-2">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-호별개요-조회-서비스">건축인허가 호별개요 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-4">입력 명세</a></li>
+      <li><a href="#출력-명세-3">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-대수선-조회-서비스">건축인허가 대수선 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-5">입력 명세</a></li>
+      <li><a href="#출력-명세-4">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-공작물관리대장-조회-서비스">건축인허가 공작물관리대장 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-6">입력 명세</a></li>
+      <li><a href="#출력-명세-5">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-철거멸실관리대장-조회-서비스">건축인허가 철거멸실관리대장 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-7">입력 명세</a></li>
+      <li><a href="#출력-명세-6">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-가설건축물-조회-서비스">건축인허가 가설건축물 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-8">입력 명세</a></li>
+      <li><a href="#출력-명세-7">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-오수정화시설-조회-서비스">건축인허가 오수정화시설 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-9">입력 명세</a></li>
+      <li><a href="#출력-명세-8">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-주차장-조회-서비스">건축인허가 주차장 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-10">입력 명세</a></li>
+      <li><a href="#출력-명세-9">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-부설주차장-조회-서비스">건축인허가 부설주차장 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-11">입력 명세</a></li>
+      <li><a href="#출력-명세-10">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-전유공용면적-조회-서비스">건축인허가 전유공용면적 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-12">입력 명세</a></li>
+      <li><a href="#출력-명세-11">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-호별전유공용면적-조회-서비스">건축인허가 호별전유공용면적 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-13">입력 명세</a></li>
+      <li><a href="#출력-명세-12">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-지역지구구역-조회-서비스">건축인허가 지역지구구역 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-14">입력 명세</a></li>
+      <li><a href="#출력-명세-13">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-도로명대장-조회-서비스">건축인허가 도로명대장 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-15">입력 명세</a></li>
+      <li><a href="#출력-명세-14">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-대지위치-조회-서비스">건축인허가 대지위치 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-16">입력 명세</a></li>
+      <li><a href="#출력-명세-15">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#건축인허가-주택유형-조회-서비스">건축인허가 주택유형 조회 서비스</a>
+    <ul>
+      <li><a href="#입력-명세-17">입력 명세</a></li>
+      <li><a href="#출력-명세-16">출력 명세</a></li>
+    </ul>
+  </li>
+  <li><a href="#참고">참고</a></li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <p><br /></p>
+
+<p><img src="https://github.com/WooilJeong/PublicDataReader/blob/main/assets/img/logo.png?raw=true" alt="PNG" /></p>
+
+<p>파이썬 <a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader</a> 라이브러리를 이용하면 <strong>공공데이터포털</strong>에서 제공하는 <strong>국토교통부 건축인허가정보</strong> 데이터를 쉽게 조회할 수 있습니다.</p>
+
+<p><br /></p>
+
+<h2 id="publicdatareader">PublicDataReader</h2>
+
+<p>PublicDataReader는 공공 데이터를 자동으로 조회할 수 있는 파이썬 라이브러리입니다. 이 라이브러리로 공공데이터포털과 국가통계포털(KOSIS)과 같이 오픈 API 서비스로 제공하는 공공 데이터를 쉽게 조회할 수 있습니다. 인증키가 필요한 공공 데이터는 인증키를 사용하여 조회할 수 있고, 인증키가 필요하지 않은 데이터는 별도의 인증 절차 없이 조회할 수 있습니다. PublicDataReader를 이용하면 일반적인 공공 데이터 조회 과정에서 필요한 API 명세 찾기, 요청 작성, 반환된 데이터 정리 과정을 자동으로 처리할 수 있고, 웹에 공개된 데이터를 조회할 때도 데이터 수집과 가공 과정을 자동화할 수 있습니다. 이를 통해 코드 작성이 간결해지고 공공 데이터 조회 작업이 편리해집니다.</p>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+<p><br /></p>
+
+<h2 id="국토교통부-건축인허가정보-서비스">국토교통부 건축인허가정보 서비스</h2>
+
+<p>PublicDataReader를 통해 공공데이터포털에서 제공하는 Open API 서비스를 정상적으로 이용하려면 아래 서비스 신청 페이지 링크에 접속 후 서비스 이용 신청을 해야 합니다. 서비스 신청을 완료하면 Open API를 사용할 수 있는 서비스 키가 발급됩니다. 서비스 제공 기관에 따라 서비스 키 발급 후 약 1~2일이 지난 후 접근 권한이 부여될 수 있습니다. 충분한 시간이 지난 후에도 접근 권한이 부여되지 않는다면 서비스 제공처에 문의하는 것을 권장합니다.</p>
+
+<ul>
+  <li><a href="https://www.data.go.kr/data/15044678/openapi.do">건축인허가정보 서비스 신청 페이지</a></li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left"><strong>서비스명</strong></th>
+      <th style="text-align: left"><strong>대장 유형</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">건축인허가 기본개요 조회</td>
+      <td style="text-align: left">기본개요</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 동별개요 조회</td>
+      <td style="text-align: left">동별개요</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 층별개요 조회</td>
+      <td style="text-align: left">층별개요</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 호별개요 조회</td>
+      <td style="text-align: left">호별개요</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 대수선 조회</td>
+      <td style="text-align: left">대수선</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 공작물관리대장 조회</td>
+      <td style="text-align: left">공작물관리대장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 철거멸실관리대장 조회</td>
+      <td style="text-align: left">철거멸실관리대장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 가설건축물 조회</td>
+      <td style="text-align: left">가설건축물</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 오수정화시설 조회</td>
+      <td style="text-align: left">오수정화시설</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 주차장 조회</td>
+      <td style="text-align: left">주차장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 부설주차장 조회</td>
+      <td style="text-align: left">부설주차장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 전유공용면적 조회</td>
+      <td style="text-align: left">전유공용면적</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 호별전유공용면적 조회</td>
+      <td style="text-align: left">호별전유공용면적</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 지역지구구역 조회</td>
+      <td style="text-align: left">지역지구구역</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 도로명대장 조회</td>
+      <td style="text-align: left">도로명대장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 대지위치 조회</td>
+      <td style="text-align: left">대지위치</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축인허가 주택유형 조회</td>
+      <td style="text-align: left">주택유형</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="publicdatareader-설치하기">PublicDataReader 설치하기</h2>
+
+<ol>
+  <li>운영체제(OS)에 따라 아래 중 하나를 선택합니다.</li>
+</ol>
+
+<ul>
+  <li>Windows: CMD(명령 프롬프트) 실행</li>
+  <li>Mac: Terminal(터미널) 실행</li>
+</ul>
+
+<ol>
+  <li>아래 Shell 명령어를 입력 후 실행합니다.</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>PublicDataReader <span class="nt">--upgrade</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="오픈-api-서비스-키-입력하기">오픈 API 서비스 키 입력하기</h2>
+
+<p><strong>공공데이터포털</strong>에서 발급받은 <strong>서비스 키</strong>를 복사하여 다음과 같이 <code class="language-plaintext highlighter-rouge">service_key</code> 변수에 할당합니다. 오픈 API 서비스 키 발급 방법에 대해 궁금하신 분들은 구글에 ‘<strong>공공데이터포털 오픈 API 사용법</strong>‘을 검색하시면 여러 문서들을 참조할 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공데이터포털에서 발급받은 서비스 키"</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="국토교통부-건축인허가정보-조회-api-인스턴스-정의하기">국토교통부 건축인허가정보 조회 API 인스턴스 정의하기</h2>
+
+<p>PublicDataReader 라이브러리에서 <code class="language-plaintext highlighter-rouge">BuildingLicense</code>라는 클래스를 가져와 <code class="language-plaintext highlighter-rouge">api</code> 라는 건축인허가정보 조회 API 인스턴스를 생성합니다. 이 때, <code class="language-plaintext highlighter-rouge">service_key</code> 값을 인자로 입력합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="입력-명세">입력 명세</h2>
+
+<ul>
+  <li><a href="#건축인허가-기본개요-조회-서비스">건축인허가 기본개요 조회 서비스</a></li>
+  <li><a href="#건축인허가-동별개요-조회-서비스">건축인허가 동별개요 조회 서비스</a></li>
+  <li><a href="#건축인허가-층별개요-조회-서비스">건축인허가 층별개요 조회 서비스</a></li>
+  <li><a href="#건축인허가-호별개요-조회-서비스">건축인허가 호별개요 조회 서비스</a></li>
+  <li><a href="#건축인허가-대수선-조회-서비스">건축인허가 대수선 조회 서비스</a></li>
+  <li><a href="#건축인허가-공작물관리대장-조회-서비스">건축인허가 공작물관리대장 조회 서비스</a></li>
+  <li><a href="#건축인허가-철거멸실관리대장-조회-서비스">건축인허가 철거멸실관리대장 조회 서비스</a></li>
+  <li><a href="#건축인허가-가설건축물-조회-서비스">건축인허가 가설건축물 조회 서비스</a></li>
+  <li><a href="#건축인허가-오수정화시설-조회-서비스">건축인허가 오수정화시설 조회 서비스</a></li>
+  <li><a href="#건축인허가-주차장-조회-서비스">건축인허가 주차장 조회 서비스</a></li>
+  <li><a href="#건축인허가-부설주차장-조회-서비스">건축인허가 부설주차장 조회 서비스</a></li>
+  <li><a href="#건축인허가-전유공용면적-조회-서비스">건축인허가 전유공용면적 조회 서비스</a></li>
+  <li><a href="#건축인허가-호별전유공용면적-조회-서비스">건축인허가 호별전유공용면적 조회 서비스</a></li>
+  <li><a href="#건축인허가-지역지구구역-조회-서비스">건축인허가 지역지구구역 조회 서비스</a></li>
+  <li><a href="#건축인허가-도로명대장-조회-서비스">건축인허가 도로명대장 조회 서비스</a></li>
+  <li><a href="#건축인허가-대지위치-조회-서비스">건축인허가 대지위치 조회 서비스</a></li>
+  <li><a href="#건축인허가-주택유형-조회-서비스">건축인허가 주택유형 조회 서비스</a></li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">이름</th>
+      <th style="text-align: left">설명</th>
+      <th style="text-align: left">데이터 타입</th>
+      <th style="text-align: left">샘플 데이터</th>
+      <th style="text-align: left">항목구분</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">service_type</td>
+      <td style="text-align: left">서비스 유형<br />(기본개요, 동별개요, 층별개요, 호별개요, 대수선, 공작물관리대장, 철거멸실관리대장, 가설건축물, 오수정화시설, 주차장, 부설주차장, 전유공용면적, 호별전유공용면적, 지역지구구역, 도로명대장, 대지위치, 주택유형)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">총괄표제부</td>
+      <td style="text-align: left">필수</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">sigungu_code</td>
+      <td style="text-align: left">시군구의 5자리 지역코드<br />(서울 서초구: 11650, 경기 성남 분당구: 41135)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">41135</td>
+      <td style="text-align: left">필수</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">bdong_code</td>
+      <td style="text-align: left">읍면동의 5자리 지역코드<br />(서울 서초구 잠원동: 10600, 경기 성남 분당구 백현동: 11000)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">11000</td>
+      <td style="text-align: left">필수</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">plat_code</td>
+      <td style="text-align: left">대지구분 코드<br />(대지: 0, 산: 1, 블록: 2)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">540</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">주소 번지의 본번<br />(350번지: 350)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">540</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">주소 번지의 부번<br />(350-20번지: 20)</td>
+      <td style="text-align: left">String</td>
+      <td style="text-align: left">nan</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">translate</td>
+      <td style="text-align: left">컬럼명 한글 표시 여부<br />(한글 표시: True, 영문 표시: False)<br />※ 기본값: True</td>
+      <td style="text-align: left">Boolean</td>
+      <td style="text-align: left">True</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">verbose</td>
+      <td style="text-align: left">데이터 조회 진행 상황 메시지 출력 여부<br />(출력: True, 미출력: False)<br />※ 기본값: False</td>
+      <td style="text-align: left">Boolean</td>
+      <td style="text-align: left">False</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">wait_time</td>
+      <td style="text-align: left">API 추가 요청 시 대기 시간(초)<br />(30초: 30)<br />※ 기본값: 30</td>
+      <td style="text-align: left">Integer</td>
+      <td style="text-align: left">30</td>
+      <td style="text-align: left">선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="시군구코드와-법정동코드-조회하기">시군구코드와 법정동코드 조회하기</h2>
+
+<p>건축인허가정보를 조회하려면 조회할 인허가 대상 주택이 속해 있는 시군구와 법정동 정보를 알아야 합니다. 예를 들어, 경기도 성남시 분당구 백현동에 있는 인허가 대상 주택의 대장 정보를 조회한다고 가정하면, 분당구 백현동에 해당하는 시군구코드와 법정동코드 정보를 알아야 합니다. 아래 코드는 PublicDataReader 라이브러리를 사용하여 분당구 백현동과 일치하는 행을 찾는 작업을 수행합니다.</p>
+
+<ol>
+  <li>먼저 PublicDataReader 라이브러리를 가져와 pdr라는 별칭으로 사용 할 수 있도록 합니다.</li>
+  <li>‘sigungu_name = “분당구” bdong_name = “백현동” 이 부분에서 검색할 시군구와 읍면동을 변수에 저장합니다.</li>
+  <li>code = pdr.code_bdong() code라는 변수에 pdr의 code_bdong() 함수를 실행하여 그 결과값을 저장합니다. 이 함수는 시군구와 읍면동에 해당하는 코드를 포함하는 데이터프레임을 반환합니다.</li>
+  <li>code.loc[(code[‘시군구명’].str.contains(sigungu_name)) &amp; (code[‘읍면동명’]==bdong_name)] 이 부분에서는 시군구명열에서 ‘분당구’를 포함하는 행과 읍면동명열에서 ‘백현동’인 행을 검색하는 검색식을 작성합니다.</li>
+</ol>
+
+<p>조회 결과를 살펴보면 분당구에 해당하는 시군구코드는 41135이고, 백현동에 해당하는 법정동코드는 4113511000인 것을 알 수 있습니다. 법정동코드 10자리 중 처음 5자리는 시군구코드와 같고, 이후 5자리는 읍면동코드를 의미합니다. 건축인허가 조회 시 시군구코드와 법정동코드를 사용하는데, 이때 사용되는 법정동코드는 5자리 읍면동코드입니다. 즉, 건축인허가 조회 시 사용할 시군구코드는 41135이고, 법정동코드는 11000이 됩니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">PublicDataReader</span> <span class="k">as</span> <span class="n">pdr</span>
+<span class="n">sigungu_name</span> <span class="o">=</span> <span class="s">"분당구"</span>
+<span class="n">bdong_name</span> <span class="o">=</span> <span class="s">"백현동"</span>
+<span class="n">code</span> <span class="o">=</span> <span class="n">pdr</span><span class="p">.</span><span class="n">code_bdong</span><span class="p">()</span>
+<span class="n">code</span><span class="p">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">code</span><span class="p">[</span><span class="s">'시군구명'</span><span class="p">].</span><span class="nb">str</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="n">sigungu_name</span><span class="p">))</span> <span class="o">&amp;</span>
+         <span class="p">(</span><span class="n">code</span><span class="p">[</span><span class="s">'읍면동명'</span><span class="p">]</span><span class="o">==</span><span class="n">bdong_name</span><span class="p">)]</span>
+</code></pre></div></div>
+
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>시도코드</th>
+      <th>시도명</th>
+      <th>시군구코드</th>
+      <th>시군구명</th>
+      <th>법정동코드</th>
+      <th>읍면동명</th>
+      <th>동리명</th>
+      <th>생성일자</th>
+      <th>말소일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>5162</th>
+      <td>41</td>
+      <td>경기도</td>
+      <td>41135</td>
+      <td>성남시 분당구</td>
+      <td>4113511000</td>
+      <td>백현동</td>
+      <td></td>
+      <td>19930115</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-기본개요-조회-서비스">건축인허가 기본개요 조회 서비스</h2>
+
+<h3 id="입력-명세-1">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">구역코드명</td>
+      <td style="text-align: left">guyukCdNm</td>
+      <td style="text-align: left">구역코드명</td>
+      <td style="text-align: left">지구단위계획구역</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">jimokCd</td>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">8</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역코드</td>
+      <td style="text-align: left">jiyukCd</td>
+      <td style="text-align: left">지역코드</td>
+      <td style="text-align: left">UQA123</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지구코드</td>
+      <td style="text-align: left">jiguCd</td>
+      <td style="text-align: left">지구코드</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구역코드</td>
+      <td style="text-align: left">guyukCd</td>
+      <td style="text-align: left">구역코드</td>
+      <td style="text-align: left">UQQ300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축구분코드</td>
+      <td style="text-align: left">archGbCdNm</td>
+      <td style="text-align: left">건축구분코드</td>
+      <td style="text-align: left">700</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축구분코드명</td>
+      <td style="text-align: left">archGbCd</td>
+      <td style="text-align: left">건축구분코드명</td>
+      <td style="text-align: left">용도변경</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지면적(㎡)</td>
+      <td style="text-align: left">platArea</td>
+      <td style="text-align: left">대지면적(㎡)</td>
+      <td style="text-align: left">2272</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축면적(㎡)</td>
+      <td style="text-align: left">archArea</td>
+      <td style="text-align: left">건축면적(㎡)</td>
+      <td style="text-align: left">1152.45</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건폐율(%)</td>
+      <td style="text-align: left">bcRat</td>
+      <td style="text-align: left">건폐율(%)</td>
+      <td style="text-align: left">50.72</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">totArea</td>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">16074.93</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">용적률산정연면적(㎡)</td>
+      <td style="text-align: left">vlRatEstmTotArea</td>
+      <td style="text-align: left">용적률산정연면적(㎡)</td>
+      <td style="text-align: left">9074.07</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">용적률(%)</td>
+      <td style="text-align: left">vlRat</td>
+      <td style="text-align: left">용적률(%)</td>
+      <td style="text-align: left">399.38</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주건축물수</td>
+      <td style="text-align: left">mainBldCnt</td>
+      <td style="text-align: left">주건축물수</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">부속건축물동수</td>
+      <td style="text-align: left">atchBldDongCnt</td>
+      <td style="text-align: left">부속건축물동수</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">mainPurpsCd</td>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">4000</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">mainPurpsCdNm</td>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">제2종근린생활시설</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">세대수(세대)</td>
+      <td style="text-align: left">hhldCnt</td>
+      <td style="text-align: left">세대수(세대)</td>
+      <td style="text-align: left">96</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">호수(호)</td>
+      <td style="text-align: left">hoCnt</td>
+      <td style="text-align: left">호수(호)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">가구수(가구)</td>
+      <td style="text-align: left">fmlyCnt</td>
+      <td style="text-align: left">가구수(가구)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">총주차수</td>
+      <td style="text-align: left">totPkngCnt</td>
+      <td style="text-align: left">총주차수</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">착공예정일</td>
+      <td style="text-align: left">stcnsSchedDay</td>
+      <td style="text-align: left">착공예정일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">착공연기일</td>
+      <td style="text-align: left">stcnsDelayDay</td>
+      <td style="text-align: left">착공연기일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">실제착공일</td>
+      <td style="text-align: left">realStcnsDay</td>
+      <td style="text-align: left">실제착공일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축허가일</td>
+      <td style="text-align: left">archPmsDay</td>
+      <td style="text-align: left">건축허가일</td>
+      <td style="text-align: left">20110117</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">사용승인일</td>
+      <td style="text-align: left">useAprDay</td>
+      <td style="text-align: left">사용승인일</td>
+      <td style="text-align: left">20110214</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20110215</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10003070401</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">석탑프라자</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">jimokCdNm</td>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">대</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역코드명</td>
+      <td style="text-align: left">jiyukCdNm</td>
+      <td style="text-align: left">지역코드명</td>
+      <td style="text-align: left">제3종일반주거지역</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지구코드명</td>
+      <td style="text-align: left">jiguCdNm</td>
+      <td style="text-align: left">지구코드명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"기본개요"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>구역코드명</th>
+      <th>지목코드</th>
+      <th>지역코드</th>
+      <th>지구코드</th>
+      <th>구역코드</th>
+      <th>건축구분코드</th>
+      <th>건축구분코드명</th>
+      <th>대지면적(㎡)</th>
+      <th>건축면적(㎡)</th>
+      <th>건폐율(%)</th>
+      <th>...</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>건물명</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>지목코드명</th>
+      <th>지역코드명</th>
+      <th>지구코드명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>None</td>
+      <td>02</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1682</td>
+      <td>45</td>
+      <td>0</td>
+      <td>...</td>
+      <td>0132</td>
+      <td>0190</td>
+      <td>41135-100059345</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>답</td>
+      <td>None</td>
+      <td>None</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 42 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-동별개요-조회-서비스">건축인허가 동별개요 조회 서비스</h2>
+
+<h3 id="입력-명세-2">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-1">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주부속구분코드</td>
+      <td style="text-align: left">mainAtchGbCd</td>
+      <td style="text-align: left">주부속구분코드</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주부속구분코드명</td>
+      <td style="text-align: left">mainAtchGbCdNm</td>
+      <td style="text-align: left">주부속구분코드명</td>
+      <td style="text-align: left">주건축물</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">mainPurpsCd</td>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">Z8000</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">mainPurpsCdNm</td>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">교육연구및복지시설</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">호수(호)</td>
+      <td style="text-align: left">hoCnt</td>
+      <td style="text-align: left">호수(호)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">가구수(가구)</td>
+      <td style="text-align: left">fmlyCnt</td>
+      <td style="text-align: left">가구수(가구)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">세대수(세대)</td>
+      <td style="text-align: left">hhldCnt</td>
+      <td style="text-align: left">세대수(세대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">strctCd</td>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">21</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">strctCdNm</td>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">철근콘크리트구조</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지붕코드</td>
+      <td style="text-align: left">roofCd</td>
+      <td style="text-align: left">지붕코드</td>
+      <td style="text-align: left">10</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지붕코드명</td>
+      <td style="text-align: left">roofCdNm</td>
+      <td style="text-align: left">지붕코드명</td>
+      <td style="text-align: left">(철근)콘크리트</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축면적(㎡)</td>
+      <td style="text-align: left">archArea</td>
+      <td style="text-align: left">건축면적(㎡)</td>
+      <td style="text-align: left">1152.45</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">totArea</td>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">16074.93</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">용적률산정연면적(㎡)</td>
+      <td style="text-align: left">vlRatEstmTotArea</td>
+      <td style="text-align: left">용적률산정연면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20090320</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">mgmDongOulnPk</td>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">11680-1304701</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-1282301</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">석탑프라자</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">석탑프라자 605호</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">승용승강기수</td>
+      <td style="text-align: left">rideUseElvtCnt</td>
+      <td style="text-align: left">승용승강기수</td>
+      <td style="text-align: left">2</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">비상용승강기수</td>
+      <td style="text-align: left">emgenUseElvtCnt</td>
+      <td style="text-align: left">비상용승강기수</td>
+      <td style="text-align: left">1</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"동별개요"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>로트</th>
+      <th>주부속구분코드</th>
+      <th>주부속구분코드명</th>
+      <th>주용도코드</th>
+      <th>주용도코드명</th>
+      <th>호수(호)</th>
+      <th>가구수(가구)</th>
+      <th>세대수(세대)</th>
+      <th>구조코드</th>
+      <th>구조코드명</th>
+      <th>...</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리동별개요PK</th>
+      <th>관리허가대장PK</th>
+      <th>건물명</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>승용승강기수</th>
+      <th>비상용승강기수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>28000</td>
+      <td>가설건축물</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>99</td>
+      <td>기타구조</td>
+      <td>...</td>
+      <td>0</td>
+      <td>0132</td>
+      <td>0190</td>
+      <td>41135-100085858</td>
+      <td>41135-100059345</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 30 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-층별개요-조회-서비스">건축인허가 층별개요 조회 서비스</h2>
+
+<h3 id="입력-명세-3">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-2">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">건축구분코드명</td>
+      <td style="text-align: left">archGbCd</td>
+      <td style="text-align: left">건축구분코드명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20090320</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리층별개요PK</td>
+      <td style="text-align: left">mgmFlrOulnPk</td>
+      <td style="text-align: left">관리층별개요PK</td>
+      <td style="text-align: left">11680-2256201</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">mgmDongOulnPk</td>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">11680-443601</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-440201</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">2023-12-04 00:00:00</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">strctCd</td>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">21</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">strctCdNm</td>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">철근콘크리트구조</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">mainPurpsCd</td>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">Z5000</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">mainPurpsCdNm</td>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">문화및집회시설</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">flrNo</td>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층면적(㎡)</td>
+      <td style="text-align: left">flrArea</td>
+      <td style="text-align: left">층면적(㎡)</td>
+      <td style="text-align: left">1110.75</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">flrGbCd</td>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">20</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">flrGbCdNm</td>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">지상</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축구분코드</td>
+      <td style="text-align: left">archGbCdNm</td>
+      <td style="text-align: left">건축구분코드</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"층별개요"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>건축구분코드명</th>
+      <th>생성일자</th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리층별개요PK</th>
+      <th>...</th>
+      <th>로트</th>
+      <th>구조코드</th>
+      <th>구조코드명</th>
+      <th>주용도코드</th>
+      <th>주용도코드명</th>
+      <th>층번호</th>
+      <th>층면적(㎡)</th>
+      <th>층구분코드</th>
+      <th>층구분코드명</th>
+      <th>건축구분코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0100</td>
+      <td>20220718</td>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 132-190번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0132</td>
+      <td>0190</td>
+      <td>41135-100145353</td>
+      <td>...</td>
+      <td>None</td>
+      <td>99</td>
+      <td>기타구조</td>
+      <td>28004</td>
+      <td>공사용가설건축물</td>
+      <td>1</td>
+      <td>18</td>
+      <td>20</td>
+      <td>지상</td>
+      <td>신축</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 25 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-호별개요-조회-서비스">건축인허가 호별개요 조회 서비스</h2>
+
+<h3 id="입력-명세-4">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-3">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리호별명세PK</td>
+      <td style="text-align: left">mgmHoDetlPk</td>
+      <td style="text-align: left">관리호별명세PK</td>
+      <td style="text-align: left">11680-10000998301</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">mgmDongOulnPk</td>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">11680-10003265101</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10003070401</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">호번호</td>
+      <td style="text-align: left">hoNo</td>
+      <td style="text-align: left">호번호</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">호명칭</td>
+      <td style="text-align: left">hoNm</td>
+      <td style="text-align: left">호명칭</td>
+      <td style="text-align: left">701호</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">평형구분명</td>
+      <td style="text-align: left">pngtypGbNm</td>
+      <td style="text-align: left">평형구분명</td>
+      <td style="text-align: left">701호</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">flrNo</td>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">7</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">flrGbCd</td>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">20</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">flrGbCdNm</td>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">지상</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">변경구분코드</td>
+      <td style="text-align: left">changGbCd</td>
+      <td style="text-align: left">변경구분코드</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">변경구분코드명</td>
+      <td style="text-align: left">changGbCdNm</td>
+      <td style="text-align: left">변경구분코드명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20110215</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"호별개요"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리호별명세PK</th>
+      <th>관리동별개요PK</th>
+      <th>관리허가대장PK</th>
+      <th>...</th>
+      <th>로트</th>
+      <th>호번호</th>
+      <th>호명칭</th>
+      <th>평형구분명</th>
+      <th>층번호</th>
+      <th>층구분코드</th>
+      <th>층구분코드명</th>
+      <th>변경구분코드</th>
+      <th>변경구분코드명</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 370번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0370</td>
+      <td>0000</td>
+      <td>41135-100081707</td>
+      <td>41135-100108177</td>
+      <td>41135-100065255</td>
+      <td>...</td>
+      <td>None</td>
+      <td>0</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2</td>
+      <td>20</td>
+      <td>지상</td>
+      <td>None</td>
+      <td>None</td>
+      <td>20220701</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 22 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-대수선-조회-서비스">건축인허가 대수선 조회 서비스</h2>
+
+<h3 id="입력-명세-5">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-4">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">대수선구분코드명</td>
+      <td style="text-align: left">imprprGbCdNm</td>
+      <td style="text-align: left">대수선구분코드명</td>
+      <td style="text-align: left">방화구획</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대수선변경구분코드</td>
+      <td style="text-align: left">imprprChangGbCd</td>
+      <td style="text-align: left">대수선변경구분코드</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대수선변경구분코드명</td>
+      <td style="text-align: left">imprprChangGbCdNm</td>
+      <td style="text-align: left">대수선변경구분코드명</td>
+      <td style="text-align: left">변경</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20140313</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 13-3번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">13</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">3</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10003529201</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">대청타워</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대수선구분코드</td>
+      <td style="text-align: left">imprprGbCd</td>
+      <td style="text-align: left">대수선구분코드</td>
+      <td style="text-align: left">6</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"대수선"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>대수선구분코드명</th>
+      <th>대수선변경구분코드</th>
+      <th>대수선변경구분코드명</th>
+      <th>생성일자</th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>건물명</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>대수선구분코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>주계단</td>
+      <td>None</td>
+      <td>None</td>
+      <td>20090320</td>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 366-10번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0366</td>
+      <td>0010</td>
+      <td>41135-13251</td>
+      <td>분당로 주유소</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>07</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-공작물관리대장-조회-서비스">건축인허가 공작물관리대장 조회 서비스</h2>
+
+<h3 id="입력-명세-6">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-5">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 논현동 6-13번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10800</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">6</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">13</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-1388001</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">jimokCd</td>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">jimokCdNm</td>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역코드</td>
+      <td style="text-align: left">jiyukCd</td>
+      <td style="text-align: left">지역코드</td>
+      <td style="text-align: left">1023</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역코드명</td>
+      <td style="text-align: left">jiyukCdNm</td>
+      <td style="text-align: left">지역코드명</td>
+      <td style="text-align: left">제3종일반주거지역</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지구코드</td>
+      <td style="text-align: left">jiguCd</td>
+      <td style="text-align: left">지구코드</td>
+      <td style="text-align: left">101</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지구코드명</td>
+      <td style="text-align: left">jiguCdNm</td>
+      <td style="text-align: left">지구코드명</td>
+      <td style="text-align: left">중심지미관지구</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구역코드</td>
+      <td style="text-align: left">guyukCd</td>
+      <td style="text-align: left">구역코드</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구역코드명</td>
+      <td style="text-align: left">guyukCdNm</td>
+      <td style="text-align: left">구역코드명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">공작물종류코드</td>
+      <td style="text-align: left">hdcrKindCd</td>
+      <td style="text-align: left">공작물종류코드</td>
+      <td style="text-align: left">5</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">공작물종류코드명</td>
+      <td style="text-align: left">hdcrKindCdNm</td>
+      <td style="text-align: left">공작물종류코드명</td>
+      <td style="text-align: left">기계식주차장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">strctCd</td>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">39</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">strctCdNm</td>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">기타강구조</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">길이(m)</td>
+      <td style="text-align: left">len</td>
+      <td style="text-align: left">길이(m)</td>
+      <td style="text-align: left">20.2</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">높이(m)</td>
+      <td style="text-align: left">heit</td>
+      <td style="text-align: left">높이(m)</td>
+      <td style="text-align: left">7.93</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">면적(㎡)</td>
+      <td style="text-align: left">area</td>
+      <td style="text-align: left">면적(㎡)</td>
+      <td style="text-align: left">134.93</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건폐율(%)</td>
+      <td style="text-align: left">bcRat</td>
+      <td style="text-align: left">건폐율(%)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20100325</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"공작물관리대장"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>건물명</th>
+      <th>특수지명</th>
+      <th>...</th>
+      <th>구역코드명</th>
+      <th>공작물종류코드</th>
+      <th>공작물종류코드명</th>
+      <th>구조코드</th>
+      <th>구조코드명</th>
+      <th>길이(m)</th>
+      <th>높이(m)</th>
+      <th>면적(㎡)</th>
+      <th>건폐율(%)</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 397번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0397</td>
+      <td>0000</td>
+      <td>41135-100032915</td>
+      <td>None</td>
+      <td>None</td>
+      <td>...</td>
+      <td>None</td>
+      <td>05</td>
+      <td>기계식주차장</td>
+      <td>39</td>
+      <td>기타강구조</td>
+      <td>6.2</td>
+      <td>7.6</td>
+      <td>29.14</td>
+      <td>0</td>
+      <td>20130718</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 29 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-철거멸실관리대장-조회-서비스">건축인허가 철거멸실관리대장 조회 서비스</h2>
+
+<h3 id="입력-명세-7">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-6">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">660</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">16</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10002137901</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">철거멸실구분코드</td>
+      <td style="text-align: left">demolExtngGbCd</td>
+      <td style="text-align: left">철거멸실구분코드</td>
+      <td style="text-align: left">3</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">철거멸실구분코드명</td>
+      <td style="text-align: left">demolExtngGbCdNm</td>
+      <td style="text-align: left">철거멸실구분코드명</td>
+      <td style="text-align: left">멸실</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">철거시작일</td>
+      <td style="text-align: left">demolStrtDay</td>
+      <td style="text-align: left">철거시작일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">철거종료일</td>
+      <td style="text-align: left">demolEndDay</td>
+      <td style="text-align: left">철거종료일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">철거멸실일</td>
+      <td style="text-align: left">demolExtngDay</td>
+      <td style="text-align: left">철거멸실일</td>
+      <td style="text-align: left">20100319</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">totArea</td>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">248.31</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축물수</td>
+      <td style="text-align: left">bldCnt</td>
+      <td style="text-align: left">건축물수</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">mainPurpsCd</td>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">1000</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">mainPurpsCdNm</td>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">단독주택</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">strctCd</td>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">11</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">strctCdNm</td>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">벽돌구조</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">세대수(세대)</td>
+      <td style="text-align: left">hhldCnt</td>
+      <td style="text-align: left">세대수(세대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">호수(호)</td>
+      <td style="text-align: left">hoCnt</td>
+      <td style="text-align: left">호수(호)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">가구수(가구)</td>
+      <td style="text-align: left">fmlyCnt</td>
+      <td style="text-align: left">가구수(가구)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">천장재함유유무</td>
+      <td style="text-align: left">cemaIncYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">단열재함유유무</td>
+      <td style="text-align: left">himaIncYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지붕재함유유무</td>
+      <td style="text-align: left">rfmaIncYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">보온재함유유무</td>
+      <td style="text-align: left">lgmaIncYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">기타함유유무</td>
+      <td style="text-align: left">etcIncYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">해당없음유무</td>
+      <td style="text-align: left">nabYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">기타유무</td>
+      <td style="text-align: left">etcYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">바닥재함유유무</td>
+      <td style="text-align: left">btmaIncYn</td>
+      <td style="text-align: left">0: N1: Y</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20100325</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 660-16번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"철거멸실관리대장"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>건물명</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>철거멸실구분코드</th>
+      <th>철거멸실구분코드명</th>
+      <th>...</th>
+      <th>보온재함유유무</th>
+      <th>기타함유유무</th>
+      <th>해당없음유무</th>
+      <th>기타유무</th>
+      <th>바닥재함유유무</th>
+      <th>생성일자</th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>0366</td>
+      <td>0001</td>
+      <td>41135-100024080</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1</td>
+      <td>철거</td>
+      <td>...</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>20120217</td>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 366-1번지</td>
+      <td>41135</td>
+      <td>11000</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 35 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-가설건축물-조회-서비스">건축인허가 가설건축물 조회 서비스</h2>
+
+<h3 id="입력-명세-8">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-7">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10002408501</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전체건축면적(㎡)</td>
+      <td style="text-align: left">sumArchArea</td>
+      <td style="text-align: left">전체건축면적(㎡)</td>
+      <td style="text-align: left">229.32</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전체연면적(㎡)</td>
+      <td style="text-align: left">sumTotArea</td>
+      <td style="text-align: left">전체연면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지면적(㎡)</td>
+      <td style="text-align: left">platArea</td>
+      <td style="text-align: left">대지면적(㎡)</td>
+      <td style="text-align: left">121040</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">가설건축물존치만료일</td>
+      <td style="text-align: left">tmpbldPrsvExpDay</td>
+      <td style="text-align: left">가설건축물존치만료일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">strctCd</td>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">39</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">strctCdNm</td>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">기타강구조</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">mainPurpsCd</td>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">28000</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">mainPurpsCdNm</td>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">가설건축물</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건축면적(㎡)</td>
+      <td style="text-align: left">archArea</td>
+      <td style="text-align: left">건축면적(㎡)</td>
+      <td style="text-align: left">229.32</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">totArea</td>
+      <td style="text-align: left">연면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지상층수</td>
+      <td style="text-align: left">grndFlrCnt</td>
+      <td style="text-align: left">지상층수</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20110723</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">0</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"가설건축물"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>관리허가대장PK</th>
+      <th>건물명</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>전체건축면적(㎡)</th>
+      <th>전체연면적(㎡)</th>
+      <th>대지면적(㎡)</th>
+      <th>가설건축물존치만료일</th>
+      <th>구조코드</th>
+      <th>...</th>
+      <th>연면적(㎡)</th>
+      <th>지상층수</th>
+      <th>생성일자</th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>41135-100059345</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>45</td>
+      <td>45</td>
+      <td>1682</td>
+      <td>None</td>
+      <td>99</td>
+      <td>...</td>
+      <td>18</td>
+      <td>1</td>
+      <td>20220718</td>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 132-190번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0132</td>
+      <td>0190</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 24 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-오수정화시설-조회-서비스">건축인허가 오수정화시설 조회 서비스</h2>
+
+<h3 id="입력-명세-9">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-8">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10003070401</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로명대지위치</td>
+      <td style="text-align: left">newPlatPlc</td>
+      <td style="text-align: left">도로명대지위치</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대표여부</td>
+      <td style="text-align: left">reprYn</td>
+      <td style="text-align: left">0: 일반 1: 대표</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">오수정화시설형식코드</td>
+      <td style="text-align: left">wclfModeCd</td>
+      <td style="text-align: left">오수정화시설형식코드</td>
+      <td style="text-align: left">300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">오수정화시설형식코드명</td>
+      <td style="text-align: left">wclfModeCdNm</td>
+      <td style="text-align: left">오수정화시설형식코드명</td>
+      <td style="text-align: left">하수종말처리장연결</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주동구분코드</td>
+      <td style="text-align: left">mainDongGbCd</td>
+      <td style="text-align: left">주동구분코드</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주동구분코드명</td>
+      <td style="text-align: left">mainDongGbCdNm</td>
+      <td style="text-align: left">주동구분코드명</td>
+      <td style="text-align: left">전체</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">용량(인용)</td>
+      <td style="text-align: left">capaPsper</td>
+      <td style="text-align: left">용량(인용)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">용량(루베)</td>
+      <td style="text-align: left">capaLube</td>
+      <td style="text-align: left">용량(루베)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20110215</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"오수정화시설"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>도로명대지위치</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>대표여부</th>
+      <th>오수정화시설형식코드</th>
+      <th>오수정화시설형식코드명</th>
+      <th>주동구분코드</th>
+      <th>주동구분코드명</th>
+      <th>용량(인용)</th>
+      <th>용량(루베)</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 236-4번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0236</td>
+      <td>0004</td>
+      <td>41135-15766</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1</td>
+      <td>117</td>
+      <td>접촉폭기방법</td>
+      <td>0</td>
+      <td>전체</td>
+      <td>500</td>
+      <td>100</td>
+      <td>20130530</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-주차장-조회-서비스">건축인허가 주차장 조회 서비스</h2>
+
+<h3 id="입력-명세-10">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-9">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-440201</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥내자주식대수(대)</td>
+      <td style="text-align: left">indrAutoUtcnt</td>
+      <td style="text-align: left">옥내자주식대수(대)</td>
+      <td style="text-align: left">105</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥내자주식면적(㎡)</td>
+      <td style="text-align: left">indrAutoArea</td>
+      <td style="text-align: left">옥내자주식면적(㎡)</td>
+      <td style="text-align: left">4276.96</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥외자주식대수(대)</td>
+      <td style="text-align: left">oudrAutoUtcnt</td>
+      <td style="text-align: left">옥외자주식대수(대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥외자주식면적(㎡)</td>
+      <td style="text-align: left">oudrAutoArea</td>
+      <td style="text-align: left">옥외자주식면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥내기계식대수(대)</td>
+      <td style="text-align: left">indrMechUtcnt</td>
+      <td style="text-align: left">옥내기계식대수(대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥내기계식면적(㎡)</td>
+      <td style="text-align: left">indrMechArea</td>
+      <td style="text-align: left">옥내기계식면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥외기계식대수(대)</td>
+      <td style="text-align: left">oudrMechUtcnt</td>
+      <td style="text-align: left">옥외기계식대수(대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">옥외기계식면적(㎡)</td>
+      <td style="text-align: left">oudrMechArea</td>
+      <td style="text-align: left">옥외기계식면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">인근자주식대수(대)</td>
+      <td style="text-align: left">neigAutoUtcnt</td>
+      <td style="text-align: left">인근자주식대수(대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">인근자주식면적(㎡)</td>
+      <td style="text-align: left">neigAutoArea</td>
+      <td style="text-align: left">인근자주식면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">인근기계식대수(대)</td>
+      <td style="text-align: left">neigMechUtcnt</td>
+      <td style="text-align: left">인근기계식대수(대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">인근기계식면적(㎡)</td>
+      <td style="text-align: left">neigMechArea</td>
+      <td style="text-align: left">인근기계식면적(㎡)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">면제대수(대)</td>
+      <td style="text-align: left">exmptUtcnt</td>
+      <td style="text-align: left">면제대수(대)</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20090320</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"주차장"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>...</th>
+      <th>옥내기계식대수(대)</th>
+      <th>옥내기계식면적(㎡)</th>
+      <th>옥외기계식대수(대)</th>
+      <th>옥외기계식면적(㎡)</th>
+      <th>인근자주식대수(대)</th>
+      <th>인근자주식면적(㎡)</th>
+      <th>인근기계식대수(대)</th>
+      <th>인근기계식면적(㎡)</th>
+      <th>면제대수(대)</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 236-4번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0236</td>
+      <td>0004</td>
+      <td>41135-15766</td>
+      <td>None</td>
+      <td>None</td>
+      <td>...</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>20130530</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 25 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-부설주차장-조회-서비스">건축인허가 부설주차장 조회 서비스</h2>
+
+<h3 id="입력-명세-11">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-10">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 1233-22번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">1233</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">22</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-100064469</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">행정동코드</td>
+      <td style="text-align: left">hjdongCd</td>
+      <td style="text-align: left">행정동코드</td>
+      <td style="text-align: left">690</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">jimokCd</td>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">8</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">jimokCdNm</td>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">대</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관련지번명</td>
+      <td style="text-align: left">relJibunNm</td>
+      <td style="text-align: left">관련지번명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20150321</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"부설주차장"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>행정동코드</th>
+      <th>지목코드</th>
+      <th>지목코드명</th>
+      <th>관련지번명</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 568-7번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0568</td>
+      <td>0007</td>
+      <td>41135-100037850</td>
+      <td>650</td>
+      <td>11</td>
+      <td>주차장</td>
+      <td>None</td>
+      <td>20201102</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-전유공용면적-조회-서비스">건축인허가 전유공용면적 조회 서비스</h2>
+
+<h3 id="입력-명세-12">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-11">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리전유공용면적PK</td>
+      <td style="text-align: left">mgmExposPubuseAreaPk</td>
+      <td style="text-align: left">관리전유공용면적PK</td>
+      <td style="text-align: left">11680-10001598301</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10003070401</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">평형구분명</td>
+      <td style="text-align: left">pngtypGbNm</td>
+      <td style="text-align: left">평형구분명</td>
+      <td style="text-align: left">701호</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전유공용구분코드</td>
+      <td style="text-align: left">exposPubuseGbCd</td>
+      <td style="text-align: left">전유공용구분코드</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전유공용구분코드명</td>
+      <td style="text-align: left">exposPubuseGbCdNm</td>
+      <td style="text-align: left">전유공용구분코드명</td>
+      <td style="text-align: left">전유</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주부속구분코드</td>
+      <td style="text-align: left">mainAtchGbCd</td>
+      <td style="text-align: left">주부속구분코드</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주부속구분코드명</td>
+      <td style="text-align: left">mainAtchGbCdNm</td>
+      <td style="text-align: left">주부속구분코드명</td>
+      <td style="text-align: left">주건축물</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">flrGbCd</td>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">20</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">flrGbCdNm</td>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">지상</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">flrNo</td>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">7</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">strctCd</td>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">21</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">strctCdNm</td>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">철근콘크리트구조</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">mainPurpsCd</td>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">13006</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">mainPurpsCdNm</td>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">체력단련장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">기타용도</td>
+      <td style="text-align: left">etcPurps</td>
+      <td style="text-align: left">기타용도</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">면적(㎡)</td>
+      <td style="text-align: left">area</td>
+      <td style="text-align: left">면적(㎡)</td>
+      <td style="text-align: left">675.42</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20110215</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"전유공용면적"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리전유공용면적PK</th>
+      <th>관리허가대장PK</th>
+      <th>특수지명</th>
+      <th>...</th>
+      <th>층구분코드</th>
+      <th>층구분코드명</th>
+      <th>층번호</th>
+      <th>구조코드</th>
+      <th>구조코드명</th>
+      <th>주용도코드</th>
+      <th>주용도코드명</th>
+      <th>기타용도</th>
+      <th>면적(㎡)</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 370번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0370</td>
+      <td>0000</td>
+      <td>41135-100145452</td>
+      <td>41135-100065255</td>
+      <td>None</td>
+      <td>...</td>
+      <td>40</td>
+      <td>각층</td>
+      <td>0</td>
+      <td>21</td>
+      <td>철근콘크리트구조</td>
+      <td>02003</td>
+      <td>다세대주택</td>
+      <td>다세대주택</td>
+      <td>65.84</td>
+      <td>20220701</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 27 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-호별전유공용면적-조회-서비스">건축인허가 호별전유공용면적 조회 서비스</h2>
+
+<h3 id="입력-명세-13">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-12">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리전유공용면적PK</td>
+      <td style="text-align: left">mgmExposPubuseAreaPk</td>
+      <td style="text-align: left">관리전유공용면적PK</td>
+      <td style="text-align: left">11680-10001598301</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10003070401</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">평형구분명</td>
+      <td style="text-align: left">pngtypGbNm</td>
+      <td style="text-align: left">평형구분명</td>
+      <td style="text-align: left">701호</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전유공용구분코드</td>
+      <td style="text-align: left">exposPubuseGbCd</td>
+      <td style="text-align: left">전유공용구분코드</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">전유공용구분코드명</td>
+      <td style="text-align: left">exposPubuseGbCdNm</td>
+      <td style="text-align: left">전유공용구분코드명</td>
+      <td style="text-align: left">전유</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주부속구분코드</td>
+      <td style="text-align: left">mainAtchGbCd</td>
+      <td style="text-align: left">주부속구분코드</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주부속구분코드명</td>
+      <td style="text-align: left">mainAtchGbCdNm</td>
+      <td style="text-align: left">주부속구분코드명</td>
+      <td style="text-align: left">주건축물</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">flrGbCd</td>
+      <td style="text-align: left">층구분코드</td>
+      <td style="text-align: left">20</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">flrGbCdNm</td>
+      <td style="text-align: left">층구분코드명</td>
+      <td style="text-align: left">지상</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">flrNo</td>
+      <td style="text-align: left">층번호</td>
+      <td style="text-align: left">7</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">strctCd</td>
+      <td style="text-align: left">구조코드</td>
+      <td style="text-align: left">21</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">strctCdNm</td>
+      <td style="text-align: left">구조코드명</td>
+      <td style="text-align: left">철근콘크리트구조</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">mainPurpsCd</td>
+      <td style="text-align: left">주용도코드</td>
+      <td style="text-align: left">13006</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">mainPurpsCdNm</td>
+      <td style="text-align: left">주용도코드명</td>
+      <td style="text-align: left">체력단련장</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">기타용도</td>
+      <td style="text-align: left">etcPurps</td>
+      <td style="text-align: left">기타용도</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">면적(㎡)</td>
+      <td style="text-align: left">area</td>
+      <td style="text-align: left">면적(㎡)</td>
+      <td style="text-align: left">675.42</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20110215</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"호별전유공용면적"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리전유공용면적PK</th>
+      <th>관리허가대장PK</th>
+      <th>특수지명</th>
+      <th>...</th>
+      <th>층번호</th>
+      <th>구조코드</th>
+      <th>구조코드명</th>
+      <th>주용도코드</th>
+      <th>주용도코드명</th>
+      <th>기타용도</th>
+      <th>면적(㎡)</th>
+      <th>생성일자</th>
+      <th>관리호별명세PK</th>
+      <th>mgmHoExposPubuseAreaPk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 370번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0370</td>
+      <td>0000</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>...</td>
+      <td>1</td>
+      <td>21</td>
+      <td>철근콘크리트구조</td>
+      <td>02003</td>
+      <td>다세대주택</td>
+      <td>다세대주택</td>
+      <td>65.84</td>
+      <td>20220701</td>
+      <td>41135-100081709</td>
+      <td>41135-100269757</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 29 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-지역지구구역-조회-서비스">건축인허가 지역지구구역 조회 서비스</h2>
+
+<h3 id="입력-명세-14">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-13">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">지역지구구역명</td>
+      <td style="text-align: left">jijiguNm</td>
+      <td style="text-align: left">지역지구구역명</td>
+      <td style="text-align: left">일반주거지역</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20090320</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-440201</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역지구구역구분코드</td>
+      <td style="text-align: left">jijiguGbCd</td>
+      <td style="text-align: left">지역지구구역구분코드</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역지구구역구분코드명</td>
+      <td style="text-align: left">jijiguGbCdNm</td>
+      <td style="text-align: left">지역지구구역구분코드명</td>
+      <td style="text-align: left">용도지역코드</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역지구구역코드</td>
+      <td style="text-align: left">jijiguCd</td>
+      <td style="text-align: left">지역지구구역코드</td>
+      <td style="text-align: left">1020</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지역지구구역코드명</td>
+      <td style="text-align: left">jijiguCdNm</td>
+      <td style="text-align: left">지역지구구역코드명</td>
+      <td style="text-align: left">일반주거지역</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대표여부</td>
+      <td style="text-align: left">reprYn</td>
+      <td style="text-align: left">0: 일반</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주동구분코드</td>
+      <td style="text-align: left">mainDongGbCd</td>
+      <td style="text-align: left">주동구분코드</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주동구분코드명</td>
+      <td style="text-align: left">mainDongGbCdNm</td>
+      <td style="text-align: left">주동구분코드명</td>
+      <td style="text-align: left">전체</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"지역지구구역"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>지역지구구역명</th>
+      <th>생성일자</th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>지역지구구역구분코드</th>
+      <th>지역지구구역구분코드명</th>
+      <th>지역지구구역코드</th>
+      <th>지역지구구역코드명</th>
+      <th>대표여부</th>
+      <th>주동구분코드</th>
+      <th>주동구분코드명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>제1종일반주거지역</td>
+      <td>20120428</td>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 168-10번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0168</td>
+      <td>0010</td>
+      <td>41135-100011309</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1</td>
+      <td>용도지역코드</td>
+      <td>1021</td>
+      <td>제1종일반주거지역</td>
+      <td>1</td>
+      <td>0</td>
+      <td>전체</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-도로명대장-조회-서비스">건축인허가 도로명대장 조회 서비스</h2>
+
+<h3 id="입력-명세-15">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-14">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 160-5번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">160</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">5</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10003432401</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로지정번호년</td>
+      <td style="text-align: left">ranoYear</td>
+      <td style="text-align: left">도로지정번호년</td>
+      <td style="text-align: left">2011</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로지정번호일련번호</td>
+      <td style="text-align: left">ranoSeqno</td>
+      <td style="text-align: left">도로지정번호일련번호</td>
+      <td style="text-align: left">16</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로지정구분코드</td>
+      <td style="text-align: left">rdasnGbCd</td>
+      <td style="text-align: left">도로지정구분코드</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로지정구분코드명</td>
+      <td style="text-align: left">rdasnGbCdNm</td>
+      <td style="text-align: left">도로지정구분코드명</td>
+      <td style="text-align: left">지정</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로지정일</td>
+      <td style="text-align: left">rdasnDay</td>
+      <td style="text-align: left">도로지정일</td>
+      <td style="text-align: left">20110525</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로변경일</td>
+      <td style="text-align: left">roadChangDay</td>
+      <td style="text-align: left">도로변경일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로변경차수</td>
+      <td style="text-align: left">roadChangOdr</td>
+      <td style="text-align: left">도로변경차수</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로폐지일</td>
+      <td style="text-align: left">roadCloseDay</td>
+      <td style="text-align: left">도로폐지일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리시군구코드</td>
+      <td style="text-align: left">mgmSigunguCd</td>
+      <td style="text-align: left">관리시군구코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도시지정변경일</td>
+      <td style="text-align: left">rdasnChangDay</td>
+      <td style="text-align: left">도시지정변경일</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로길이합계</td>
+      <td style="text-align: left">roadLenTotal</td>
+      <td style="text-align: left">도로길이합계</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로너비합계</td>
+      <td style="text-align: left">roadWidthTotal</td>
+      <td style="text-align: left">도로너비합계</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">도로면적합계</td>
+      <td style="text-align: left">roadAreaTotal</td>
+      <td style="text-align: left">도로면적합계</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20111222</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"도로명대장"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>...</th>
+      <th>도로지정일</th>
+      <th>도로변경일</th>
+      <th>도로변경차수</th>
+      <th>도로폐지일</th>
+      <th>관리시군구코드</th>
+      <th>도시지정변경일</th>
+      <th>도로길이합계</th>
+      <th>도로너비합계</th>
+      <th>도로면적합계</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 397번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0397</td>
+      <td>0000</td>
+      <td>41135-100031060</td>
+      <td>None</td>
+      <td>None</td>
+      <td>...</td>
+      <td>20130311</td>
+      <td>None</td>
+      <td>0</td>
+      <td>None</td>
+      <td>41135</td>
+      <td>None</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>20140905</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 25 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-대지위치-조회-서비스">건축인허가 대지위치 조회 서비스</h2>
+
+<h3 id="입력-명세-16">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-15">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">mgmDongOulnPk</td>
+      <td style="text-align: left">관리동별개요PK</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대표여부</td>
+      <td style="text-align: left">reprYn</td>
+      <td style="text-align: left">0: 일반 1: 대표</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주동구분코드</td>
+      <td style="text-align: left">mainDongGbCd</td>
+      <td style="text-align: left">주동구분코드</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주동구분코드명</td>
+      <td style="text-align: left">mainDongGbCdNm</td>
+      <td style="text-align: left">주동구분코드명</td>
+      <td style="text-align: left">전체</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">행정동코드</td>
+      <td style="text-align: left">hjdongCd</td>
+      <td style="text-align: left">행정동코드</td>
+      <td style="text-align: left">740</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">jimokCd</td>
+      <td style="text-align: left">지목코드</td>
+      <td style="text-align: left">8</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">jimokCdNm</td>
+      <td style="text-align: left">지목코드명</td>
+      <td style="text-align: left">대</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관련지번명</td>
+      <td style="text-align: left">relJibunNm</td>
+      <td style="text-align: left">관련지번명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20090320</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 12-4번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리대지위치PK</td>
+      <td style="text-align: left">mgmPlatPlcPk</td>
+      <td style="text-align: left">관리대지위치PK</td>
+      <td style="text-align: left">11680-440401</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-440201</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"대지위치"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>관리동별개요PK</th>
+      <th>대표여부</th>
+      <th>주동구분코드</th>
+      <th>주동구분코드명</th>
+      <th>행정동코드</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>지목코드</th>
+      <th>지목코드명</th>
+      <th>...</th>
+      <th>생성일자</th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리대지위치PK</th>
+      <th>관리허가대장PK</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>None</td>
+      <td>0</td>
+      <td>0</td>
+      <td>전체</td>
+      <td>650</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>08</td>
+      <td>대</td>
+      <td>...</td>
+      <td>20090320</td>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0000</td>
+      <td>0000</td>
+      <td>41135-100005039</td>
+      <td>41135-15753</td>
+    </tr>
+  </tbody>
+</table>
+<p>1 rows × 21 columns</p>
+</div>
+
+<p><br /></p>
+
+<h2 id="건축인허가-주택유형-조회-서비스">건축인허가 주택유형 조회 서비스</h2>
+
+<h3 id="입력-명세-17">입력 명세</h3>
+
+<ul>
+  <li><a href="#입력-명세">입력 명세</a></li>
+</ul>
+
+<h3 id="출력-명세-16">출력 명세</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">항목명(국문)</th>
+      <th style="text-align: left">항목명(영문)</th>
+      <th style="text-align: left">항목설명</th>
+      <th style="text-align: left">샘플데이터</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">rnum</td>
+      <td style="text-align: left">순번</td>
+      <td style="text-align: left">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">platPlc</td>
+      <td style="text-align: left">대지위치</td>
+      <td style="text-align: left">서울특별시 강남구 개포동 157-9번지</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">시군구코드</td>
+      <td style="text-align: left">sigunguCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">11680</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">법정동코드</td>
+      <td style="text-align: left">bjdongCd</td>
+      <td style="text-align: left">행정표준코드</td>
+      <td style="text-align: left">10300</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">대지구분코드</td>
+      <td style="text-align: left">platGbCd</td>
+      <td style="text-align: left">0:대지 1:산 2:블록</td>
+      <td style="text-align: left">0</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">bun</td>
+      <td style="text-align: left">번</td>
+      <td style="text-align: left">157</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">ji</td>
+      <td style="text-align: left">지</td>
+      <td style="text-align: left">9</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">mgmPmsrgstPk</td>
+      <td style="text-align: left">관리허가대장PK</td>
+      <td style="text-align: left">11680-10002663901</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">bldNm</td>
+      <td style="text-align: left">건물명</td>
+      <td style="text-align: left">개포동 157-9 공동주택 (김해옥)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">splotNm</td>
+      <td style="text-align: left">특수지명</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">block</td>
+      <td style="text-align: left">블록</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">lot</td>
+      <td style="text-align: left">로트</td>
+      <td style="text-align: left">nan</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주택유형구분코드</td>
+      <td style="text-align: left">hstpGbCd</td>
+      <td style="text-align: left">주택유형구분코드</td>
+      <td style="text-align: left">2</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">주택유형구분코드명</td>
+      <td style="text-align: left">hstpGbCdNm</td>
+      <td style="text-align: left">주택유형구분코드명</td>
+      <td style="text-align: left">준주택(오피스텔)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">실호세대수(세대)</td>
+      <td style="text-align: left">silHoHhldCnt</td>
+      <td style="text-align: left">실호세대수(세대)</td>
+      <td style="text-align: left">4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">실호세대수면적(㎡)</td>
+      <td style="text-align: left">silHoHhldArea</td>
+      <td style="text-align: left">실호세대수면적(㎡)</td>
+      <td style="text-align: left">45.22</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">crtnDay</td>
+      <td style="text-align: left">생성일자</td>
+      <td style="text-align: left">20111117</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">PublicDataReader</span> <span class="kn">import</span> <span class="n">BuildingLicense</span>
+
+<span class="n">service_key</span> <span class="o">=</span> <span class="s">"공공 데이터 포털에서 발급받은 서비스 키"</span>
+<span class="n">api</span> <span class="o">=</span> <span class="n">BuildingLicense</span><span class="p">(</span><span class="n">service_key</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">api</span><span class="p">.</span><span class="n">get_data</span><span class="p">(</span>
+    <span class="n">service_type</span><span class="o">=</span><span class="s">"주택유형"</span><span class="p">,</span> 
+    <span class="n">sigungu_code</span><span class="o">=</span><span class="s">"41135"</span><span class="p">,</span> 
+    <span class="n">bdong_code</span><span class="o">=</span><span class="s">"11000"</span><span class="p">,</span> 
+    <span class="n">plat_code</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">bun</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">ji</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div>
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>순번</th>
+      <th>대지위치</th>
+      <th>시군구코드</th>
+      <th>법정동코드</th>
+      <th>대지구분코드</th>
+      <th>번</th>
+      <th>지</th>
+      <th>관리허가대장PK</th>
+      <th>건물명</th>
+      <th>특수지명</th>
+      <th>블록</th>
+      <th>로트</th>
+      <th>주택유형구분코드</th>
+      <th>주택유형구분코드명</th>
+      <th>실호세대수(세대)</th>
+      <th>실호세대수면적(㎡)</th>
+      <th>생성일자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>경기도 성남시 분당구 백현동 409-5번지</td>
+      <td>41135</td>
+      <td>11000</td>
+      <td>0</td>
+      <td>0409</td>
+      <td>0005</td>
+      <td>41135-100047718</td>
+      <td>라비앙스빌(Revien-s Ville)</td>
+      <td>None</td>
+      <td>None</td>
+      <td>None</td>
+      <td>4</td>
+      <td>도시형생활주택(단지형다세대주택)</td>
+      <td>1</td>
+      <td>84.86</td>
+      <td>20171219</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><br /></p>
+
+<h2 id="참고">참고</h2>
+
+<ul>
+  <li><a href="https://github.com/WooilJeong/PublicDataReader">PublicDataReader 깃허브 저장소</a></li>
+  <li><a href="https://open.kakao.com/o/gbt2Pl2d">PublicDataReader 사용자 모임</a></li>
+</ul>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#publicdatareader" class="page__taxonomy-item" rel="tag">PublicDataReader</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2023-03-19T00:00:00+09:00">2023년 3월 19일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PublicDataReader+-+%EA%B1%B4%EC%B6%95%EC%9D%B8%ED%97%88%EA%B0%80+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%A1%B0%ED%9A%8C%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-building-license%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-building-license%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpdr-building-license%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/whisper-api/" class="pagination--pager" title="Whisper API Python 사용법
+">이전</a>
+    
+    
+      <a href="/python/pdr-ecos/" class="pagination--pager" title="PublicDataReader - ECOS 한국은행 경제통계 조회하기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pdr-building-license/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pdr-building-license"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

@@ -1,0 +1,968 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로 - 정우일 블로그</title>
+<meta name="description" content="python-pptx로 PPT 템플릿 속 {{이름}} 같은 자리 표시를 실제 값으로 일괄 바꾸는 방법을 정리했다. run이 나뉘어 안 바뀌는 문제의 원인과 해결, 표와 그룹 도형 안 텍스트 처리, 서식 유지, 한 템플릿으로 여러 파일 만들기를 실행 결과와 함께 담았다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로">
+<meta property="og:url" content="https://wooiljeong.github.io/python/pptx-template-replace/">
+
+
+  <meta property="og:description" content="python-pptx로 PPT 템플릿 속 {{이름}} 같은 자리 표시를 실제 값으로 일괄 바꾸는 방법을 정리했다. run이 나뉘어 안 바뀌는 문제의 원인과 해결, 표와 그룹 도형 안 텍스트 처리, 서식 유지, 한 템플릿으로 여러 파일 만들기를 실행 결과와 함께 담았다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wooil.png">
+
+
+
+
+
+  <meta property="article:published_time" content="2026-11-22T00:00:00+09:00">
+
+
+
+  <meta property="article:modified_time" content="2026-12-05T00:00:00+09:00">
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/pptx-template-replace/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/pptx-template-replace/"},
+    "headline": "PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로",
+    "description": "python-pptx로 PPT 템플릿 속 {{이름}} 같은 자리 표시를 실제 값으로 일괄 바꾸는 방법을 정리했다. run이 나뉘어 안 바뀌는 문제의 원인과 해결, 표와 그룹 도형 안 텍스트 처리, 서식 유지, 한 템플릿으로 여러 파일 만들기를 실행 결과와 함께 담았다.",
+    
+    "datePublished": "2026-11-22T00:00:00+09:00",
+    "dateModified": "2026-12-05T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "python-pptx로 PPT 안의 글자를 찾아 바꾸려면?", "acceptedAnswer": {"@type": "Answer", "text": "슬라이드의 도형을 돌며 shape.has_text_frame인 도형의 문단(paragraphs)과 그 안의 run을 찾아 run.text를 바꾼다. 표는 셀마다, 그룹 도형은 안쪽 도형까지 따로 돌아야 한다."}},
+      {"@type": "Question", "name": "분명 {{이름}}이 있는데 replace가 안 된다. 왜 그런가?", "acceptedAnswer": {"@type": "Answer", "text": "파워포인트가 한 단어를 여러 run(같은 서식의 글자 묶음)으로 나눠 저장했기 때문이다. {{, 이름, }}이 각각 다른 run에 있으면 run마다 바꾸는 방식으로는 찾을 수 없다. 문단의 run을 이어 붙여 찾은 뒤 첫 run에 값을 넣고 나머지 run에서 해당 글자를 지우면 된다."}},
+      {"@type": "Question", "name": "text_frame.text = 값으로 바꾸면 서식이 사라진다.", "acceptedAnswer": {"@type": "Answer", "text": "text_frame.text나 shape.text에 넣으면 기존 run이 모두 지워지고 기본 서식의 run 하나가 새로 생긴다. 서식을 지키려면 run의 text만 바꿔야 한다."}},
+      {"@type": "Question", "name": "한 템플릿으로 고객마다 다른 PPT 파일을 만들 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "된다. 고객마다 템플릿을 Presentation(\"template.pptx\")로 새로 열어 값을 바꾸고 다른 이름으로 저장한다. 한 번 연 객체를 고쳐 쓰면 앞 고객의 값이 남으므로 매번 새로 연다."}},
+      {"@type": "Question", "name": "슬라이드 노트의 글자도 바꿀 수 있나?", "acceptedAnswer": {"@type": "Answer", "text": "된다. slide.has_notes_slide가 참이면 slide.notes_slide.notes_text_frame의 문단에 같은 함수를 쓰면 된다."}}
+      
+    ]
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로">
+    <meta itemprop="description" content="">
+    <meta itemprop="datePublished" content="November 22, 2026">
+    <meta itemprop="dateModified" content="December 05, 2026">
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title" itemprop="headline">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로
+</h1>
+          
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#결론부터">결론부터</a></li>
+  <li><a href="#설치">설치</a></li>
+  <li><a href="#템플릿-ppt-만들기">템플릿 PPT 만들기</a></li>
+  <li><a href="#흔한-방법-run마다-replace-하기">흔한 방법: run마다 replace 하기</a>
+    <ul>
+      <li><a href="#text_frametext로-바꾸면-서식이-사라진다">text_frame.text로 바꾸면 서식이 사라진다</a></li>
+    </ul>
+  </li>
+  <li><a href="#run이-나뉘어도-서식을-지키며-바꾸는-함수">run이 나뉘어도 서식을 지키며 바꾸는 함수</a></li>
+  <li><a href="#남은-자리-표시-찾기">남은 자리 표시 찾기</a></li>
+  <li><a href="#한-템플릿으로-여러-ppt-만들기">한 템플릿으로 여러 PPT 만들기</a></li>
+  <li><a href="#자주-겪는-문제">자주 겪는 문제</a>
+    <ul>
+      <li><a href="#자리-표시-안에-띄어쓰기가-들어갔다">자리 표시 안에 띄어쓰기가 들어갔다</a></li>
+      <li><a href="#줄을-바꿔-쓴-자리-표시">줄을 바꿔 쓴 자리 표시</a></li>
+      <li><a href="#값을-넣었더니-글상자를-넘친다">값을 넣었더니 글상자를 넘친다</a></li>
+      <li><a href="#그림이나-차트를-바꾸고-싶다">그림이나 차트를 바꾸고 싶다</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        
+<p>PPT 템플릿의 <code class="language-plaintext highlighter-rouge">{{이름}}</code> 같은 자리 표시를 값으로 바꾸려면 python-pptx로 모든 도형의 문단을 돌며 글자를 바꾸면 된다. 다만 파워포인트는 한 단어를 여러 run(같은 서식을 가진 글자 묶음)으로 쪼개 저장하는 일이 많아서, run마다 <code class="language-plaintext highlighter-rouge">replace()</code>하는 흔한 코드는 일부 자리 표시를 놓친다. 이 글은 run이 나뉘어도 바뀌고, 표와 그룹 도형 안까지 찾고, 서식은 그대로 두는 함수를 만든다. python-pptx 기본 사용법은 <a href="/python/python-pptx/">python-pptx 파이썬으로 파워포인트 이용하기</a>에 있다.</p>
+
+<p>이 글의 코드는 python-pptx 1.0.2에서 실행해 확인했고, 코드 아래의 결과는 실제 출력이다. 슬라이드 그림은 만들어진 파일을 LibreOffice로 열어 저장한 것이라 파워포인트에서 볼 때와 글꼴이 조금 다를 수 있다.</p>
+
+<h2 id="결론부터">결론부터</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>문제</th>
+      <th>원인</th>
+      <th>해결</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>일부 <code class="language-plaintext highlighter-rouge">{{이름}}</code>이 안 바뀜</td>
+      <td>자리 표시가 여러 run에 나뉨</td>
+      <td>문단의 run을 이어 붙여 찾기</td>
+    </tr>
+    <tr>
+      <td>바꾼 뒤 글꼴, 색이 사라짐</td>
+      <td><code class="language-plaintext highlighter-rouge">text_frame.text = ...</code>로 넣음</td>
+      <td>run의 <code class="language-plaintext highlighter-rouge">text</code>만 바꾸기</td>
+    </tr>
+    <tr>
+      <td>표 안 글자가 안 바뀜</td>
+      <td>표는 <code class="language-plaintext highlighter-rouge">has_text_frame</code>이 거짓</td>
+      <td><code class="language-plaintext highlighter-rouge">shape.table</code>의 셀마다 처리</td>
+    </tr>
+    <tr>
+      <td>묶은 도형 안 글자가 안 바뀜</td>
+      <td>그룹 도형은 안쪽 도형을 따로 가짐</td>
+      <td><code class="language-plaintext highlighter-rouge">shape.shapes</code>를 재귀로 돌기</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="설치">설치</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>python-pptx
+</code></pre></div></div>
+
+<h2 id="템플릿-ppt-만들기">템플릿 PPT 만들기</h2>
+
+<p>보통은 파워포인트에서 만든 템플릿을 쓰지만, 여기서는 실험하려고 코드로 만든다. 견적서 한 장에 자리 표시를 네 군데 넣는다.</p>
+
+<ul>
+  <li>제목: <code class="language-plaintext highlighter-rouge">{{고객명}} 님 견적서</code></li>
+  <li>본문 글상자: <code class="language-plaintext highlighter-rouge">{{금액}}</code>이 세 run(<code class="language-plaintext highlighter-rouge">{{</code>, <code class="language-plaintext highlighter-rouge">금액</code>, <code class="language-plaintext highlighter-rouge">}}</code>)으로 나뉜 문단. 파워포인트에서 글자 일부만 서식을 바꾸거나 고쳐 쓰면 이렇게 저장된다.</li>
+  <li>표: <code class="language-plaintext highlighter-rouge">{{품목}}</code>, <code class="language-plaintext highlighter-rouge">{{수량}}</code></li>
+  <li>그룹 도형 안의 글상자: <code class="language-plaintext highlighter-rouge">담당: {{담당자}}</code></li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx</span> <span class="kn">import</span> <span class="n">Presentation</span>
+<span class="kn">from</span> <span class="nn">pptx.util</span> <span class="kn">import</span> <span class="n">Inches</span><span class="p">,</span> <span class="n">Pt</span>
+<span class="kn">from</span> <span class="nn">pptx.dml.color</span> <span class="kn">import</span> <span class="n">RGBColor</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">()</span>
+<span class="n">slide</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">.</span><span class="n">add_slide</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slide_layouts</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+<span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">title</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"{{고객명}} 님 견적서"</span>
+
+<span class="n">box</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_textbox</span><span class="p">(</span><span class="n">Inches</span><span class="p">(</span><span class="mf">0.7</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">1.6</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">8.6</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.8</span><span class="p">))</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">box</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">bold</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">[(</span><span class="s">"견적 금액: "</span><span class="p">,</span> <span class="bp">False</span><span class="p">,</span> <span class="bp">None</span><span class="p">),</span> <span class="p">(</span><span class="s">"{{"</span><span class="p">,</span> <span class="bp">True</span><span class="p">,</span> <span class="s">"C00000"</span><span class="p">),</span> <span class="p">(</span><span class="s">"금액"</span><span class="p">,</span> <span class="bp">True</span><span class="p">,</span> <span class="s">"C00000"</span><span class="p">),</span>
+                          <span class="p">(</span><span class="s">"}}"</span><span class="p">,</span> <span class="bp">True</span><span class="p">,</span> <span class="s">"C00000"</span><span class="p">),</span> <span class="p">(</span><span class="s">" 원 (부가세 포함)"</span><span class="p">,</span> <span class="bp">False</span><span class="p">,</span> <span class="bp">None</span><span class="p">)]:</span>
+    <span class="n">run</span> <span class="o">=</span> <span class="n">p</span><span class="p">.</span><span class="n">add_run</span><span class="p">()</span>
+    <span class="n">run</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">text</span>
+    <span class="n">run</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">Pt</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">bold</span> <span class="o">=</span> <span class="n">bold</span>
+    <span class="k">if</span> <span class="n">color</span><span class="p">:</span>
+        <span class="n">run</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">color</span><span class="p">.</span><span class="n">rgb</span> <span class="o">=</span> <span class="n">RGBColor</span><span class="p">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">color</span><span class="p">)</span>
+
+<span class="n">table</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_table</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.7</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">2.8</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">8.6</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">1</span><span class="p">)).</span><span class="n">table</span>
+<span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([(</span><span class="s">"품목"</span><span class="p">,</span> <span class="s">"{{품목}}"</span><span class="p">),</span> <span class="p">(</span><span class="s">"수량"</span><span class="p">,</span> <span class="s">"{{수량}}"</span><span class="p">)]):</span>
+    <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="n">head</span>
+    <span class="n">table</span><span class="p">.</span><span class="n">cell</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">).</span><span class="n">text</span> <span class="o">=</span> <span class="n">value</span>
+
+<span class="n">group</span> <span class="o">=</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_group_shape</span><span class="p">()</span>
+<span class="n">label</span> <span class="o">=</span> <span class="n">group</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_textbox</span><span class="p">(</span><span class="n">Inches</span><span class="p">(</span><span class="mf">0.7</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">4.6</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.5</span><span class="p">))</span>
+<span class="n">label</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">"담당: {{담당자}}"</span>
+<span class="n">group</span><span class="p">.</span><span class="n">shapes</span><span class="p">.</span><span class="n">add_shape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.6</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">4.5</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">4.2</span><span class="p">),</span> <span class="n">Inches</span><span class="p">(</span><span class="mf">0.7</span><span class="p">)).</span><span class="n">fill</span><span class="p">.</span><span class="n">background</span><span class="p">()</span>
+
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"template.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">([</span><span class="n">run</span><span class="p">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">p</span><span class="p">.</span><span class="n">runs</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['견적 금액: ', '{{', '금액', '}}', ' 원 (부가세 포함)']
+</code></pre></div></div>
+
+<p><img src="/assets/img/post_img/2026-11-22-pptx-template-replace/template.png" alt="템플릿 슬라이드" class="align-center" /></p>
+
+<h2 id="흔한-방법-run마다-replace-하기">흔한 방법: run마다 replace 하기</h2>
+
+<p>인터넷에서 많이 보이는 코드다. 글상자 도형의 run마다 <code class="language-plaintext highlighter-rouge">replace()</code>를 부른다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="s">"고객명"</span><span class="p">:</span> <span class="s">"한빛상사"</span><span class="p">,</span> <span class="s">"금액"</span><span class="p">:</span> <span class="s">"12,500,000"</span><span class="p">,</span> <span class="s">"품목"</span><span class="p">:</span> <span class="s">"데이터 분석 컨설팅"</span><span class="p">,</span>
+          <span class="s">"수량"</span><span class="p">:</span> <span class="s">"1식"</span><span class="p">,</span> <span class="s">"담당자"</span><span class="p">:</span> <span class="s">"김민준"</span><span class="p">}</span>
+
+<span class="k">def</span> <span class="nf">naive_replace</span><span class="p">(</span><span class="n">prs</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">slide</span> <span class="ow">in</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_text_frame</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">for</span> <span class="n">paragraph</span> <span class="ow">in</span> <span class="n">shape</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">paragraph</span><span class="p">.</span><span class="n">runs</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+                        <span class="n">run</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">run</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">"{{"</span> <span class="o">+</span> <span class="n">key</span> <span class="o">+</span> <span class="s">"}}"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"template.pptx"</span><span class="p">)</span>
+<span class="n">naive_replace</span><span class="p">(</span><span class="n">prs</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">shapes</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">shape</span><span class="p">.</span><span class="n">shape_type</span><span class="p">,</span> <span class="n">shape</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">text</span> <span class="k">if</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_text_frame</span> <span class="k">else</span> <span class="s">"-"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PLACEHOLDER (14) 한빛상사 님 견적서
+TEXT_BOX (17) 견적 금액: {{금액}} 원 (부가세 포함)
+TABLE (19) -
+GROUP (6) -
+</code></pre></div></div>
+
+<p>제목만 바뀌었다. 나머지 세 곳은 그대로다.</p>
+
+<ul>
+  <li>금액: <code class="language-plaintext highlighter-rouge">{{</code>, <code class="language-plaintext highlighter-rouge">금액</code>, <code class="language-plaintext highlighter-rouge">}}</code>가 다른 run이라 어느 run에도 <code class="language-plaintext highlighter-rouge">{{금액}}</code>이 통째로 없다.</li>
+  <li>표: 표 도형은 <code class="language-plaintext highlighter-rouge">has_text_frame</code>이 거짓이라 건너뛰었다.</li>
+  <li>그룹: 그룹 도형 자체에는 글이 없고, 안쪽 도형을 돌지 않았다.</li>
+</ul>
+
+<h3 id="text_frametext로-바꾸면-서식이-사라진다">text_frame.text로 바꾸면 서식이 사라진다</h3>
+
+<p>run 문제를 피하려고 문단 전체를 한 번에 바꾸는 코드도 있다. 글자는 바뀌지만 서식이 날아간다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"template.pptx"</span><span class="p">)</span>
+<span class="n">box</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">shapes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">box</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">box</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="s">"{{금액}}"</span><span class="p">,</span> <span class="s">"12,500,000"</span><span class="p">)</span>
+
+<span class="n">run</span> <span class="o">=</span> <span class="n">box</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">runs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">box</span><span class="p">.</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">runs</span><span class="p">),</span> <span class="nb">repr</span><span class="p">(</span><span class="n">run</span><span class="p">.</span><span class="n">text</span><span class="p">),</span> <span class="n">run</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span><span class="p">,</span> <span class="n">run</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">bold</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1 '견적 금액: 12,500,000 원 (부가세 포함)' None None
+</code></pre></div></div>
+
+<p>run이 하나로 합쳐지고 글꼴 크기(24pt)와 굵게, 빨간색이 모두 사라졌다. <code class="language-plaintext highlighter-rouge">text_frame.text</code>에 넣으면 기존 run을 지우고 기본 서식의 run을 새로 만들기 때문이다.</p>
+
+<h2 id="run이-나뉘어도-서식을-지키며-바꾸는-함수">run이 나뉘어도 서식을 지키며 바꾸는 함수</h2>
+
+<p>방법은 이렇다.</p>
+
+<ol>
+  <li>문단의 run 글자를 모두 이어 붙인 문자열에서 <code class="language-plaintext highlighter-rouge">{{이름}}</code>을 찾는다.</li>
+  <li>자리 표시가 시작되는 run에 값을 넣는다.</li>
+  <li>자리 표시에 걸친 나머지 run에서는 해당 글자만 지운다.</li>
+</ol>
+
+<p>run 자체는 지우지 않고 글자만 바꾸므로, 앞뒤 글자의 서식은 그대로 남는다. 값은 자리 표시의 첫 글자가 있던 run의 서식을 따른다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">re</span>
+
+<span class="n">PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="p">.</span><span class="nb">compile</span><span class="p">(</span><span class="sa">r</span><span class="s">"\{\{\s*(\w+)\s*\}\}"</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">replace_in_paragraph</span><span class="p">(</span><span class="n">paragraph</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+    <span class="n">runs</span> <span class="o">=</span> <span class="n">paragraph</span><span class="p">.</span><span class="n">runs</span>
+    <span class="n">full</span> <span class="o">=</span> <span class="s">""</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="p">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">)</span>
+    <span class="n">matches</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">PATTERN</span><span class="p">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">full</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span><span class="p">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">matches</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="c1"># 글자 위치마다 몇 번째 run에 속하는지 기록
+</span>    <span class="n">owner</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">run</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">run</span><span class="p">.</span><span class="n">text</span><span class="p">]</span>
+    <span class="n">new_texts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">run</span><span class="p">.</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">]</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>                       <span class="c1"># run마다 앞에서 지운 글자 수
+</span>    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">:</span>
+        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">span</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="n">owner</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span>
+            <span class="n">local</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">-</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">runs</span><span class="p">[</span><span class="n">j</span><span class="p">].</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="o">-</span> <span class="n">offset</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">pos</span> <span class="o">==</span> <span class="n">start</span><span class="p">:</span>
+                <span class="n">new_texts</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">local</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">m</span><span class="p">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">del</span> <span class="n">new_texts</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">local</span><span class="p">]</span>
+                <span class="n">offset</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">run</span><span class="p">,</span> <span class="n">chars</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">new_texts</span><span class="p">):</span>
+        <span class="n">run</span><span class="p">.</span><span class="n">text</span> <span class="o">=</span> <span class="s">""</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">chars</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">matches</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>같은 run에 자리 표시가 둘 있어도 앞에서부터 차례로 처리된다. 지운 글자 수(<code class="language-plaintext highlighter-rouge">offset</code>)를 run마다 세어서 뒤쪽 위치가 어긋나지 않게 했다.</p>
+
+<p>이제 슬라이드의 모든 도형을 돌며 이 함수를 부른다. 표는 셀마다, 그룹은 안쪽 도형으로 들어간다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pptx.enum.shapes</span> <span class="kn">import</span> <span class="n">MSO_SHAPE_TYPE</span>
+
+<span class="k">def</span> <span class="nf">iter_text_frames</span><span class="p">(</span><span class="n">shapes</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">shapes</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">shape</span><span class="p">.</span><span class="n">shape_type</span> <span class="o">==</span> <span class="n">MSO_SHAPE_TYPE</span><span class="p">.</span><span class="n">GROUP</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="k">from</span> <span class="n">iter_text_frames</span><span class="p">(</span><span class="n">shape</span><span class="p">.</span><span class="n">shapes</span><span class="p">)</span>       <span class="c1"># 그룹 안쪽
+</span>        <span class="k">elif</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_text_frame</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">shape</span><span class="p">.</span><span class="n">text_frame</span>
+        <span class="k">elif</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="s">"has_table"</span><span class="p">,</span> <span class="bp">False</span><span class="p">)</span> <span class="ow">and</span> <span class="n">shape</span><span class="p">.</span><span class="n">has_table</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">shape</span><span class="p">.</span><span class="n">table</span><span class="p">.</span><span class="n">rows</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">row</span><span class="p">.</span><span class="n">cells</span><span class="p">:</span>
+                    <span class="k">yield</span> <span class="n">cell</span><span class="p">.</span><span class="n">text_frame</span>
+
+<span class="k">def</span> <span class="nf">fill_template</span><span class="p">(</span><span class="n">prs</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">slide</span> <span class="ow">in</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">:</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">iter_text_frames</span><span class="p">(</span><span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">slide</span><span class="p">.</span><span class="n">has_notes_slide</span><span class="p">:</span>
+            <span class="n">frames</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">slide</span><span class="p">.</span><span class="n">notes_slide</span><span class="p">.</span><span class="n">notes_text_frame</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">paragraph</span> <span class="ow">in</span> <span class="n">frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">:</span>
+                <span class="n">count</span> <span class="o">+=</span> <span class="n">replace_in_paragraph</span><span class="p">(</span><span class="n">paragraph</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">count</span>
+
+<span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"template.pptx"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">fill_template</span><span class="p">(</span><span class="n">prs</span><span class="p">,</span> <span class="n">values</span><span class="p">))</span>
+<span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"filled.pptx"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>5
+</code></pre></div></div>
+
+<p>다섯 곳이 모두 바뀌었다. 결과를 확인한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"filled.pptx"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">iter_text_frames</span><span class="p">(</span><span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">shapes</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">frame</span><span class="p">.</span><span class="n">text</span><span class="p">))</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">shapes</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">text_frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">print</span><span class="p">([(</span><span class="n">run</span><span class="p">.</span><span class="n">text</span><span class="p">,</span> <span class="n">run</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">pt</span><span class="p">,</span> <span class="n">run</span><span class="p">.</span><span class="n">font</span><span class="p">.</span><span class="n">bold</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">p</span><span class="p">.</span><span class="n">runs</span><span class="p">])</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>'한빛상사 님 견적서'
+'견적 금액: 12,500,000 원 (부가세 포함)'
+'품목'
+'수량'
+'데이터 분석 컨설팅'
+'1식'
+'담당: 김민준'
+''
+[('견적 금액: ', 24.0, False), ('12,500,000', 24.0, True), ('', 24.0, True), ('', 24.0, True), (' 원 (부가세 포함)', 24.0, False)]
+</code></pre></div></div>
+
+<p>금액 문단은 run 다섯 개가 그대로 있고, 값 <code class="language-plaintext highlighter-rouge">12,500,000</code>은 <code class="language-plaintext highlighter-rouge">{{</code>가 있던 둘째 run(24pt, 굵게, 빨간색)에 들어갔다. <code class="language-plaintext highlighter-rouge">금액</code>, <code class="language-plaintext highlighter-rouge">}}</code>가 있던 run은 빈 글자가 됐다.</p>
+
+<p><img src="/assets/img/post_img/2026-11-22-pptx-template-replace/filled.png" alt="값을 채운 슬라이드" class="align-center" /></p>
+
+<h2 id="남은-자리-표시-찾기">남은 자리 표시 찾기</h2>
+
+<p>값을 빠뜨리면 <code class="language-plaintext highlighter-rouge">{{...}}</code>가 그대로 남는다. 저장하기 전에 남은 자리 표시를 모아 확인하면 실수를 막을 수 있다. 템플릿에 어떤 이름이 쓰였는지 볼 때도 같은 함수를 쓴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">find_placeholders</span><span class="p">(</span><span class="n">prs</span><span class="p">):</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">slide</span> <span class="ow">in</span> <span class="n">prs</span><span class="p">.</span><span class="n">slides</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">iter_text_frames</span><span class="p">(</span><span class="n">slide</span><span class="p">.</span><span class="n">shapes</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">paragraph</span> <span class="ow">in</span> <span class="n">frame</span><span class="p">.</span><span class="n">paragraphs</span><span class="p">:</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="s">""</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="p">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">paragraph</span><span class="p">.</span><span class="n">runs</span><span class="p">)</span>
+                <span class="n">names</span><span class="p">.</span><span class="n">update</span><span class="p">(</span><span class="n">PATTERN</span><span class="p">.</span><span class="n">findall</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">names</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">find_placeholders</span><span class="p">(</span><span class="n">Presentation</span><span class="p">(</span><span class="s">"template.pptx"</span><span class="p">))))</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">find_placeholders</span><span class="p">(</span><span class="n">Presentation</span><span class="p">(</span><span class="s">"filled.pptx"</span><span class="p">))))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['고객명', '금액', '담당자', '수량', '품목']
+[]
+</code></pre></div></div>
+
+<h2 id="한-템플릿으로-여러-ppt-만들기">한 템플릿으로 여러 PPT 만들기</h2>
+
+<p>고객 목록을 돌며 고객마다 파일을 만든다. 템플릿은 매번 새로 연다. 한 번 연 객체를 고쳐 쓰면 첫 고객의 값으로 자리 표시가 사라져서 둘째 고객부터는 바꿀 것이 없다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">customers</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"고객명"</span><span class="p">:</span> <span class="p">[</span><span class="s">"한빛상사"</span><span class="p">,</span> <span class="s">"푸른물산"</span><span class="p">,</span> <span class="s">"새봄테크"</span><span class="p">],</span>
+    <span class="s">"금액"</span><span class="p">:</span> <span class="p">[</span><span class="mi">12500000</span><span class="p">,</span> <span class="mi">8300000</span><span class="p">,</span> <span class="mi">21000000</span><span class="p">],</span>
+    <span class="s">"품목"</span><span class="p">:</span> <span class="p">[</span><span class="s">"데이터 분석 컨설팅"</span><span class="p">,</span> <span class="s">"대시보드 구축"</span><span class="p">,</span> <span class="s">"데이터 파이프라인 구축"</span><span class="p">],</span>
+    <span class="s">"수량"</span><span class="p">:</span> <span class="p">[</span><span class="s">"1식"</span><span class="p">,</span> <span class="s">"1식"</span><span class="p">,</span> <span class="s">"2식"</span><span class="p">],</span>
+    <span class="s">"담당자"</span><span class="p">:</span> <span class="p">[</span><span class="s">"김민준"</span><span class="p">,</span> <span class="s">"이서연"</span><span class="p">,</span> <span class="s">"박지훈"</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"quotes"</span><span class="p">)</span>
+<span class="n">out</span><span class="p">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">customers</span><span class="p">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s">"records"</span><span class="p">):</span>
+    <span class="n">row</span><span class="p">[</span><span class="s">"금액"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s">'금액'</span><span class="p">]</span><span class="si">:</span><span class="p">,</span><span class="si">}</span><span class="s">"</span>
+    <span class="n">prs</span> <span class="o">=</span> <span class="n">Presentation</span><span class="p">(</span><span class="s">"template.pptx"</span><span class="p">)</span>
+    <span class="n">fill_template</span><span class="p">(</span><span class="n">prs</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">find_placeholders</span><span class="p">(</span><span class="n">prs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">left</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s">"고객명"</span><span class="p">],</span> <span class="s">"값 없음:"</span><span class="p">,</span> <span class="n">left</span><span class="p">)</span>
+        <span class="k">continue</span>
+    <span class="n">prs</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="sa">f</span><span class="s">"견적서_</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s">'고객명'</span><span class="p">]</span><span class="si">}</span><span class="s">.pptx"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">out</span><span class="p">.</span><span class="n">glob</span><span class="p">(</span><span class="s">"*.pptx"</span><span class="p">)))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>['견적서_새봄테크.pptx', '견적서_푸른물산.pptx', '견적서_한빛상사.pptx']
+</code></pre></div></div>
+
+<p>숫자는 <code class="language-plaintext highlighter-rouge">f"{값:,}"</code>로 쉼표를 붙인 문자열로 바꿔 넣는다. 각 파일을 PDF나 그림으로 바꿔 메일에 붙이려면 <a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기</a>의 방법을 이어 쓰면 된다.</p>
+
+<h2 id="자주-겪는-문제">자주 겪는 문제</h2>
+
+<h3 id="자리-표시-안에-띄어쓰기가-들어갔다">자리 표시 안에 띄어쓰기가 들어갔다</h3>
+
+<p><code class="language-plaintext highlighter-rouge">{{ 고객명 }}</code>처럼 써도 되도록 정규식에 <code class="language-plaintext highlighter-rouge">\s*</code>를 넣었다. 대신 <code class="language-plaintext highlighter-rouge">{{고객 명}}</code>처럼 이름 가운데 띄어쓰기는 다른 이름으로 본다.</p>
+
+<h3 id="줄을-바꿔-쓴-자리-표시">줄을 바꿔 쓴 자리 표시</h3>
+
+<p><code class="language-plaintext highlighter-rouge">{{</code>와 <code class="language-plaintext highlighter-rouge">}}</code>가 서로 다른 문단(엔터로 나뉜 줄)에 있으면 이 함수로는 찾지 못한다. 템플릿에서 자리 표시는 한 줄에 쓴다.</p>
+
+<h3 id="값을-넣었더니-글상자를-넘친다">값을 넣었더니 글상자를 넘친다</h3>
+
+<p>python-pptx는 글자 길이에 맞춰 글꼴 크기를 줄여 주지 않는다. 템플릿의 글상자에 파워포인트의 “넘칠 때 텍스트 크기 조정”을 켜 두면 파워포인트에서 열 때 줄어든다. 코드로 맞추려면 <code class="language-plaintext highlighter-rouge">text_frame.fit_text()</code>를 쓰는데, 글꼴 파일이 있어야 동작한다.</p>
+
+<h3 id="그림이나-차트를-바꾸고-싶다">그림이나 차트를 바꾸고 싶다</h3>
+
+<p>이 글은 글자만 다룬다. 차트의 숫자를 바꾸는 방법은 <a href="/python/python-pptx-chart/">python-pptx로 파워포인트에 차트 넣기</a>의 <code class="language-plaintext highlighter-rouge">replace_data()</code>를, 표를 새로 만드는 방법은 <a href="/python/python-pptx-table/">python-pptx 표 넣기</a>를 보면 된다.</p>
+
+
+        
+<h2 id="faq">자주 묻는 질문</h2>
+
+<h3>python-pptx로 PPT 안의 글자를 찾아 바꾸려면?</h3>
+<p>슬라이드의 도형을 돌며 <code class="language-plaintext highlighter-rouge">shape.has_text_frame</code>인 도형의 문단(<code class="language-plaintext highlighter-rouge">paragraphs</code>)과 그 안의 run을 찾아 <code class="language-plaintext highlighter-rouge">run.text</code>를 바꾼다. 표는 셀마다, 그룹 도형은 안쪽 도형까지 따로 돌아야 한다.</p>
+
+
+<h3>분명 {{이름}}이 있는데 replace가 안 된다. 왜 그런가?</h3>
+<p>파워포인트가 한 단어를 여러 run(같은 서식의 글자 묶음)으로 나눠 저장했기 때문이다. <code class="language-plaintext highlighter-rouge">{{</code>, <code class="language-plaintext highlighter-rouge">이름</code>, <code class="language-plaintext highlighter-rouge">}}</code>이 각각 다른 run에 있으면 run마다 바꾸는 방식으로는 찾을 수 없다. 문단의 run을 이어 붙여 찾은 뒤 첫 run에 값을 넣고 나머지 run에서 해당 글자를 지우면 된다.</p>
+
+
+<h3>text_frame.text = 값으로 바꾸면 서식이 사라진다.</h3>
+<p><code class="language-plaintext highlighter-rouge">text_frame.text</code>나 <code class="language-plaintext highlighter-rouge">shape.text</code>에 넣으면 기존 run이 모두 지워지고 기본 서식의 run 하나가 새로 생긴다. 서식을 지키려면 run의 <code class="language-plaintext highlighter-rouge">text</code>만 바꿔야 한다.</p>
+
+
+<h3>한 템플릿으로 고객마다 다른 PPT 파일을 만들 수 있나?</h3>
+<p>된다. 고객마다 템플릿을 <code class="language-plaintext highlighter-rouge">Presentation("template.pptx")</code>로 새로 열어 값을 바꾸고 다른 이름으로 저장한다. 한 번 연 객체를 고쳐 쓰면 앞 고객의 값이 남으므로 매번 새로 연다.</p>
+
+
+<h3>슬라이드 노트의 글자도 바꿀 수 있나?</h3>
+<p>된다. <code class="language-plaintext highlighter-rouge">slide.has_notes_slide</code>가 참이면 <code class="language-plaintext highlighter-rouge">slide.notes_slide.notes_text_frame</code>의 문단에 같은 함수를 쓰면 된다.</p>
+
+
+
+
+<h2 id="sources">참고한 문서</h2>
+<ul>
+<li><a href="https://python-pptx.readthedocs.io/en/latest/user/text.html">https://python-pptx.readthedocs.io/en/latest/user/text.html</a></li>
+<li><a href="https://python-pptx.readthedocs.io/en/latest/api/text.html">https://python-pptx.readthedocs.io/en/latest/api/text.html</a></li>
+<li><a href="https://python-pptx.readthedocs.io/en/latest/api/shapes.html">https://python-pptx.readthedocs.io/en/latest/api/shapes.html</a></li>
+</ul>
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> 태그: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/tags/#pptx" class="page__taxonomy-item" rel="tag">pptx</a>
+    
+    </span>
+  </p>
+
+
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2026-12-05">2026년 12월 5일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=PPT+%ED%85%9C%ED%94%8C%EB%A6%BF+%ED%85%8D%EC%8A%A4%ED%8A%B8+%EC%9D%BC%EA%B4%84+%EB%B0%94%EA%BE%B8%EA%B8%B0+-+python-pptx%EB%A1%9C+%7B%7B%EC%9D%B4%EB%A6%84%7D%7D+%EC%9E%90%EB%A6%AC+%ED%91%9C%EC%8B%9C%EB%A5%BC+%EA%B0%92%EC%9C%BC%EB%A1%9C%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpptx-template-replace%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpptx-template-replace%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fpptx-template-replace%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/distance-latlon/" class="pagination--pager" title="위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교
+">이전</a>
+    
+    
+      <a href="/quant/correlation-diversification/" class="pagination--pager" title="상관계수와 분산투자 효과 파이썬으로 확인하기 - 상관행렬, 롤링 상관, 주식 채권 비중별 변동성
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/distance-latlon/">위도 경도로 거리 계산하기 - 파이썬 하버사인 공식, pyproj Geod, geopy 비교</a><time datetime="2026-11-20T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/pptx-template-replace/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/pptx-template-replace"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>

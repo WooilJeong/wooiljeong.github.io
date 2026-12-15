@@ -1,0 +1,966 @@
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.16.6 by Michael Rose
+  Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+<html lang="ko" class="no-js">
+  <head>
+    <meta charset="utf-8">
+
+<!-- begin _includes/seo.html --><title>WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기 - 정우일 블로그</title>
+<meta name="description" content="공공 데이터를 다루다 보면, WGS84 좌표계 즉, 위경도 좌표 정보가 포함되어 있는 경우가 종종 있다. 특정 위치를 기준으로 근거리 내에 관심 있는 관측치가 얼마나 존재하는지 또는 어디에 분포하는지 등을 확인하고 싶을때가 있다.">
+
+
+  <meta name="author" content="정우일">
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="정우일 블로그">
+<meta property="og:title" content="WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기">
+<meta property="og:url" content="https://wooiljeong.github.io/python/count_by_wgs84/">
+
+
+  <meta property="og:description" content="공공 데이터를 다루다 보면, WGS84 좌표계 즉, 위경도 좌표 정보가 포함되어 있는 경우가 종종 있다. 특정 위치를 기준으로 근거리 내에 관심 있는 관측치가 얼마나 존재하는지 또는 어디에 분포하는지 등을 확인하고 싶을때가 있다.">
+
+
+
+  <meta property="og:image" content="https://wooiljeong.github.io/assets/img/wallpaper.jpg">
+
+
+
+
+
+  <meta property="article:published_time" content="2021-02-10T00:00:00+09:00">
+
+
+
+
+
+  
+
+  
+
+
+<link rel="canonical" href="https://wooiljeong.github.io/python/count_by_wgs84/">
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    
+      "@type": "Person",
+      "name": "",
+      "url": "https://wooiljeong.github.io/",
+      "sameAs": ["https://github.com/WooilJeong"]
+    
+  }
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://wooiljeong.github.io/python/count_by_wgs84/"},
+    "headline": "WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기",
+    "description": "공공 데이터를 다루다 보면, WGS84 좌표계 즉, 위경도 좌표 정보가 포함되어 있는 경우가 종종 있다. 특정 위치를 기준으로 근거리 내에 관심 있는 관측치가 얼마나 존재하는지 또는 어디에 분포하는지 등을 확인하고 싶을때가 있다.",
+    "image": "https://wooiljeong.github.io/assets/img/wallpaper.jpg",
+    "datePublished": "2021-02-10T00:00:00+09:00",
+    "dateModified": "2021-02-10T00:00:00+09:00",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "정우일", "url": "https://wooiljeong.github.io/"},
+    "publisher": {"@type": "Person", "name": "정우일"}
+  }
+</script>
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "정우일 블로그", "item": "https://wooiljeong.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "python", "item": "https://wooiljeong.github.io/python/"},
+      {"@type": "ListItem", "position": 3, "name": "WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기"}
+    ]
+  }
+</script>
+
+
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+<link href="/feed.xml" type="application/atom+xml" rel="alternate" title="정우일 블로그 Feed">
+
+<!-- https://t.co/dKP3o1e -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!--[if IE ]>
+  <style>
+    /* old IE unsupported flexbox fixes */
+    .greedy-nav .site-title {
+      padding-right: 3em;
+    }
+    .greedy-nav button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+    }
+  </style>
+<![endif]-->
+
+
+
+    <!-- start custom head snippets -->
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5083146661516357" crossorigin="anonymous"></script>
+
+<!-- end custom head snippets -->
+
+  </head>
+
+  <body class="layout--single">
+    <nav class="skip-links">
+  <h2 class="screen-reader-text">Skip links</h2>
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        
+        <a class="site-title" href="/">
+          정우일 블로그
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a href="/year-archive/" >아카이브</a>
+            </li><li class="masthead__menu-item">
+              <a href="/tags/" >태그</a>
+            </li></ul>
+        
+        <button class="search__toggle" type="button">
+          <span class="visually-hidden">Toggle search</span>
+          <svg class="icon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 16">
+            <path d="M15.5,13.12L13.19,10.8a1.69,1.69,0,0,0-1.28-.55l-0.06-.06A6.5,6.5,0,0,0,5.77,0,6.5,6.5,0,0,0,2.46,11.59a6.47,6.47,0,0,0,7.74.26l0.05,0.05a1.65,1.65,0,0,0,.5,1.24l2.38,2.38A1.68,1.68,0,0,0,15.5,13.12ZM6.4,2A4.41,4.41,0,1,1,2,6.4,4.43,4.43,0,0,1,6.4,2Z" transform="translate(-.01)"></path>
+          </svg>
+        </button>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">분류 보기</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+  
+
+<header class="page-head">
+  <div class="page-head__inner">
+    
+      <p class="page-head__crumb"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/python/">python</a></p>
+    
+    <h1 id="page-title" class="page__title" itemprop="headline">
+      
+        WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기
+
+      
+    </h1>
+    
+      
+      
+      
+      
+    
+    
+      <p class="page-head__meta">
+        <time datetime="2021-02-10T00:00:00+09:00">2021년 2월 10일</time> 작성
+      </p>
+    
+  </div>
+</header>
+
+
+
+
+
+<div id="main" role="main">
+  
+  <div class="sidebar sticky">
+  
+  
+    
+      
+      
+      
+      
+    
+    
+      
+
+<nav class="nav__list">
+  
+  <input id="ac-toc" name="accordion-toc" type="checkbox" />
+  <label for="ac-toc">분류 보기</label>
+  <ul class="nav__items">
+    
+      <li>
+        
+          <span class="nav__sub-title">주제</span>
+        
+
+        
+        <ul>
+            
+            
+            
+            
+            
+              <li><a href="/python/">Python <span class="nav__count">100</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/ai/">AI와 머신러닝 <span class="nav__count">20</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/quant/">퀀트 투자 <span class="nav__count">15</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/dev/">데이터 엔지니어링 <span class="nav__count">22</span></a></li>
+            
+            
+            
+            
+            
+            
+              <li><a href="/etc/">기타 <span class="nav__count">52</span></a></li>
+            
+            
+        </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+    
+  
+  </div>
+
+
+
+  <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="WGS84 위경도 좌표 기반 데이터 집계 및 시각화하기">
+    <meta itemprop="description" content="  WGS84 좌표 기반 데이터 집계 및 시각화">
+    <meta itemprop="datePublished" content="February 10, 2021">
+    
+
+    <div class="page__inner-wrap">
+      
+
+      <section class="page__content" itemprop="text">
+
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc">
+              
+                             <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+                             <ul class="toc__menu">
+  <li><a href="#wgs84-좌표-기반-데이터-집계-및-시각화">WGS84 좌표 기반 데이터 집계 및 시각화</a>
+    <ul>
+      <li><a href="#필요한-라이브러리-불러오기">필요한 라이브러리 불러오기</a></li>
+      <li><a href="#countbywgs84-클래스-정의">CountByWGS84 클래스 정의</a></li>
+      <li><a href="#사각-범위-내-데이터-필터링-메서드">사각 범위 내 데이터 필터링 메서드</a></li>
+      <li><a href="#반경-범위-내-데이터-필터링-메서드">반경 범위 내 데이터 필터링 메서드</a></li>
+      <li><a href="#사각-범위-내-데이터-시각화-메서드">사각 범위 내 데이터 시각화 메서드</a></li>
+      <li><a href="#반경-범위-내-데이터-시각화-메서드">반경 범위 내 데이터 시각화 메서드</a></li>
+      <li><a href="#위경도-정보가-포함된-데이터-불러오기">위경도 정보가 포함된 데이터 불러오기</a></li>
+      <li><a href="#파라미터-설정">파라미터 설정</a></li>
+      <li><a href="#인스턴스-생성">인스턴스 생성</a></li>
+      <li><a href="#필터링-결과-확인">필터링 결과 확인</a></li>
+      <li><a href="#플로팅-결과-확인">플로팅 결과 확인</a>
+        <ul>
+          <li><a href="#사각-범위-내-데이터-시각화-결과">사각 범위 내 데이터 시각화 결과</a></li>
+          <li><a href="#반경-범위-내-데이터-시각화-결과">반경 범위 내 데이터 시각화 결과</a></li>
+        </ul>
+      </li>
+      <li><a href="#전체-소스-코드">전체 소스 코드</a></li>
+    </ul>
+  </li>
+</ul>
+                           
+                         </nav>
+                         <!-- devinlife comment : right-sidebar ads -->
+                         <nav class="toc-custom">
+                           
+                             <!-- 구글 애드센스 시작 -->
+<!-- <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<div align="center" style="margin: 1em 0;">
+<ins class="adsbygoogle"
+     style="display:block; border-bottom: initial;"
+     data-ad-client="ca-pub-5083146661516357"
+     data-ad-format="auto"></ins>
+</div>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script> -->
+<!-- 구글 애드센스 끝 -->
+
+                           
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <h1 id="wgs84-좌표-기반-데이터-집계-및-시각화">WGS84 좌표 기반 데이터 집계 및 시각화</h1>
+</blockquote>
+
+<p>공공 데이터를 다루다 보면, WGS84 좌표계 즉, 위경도 좌표 정보가 포함되어 있는 경우가 종종 있다. 특정 위치를 기준으로 근거리 내에 관심 있는 관측치가 얼마나 존재하는지 또는 어디에 분포하는지 등을 확인하고 싶을때가 있다. 사각 범위 혹은 반경 범위 내에 위치하고 있는 데이터들을 집계하고 시각화해보겠다.</p>
+
+<p><br /></p>
+
+<h2 id="필요한-라이브러리-불러오기">필요한 라이브러리 불러오기</h2>
+
+<p>해당 작업을 진행하기 위해서는 몇 가지 라이브러리들이 필요하다. <code class="language-plaintext highlighter-rouge">geopy.distance</code>의 great_circle 메서드는 좌표 간 거리를 km 단위로 변환해준다. <code class="language-plaintext highlighter-rouge">pandas</code>는 테이블 데이터 분석에 최적화된 라이브러리이며, <code class="language-plaintext highlighter-rouge">folium</code>은 지도 기반 데이터 시각화가 필요한 경우에 유용한 라이브러리이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">geopy.distance</span> <span class="kn">import</span> <span class="n">great_circle</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">folium</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="countbywgs84-클래스-정의">CountByWGS84 클래스 정의</h2>
+
+<p>관심 지역을 기준으로 근거리에 있는 데이터를 집계하고 플로팅하기 위해서 <code class="language-plaintext highlighter-rouge">CountByWGS84</code> 클래스를 정의한다. 최초 입력값으로 데이터 프레임, 위도, 경도, 기준 거리로 초기화한다. 기준 거리(dist)는 미입력 시 기본값을 1km로 설정해두었다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">CountByWGS84</span><span class="p">:</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">dist</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="s">"""
+        df: 데이터 프레임
+        lat: 중심 위도
+        lon: 중심 경도
+        dist: 기준 거리(km)
+        """</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">df</span> <span class="o">=</span> <span class="n">df</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">lat</span> <span class="o">=</span> <span class="n">lat</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">lon</span> <span class="o">=</span> <span class="n">lon</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">dist</span> <span class="o">=</span> <span class="n">dist</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="사각-범위-내-데이터-필터링-메서드">사각 범위 내 데이터 필터링 메서드</h2>
+
+<p>중심 위도, 중심 경도를 기준으로 기준 거리 만큼 더하고 빼는 간단한 연산을 통해 상하좌우 경계점의 위도, 경도를 구한다. 이 때, 위도는 기준 거리에 0.01을 곱하고, 경도는 기준 거리에 0.015를 곱하는 연산이 존재한다. 통상 위도 사이의 거리에 0.01을 곱하면 약 1km가 되고, 경도의 경우에는 0.015를 곱하면 약 1km가 된다고 알려져 있다.<code class="language-plaintext highlighter-rouge">self.points</code>에는 사각 범위 내 데이터 플로팅 시 사각형의 경계 마커를 추가할 때 활용할 좌표값들을 리스트로 지정한다. 다음으로는 데이터 세트에서 상하좌우 경계점을 기준으로 사각 범위 영역 안에 포함되는 관측치들을 필터링하고 그 값을 반환하도록 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">filter_by_rectangle</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        사각 범위 내 데이터 필터링
+        """</span>
+        <span class="n">lat_min</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lat</span> <span class="o">-</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+        <span class="n">lat_max</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lat</span> <span class="o">+</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+
+        <span class="n">lon_min</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span> <span class="o">-</span> <span class="mf">0.015</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+        <span class="n">lon_max</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span> <span class="o">+</span> <span class="mf">0.015</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+
+        <span class="bp">self</span><span class="p">.</span><span class="n">points</span> <span class="o">=</span> <span class="p">[[</span><span class="n">lat_min</span><span class="p">,</span> <span class="n">lon_min</span><span class="p">],</span> <span class="p">[</span><span class="n">lat_max</span><span class="p">,</span> <span class="n">lon_max</span><span class="p">]]</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lat_min</span><span class="p">)</span> <span class="o">&amp;</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lat_max</span><span class="p">)</span> <span class="o">&amp;</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lon_min</span><span class="p">)</span> <span class="o">&amp;</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lon_max</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">result</span><span class="p">.</span><span class="n">index</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="반경-범위-내-데이터-필터링-메서드">반경 범위 내 데이터 필터링 메서드</h2>
+
+<p>데이터 세트 내 모든 관측치들과 중심 좌표 사이의 거리를 구하고 기준 거리와 비교하는 것은 꽤 비효율적이다. 위에서 정의한 사각 범위 내 데이터 필터링 메서드를 일차적으로 이용하여 필터링하고, 필터링된 결과 <code class="language-plaintext highlighter-rouge">tmp</code>에 한하여 좌표 사이의 거리를 구해 기준 거리와 비교하는 메서드를 정의한다. 연산 범위가 좁혀지므로 모든 거리를 구하는 경우 보다 훨씬 효율적이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">filter_by_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        반경 범위 내 데이터 필터링
+        """</span>
+        <span class="c1"># 사각 범위 내 데이터 필터링
+</span>        <span class="n">tmp</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">filter_by_rectangle</span><span class="p">()</span>
+
+        <span class="c1"># 기준 좌표 포인트
+</span>        <span class="n">center</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span><span class="p">)</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">tmp</span><span class="p">.</span><span class="n">iterrows</span><span class="p">():</span>
+            <span class="c1"># 개별 좌표 포인트
+</span>            <span class="n">point</span> <span class="o">=</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s">'lat'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s">'lon'</span><span class="p">])</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">great_circle</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">point</span><span class="p">).</span><span class="n">kilometers</span>
+            <span class="k">if</span> <span class="n">d</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">([</span><span class="n">result</span><span class="p">,</span> <span class="n">tmp</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">index</span><span class="p">,</span> <span class="p">:].</span><span class="n">to_frame</span><span class="p">().</span><span class="n">T</span><span class="p">])</span>
+
+        <span class="n">result</span><span class="p">.</span><span class="n">index</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="사각-범위-내-데이터-시각화-메서드">사각 범위 내 데이터 시각화 메서드</h2>
+
+<p>사각 범위 내 데이터를 필터링한 결과를 바탕으로 지도 상에 시각화하는 함수를 정의한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">plot_by_rectangle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+        <span class="s">"""
+        사각 범위 내 데이터 플로팅
+        """</span>
+
+        <span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="p">.</span><span class="n">Map</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span><span class="p">],</span> <span class="n">zoom_start</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="p">.</span><span class="n">iterrows</span><span class="p">():</span>
+
+            <span class="n">lat_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span>
+            <span class="n">lon_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span>
+
+            <span class="n">folium</span><span class="p">.</span><span class="n">Marker</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="n">lat_</span><span class="p">,</span> <span class="n">lon_</span><span class="p">],</span>
+                          <span class="n">radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+                          <span class="n">tooltip</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s">'지점명'</span><span class="p">]).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="n">folium</span><span class="p">.</span><span class="n">Rectangle</span><span class="p">(</span><span class="n">bounds</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">points</span><span class="p">,</span>
+                         <span class="n">color</span><span class="o">=</span><span class="s">'#ff7800'</span><span class="p">,</span>
+                         <span class="n">fill</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+                         <span class="n">fill_color</span><span class="o">=</span><span class="s">'#ffff00'</span><span class="p">,</span>
+                         <span class="n">fill_opacity</span><span class="o">=</span><span class="mf">0.2</span><span class="p">).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">m</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="반경-범위-내-데이터-시각화-메서드">반경 범위 내 데이터 시각화 메서드</h2>
+
+<p>반경 범위 내 데이터를 필터링한 결과를 바탕으로 지도 상에 시각화하는 함수를 정의한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">plot_by_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+        <span class="s">"""
+        반경 범위 내 데이터 플로팅
+        """</span>
+
+        <span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="p">.</span><span class="n">Map</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span><span class="p">],</span> <span class="n">zoom_start</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="p">.</span><span class="n">iterrows</span><span class="p">():</span>
+
+            <span class="n">lat_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span>
+            <span class="n">lon_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span>
+
+            <span class="n">folium</span><span class="p">.</span><span class="n">Marker</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="n">lat_</span><span class="p">,</span> <span class="n">lon_</span><span class="p">],</span>
+                          <span class="n">radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+                          <span class="n">tooltip</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s">'지점명'</span><span class="p">]).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="n">folium</span><span class="p">.</span><span class="n">Circle</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="n">dist</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span>
+                      <span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">],</span>
+                      <span class="n">color</span><span class="o">=</span><span class="s">"#ff7800"</span><span class="p">,</span>
+                      <span class="n">fill_color</span><span class="o">=</span><span class="s">'#ffff00'</span><span class="p">,</span>
+                      <span class="n">fill_opacity</span><span class="o">=</span><span class="mf">0.2</span>
+                      <span class="p">).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">m</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="위경도-정보가-포함된-데이터-불러오기">위경도 정보가 포함된 데이터 불러오기</h2>
+
+<p>WGS84 좌표계 즉, 위경도 좌표 정보가 포함된 데이터를 불러온다. 여기에서는 공공데이터포털에서 얻을 수 있는 소상공인 상가업소 데이터 중 서울 지역 데이터를 샘플로 설정하였다. 해당 데이터를 불러와 상호명이 스타벅스인 경우만 필터링하였다. 위에서 정의한 클래스에서 위도, 경도 값은 데이터 프레임 내에서 각각 <code class="language-plaintext highlighter-rouge">lat</code>, <code class="language-plaintext highlighter-rouge">lon</code>이라는 컬럼 명으로 간주하고 있으므로, 샘플 데이터의 컬럼명을 동일하게 재지정해준다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Sample Dataset
+</span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">"./sample/sample.csv"</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s">"|"</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">'상호명'</span><span class="p">].</span><span class="nb">str</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">"스타벅스"</span><span class="p">,</span> <span class="n">na</span><span class="o">=</span><span class="bp">False</span><span class="p">)]</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">'경도'</span><span class="p">:</span> <span class="s">'lon'</span><span class="p">,</span> <span class="s">'위도'</span><span class="p">:</span> <span class="s">'lat'</span><span class="p">})</span>
+<span class="n">df</span><span class="p">.</span><span class="n">index</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="파라미터-설정">파라미터 설정</h2>
+
+<p>관심 지역의 위도, 경도 값과 기준 거리를 설정한다. 여기에서는 신논현역 부근의 좌표를 예시로 인스턴스를 생성하도록 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 파라미터 설정
+</span><span class="n">lat</span> <span class="o">=</span> <span class="mf">37.50229485705552</span>
+<span class="n">lon</span> <span class="o">=</span> <span class="mf">127.02449138906029</span>
+<span class="n">dist</span> <span class="o">=</span> <span class="mi">1</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="인스턴스-생성">인스턴스 생성</h2>
+
+<p>위에서 정의한 파라미터 값들을 이용해 아래와 같이 <code class="language-plaintext highlighter-rouge">cbw</code> 인스턴스를 생성한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 반경 집계 인스턴스 생성
+</span><span class="n">cbw</span> <span class="o">=</span> <span class="n">CountByWGS84</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">dist</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="필터링-결과-확인">필터링 결과 확인</h2>
+
+<p>사각 범위 내 데이터 필터링 메서드와 반경 범위 내 데이터 필터링 메서드를 실행하면 다음과 같은 결과를 얻을 수 있다. 지정한 위치를 기준으로 상하좌우 1km에 해당하는 사각 범위 내 스타벅스 매장과 반경 1km 범위 내 스타벅스 매장이 각각 구해진다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 사각 범위 내 데이터 필터링
+</span><span class="n">result_rectangle</span> <span class="o">=</span> <span class="n">cbw</span><span class="p">.</span><span class="n">filter_by_rectangle</span><span class="p">()</span>
+
+<span class="c1"># 반경 범위 내 데이터 필터링
+</span><span class="n">result_radius</span> <span class="o">=</span> <span class="n">cbw</span><span class="p">.</span><span class="n">filter_by_radius</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"""
+</span><span class="si">{</span><span class="s">"="</span><span class="o">*</span><span class="mi">50</span><span class="si">}</span><span class="s">
+중심 위도: </span><span class="si">{</span><span class="n">cbw</span><span class="p">.</span><span class="n">lat</span><span class="si">}</span><span class="s">
+중심 경도: </span><span class="si">{</span><span class="n">cbw</span><span class="p">.</span><span class="n">lon</span><span class="si">}</span><span class="s">
+기준 거리: </span><span class="si">{</span><span class="n">cbw</span><span class="p">.</span><span class="n">dist</span><span class="si">}</span><span class="s"> km
+사각 범위 내 데이터 필터링 결과: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">result_rectangle</span><span class="p">)</span><span class="si">:</span><span class="p">,</span><span class="si">}</span><span class="s"> 건
+반경 범위 내 데이터 필터링 결과: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">result_radius</span><span class="p">)</span><span class="si">:</span><span class="p">,</span><span class="si">}</span><span class="s"> 건
+</span><span class="si">{</span><span class="s">"="</span><span class="o">*</span><span class="mi">50</span><span class="si">}</span><span class="s">
+"""</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>==================================================
+중심 위도: 37.50229485705552
+중심 경도: 127.02449138906029
+기준 거리: 1 km
+사각 범위 내 데이터 필터링 결과: 36 건
+반경 범위 내 데이터 필터링 결과: 18 건
+==================================================
+</code></pre></div></div>
+
+<p><br /></p>
+
+<h2 id="플로팅-결과-확인">플로팅 결과 확인</h2>
+
+<h3 id="사각-범위-내-데이터-시각화-결과">사각 범위 내 데이터 시각화 결과</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">plot_1</span> <span class="o">=</span> <span class="n">cbw</span><span class="p">.</span><span class="n">plot_by_rectangle</span><span class="p">(</span><span class="n">result_rectangle</span><span class="p">)</span>
+<span class="n">plot_1</span>
+</code></pre></div></div>
+
+<iframe src="/assets/html/folium/plot_1.html" style="width:100%; height:500px;"></iframe>
+
+<p><br /></p>
+
+<h3 id="반경-범위-내-데이터-시각화-결과">반경 범위 내 데이터 시각화 결과</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">plot_2</span> <span class="o">=</span> <span class="n">cbw</span><span class="p">.</span><span class="n">plot_by_radius</span><span class="p">(</span><span class="n">result_radius</span><span class="p">)</span>
+<span class="n">plot_2</span>
+</code></pre></div></div>
+
+<iframe src="/assets/html/folium/plot_2.html" style="width:100%; height:500px;"></iframe>
+
+<p><br /></p>
+
+<h2 id="전체-소스-코드">전체 소스 코드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">geopy.distance</span> <span class="kn">import</span> <span class="n">great_circle</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">folium</span>
+
+<span class="k">class</span> <span class="nc">CountByWGS84</span><span class="p">:</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">dist</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="s">"""
+        df: 데이터 프레임
+        lat: 중심 위도
+        lon: 중심 경도
+        dist: 기준 거리(km)
+        """</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">df</span> <span class="o">=</span> <span class="n">df</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">lat</span> <span class="o">=</span> <span class="n">lat</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">lon</span> <span class="o">=</span> <span class="n">lon</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">dist</span> <span class="o">=</span> <span class="n">dist</span>
+
+    <span class="k">def</span> <span class="nf">filter_by_rectangle</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        사각 범위 내 데이터 필터링
+        """</span>
+        <span class="n">lat_min</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lat</span> <span class="o">-</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+        <span class="n">lat_max</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lat</span> <span class="o">+</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+
+        <span class="n">lon_min</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span> <span class="o">-</span> <span class="mf">0.015</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+        <span class="n">lon_max</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span> <span class="o">+</span> <span class="mf">0.015</span> <span class="o">*</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span>
+
+        <span class="bp">self</span><span class="p">.</span><span class="n">points</span> <span class="o">=</span> <span class="p">[[</span><span class="n">lat_min</span><span class="p">,</span> <span class="n">lon_min</span><span class="p">],</span> <span class="p">[</span><span class="n">lat_max</span><span class="p">,</span> <span class="n">lon_max</span><span class="p">]]</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lat_min</span><span class="p">)</span> <span class="o">&amp;</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lat_max</span><span class="p">)</span> <span class="o">&amp;</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lon_min</span><span class="p">)</span> <span class="o">&amp;</span>
+            <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">df</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lon_max</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">result</span><span class="p">.</span><span class="n">index</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">def</span> <span class="nf">filter_by_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">"""
+        반경 범위 내 데이터 필터링
+        """</span>
+        <span class="c1"># 사각 범위 내 데이터 필터링
+</span>        <span class="n">tmp</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">filter_by_rectangle</span><span class="p">()</span>
+
+        <span class="c1"># 기준 좌표 포인트
+</span>        <span class="n">center</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span><span class="p">)</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">tmp</span><span class="p">.</span><span class="n">iterrows</span><span class="p">():</span>
+            <span class="c1"># 개별 좌표 포인트
+</span>            <span class="n">point</span> <span class="o">=</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s">'lat'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s">'lon'</span><span class="p">])</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">great_circle</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">point</span><span class="p">).</span><span class="n">kilometers</span>
+            <span class="k">if</span> <span class="n">d</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="p">.</span><span class="n">dist</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">concat</span><span class="p">([</span><span class="n">result</span><span class="p">,</span> <span class="n">tmp</span><span class="p">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">index</span><span class="p">,</span> <span class="p">:].</span><span class="n">to_frame</span><span class="p">().</span><span class="n">T</span><span class="p">])</span>
+
+        <span class="n">result</span><span class="p">.</span><span class="n">index</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">def</span> <span class="nf">plot_by_rectangle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+        <span class="s">"""
+        사각 범위 내 데이터 플로팅
+        """</span>
+
+        <span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="p">.</span><span class="n">Map</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span><span class="p">],</span> <span class="n">zoom_start</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="p">.</span><span class="n">iterrows</span><span class="p">():</span>
+
+            <span class="n">lat_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span>
+            <span class="n">lon_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span>
+
+            <span class="n">folium</span><span class="p">.</span><span class="n">Marker</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="n">lat_</span><span class="p">,</span> <span class="n">lon_</span><span class="p">],</span>
+                          <span class="n">radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+                          <span class="n">tooltip</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s">'지점명'</span><span class="p">]).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="n">folium</span><span class="p">.</span><span class="n">Rectangle</span><span class="p">(</span><span class="n">bounds</span><span class="o">=</span><span class="bp">self</span><span class="p">.</span><span class="n">points</span><span class="p">,</span>
+                         <span class="n">color</span><span class="o">=</span><span class="s">'#ff7800'</span><span class="p">,</span>
+                         <span class="n">fill</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+                         <span class="n">fill_color</span><span class="o">=</span><span class="s">'#ffff00'</span><span class="p">,</span>
+                         <span class="n">fill_opacity</span><span class="o">=</span><span class="mf">0.2</span><span class="p">).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">m</span>
+
+    <span class="k">def</span> <span class="nf">plot_by_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+        <span class="s">"""
+        반경 범위 내 데이터 플로팅
+        """</span>
+
+        <span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="p">.</span><span class="n">Map</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="bp">self</span><span class="p">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">lon</span><span class="p">],</span> <span class="n">zoom_start</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="p">.</span><span class="n">iterrows</span><span class="p">():</span>
+
+            <span class="n">lat_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lat'</span><span class="p">]</span>
+            <span class="n">lon_</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s">'lon'</span><span class="p">]</span>
+
+            <span class="n">folium</span><span class="p">.</span><span class="n">Marker</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="n">lat_</span><span class="p">,</span> <span class="n">lon_</span><span class="p">],</span>
+                          <span class="n">radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+                          <span class="n">tooltip</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s">'지점명'</span><span class="p">]).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="n">folium</span><span class="p">.</span><span class="n">Circle</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="n">dist</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span>
+                      <span class="n">location</span><span class="o">=</span><span class="p">[</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">],</span>
+                      <span class="n">color</span><span class="o">=</span><span class="s">"#ff7800"</span><span class="p">,</span>
+                      <span class="n">fill_color</span><span class="o">=</span><span class="s">'#ffff00'</span><span class="p">,</span>
+                      <span class="n">fill_opacity</span><span class="o">=</span><span class="mf">0.2</span>
+                      <span class="p">).</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">m</span>
+</code></pre></div></div>
+
+        
+
+
+        
+
+        <!-- 구글 애드센스 시작 -->
+        <div align="center" style="margin: 1em 0;">
+        <ins class="adsbygoogle"
+             style="display:block; border-bottom: initial;"
+             data-ad-client="ca-pub-5083146661516357"
+             data-ad-format="auto"></ins>
+        </div>
+        <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        <!-- 구글 애드센스 끝 -->
+
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+
+  
+
+
+  
+  
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> 카테고리: </strong>
+    <span itemprop="keywords">
+    
+      
+      
+      <a href="/categories/#python" class="page__taxonomy-item" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+        
+          <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> 업데이트:</strong> <time datetime="2021-02-10T00:00:00+09:00">2021년 2월 10일</time></p>
+        
+      </footer>
+
+      <section class="page__share">
+  
+    <h4 class="page__share-title">공유하기</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=WGS84+%EC%9C%84%EA%B2%BD%EB%8F%84+%EC%A2%8C%ED%91%9C+%EA%B8%B0%EB%B0%98+%EB%8D%B0%EC%9D%B4%ED%84%B0+%EC%A7%91%EA%B3%84+%EB%B0%8F+%EC%8B%9C%EA%B0%81%ED%99%94%ED%95%98%EA%B8%B0%20https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fcount_by_wgs84%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fcount_by_wgs84%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwooiljeong.github.io%2Fpython%2Fcount_by_wgs84%2F" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="공유하기 LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+
+      
+  <nav class="pagination">
+    
+      <a href="/python/naver_datalab_open_api/" class="pagination--pager" title="네이버 검색어 트렌드 분석 및 시각화하기
+">이전</a>
+    
+    
+      <a href="/python/kakao_local_api/" class="pagination--pager" title="카카오 로컬 API 파이썬 컨트롤러 만들기
+">다음</a>
+    
+  </nav>
+
+    </div>
+
+    
+      <div class="page__comments">
+  
+  
+      <h4 class="page__comments-title">댓글남기기</h4>
+      <section id="disqus_thread"></section>
+    
+</div>
+
+    
+  </article>
+
+  
+  
+  
+    <div class="page__related">
+      <h2 class="page__related-title">같은 분류의 다른 글</h2>
+      <ul class="related-list">
+        
+          <li><a href="/python/excel-large-fast/">큰 엑셀 파일 빠르게 읽고 쓰기 - openpyxl read_only, write_only, pandas calamine 속도 비교</a><time datetime="2026-12-05T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pptx-to-pdf-image/">PPT를 PDF와 이미지로 변환하기 - 파이썬과 LibreOffice로 pptx 슬라이드를 PNG로</a><time datetime="2026-12-03T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/folium-marker-cluster/">folium 사용법 - 마커, 팝업, 아이콘, MarkerCluster, HeatMap, 레이어 정리</a><time datetime="2026-12-01T00:00:00+09:00">2026.12</time></li>
+        
+          <li><a href="/python/pandas-read-excel/">pandas read_excel 옵션 정리 - sheet_name, header, usecols, dtype, 병합 셀까지</a><time datetime="2026-11-29T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pdf-extract-images/">PDF 이미지 추출 - 파이썬으로 PDF 속 그림 파일 그대로 꺼내기 (PyMuPDF, pypdf)</a><time datetime="2026-11-27T00:00:00+09:00">2026.11</time></li>
+        
+          <li><a href="/python/pptx-template-replace/">PPT 템플릿 텍스트 일괄 바꾸기 - python-pptx로 {{이름}} 자리 표시를 값으로</a><time datetime="2026-11-22T00:00:00+09:00">2026.11</time></li>
+        
+      </ul>
+    </div>
+  
+</div>
+
+    </div>
+
+    
+
+    
+      <div class="search-content">
+        <div class="search-content__inner-wrap"><form class="search-content__form" onkeydown="return event.key != 'Enter';">
+    <label class="sr-only" for="search">
+      Enter your search term...
+    </label>
+    <input type="search" id="search" class="search-input" tabindex="-1" placeholder="검색어를 입력하세요..." />
+  </form>
+  <div id="results" class="results"></div></div>
+
+      </div>
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        <div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>팔로우:</strong></li>
+    
+
+    
+      
+        
+      
+        
+      
+        
+          <li><a href="https://github.com/wooiljeong" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+        
+      
+        
+      
+        
+      
+    
+
+    <li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> 피드</a></li>
+  </ul>
+</div>
+
+<div class="page__footer-copyright">&copy; 2026 정우일 블로그. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+  <script src="/assets/js/main.min.js"></script>
+  <script defer src="https://kit.fontawesome.com/4eee35f757.js" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/assets/js/lunr/lunr.min.js"></script>
+<script src="/assets/js/lunr/lunr-store.js"></script>
+<script src="/assets/js/lunr/lunr-en.js"></script>
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X26WGRP7X1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X26WGRP7X1');
+</script>
+
+
+
+
+
+
+    
+  <script>
+    var disqus_config = function () {
+      this.page.url = "https://wooiljeong.github.io/python/count_by_wgs84/";  // Replace PAGE_URL with your page's canonical URL variable
+      this.page.identifier = "/python/count_by_wgs84"; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    (function() { // DON'T EDIT BELOW THIS LINE
+      var d = document, s = d.createElement('script');
+      s.src = 'https://wooil.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+  
+
+
+
+
+
+
+<!-- 수식 입력기 추가 -->
+
+<script type="text/javascript" async
+	src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML">
+</script>
+
+<script type="text/x-mathjax-config">
+   MathJax.Hub.Config({
+     extensions: ["tex2jax.js"],
+     jax: ["input/TeX", "output/HTML-CSS"],
+     tex2jax: {
+       inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+       displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+       processEscapes: true
+     },
+     "HTML-CSS": { availableFonts: ["TeX"] }
+   });
+</script>
+
+
+  </body>
+</html>
